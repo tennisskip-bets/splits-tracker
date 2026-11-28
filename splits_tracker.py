@@ -224,11 +224,19 @@ def parse_details(html_text, slug):
     return rows
 
 
+MARKETS = ("spread", "total", "moneyline")
+
+
 def details_rows(main_html, have, limit=80):
-    """Game Details rows for games on the main page that the consensus page didn't cover."""
+    """Game Details rows for markets the consensus page didn't give us.
+
+    `have` is a set of (slug, market) that already have usable percentages. A game
+    missing any market, or one with blank percentages, is looked up, and only its
+    missing markets are returned.
+    """
     out, n = [], 0
     for eid, slug in parse_main_events(main_html).items():
-        if slug in have:
+        if all((slug, m) in have for m in MARKETS):
             continue
         if n >= limit:
             break
@@ -236,7 +244,7 @@ def details_rows(main_html, have, limit=80):
         try:
             r = requests.get(EVENT_URL.format(eid), timeout=20, headers=UA)
             r.raise_for_status()
-            out += parse_details(r.text, slug)
+            out += [x for x in parse_details(r.text, slug) if (slug, x["market"]) not in have]
         except Exception as e:
             print(f"details {slug}: skipped ({e})", file=sys.stderr)
         time.sleep(0.4)
@@ -358,10 +366,13 @@ def snapshot(date=None, debug=False, markets=("spread", "total", "moneyline"), g
         update_tips(d)
         try:
             main = requests.get(MAIN_URL, params={"date": d}, timeout=30, headers=UA).text
-            extra = details_rows(main, {r["slug"] for r in rows} | seen)
+            have = {(r["slug"], r["market"]) for r in rows if r["bets_a"] is not None}
+            have |= {(x, m) for x in seen for m in MARKETS}
+            extra = details_rows(main, have)
             if extra:
-                print(f"{d}: {len({r['slug'] for r in extra})} games from Game Details")
-                rows += extra
+                print(f"{d}: {len(extra)} market rows ({len({r['slug'] for r in extra})} games) from Game Details")
+                fixed = {(r["slug"], r["market"]) for r in extra}
+                rows = [r for r in rows if (r["slug"], r["market"]) not in fixed] + extra
         except Exception as e:
             print(f"{d}: Game Details skipped ({e})", file=sys.stderr)
         rows = [r for r in rows if r["market"] in markets and r["slug"] not in seen]
