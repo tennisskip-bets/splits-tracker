@@ -260,9 +260,30 @@ def apply(source, games, teams, tips, now, old, date, orient):
     return n
 
 
+BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                         "Chrome/124.0 Safari/537.36",
+           "Accept": "application/xml,text/xml,text/html;q=0.9,*/*;q=0.8",
+           "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.haslametrics.com/"}
+
+
 def fetch(url):
-    r = requests.get(url, timeout=30, headers=UA)
+    xml = "ratings.xml" in url
+    r = requests.get(url, timeout=30, headers=BROWSER if xml else UA)
     r.raise_for_status()
+    if xml:
+        raw = r.content
+        for enc in ("gzip", "zlib"):
+            if raw[:1] not in (b"<", b"\xef") and raw[:2] in (b"\x1f\x8b", b"x\x9c", b"x\x01", b"x\xda"):
+                import gzip, zlib
+                try:
+                    raw = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else zlib.decompress(raw)
+                except Exception:
+                    pass
+        text = raw.decode("utf-8", "replace").lstrip("\ufeff \r\n\t")
+        if not text.startswith("<"):
+            print(f"haslam: unexpected reply (status {r.status_code}, type {r.headers.get('content-type')}, "
+                  f"{len(raw)} bytes): {raw[:100]!r}")
+        return text
     return r.text
 
 
@@ -291,7 +312,7 @@ def main():
                 text = open(path, encoding="utf-8", errors="replace").read() if path else fetch(url)
                 title = re.search(r"<title>([^<]*)", text)
                 if source == "torvik" and d.replace("-", "") not in (title.group(1) if title else ""):
-                    print(f"projections torvik {d}: page is for another day, skipped")
+                    print(f"projections torvik {d}: page is for another day, skipped (title: {(title.group(1) if title else 'none')[:90]!r})")
                     continue
                 games = parse(text)
                 if source == "haslam":
