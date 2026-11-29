@@ -37,11 +37,12 @@ jobs:
             git reset --hard origin/main -q
             cat /tmp/new_rows.csv >> splits_log.csv
             for f in tip_times.csv results.csv teams.csv projections.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
-            python build_page.py
             python build_report.py || echo "report skipped"
+            python build_page.py
             git add splits_log.csv docs/index.html
             for f in tip_times.csv results.csv teams.csv projections.csv; do [ -f $f ] && git add $f; done
             [ -f docs/report.html ] && git add docs/report.html
+            [ -f docs/tagstats.json ] && git add docs/tagstats.json
             git commit -qm "snapshot $(date -u +%FT%TZ)"
             if git push; then exit 0; fi
             sleep $((RANDOM % 10 + 3))
