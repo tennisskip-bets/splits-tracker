@@ -207,6 +207,41 @@ def update_teams(html_text):
         print("teams skipped:", e, file=sys.stderr)
 
 
+ODDS_RE = re.compile(r"^([+-]\d{2,5})\b")
+
+
+def parse_ml_odds(html_text):
+    """{slug: (away odds, home odds)} pregame moneylines from the main page cards, e.g. ('+750', '-1200').
+
+    Only the pregame cell (data-field="current-moneyline") is read; in-play odds are ignored.
+    """
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = {}
+    for card in soup.find_all("div", class_="event-card", id=re.compile(r"^ncaab\.\d+$")):
+        a = card.find("a", href=SLUG_RE)
+        if not a:
+            continue
+        odds = {}
+        for tr in card.select("tr.event-card-row"):
+            td = tr.select_one('[data-field="current-moneyline"]')
+            m = ODDS_RE.match(td.get_text(" ", strip=True)) if td else None
+            if m and tr.get("data-side") in ("away", "home"):
+                odds[tr["data-side"]] = m[1]
+        if len(odds) == 2:
+            out[a["href"].split("?")[0].rstrip("/").split("/")[-1]] = (odds["away"], odds["home"])
+    return out
+
+
+def fill_ml_odds(rows, main_html):
+    """Put the pregame moneyline prices into moneyline rows that have none. Returns how many were filled."""
+    odds, n = parse_ml_odds(main_html), 0
+    for r in rows:
+        if r["market"] == "moneyline" and not r.get("line_a") and r["slug"] in odds:
+            r["line_a"], r["line_b"] = odds[r["slug"]]
+            n += 1
+    return n
+
+
 EVENT_URL = "https://www.scoresandodds.com/ncaab/events/{}/details"
 
 
@@ -413,6 +448,9 @@ def snapshot(date=None, debug=False, markets=("spread", "total", "moneyline"), g
                 print(f"{d}: {len(extra)} market rows ({len({r['slug'] for r in extra})} games) from Game Details")
                 fixed = {(r["slug"], r["market"]) for r in extra}
                 rows = [r for r in rows if (r["slug"], r["market"]) not in fixed] + extra
+            k = fill_ml_odds(rows, main)
+            if k:
+                print(f"{d}: moneyline odds added to {k} rows")
         except Exception as e:
             print(f"{d}: Game Details skipped ({e})", file=sys.stderr)
         rows = [r for r in rows if r["market"] in markets and r["slug"] not in seen]

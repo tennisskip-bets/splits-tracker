@@ -143,7 +143,16 @@ def pretty(slug):
 def fmt_line(market, x):
     if x is None:
         return ""
+    if market == "moneyline":
+        return decimal_odds(x)
     return f"{x:+g}" if market == "spread" else f"{x:g}"
+
+
+def decimal_odds(x):
+    """American moneyline (+750, -1200) as decimal odds (8.50, 1.08). Saved data stays American."""
+    if x is None or x == 0:
+        return ""
+    return f"{1 + x / 100:.2f}" if x > 0 else f"{1 + 100 / abs(x):.2f}"
 
 
 def prep(rows):
@@ -151,7 +160,7 @@ def prep(rows):
     for r in sorted(rows, key=lambda r: r["t"]):
         b, m = r["bets_a"], r["money_a"]
         out.append({
-            "t": r["t"], "a": r["side_a"], "b": r["side_b"], "line": num(r["line_a"]),
+            "t": r["t"], "a": r["side_a"], "b": r["side_b"], "line": num(r["line_a"]), "line_b": num(r.get("line_b")),
             "bets": b, "money": m,
             "gap": (m - b) if b is not None and m is not None else None,
         })
@@ -360,6 +369,16 @@ def chart(snaps, tip, market, side):
     return "".join(p)
 
 
+def ml_cell(s, side):
+    """'IONA +750 / BRY -1200' for a moneyline snapshot, or '-' when no odds were saved."""
+    if s["line"] is None:
+        return "-"
+    out = f"{side} {fmt_line('moneyline', s['line'])}"
+    if s.get("line_b") is not None:
+        out += f" / {html.escape(str(s['b']))} {fmt_line('moneyline', s['line_b'])}"
+    return out
+
+
 def history(market, snaps, side=""):
     side = html.escape(side)
     pre = {"total": "O/U ", "spread": f"{side} "}.get(market, "")
@@ -371,7 +390,7 @@ def history(market, snaps, side=""):
             last_key = key
     rows = rows[-HIST_ROWS:][::-1]
     body = "".join(
-        f"<tr><td>{stamp(s['t'])}</td><td>{(pre + fmt_line(market, s['line'])) if s['line'] is not None else '-'}</td>"
+        f"<tr><td>{stamp(s['t'])}</td><td>{ml_cell(s, side) if market == 'moneyline' else ((pre + fmt_line(market, s['line'])) if s['line'] is not None else '-')}</td>"
         f"<td>{s['bets'] if s['bets'] is not None else '-'}</td>"
         f"<td>{s['money'] if s['money'] is not None else '-'}</td>"
         f"<td>{'%+d' % s['gap'] if s['gap'] is not None else '-'}</td></tr>" for s in rows)
@@ -420,6 +439,10 @@ def market_block(market, label, snaps, tip, proj=None, tstats=None):
     a, b = html.escape(last["a"]), html.escape(last["b"])
     ls = [s["line"] for s in snaps if s["line"] is not None]
     line_txt = ""
+    if market == "moneyline" and ls:
+        first, now = ls[0], ls[-1]
+        line_txt = (f"{a} {fmt_line(market, first)} to {fmt_line(market, now)}" if first != now
+                    else f"{a} {fmt_line(market, now)}")
     if market != "moneyline" and ls:
         first, now = ls[0], ls[-1]
         if market == "spread":
@@ -435,6 +458,9 @@ def market_block(market, label, snaps, tip, proj=None, tstats=None):
                    f'gap {cur["gap"]:+d}</p>')
     else:
         now_row = '<p class="now">Percentages not shown for the latest snapshot (a side is under about 5%).</p>'
+    if market == "moneyline" and last.get("line") is not None:
+        lb = f' · {b} {fmt_line(market, last["line_b"])}' if last.get("line_b") is not None else ""
+        now_row += f'<p class="now">Odds now: {a} {fmt_line(market, last["line"])}{lb} (price shown on ScoresAndOdds)</p>'
     now_row += models_line(market, ls, a, proj)
     now_row += tag_chips(market, snaps, tip, tstats)
     chips = "".join(f'<p class="flag">{html.escape(x)}</p>' for x in flags)
