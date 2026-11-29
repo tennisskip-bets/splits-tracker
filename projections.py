@@ -263,15 +263,21 @@ def apply(source, games, teams, tips, now, old, date, orient):
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                          "Chrome/124.0 Safari/537.36",
            "Accept": "application/xml,text/xml,text/html;q=0.9,*/*;q=0.8",
-           "Accept-Language": "en-US,en;q=0.9", "Referer": "https://www.haslametrics.com/"}
+           "Accept-Language": "en-US,en;q=0.9", "Accept-Encoding": "gzip, deflate"}
 
 
 def fetch(url):
     xml = "ratings.xml" in url
-    r = requests.get(url, timeout=30, headers=BROWSER if xml else UA)
+    r = requests.get(url, timeout=30, headers=dict(BROWSER, Referer=url.split("/", 3)[0] + "//" + url.split("/")[2] + "/"))
     r.raise_for_status()
     if xml:
         raw = r.content
+        if raw[:1] != b"<" and raw[:3] != b"\xef\xbb\xbf":
+            try:
+                import brotli
+                raw = brotli.decompress(raw)
+            except Exception:
+                pass
         for enc in ("gzip", "zlib"):
             if raw[:1] not in (b"<", b"\xef") and raw[:2] in (b"\x1f\x8b", b"x\x9c", b"x\x01", b"x\xda"):
                 import gzip, zlib
