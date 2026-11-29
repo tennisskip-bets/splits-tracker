@@ -8,6 +8,7 @@ move, a blue ring marks a jump of 5+ points in the gap, and gray shows missing
 data or time after tip-off. Cards sort by tip-off time when tip_times.csv has it.
 All times are Eastern, 12-hour. Information only, not betting advice.
 """
+import tags as tg
 import csv
 import html
 import io
@@ -378,7 +379,42 @@ def history(market, snaps, side=""):
             f'<th>{side} bets %</th><th>{side} money %</th><th>Gap</th></tr>{body}</table></details>')
 
 
-def market_block(market, label, snaps, tip, proj=None):
+def read_tagstats():
+    try:
+        import json
+        return json.load(open("docs/tagstats.json", encoding="utf-8")).get("stats", {})
+    except Exception:
+        return {}
+
+
+def tag_chips(market, snaps, tip, tstats):
+    """Icon chips for the tags on this game-market, with how the same tag has done so far."""
+    c = tg.classify(market, snaps, tip)
+    if not c or not c["tags"]:
+        return ""
+    out = ""
+    for t in c["tags"]:
+        code = t["code"]
+        _, icon, short, meaning = tg.TAGS[code]
+        w, l, p = (tstats or {}).get(t["key"], [0, 0, 0])
+        n = w + l
+        if n:
+            hist = f"history {w}-{l}" + (f"-{p}" if p else "") + f" · {100 * w / n:.0f}%"
+            bw, bl, _ = (tstats or {}).get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
+            if bw + bl:
+                hist += f" · base {100 * bw / (bw + bl):.0f}%"
+            if n < 30:
+                hist += " · small sample"
+        else:
+            hist = "no graded games yet"
+        cls = "tg rv" if code == "reverse" else "tg"
+        out += (f'<span class="{cls}" title="{html.escape(meaning)}">{icon} {html.escape(short)} · '
+                f'{html.escape(t["dir"])}{"" if market == "total" else " → " + html.escape(str(t["team"]))}'
+                f'<small> {hist}</small></span>')
+    return f'<div class="tgs">{out}</div>'
+
+
+def market_block(market, label, snaps, tip, proj=None, tstats=None):
     flags, notes = analyze(market, snaps, tip)
     last = snaps[-1]
     a, b = html.escape(last["a"]), html.escape(last["b"])
@@ -400,6 +436,7 @@ def market_block(market, label, snaps, tip, proj=None):
     else:
         now_row = '<p class="now">Percentages not shown for the latest snapshot (a side is under about 5%).</p>'
     now_row += models_line(market, ls, a, proj)
+    now_row += tag_chips(market, snaps, tip, tstats)
     chips = "".join(f'<p class="flag">{html.escape(x)}</p>' for x in flags)
     chips += "".join(f'<p class="chip">{html.escape(x)}</p>' for x in notes)
     return len(flags), any(x.startswith("Reverse") for x in flags), (
@@ -426,6 +463,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
 .ll{fill:none;stroke:var(--text);stroke-width:1.5}.mv{stroke:var(--warn);stroke-dasharray:2 3}.tipl{stroke:var(--muted);stroke-dasharray:2 3}
@@ -481,6 +519,7 @@ def main():
             data.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
     tips = read_tips()
     projs = read_projections()
+    tstats = read_tagstats()
 
     games = []
     for slug, mk in data.items():
@@ -488,7 +527,7 @@ def main():
         blocks, nflags, anyrev = [], 0, False
         for market, label in MARKETS:
             if market in mk:
-                n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug))
+                n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug), tstats)
                 nflags += n
                 anyrev = anyrev or rev
                 blocks.append(blk)
@@ -536,7 +575,7 @@ def main():
         f'<div id="list">{"".join(g["html"] for g in games)}</div>'
         '<p class="note">Chart key: blue line is money % minus bets % for the first listed side (above 0 means '
         'money is heavier than tickets); the black step line is the market line; an orange dashed line marks a '
-        'line move; a blue ring marks a gap jump of 5+ points; gray means no data or after tip-off. '
+        'line move; icon chips are tags, and each shows how that same tag has done in finished games (see the Results report legend); a blue ring marks a gap jump of 5+ points; gray means no data or after tip-off. '
         'Line moves are measured from the first snapshot, not the true opening line. Flags only use '
         'snapshots before tip-off. Majority flips show as notes, not flags. A reverse move needs a 1-point spread move (1.5 on totals) toward one side '
         'while 60%+ of bets or money sit on the other. These are prompts to look closer, not betting '
