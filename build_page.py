@@ -64,7 +64,7 @@ def read_tips():
 
 
 PROJ = "projections.csv"
-SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan"}
+SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
 
 
 def read_projections():
@@ -82,7 +82,7 @@ def models_line(market, ls, a, proj):
     if not proj or not ls or market == "moneyline":
         return ""
     now, parts = ls[-1], []
-    for src in ("torvik", "warren"):
+    for src in ("torvik", "warren", "haslam"):
         r = proj.get(src)
         if not r:
             continue

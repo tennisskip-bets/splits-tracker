@@ -13,6 +13,7 @@ Never crashes the collector: every failure just prints and moves on.
 """
 import argparse
 import csv
+import xml.etree.ElementTree as ET_XML
 import difflib
 import os
 import re
@@ -28,6 +29,7 @@ UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
 OUT = "projections.csv"
 FIELDS = ["slug", "source", "date", "away", "home", "proj_away", "proj_home", "proj_total",
           "spread_away", "winprob_away", "mkt_spread_away", "mkt_total", "saved_et"]
+HASLAM_URL = "https://www.haslametrics.com/ratings.xml"
 TORVIK_URL = "https://barttorvik.com/schedule.php?date={ymd}"
 WARREN_URL = ("https://www.warrennolan.com/basketball/2027/predict-winners"
               "?type2=All%20Games&date={iso}")
@@ -133,6 +135,51 @@ def parse_warren(html_text):
     return out
 
 
+def parse_haslam(xml_text):
+    """Haslametrics publishes ratings, not projections: their page computes each score in the
+    browser. This ports that page's formula (possessions times points per possession from
+    three-point, two-point and free-throw rates, with half the home edge per side) and returns
+    {"t1","t2"(names),"p1","p2"} dicts for the games listed for the current day(s).
+    """
+    root = ET_XML.fromstring(xml_text.encode("utf-8") if isinstance(xml_text, str) else xml_text)
+    mr = {e.get("t"): e.attrib for e in root.iter("mr")}
+    av, ha = root.find("av").attrib, root.find("ha").attrib
+    f = lambda d, k: float(d[k])
+
+    def points(o, d, home):
+        """Points for the team with ratings `o` against defense `d`; home=+1/-1/0."""
+        sgn = {1: 1, -1: -1, 0: 0}[home]
+        upc = f(av, "u") + (f(o, "ou") - f(av, "u")) + (f(d, "du") - f(av, "u")) + sgn * f(ha, "u") / 2
+
+        def mix(keys_o, keys_d, kinds):
+            t = 0.0
+            for kind in kinds:
+                for suf in ("b", "sc", "sd"):
+                    k = kind + suf
+                    t += f(av, k) + (f(o, keys_o[kind] + suf) - f(av, k)) + (f(d, keys_d[kind] + suf) - f(av, k))
+                    t += sgn * f(ha, k) / 2
+            return max(t, 0.0)
+        ko = {"tpmr": "otpmr", "npmr": "onpmr", "fpmr": "ofpmr", "ftar": "oftar"}
+        kd = {"tpmr": "dtpmr", "npmr": "dnpmr", "fpmr": "dfpmr", "ftar": "dftar"}
+        pts = 3 * (upc * mix(ko, kd, ["tpmr"]) / 100)
+        pts += 2 * (upc * mix(ko, kd, ["npmr", "fpmr"]) / 100)
+        pts += (f(o, "ftpct") / 100) * (upc * mix(ko, kd, ["ftar"]) / 100)
+        return pts
+
+    out = []
+    for g in root.iter("tg"):
+        t, o = g.get("t"), g.get("o")
+        if t not in mr or o not in mr:
+            continue
+        site = 1 if g.get("s") == "A" else 0   # on an 'A' game, `o` is the home team
+        home, away = mr[o], mr[t]
+        ph = points(home, away, 1 if site else 0)
+        pa = points(away, home, -1 if site else 0)
+        out.append({"t1": t, "t2": o, "p1": pa, "p2": ph, "date": g.get("d"), "tt": g.get("tt"),
+                    "home_is_t2": bool(site)})
+    return out
+
+
 # ---------------------------------------------------------------- matching
 def find(away, home, cands, k1="t1", k2="t2"):
     """Best candidate whose two teams match away and home (either order)."""
@@ -161,6 +208,13 @@ def torvik_row(g, away, home, flip):
     return {"proj_away": s_away, "proj_home": s_home, "proj_total": s_away + s_home,
             "spread_away": spread_away, "winprob_away": wp_away,
             "mkt_spread_away": mkt, "mkt_total": g["mkt_total"]}
+
+
+def haslam_row(g, flip):
+    """Orient a Haslametrics game to away/home (`flip` means our away team is its t2)."""
+    pa, ph = (g["p2"], g["p1"]) if flip else (g["p1"], g["p2"])
+    return {"proj_away": round(pa, 1), "proj_home": round(ph, 1), "proj_total": round(pa + ph, 1),
+            "spread_away": round(ph - pa, 1), "winprob_away": "", "mkt_spread_away": None, "mkt_total": None}
 
 
 def warren_row(g, flip):
@@ -216,6 +270,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--torvik")
     ap.add_argument("--warren")
+    ap.add_argument("--haslam")
     ap.add_argument("--date", help="YYYY-MM-DD for saved pages")
     a = ap.parse_args()
     now = datetime.fromisoformat(os.environ["PROJ_NOW"]).replace(tzinfo=ET) if os.environ.get("PROJ_NOW") else datetime.now(ET)
@@ -230,6 +285,7 @@ def main():
         for source, path, url, parse, orient in (
             ("torvik", a.torvik, TORVIK_URL.format(ymd=d.replace("-", "")), parse_torvik, "t"),
             ("warren", a.warren, WARREN_URL.format(iso=d), parse_warren, "w"),
+            ("haslam", a.haslam, HASLAM_URL, parse_haslam, "h"),
         ):
             try:
                 text = open(path, encoding="utf-8", errors="replace").read() if path else fetch(url)
@@ -238,8 +294,13 @@ def main():
                     print(f"projections torvik {d}: page is for another day, skipped")
                     continue
                 games = parse(text)
+                if source == "haslam":
+                    mdy = f"{int(d[5:7])}/{int(d[8:10])}/{d[:4]}"
+                    games = [g for g in games if g["date"] == mdy]
                 if orient == "t":
                     n = apply(source, games, teams, tips, now, old, d, torvik_row)
+                elif orient == "h":
+                    n = apply(source, games, teams, tips, now, old, d, lambda g, aw, hm, fl: haslam_row(g, fl))
                 else:
                     def wr(g, away, home, flip):
                         return warren_row(g, flip)
