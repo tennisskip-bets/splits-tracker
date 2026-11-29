@@ -1,42 +1,81 @@
 slug,source,date,away,home,proj_away,proj_home,proj_total,spread_away,winprob_away,mkt_spread_away,mkt_total,saved_et
-creighton-vs-louisville,warren,2026-11-28,Creighton,Louisville,73.0,78.0,151.0,5.0,33.0,,,2026-11-28 21:48:08
-loyola-marymount-vs-uc-san-diego,warren,2026-11-28,Loyola Marymount,UC San Diego,70.0,76.0,146.0,6.0,30.0,,,2026-11-28 21:48:08
-american-vs-hampton,warren,2026-11-29,Hampton,American,63.0,72.0,135.0,9.0,22.0,,,2026-11-28 21:48:08
-appalachian-state-vs-dartmouth,warren,2026-11-29,Dartmouth,Appalachian State,65.0,74.0,139.0,9.0,22.0,,,2026-11-28 21:48:08
-arkansas-state-vs-rice,warren,2026-11-29,Rice,Arkansas State,72.0,79.0,151.0,7.0,27.0,,,2026-11-28 21:48:08
-boise-state-vs-north-dakota-state,warren,2026-11-29,North Dakota State,Boise State,68.0,81.0,149.0,13.0,14.0,,,2026-11-28 21:48:08
-bryant-vs-iona,warren,2026-11-29,Iona,Bryant,68.0,69.0,137.0,1.0,46.0,,,2026-11-28 21:48:08
-canisius-vs-uic,warren,2026-11-29,Canisius,UIC,61.0,78.0,139.0,17.0,9.0,,,2026-11-28 21:48:08
-central-connecticut-state-vs-fairfield,warren,2026-11-29,Central Connecticut State,Fairfield,64.0,72.0,136.0,8.0,24.0,,,2026-11-28 21:48:08
-charlotte-vs-western-carolina,warren,2026-11-29,Western Carolina,Charlotte,67.0,78.0,145.0,11.0,18.0,,,2026-11-28 21:48:08
-colgate-vs-merrimack,warren,2026-11-29,Merrimack,Colgate,70.0,66.0,136.0,-4.0,64.0,,,2026-11-28 21:48:08
-dayton-vs-memphis,warren,2026-11-29,Memphis,Dayton,76.0,73.0,149.0,-3.0,61.0,,,2026-11-28 21:48:08
-drake-vs-north-texas,warren,2026-11-29,Drake,North Texas,68.0,70.0,138.0,2.0,42.0,,,2026-11-28 21:48:08
-east-tennessee-state-vs-morehead-state,warren,2026-11-29,Morehead State,East Tennessee State,65.0,78.0,143.0,13.0,14.0,,,2026-11-28 21:48:08
-eastern-washington-vs-wyoming,warren,2026-11-29,Eastern Washington,Wyoming,67.0,81.0,148.0,14.0,12.0,,,2026-11-28 21:48:08
-florida-state-vs-west-florida,warren,2026-11-29,West Florida,Florida State,77.0,93.0,170.0,16.0,10.0,,,2026-11-28 21:48:08
-fresno-state-vs-south-dakota-state,warren,2026-11-29,South Dakota State,Fresno State,74.0,75.0,149.0,1.0,46.0,,,2026-11-28 21:48:08
-grambling-state-vs-southern-miss,warren,2026-11-29,Grambling State,Southern Miss,67.0,77.0,144.0,10.0,20.0,,,2026-11-28 21:48:08
-grand-canyon-vs-incarnate-word,warren,2026-11-29,Incarnate Word,Grand Canyon,61.0,85.0,146.0,24.0,4.0,,,2026-11-28 21:48:08
-green-bay-vs-north-dakota,warren,2026-11-29,North Dakota,Green Bay,74.0,78.0,152.0,4.0,36.0,,,2026-11-28 21:48:08
-hofstra-vs-vermont,warren,2026-11-29,Vermont,Hofstra,64.0,70.0,134.0,6.0,30.0,,,2026-11-28 21:48:08
-holy-cross-vs-new-hampshire,warren,2026-11-29,New Hampshire,Holy Cross,68.0,69.0,137.0,1.0,46.0,,,2026-11-28 21:48:08
-houston-vs-queens-university,warren,2026-11-29,Queens University,Houston,60.0,94.0,154.0,34.0,0.0,,,2026-11-28 21:48:08
-james-madison-vs-william--mary,warren,2026-11-29,William & Mary,James Madison,73.0,80.0,153.0,7.0,27.0,,,2026-11-28 21:48:08
-lafayette-vs-le-moyne,warren,2026-11-29,Le Moyne,Lafayette,69.0,74.0,143.0,5.0,33.0,,,2026-11-28 21:48:08
-lipscomb-vs-ohio-state,warren,2026-11-29,Lipscomb,Ohio State,67.0,87.0,154.0,20.0,6.0,,,2026-11-28 21:48:08
-longwood-vs-maryland-eastern-shore,warren,2026-11-29,Maryland-Eastern Shore,Longwood,64.0,76.0,140.0,12.0,16.0,,,2026-11-28 21:48:08
-loyola-chicago-vs-umass,warren,2026-11-29,Loyola Chicago,UMass,70.0,74.0,144.0,4.0,36.0,,,2026-11-28 21:48:08
-maine-vs-niagara,warren,2026-11-29,Maine,Niagara,70.0,65.0,135.0,-5.0,67.0,,,2026-11-28 21:48:08
-milwaukee-vs-oregon-state,warren,2026-11-29,Milwaukee,Oregon State,66.0,83.0,149.0,17.0,9.0,,,2026-11-28 21:48:08
-new-mexico-vs-utah-state,warren,2026-11-29,Utah State,New Mexico,77.0,75.0,152.0,-2.0,58.0,,,2026-11-28 21:48:08
-nicholls-state-vs-texas-state,warren,2026-11-29,Nicholls State,Texas State,64.0,80.0,144.0,16.0,10.0,,,2026-11-28 21:48:08
-njit-vs-sacred-heart,warren,2026-11-29,NJIT,Sacred Heart,67.0,77.0,144.0,10.0,20.0,,,2026-11-28 21:48:08
-norfolk-state-vs-washington,warren,2026-11-29,Norfolk State,Washington,64.0,83.0,147.0,19.0,7.0,,,2026-11-28 21:48:08
-oklahoma-state-vs-tennessee-state,warren,2026-11-29,Tennessee State,Oklahoma State,72.0,87.0,159.0,15.0,11.0,,,2026-11-28 21:48:08
-portland-vs-stanford,warren,2026-11-29,Portland,Stanford,66.0,80.0,146.0,14.0,12.0,,,2026-11-28 21:48:08
-quinnipiac-vs-yale,warren,2026-11-29,Quinnipiac,Yale,68.0,79.0,147.0,11.0,18.0,,,2026-11-28 21:48:08
-radford-vs-umass-lowell,warren,2026-11-29,UMass Lowell,Radford,73.0,71.0,144.0,-2.0,58.0,,,2026-11-28 21:48:08
-saint-louis-vs-south-florida,warren,2026-11-29,South Florida,Saint Louis,76.0,79.0,155.0,3.0,39.0,,,2026-11-28 21:48:08
-siu-edwardsville-vs-utsa,warren,2026-11-29,UTSA,SIU Edwardsville,70.0,73.0,143.0,3.0,39.0,,,2026-11-28 21:48:08
-tarleton-state-vs-texas-southern,warren,2026-11-29,Tarleton State,Texas Southern,73.0,72.0,145.0,-1.0,54.0,,,2026-11-28 21:48:08
+creighton-vs-louisville,haslam,2026-11-28,Creighton,Louisville,79.4,81.7,161.0,2.3,,,,2026-11-28 21:54:32
+creighton-vs-louisville,warren,2026-11-28,Creighton,Louisville,73.0,78.0,151.0,5.0,33.0,,,2026-11-28 21:54:32
+loyola-marymount-vs-uc-san-diego,haslam,2026-11-28,Loyola Marymount,UC San Diego,73.7,79.2,152.9,5.6,,,,2026-11-28 21:54:32
+loyola-marymount-vs-uc-san-diego,warren,2026-11-28,Loyola Marymount,UC San Diego,70.0,76.0,146.0,6.0,30.0,,,2026-11-28 21:54:32
+american-vs-hampton,haslam,2026-11-29,Hampton,American,64.2,77.2,141.5,13.0,,,,2026-11-28 21:54:32
+american-vs-hampton,warren,2026-11-29,Hampton,American,63.0,72.0,135.0,9.0,22.0,,,2026-11-28 21:54:32
+appalachian-state-vs-dartmouth,haslam,2026-11-29,Dartmouth,Appalachian State,64.6,75.9,140.6,11.3,,,,2026-11-28 21:54:32
+appalachian-state-vs-dartmouth,warren,2026-11-29,Dartmouth,Appalachian State,65.0,74.0,139.0,9.0,22.0,,,2026-11-28 21:54:32
+arkansas-state-vs-rice,haslam,2026-11-29,Rice,Arkansas State,81.2,84.7,165.9,3.4,,,,2026-11-28 21:54:32
+arkansas-state-vs-rice,warren,2026-11-29,Rice,Arkansas State,72.0,79.0,151.0,7.0,27.0,,,2026-11-28 21:54:32
+boise-state-vs-north-dakota-state,haslam,2026-11-29,North Dakota State,Boise State,70.3,82.6,152.9,12.4,,,,2026-11-28 21:54:32
+boise-state-vs-north-dakota-state,warren,2026-11-29,North Dakota State,Boise State,68.0,81.0,149.0,13.0,14.0,,,2026-11-28 21:54:32
+bryant-vs-iona,haslam,2026-11-29,Iona,Bryant,64.8,66.3,131.2,1.5,,,,2026-11-28 21:54:32
+bryant-vs-iona,warren,2026-11-29,Iona,Bryant,68.0,69.0,137.0,1.0,46.0,,,2026-11-28 21:54:32
+canisius-vs-uic,haslam,2026-11-29,Canisius,UIC,59.4,79.0,138.4,19.7,,,,2026-11-28 21:54:32
+canisius-vs-uic,warren,2026-11-29,Canisius,UIC,61.0,78.0,139.0,17.0,9.0,,,2026-11-28 21:54:32
+central-connecticut-state-vs-fairfield,haslam,2026-11-29,Central Connecticut State,Fairfield,65.4,73.4,138.8,8.0,,,,2026-11-28 21:54:32
+central-connecticut-state-vs-fairfield,warren,2026-11-29,Central Connecticut State,Fairfield,64.0,72.0,136.0,8.0,24.0,,,2026-11-28 21:54:32
+charleston-vs-howard,haslam,2026-11-29,Howard,Charleston,72.8,79.2,152.0,6.5,,,,2026-11-28 21:54:32
+charlotte-vs-western-carolina,haslam,2026-11-29,Western Carolina,Charlotte,65.0,79.1,144.0,14.1,,,,2026-11-28 21:54:32
+charlotte-vs-western-carolina,warren,2026-11-29,Western Carolina,Charlotte,67.0,78.0,145.0,11.0,18.0,,,2026-11-28 21:54:32
+colgate-vs-merrimack,haslam,2026-11-29,Merrimack,Colgate,66.9,68.4,135.3,1.5,,,,2026-11-28 21:54:32
+colgate-vs-merrimack,warren,2026-11-29,Merrimack,Colgate,70.0,66.0,136.0,-4.0,64.0,,,2026-11-28 21:54:32
+dayton-vs-memphis,haslam,2026-11-29,Memphis,Dayton,84.0,73.4,157.4,-10.5,,,,2026-11-28 21:54:32
+dayton-vs-memphis,warren,2026-11-29,Memphis,Dayton,76.0,73.0,149.0,-3.0,61.0,,,2026-11-28 21:54:32
+drake-vs-north-texas,haslam,2026-11-29,Drake,North Texas,73.2,72.7,145.9,-0.6,,,,2026-11-28 21:54:32
+drake-vs-north-texas,warren,2026-11-29,Drake,North Texas,68.0,70.0,138.0,2.0,42.0,,,2026-11-28 21:54:32
+east-tennessee-state-vs-morehead-state,haslam,2026-11-29,Morehead State,East Tennessee State,66.4,75.0,141.4,8.5,,,,2026-11-28 21:54:32
+east-tennessee-state-vs-morehead-state,warren,2026-11-29,Morehead State,East Tennessee State,65.0,78.0,143.0,13.0,14.0,,,2026-11-28 21:54:32
+eastern-washington-vs-wyoming,haslam,2026-11-29,Eastern Washington,Wyoming,70.3,83.9,154.3,13.6,,,,2026-11-28 21:54:32
+eastern-washington-vs-wyoming,warren,2026-11-29,Eastern Washington,Wyoming,67.0,81.0,148.0,14.0,12.0,,,2026-11-28 21:54:32
+florida-state-vs-west-florida,haslam,2026-11-29,West Florida,Florida State,68.9,91.3,160.3,22.4,,,,2026-11-28 21:54:32
+florida-state-vs-west-florida,warren,2026-11-29,West Florida,Florida State,77.0,93.0,170.0,16.0,10.0,,,2026-11-28 21:54:32
+fresno-state-vs-south-dakota-state,haslam,2026-11-29,South Dakota State,Fresno State,79.4,77.3,156.7,-2.2,,,,2026-11-28 21:54:32
+fresno-state-vs-south-dakota-state,warren,2026-11-29,South Dakota State,Fresno State,74.0,75.0,149.0,1.0,46.0,,,2026-11-28 21:54:32
+grambling-state-vs-southern-miss,haslam,2026-11-29,Grambling State,Southern Miss,73.4,79.5,153.0,6.1,,,,2026-11-28 21:54:32
+grambling-state-vs-southern-miss,warren,2026-11-29,Grambling State,Southern Miss,67.0,77.0,144.0,10.0,20.0,,,2026-11-28 21:54:32
+grand-canyon-vs-incarnate-word,haslam,2026-11-29,Incarnate Word,Grand Canyon,59.2,89.9,149.1,30.7,,,,2026-11-28 21:54:32
+grand-canyon-vs-incarnate-word,warren,2026-11-29,Incarnate Word,Grand Canyon,61.0,85.0,146.0,24.0,4.0,,,2026-11-28 21:54:32
+green-bay-vs-north-dakota,haslam,2026-11-29,North Dakota,Green Bay,69.3,78.9,148.2,9.6,,,,2026-11-28 21:54:32
+green-bay-vs-north-dakota,warren,2026-11-29,North Dakota,Green Bay,74.0,78.0,152.0,4.0,36.0,,,2026-11-28 21:54:32
+hofstra-vs-vermont,haslam,2026-11-29,Vermont,Hofstra,67.4,71.8,139.2,4.4,,,,2026-11-28 21:54:32
+hofstra-vs-vermont,warren,2026-11-29,Vermont,Hofstra,64.0,70.0,134.0,6.0,30.0,,,2026-11-28 21:54:32
+holy-cross-vs-new-hampshire,warren,2026-11-29,New Hampshire,Holy Cross,68.0,69.0,137.0,1.0,46.0,,,2026-11-28 21:54:32
+houston-vs-queens-university,haslam,2026-11-29,Queens University,Houston,62.7,99.8,162.5,37.2,,,,2026-11-28 21:54:32
+houston-vs-queens-university,warren,2026-11-29,Queens University,Houston,60.0,94.0,154.0,34.0,0.0,,,2026-11-28 21:54:32
+james-madison-vs-william--mary,warren,2026-11-29,William & Mary,James Madison,73.0,80.0,153.0,7.0,27.0,,,2026-11-28 21:54:32
+lafayette-vs-le-moyne,haslam,2026-11-29,Le Moyne,Lafayette,71.5,80.8,152.3,9.3,,,,2026-11-28 21:54:32
+lafayette-vs-le-moyne,warren,2026-11-29,Le Moyne,Lafayette,69.0,74.0,143.0,5.0,33.0,,,2026-11-28 21:54:32
+lipscomb-vs-ohio-state,haslam,2026-11-29,Lipscomb,Ohio State,71.2,91.8,163.0,20.5,,,,2026-11-28 21:54:32
+lipscomb-vs-ohio-state,warren,2026-11-29,Lipscomb,Ohio State,67.0,87.0,154.0,20.0,6.0,,,2026-11-28 21:54:32
+longwood-vs-maryland-eastern-shore,warren,2026-11-29,Maryland-Eastern Shore,Longwood,64.0,76.0,140.0,12.0,16.0,,,2026-11-28 21:54:32
+loyola-chicago-vs-umass,haslam,2026-11-29,Loyola Chicago,UMass,71.7,71.2,142.9,-0.5,,,,2026-11-28 21:54:32
+loyola-chicago-vs-umass,warren,2026-11-29,Loyola Chicago,UMass,70.0,74.0,144.0,4.0,36.0,,,2026-11-28 21:54:32
+maine-vs-niagara,haslam,2026-11-29,Maine,Niagara,70.4,66.3,136.7,-4.0,,,,2026-11-28 21:54:32
+maine-vs-niagara,warren,2026-11-29,Maine,Niagara,70.0,65.0,135.0,-5.0,67.0,,,2026-11-28 21:54:32
+milwaukee-vs-oregon-state,haslam,2026-11-29,Milwaukee,Oregon State,70.9,88.8,159.7,17.9,,,,2026-11-28 21:54:32
+milwaukee-vs-oregon-state,warren,2026-11-29,Milwaukee,Oregon State,66.0,83.0,149.0,17.0,9.0,,,2026-11-28 21:54:32
+new-mexico-vs-utah-state,haslam,2026-11-29,Utah State,New Mexico,84.2,75.4,159.6,-8.8,,,,2026-11-28 21:54:32
+new-mexico-vs-utah-state,warren,2026-11-29,Utah State,New Mexico,77.0,75.0,152.0,-2.0,58.0,,,2026-11-28 21:54:32
+nicholls-state-vs-texas-state,haslam,2026-11-29,Nicholls State,Texas State,64.0,83.5,147.5,19.5,,,,2026-11-28 21:54:32
+nicholls-state-vs-texas-state,warren,2026-11-29,Nicholls State,Texas State,64.0,80.0,144.0,16.0,10.0,,,2026-11-28 21:54:32
+njit-vs-sacred-heart,haslam,2026-11-29,NJIT,Sacred Heart,73.8,84.5,158.3,10.6,,,,2026-11-28 21:54:32
+njit-vs-sacred-heart,warren,2026-11-29,NJIT,Sacred Heart,67.0,77.0,144.0,10.0,20.0,,,2026-11-28 21:54:32
+norfolk-state-vs-washington,haslam,2026-11-29,Norfolk State,Washington,63.2,86.4,149.6,23.2,,,,2026-11-28 21:54:32
+norfolk-state-vs-washington,warren,2026-11-29,Norfolk State,Washington,64.0,83.0,147.0,19.0,7.0,,,2026-11-28 21:54:32
+oklahoma-state-vs-tennessee-state,haslam,2026-11-29,Tennessee State,Oklahoma State,71.0,98.9,169.9,27.9,,,,2026-11-28 21:54:32
+oklahoma-state-vs-tennessee-state,warren,2026-11-29,Tennessee State,Oklahoma State,72.0,87.0,159.0,15.0,11.0,,,2026-11-28 21:54:32
+portland-vs-stanford,haslam,2026-11-29,Portland,Stanford,65.7,82.7,148.4,17.0,,,,2026-11-28 21:54:32
+portland-vs-stanford,warren,2026-11-29,Portland,Stanford,66.0,80.0,146.0,14.0,12.0,,,2026-11-28 21:54:32
+quinnipiac-vs-yale,haslam,2026-11-29,Quinnipiac,Yale,68.8,78.7,147.5,10.0,,,,2026-11-28 21:54:32
+quinnipiac-vs-yale,warren,2026-11-29,Quinnipiac,Yale,68.0,79.0,147.0,11.0,18.0,,,2026-11-28 21:54:32
+radford-vs-umass-lowell,haslam,2026-11-29,UMass Lowell,Radford,76.2,75.8,152.0,-0.4,,,,2026-11-28 21:54:32
+radford-vs-umass-lowell,warren,2026-11-29,UMass Lowell,Radford,73.0,71.0,144.0,-2.0,58.0,,,2026-11-28 21:54:32
+saint-louis-vs-south-florida,warren,2026-11-29,South Florida,Saint Louis,76.0,79.0,155.0,3.0,39.0,,,2026-11-28 21:54:32
+siu-edwardsville-vs-utsa,haslam,2026-11-29,UTSA,SIU Edwardsville,71.7,73.4,145.1,1.7,,,,2026-11-28 21:54:32
+siu-edwardsville-vs-utsa,warren,2026-11-29,UTSA,SIU Edwardsville,70.0,73.0,143.0,3.0,39.0,,,2026-11-28 21:54:32
+tarleton-state-vs-texas-southern,haslam,2026-11-29,Tarleton State,Texas Southern,83.3,75.0,158.3,-8.3,,,,2026-11-28 21:54:32
+tarleton-state-vs-texas-southern,warren,2026-11-29,Tarleton State,Texas Southern,73.0,72.0,145.0,-1.0,54.0,,,2026-11-28 21:54:32
+usc-upstate-vs-west-georgia,haslam,2026-11-29,West Georgia,USC Upstate,75.6,74.7,150.3,-0.9,,,,2026-11-28 21:54:32
