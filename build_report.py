@@ -127,6 +127,22 @@ def model_groups(data, tips, results, projs):
     return out
 
 
+def direction(market, sig):
+    """Which kind of move this was, for direction-matched comparisons."""
+    if market == "total":
+        return "Over side (total went up)" if sig["toward_a"] else "Under side (total went down)"
+    line = sig["close"] if sig["toward_a"] else -sig["close"]   # line on the side moved toward
+    if line < 0:
+        return "Toward the favorite"
+    if line > 0:
+        return "Toward the underdog"
+    return "Toward a pick'em (line 0)"
+
+
+DIRS = {"spread": ["Toward the favorite", "Toward the underdog", "Toward a pick'em (line 0)"],
+        "total": ["Over side (total went up)", "Under side (total went down)"]}
+
+
 def wilson(w, n, z=1.96):
     if n == 0:
         return None
@@ -167,6 +183,7 @@ def main():
 
     graded = {m: {g[0]: {"close": [], "first": []} for g in GROUPS} for m in ("spread", "total")}
     base = {m: {"close": []} for m in ("spread", "total")}
+    moves = {"spread": [], "total": []}   # (direction, group, vs close, vs first)
     detail, n_games = [], 0
     for slug, mk in data.items():
         res, tip = results.get(slug), tips.get(slug)
@@ -186,6 +203,7 @@ def main():
             of = outcome(market, res, sig["first"], sig["toward_a"])
             graded[market][sig["group"]]["close"].append(oc)
             graded[market][sig["group"]]["first"].append(of)
+            moves[market].append((direction(market, sig), sig["group"], oc, of))
             if sig["group"] == "reverse":
                 side = sig["a"] if sig["toward_a"] else sig["b"]
                 detail.append((tip, bp.pretty(slug), market, side, sig["first"], sig["close"],
@@ -227,6 +245,40 @@ def main():
             + "<tr>" + "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th>" * 2
             + f"</tr>{body}</table></div>")
 
+    def pct_win(items):
+        w, l, _ = tally(items)
+        return 100 * w / (w + l) if w + l else None
+
+    def diff_cell(items, base_items):
+        a, b = pct_win(items), pct_win(base_items)
+        return "<td>-</td>" if a is None or b is None else f"<td>{a - b:+.1f}</td>"
+
+    for market, title in (("spread", "Spread"), ("total", "Total")):
+        body = ""
+        for d in DIRS[market]:
+            mv = [m for m in moves[market] if m[0] == d]
+            base_c, base_f = [m[2] for m in mv], [m[3] for m in mv]
+            if not mv:
+                body += f"<tr><td class='l' colspan='14'><b>{d}</b>: no graded moves yet</td></tr>"
+                continue
+            body += (f"<tr class='bh'><td class='l'><b>{d}: all moves</b><br><small>Baseline for this direction</small>"
+                     f"</td>{cells(base_c)}<td></td>{cells(base_f)}</tr>")
+            for key, name, desc in GROUPS:
+                gi = [m for m in mv if m[1] == key]
+                if not gi:
+                    continue
+                gc, gf = [m[2] for m in gi], [m[3] for m in gi]
+                body += (f"<tr><td class='l'>&nbsp;&nbsp;{name}</td>{cells(gc)}{diff_cell(gc, base_c)}{cells(gf)}</tr>")
+        parts.append(
+            f"<h2>{title}: by direction</h2><p class='sub'>Each group is compared with all moves in the "
+            "same direction, so a favorite-side or Over-side tilt is not mistaken for a reverse-move effect. "
+            "The last column of the closing-line block is the group's win % minus that baseline, in points.</p>"
+            "<div class='tw'><table><tr><th class='l' rowspan='2'>Direction / group</th>"
+            "<th colspan='7'>Vs closing line</th><th colspan='6'>Vs first line seen</th></tr><tr>"
+            "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th><th>vs base</th>"
+            "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th></tr>"
+            f"{body}</table></div>")
+
     detail.sort(key=lambda x: x[0], reverse=True)
     drows = "".join(
         f"<tr><td class='l'>{html.escape(n)}<br><small>{m} · toward {html.escape(s)} · "
@@ -262,7 +314,7 @@ EXTRA = """
 .tw{overflow-x:auto}table{border-collapse:collapse;font-size:12px;margin:6px 0 14px}
 th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 td.l,th.l{text-align:left;white-space:normal;min-width:150px}
-h2{font-size:16px;font-weight:500;margin:18px 0 2px}main{max-width:760px}
+tr.bh td{background:var(--line)}h2{font-size:16px;font-weight:500;margin:18px 0 2px}main{max-width:760px}
 """
 
 if __name__ == "__main__":
