@@ -310,7 +310,6 @@ def main():
     days = [a.date] if a.date else [(now + timedelta(days=i)).strftime("%Y-%m-%d") for i in (0, 1)]
     for d in days:
         for source, path, url, parse, orient in (
-            ("torvik", a.torvik, TORVIK_URL.format(ymd=d.replace("-", "")), parse_torvik, "t"),
             ("warren", a.warren, WARREN_URL.format(iso=d), parse_warren, "w"),
             ("haslam", a.haslam, HASLAM_URL, parse_haslam, "h"),
         ):

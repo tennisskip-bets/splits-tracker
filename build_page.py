@@ -96,8 +96,8 @@ def models_line(market, ls, a, proj):
     if not parts:
         return ""
     who = f" for {a}" if market == "spread" else ""
-    return (f'<p class="mdl">Models{who}, vs market {fmt_line(market, now)}: ' + " · ".join(parts) +
-            "</p>")
+    return (f'<p class="mdl">Models{who}: ' + " · ".join(parts) +
+            ' <span class="mn">(+/- = model minus current line)</span></p>')
 
 
 def num(s):
@@ -426,7 +426,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
-.mdl{font-size:12px;color:var(--text2);margin:2px 0 4px}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
+.mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
 .ll{fill:none;stroke:var(--text);stroke-width:1.5}.mv{stroke:var(--warn);stroke-dasharray:2 3}.tipl{stroke:var(--muted);stroke-dasharray:2 3}
 .dot{fill:var(--warn)}.ring{fill:none;stroke:var(--accent);stroke-width:1.5}.tk{fill:var(--muted);font-size:11px}.tx{fill:var(--text2);font-size:11px}
