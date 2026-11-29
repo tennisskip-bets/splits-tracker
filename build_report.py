@@ -143,6 +143,90 @@ DIRS = {"spread": ["Toward the favorite", "Toward the underdog", "Toward a pick'
         "total": ["Over side (total went up)", "Under side (total went down)"]}
 
 
+# Chosen before looking at any results:
+MAJ = 60        # a side "holds the majority" at 60%+ of bets or of money
+GAP_MIN = 10    # money % minus bets % on one side, in points
+GAP_BIG = 20
+
+
+def pregame_view(snaps, tip):
+    """Last pregame percentages plus first and closing line, or None."""
+    pre = [x for x in snaps if tip is not None and x["t"] < tip]
+    ls = [x for x in pre if x["line"] is not None]
+    pp = [x for x in pre if x["gap"] is not None]
+    if not ls or not pp:
+        return None
+    return {"first": ls[0]["line"], "close": ls[-1]["line"], "bets_a": pp[-1]["bets"], "money_a": pp[-1]["money"]}
+
+
+def majority_kind(v):
+    ba, ma = v["bets_a"], v["money_a"]
+    side = lambda x: True if x >= MAJ else (False if 100 - x >= MAJ else None)
+    bs, ms = side(ba), side(ma)
+    if bs is None and ms is None:
+        return None, None
+    if bs is not None and ms is not None:
+        return ("same" if bs == ms else "opposite"), ms
+    return ("money", ms) if ms is not None else ("bets", bs)
+
+
+def collect_extra(market, res, snaps, tip, store):
+    v = pregame_view(snaps, tip)
+    if not v:
+        return
+    close = v["close"]
+    for side_a in (True, False):   # every game, both sides: the direction baselines
+        d = direction(market, {"toward_a": side_a, "close": close})
+        store["base"].append((d, outcome(market, res, close, side_a)))
+    kind, side_a = majority_kind(v)
+    if kind:
+        d = direction(market, {"toward_a": side_a, "close": close})
+        delta = close - v["first"]
+        if abs(delta) < bp.MOVE_MIN[market]:
+            rel = "flat"
+        else:
+            toward_a = (delta < 0) if market == "spread" else (delta > 0)
+            rel = "toward" if toward_a == side_a else "away"
+        store["maj"].append((d, kind, rel, outcome(market, res, close, side_a)))
+    ga = v["money_a"] - v["bets_a"]
+    if abs(ga) >= GAP_MIN:
+        side_a = ga > 0
+        d = direction(market, {"toward_a": side_a, "close": close})
+        store["gap"].append((d, "big" if abs(ga) >= GAP_BIG else "mid", outcome(market, res, close, side_a)))
+
+
+def pct_win(items):
+    w, l, _ = tally(items)
+    return 100 * w / (w + l) if w + l else None
+
+
+def diff_cell(items, base_items):
+    a, b = pct_win(items), pct_win(base_items)
+    return "<td>-</td>" if a is None or b is None else f"<td>{a - b:+.1f}</td>"
+
+
+HEAD7 = ("<tr><th class='l'>Direction / group</th><th>Games</th><th>Won</th><th>Lost</th><th>Push</th>"
+         "<th>Win %</th><th>95% range</th><th>vs base</th></tr>")
+
+
+def side_table(market, title, sub, base, groups):
+    """groups: [(label, [(dir, outcome)])]; one block per direction with its own baseline."""
+    body = ""
+    for d in DIRS[market]:
+        b = [o for dd, o in base if dd == d]
+        if not b:
+            continue
+        body += (f"<tr class='bh'><td class='l'><b>{d}: every game</b><br><small>Baseline for this side</small>"
+                 f"</td>{cells(b)}<td></td></tr>")
+        for label, items in groups:
+            gi = [o for dd, o in items if dd == d]
+            if gi:
+                body += f"<tr><td class='l'>&nbsp;&nbsp;{label}</td>{cells(gi)}{diff_cell(gi, b)}</tr>"
+    if not body:
+        body = "<tr><td class='l' colspan='8'>No graded games yet</td></tr>"
+    return (f"<h2>{title}</h2><p class='sub'>{sub}</p><div class='tw'><table>{HEAD7}{body}</table></div>")
+
+
 def wilson(w, n, z=1.96):
     if n == 0:
         return None
@@ -184,6 +268,7 @@ def main():
     graded = {m: {g[0]: {"close": [], "first": []} for g in GROUPS} for m in ("spread", "total")}
     base = {m: {"close": []} for m in ("spread", "total")}
     moves = {"spread": [], "total": []}   # (direction, group, vs close, vs first)
+    extra = {m: {"base": [], "maj": [], "gap": []} for m in ("spread", "total")}
     detail, n_games = [], 0
     for slug, mk in data.items():
         res, tip = results.get(slug), tips.get(slug)
@@ -193,7 +278,9 @@ def main():
         for market in ("spread", "total"):
             if market not in mk:
                 continue
-            sig = signal(market, bp.prep(mk[market]), tip)
+            snaps = bp.prep(mk[market])
+            collect_extra(market, res, snaps, tip, extra[market])
+            sig = signal(market, snaps, tip)
             if not sig:
                 continue
             base[market]["close"].append(outcome(market, res, sig["close"], True))
@@ -245,14 +332,6 @@ def main():
             + "<tr>" + "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th>" * 2
             + f"</tr>{body}</table></div>")
 
-    def pct_win(items):
-        w, l, _ = tally(items)
-        return 100 * w / (w + l) if w + l else None
-
-    def diff_cell(items, base_items):
-        a, b = pct_win(items), pct_win(base_items)
-        return "<td>-</td>" if a is None or b is None else f"<td>{a - b:+.1f}</td>"
-
     for market, title in (("spread", "Spread"), ("total", "Total")):
         body = ""
         for d in DIRS[market]:
@@ -279,6 +358,36 @@ def main():
             "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th></tr>"
             f"{body}</table></div>")
 
+    KINDS = [("money", "Money majority only"), ("bets", "Bets majority only"),
+             ("same", "Money and bets majority on the same side"),
+             ("opposite", "Money and bets majority on opposite sides (graded: the money side)")]
+    RELS = [("toward", "Line moved toward the majority side"), ("away", "Line moved away from it"),
+            ("flat", "Line did not move enough to flag")]
+    for market, title in (("spread", "Spread"), ("total", "Total")):
+        ex = extra[market]
+        parts.append(side_table(
+            market, f"{title}: the side holding the majority",
+            f"Graded: the side with {MAJ}%+ of the money or of the bets at the last pregame snapshot, against the "
+            "closing line, whether or not the line moved. Each side is compared with every game on that side.",
+            ex["base"], [(label, [(d, o) for d, k, r, o in ex["maj"] if k == key]) for key, label in KINDS]))
+        allm = [o for d, k, r, o in ex["maj"]]
+        rb = ""
+        for key, label in RELS:
+            gi = [o for d, k, r, o in ex["maj"] if r == key]
+            if gi:
+                rb += f"<tr><td class='l'>{label}</td>{cells(gi)}{diff_cell(gi, allm)}</tr>"
+        parts.append(
+            f"<h3>{title}: majority side, by what the line did</h3><div class='tw'><table>"
+            f"{HEAD7.replace('Direction / group', 'Group')}"
+            f"<tr class='bh'><td class='l'><b>Every majority side</b></td>{cells(allm)}<td></td></tr>"
+            f"{rb or '<tr><td class=l colspan=8>No graded games yet</td></tr>'}</table></div>")
+        parts.append(side_table(
+            market, f"{title}: money outweighs bets",
+            f"Graded: the side where money % is {GAP_MIN}+ points above bets %, at the last pregame snapshot, "
+            "against the closing line. No majority needed.",
+            ex["base"], [(f"Gap {GAP_MIN}-{GAP_BIG - 1} points", [(d, o) for d, g, o in ex["gap"] if g == "mid"]),
+                         (f"Gap {GAP_BIG}+ points", [(d, o) for d, g, o in ex["gap"] if g == "big"])]))
+
     detail.sort(key=lambda x: x[0], reverse=True)
     drows = "".join(
         f"<tr><td class='l'>{html.escape(n)}<br><small>{m} · toward {html.escape(s)} · "
@@ -301,7 +410,7 @@ def main():
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "
         "rose). Grades use the closing line (our last pregame snapshot, up to 15 minutes before tip) and the first "
-        "line we saw, which is not the true opening line. Pushes are excluded from Win %. At standard -110 pricing "
+        "line we saw, which is not the true opening line. The majority and gap tables use the closing line only. The 60% and 10-point cutoffs were set before looking at results. Pushes are excluded from Win %. At standard -110 pricing "
         "a side needs about 52.4% to break even. Groups are not independent: spread and total from the same game "
         "are both counted. Results here describe the past, not a prediction. Information only, not betting advice.</p>"
         "</main></body></html>")
@@ -314,7 +423,7 @@ EXTRA = """
 .tw{overflow-x:auto}table{border-collapse:collapse;font-size:12px;margin:6px 0 14px}
 th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 td.l,th.l{text-align:left;white-space:normal;min-width:150px}
-tr.bh td{background:var(--line)}h2{font-size:16px;font-weight:500;margin:18px 0 2px}main{max-width:760px}
+tr.bh td{background:var(--line)}h3{font-size:14px;font-weight:500;margin:10px 0 2px}h2{font-size:16px;font-weight:500;margin:18px 0 2px}main{max-width:760px}
 """
 
 if __name__ == "__main__":
