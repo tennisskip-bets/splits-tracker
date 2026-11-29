@@ -63,6 +63,43 @@ def read_tips():
     return out
 
 
+PROJ = "projections.csv"
+SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan"}
+
+
+def read_projections():
+    """{slug: {source: row}} from projections.csv (numbers are saved before tip-off)."""
+    out = {}
+    if not os.path.exists(PROJ):
+        return out
+    for r in csv.DictReader(open(PROJ, encoding="utf-8-sig")):
+        out.setdefault(r["slug"], {})[r["source"]] = r
+    return out
+
+
+def models_line(market, ls, a, proj):
+    """'Models: Torvik 150 (+4.5) · WarrenNolan 145 (-0.5)' versus the market number."""
+    if not proj or not ls or market == "moneyline":
+        return ""
+    now, parts = ls[-1], []
+    for src in ("torvik", "warren"):
+        r = proj.get(src)
+        if not r:
+            continue
+        key = "proj_total" if market == "total" else "spread_away"
+        v = num(r.get(key))
+        if v is None:
+            continue
+        d = v - now
+        shown = f"{v:g}" if market == "total" else f"{v:+g}"
+        parts.append(f"{SRC_NAMES[src]} {shown} ({d:+.1f})")
+    if not parts:
+        return ""
+    who = f" for {a}" if market == "spread" else ""
+    return (f'<p class="mdl">Models{who}, vs market {fmt_line(market, now)}: ' + " · ".join(parts) +
+            "</p>")
+
+
 def num(s):
     m = re.search(r"[-+]?\d+(?:\.\d+)?", s or "")
     return float(m.group()) if m else None
@@ -341,7 +378,7 @@ def history(market, snaps, side=""):
             f'<th>{side} bets %</th><th>{side} money %</th><th>Gap</th></tr>{body}</table></details>')
 
 
-def market_block(market, label, snaps, tip):
+def market_block(market, label, snaps, tip, proj=None):
     flags, notes = analyze(market, snaps, tip)
     last = snaps[-1]
     a, b = html.escape(last["a"]), html.escape(last["b"])
@@ -362,6 +399,7 @@ def market_block(market, label, snaps, tip):
                    f'gap {cur["gap"]:+d}</p>')
     else:
         now_row = '<p class="now">Percentages not shown for the latest snapshot (a side is under about 5%).</p>'
+    now_row += models_line(market, ls, a, proj)
     chips = "".join(f'<p class="flag">{html.escape(x)}</p>' for x in flags)
     chips += "".join(f'<p class="chip">{html.escape(x)}</p>' for x in notes)
     return len(flags), any(x.startswith("Reverse") for x in flags), (
@@ -388,7 +426,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
-.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
+.mdl{font-size:12px;color:var(--text2);margin:2px 0 4px}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
 .ll{fill:none;stroke:var(--text);stroke-width:1.5}.mv{stroke:var(--warn);stroke-dasharray:2 3}.tipl{stroke:var(--muted);stroke-dasharray:2 3}
 .dot{fill:var(--warn)}.ring{fill:none;stroke:var(--accent);stroke-width:1.5}.tk{fill:var(--muted);font-size:11px}.tx{fill:var(--text2);font-size:11px}
@@ -442,6 +480,7 @@ def main():
         if r["slug"] in live:
             data.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
     tips = read_tips()
+    projs = read_projections()
 
     games = []
     for slug, mk in data.items():
@@ -449,7 +488,7 @@ def main():
         blocks, nflags, anyrev = [], 0, False
         for market, label in MARKETS:
             if market in mk:
-                n, rev, blk = market_block(market, label, prep(mk[market]), tip)
+                n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug))
                 nflags += n
                 anyrev = anyrev or rev
                 blocks.append(blk)

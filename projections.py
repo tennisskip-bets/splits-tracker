@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Save pregame model projections (Barttorvik, WarrenNolan) next to our games.
+
+Reads teams.csv (who is away/home per game) and tip_times.csv, fetches each
+site's schedule page for today and tomorrow, matches games by team names, and
+writes projections.csv. A game's projection is only updated before tip-off, so
+numbers the sites change after a game can never leak in.
+
+Usage:  python projections.py            (fetch and update)
+        python projections.py --torvik torvik.html --warren warren.html --date 2026-11-28
+                                         (read saved pages instead; for testing)
+Never crashes the collector: every failure just prints and moves on.
+"""
+import argparse
+import csv
+import difflib
+import os
+import re
+import sys
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import requests
+from bs4 import BeautifulSoup
+
+ET = ZoneInfo("America/New_York")
+UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
+OUT = "projections.csv"
+FIELDS = ["slug", "source", "date", "away", "home", "proj_away", "proj_home", "proj_total",
+          "spread_away", "winprob_away", "mkt_spread_away", "mkt_total", "saved_et"]
+TORVIK_URL = "https://barttorvik.com/schedule.php?date={ymd}"
+WARREN_URL = ("https://www.warrennolan.com/basketball/2027/predict-winners"
+              "?type2=All%20Games&date={iso}")
+
+ALIASES = {  # normalized spelling on one site -> normalized spelling on another
+    "uconn": "connecticut", "miami fl": "miami", "miami oh": "miami ohio", "ole miss": "mississippi",
+    "umass": "massachusetts", "unlv": "nevada las vegas", "usc": "southern california",
+    "uncw": "unc wilmington", "unc greensboro": "unc greensboro", "pitt": "pittsburgh",
+    "lmu": "loyola marymount", "loyola marymount": "loyola marymount", "siu edwardsville": "siue",
+    "mcneese state": "mcneese", "mcneese st": "mcneese", "fdu": "fairleigh dickinson",
+    "uc san diego": "uc san diego", "ucsd": "uc san diego", "app state": "appalachian state",
+    "cal baptist": "california baptist", "etsu": "east tennessee state", "csu": "colorado state",
+    "nc state": "north carolina state", "southeast missouri": "southeast missouri state",
+    "southeast missouri st": "southeast missouri state", "umkc": "kansas city", "utrgv": "ut rio grande valley",
+    "tennessee martin": "tennessee martin", "ut martin": "tennessee martin",
+}
+
+
+def norm(name):
+    s = name.lower().replace("&", " and ").replace("'", "").replace("’", "")
+    s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    toks = [t for t in s.split() if t not in ("the", "university", "of")]
+    out = []
+    for i, t in enumerate(toks):
+        if t in ("st", "saint"):
+            t = "st" if i == 0 else "state"
+        out.append(t)
+    s = " ".join(out)
+    return ALIASES.get(s, s)
+
+
+def sim(a, b):
+    a, b = norm(a), norm(b)
+    if a == b:
+        return 1.0
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+# ---------------------------------------------------------------- parsers
+def parse_torvik(html_text):
+    """One dict per scheduled game from barttorvik.com/schedule.php."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    table = soup.find("table", id="tblData")
+    out = []
+    if not table:
+        return out
+    for tr in table.find_all("tr")[1:]:
+        tds = tr.find_all("td")
+        if len(tds) < 3:
+            continue
+        links = [a.get_text(strip=True) for a in tds[1].find_all("a") if "team.php" in a.get("href", "")]
+        if len(links) != 2:
+            continue
+        line = tds[2].get_text(" ", strip=True)
+        m = re.match(r"(.+?)\s+(-?\d+(?:\.\d+)?)\s*,\s*(\d+)-(\d+)\s*\((\d+)%\)", line)
+        if not m:
+            continue
+        fav, sp, s_fav, s_oth, wp = m[1].strip(), float(m[2]), int(m[3]), int(m[4]), int(m[5])
+        tip = tds[0].get("title", "")
+        mk = re.match(r"(.+?)\s+(-?\d+(?:\.\d+)?)\s+o/u\s+(\d+(?:\.\d+)?)", tip)
+        out.append({"t1": links[0], "t2": links[1], "fav": fav, "spread": sp, "s_fav": s_fav,
+                    "s_oth": s_oth, "wp_fav": wp,
+                    "mkt_fav": mk[1].strip() if mk else None,
+                    "mkt_spread": float(mk[2]) if mk else None,
+                    "mkt_total": float(mk[3]) if mk else None})
+    return out
+
+
+def parse_warren(html_text):
+    """One dict per game box from warrennolan.com/.../predict-winners."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = []
+    for t in soup.find_all("table"):
+        r1, r2 = t.select_one("tr.pbox__info-team1-row"), t.select_one("tr.pbox__info-team2-row")
+        if not r1 or not r2:
+            continue
+        head = t.select_one("th.time-clock")
+        status = head.get_text(" ", strip=True) if head else ""
+
+        def row(r):
+            name = r.select_one(".name-subcontainer a")
+            sc = [c.get_text(strip=True) for c in r.select("td.score")]
+            val = [c.get_text(strip=True) for c in r.select("td.value")]
+            return (name.get_text(strip=True) if name else "", sc, val)
+        n1, sc1, v1 = row(r1)
+        n2, sc2, v2 = row(r2)
+        if len(sc1) < 2 or len(sc2) < 2 or len(v1) < 2 or len(v2) < 2:
+            continue
+        p1, p2 = num(sc1[1]), num(sc2[1])
+        ou, sp2 = num(v1[0]), num(v2[0])
+        wp1 = num(v1[1].replace("%", ""))
+        if None in (p1, p2, sp2, wp1):
+            continue
+        out.append({"t1": n1, "t2": n2, "status": status, "p1": p1, "p2": p2, "ou": ou,
+                    "spread_t2": sp2, "wp1": wp1})
+    return out
+
+
+# ---------------------------------------------------------------- matching
+def find(away, home, cands, k1="t1", k2="t2"):
+    """Best candidate whose two teams match away and home (either order)."""
+    best, best_s, flip = None, 0.0, False
+    for c in cands:
+        a = sim(away, c[k1]) + sim(home, c[k2])
+        b = sim(away, c[k2]) + sim(home, c[k1])
+        s, f = (a, False) if a >= b else (b, True)
+        if s > best_s:
+            best, best_s, flip = c, s, f
+    if best is not None and best_s >= 1.7:  # both names must be very close
+        return best, flip
+    return None, False
+
+
+def torvik_row(g, away, home, flip):
+    """Orient a Barttorvik game to away/home."""
+    fav_is_away = sim(g["fav"], away) >= sim(g["fav"], home)
+    s_away = g["s_fav"] if fav_is_away else g["s_oth"]
+    s_home = g["s_oth"] if fav_is_away else g["s_fav"]
+    spread_away = g["spread"] if fav_is_away else -g["spread"]
+    wp_away = g["wp_fav"] if fav_is_away else 100 - g["wp_fav"]
+    mkt = None
+    if g["mkt_spread"] is not None and g["mkt_fav"]:
+        mkt = g["mkt_spread"] if sim(g["mkt_fav"], away) >= sim(g["mkt_fav"], home) else -g["mkt_spread"]
+    return {"proj_away": s_away, "proj_home": s_home, "proj_total": s_away + s_home,
+            "spread_away": spread_away, "winprob_away": wp_away,
+            "mkt_spread_away": mkt, "mkt_total": g["mkt_total"]}
+
+
+def warren_row(g, flip):
+    """Orient a WarrenNolan game to away/home (`flip` means its team1 is our home team)."""
+    p1, p2, sp2, wp1 = g["p1"], g["p2"], g["spread_t2"], g["wp1"]
+    if not flip:  # team1 = away
+        pa, ph, sa, wa = p1, p2, -sp2, wp1
+    else:         # team1 = home
+        pa, ph, sa, wa = p2, p1, sp2, 100 - wp1
+    return {"proj_away": pa, "proj_home": ph, "proj_total": g["ou"] if g["ou"] is not None else pa + ph,
+            "spread_away": sa, "winprob_away": wa, "mkt_spread_away": None, "mkt_total": None}
+
+
+# ---------------------------------------------------------------- update
+def read_csv(path):
+    if not os.path.exists(path):
+        return []
+    return list(csv.DictReader(open(path, encoding="utf-8-sig")))
+
+
+def started(tip, now):
+    try:
+        return datetime.strptime(tip, "%Y-%m-%d %H:%M").replace(tzinfo=ET) <= now
+    except (TypeError, ValueError):
+        return False
+
+
+def apply(source, games, teams, tips, now, old, date, orient):
+    n = 0
+    for slug, (away, home) in teams.items():
+        tip = tips.get(slug)
+        if tip and not tip.startswith(date):
+            continue  # game isn't on this page's day
+        if started(tip, now):
+            continue  # frozen: never overwrite after tip-off
+        g, flip = find(away, home, games)
+        if not g:
+            continue
+        r = orient(g, away, home, flip)
+        old[(slug, source)] = {"slug": slug, "source": source, "date": date, "away": away, "home": home,
+                               "saved_et": now.strftime("%Y-%m-%d %H:%M:%S"), **r}
+        n += 1
+    return n
+
+
+def fetch(url):
+    r = requests.get(url, timeout=30, headers=UA)
+    r.raise_for_status()
+    return r.text
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--torvik")
+    ap.add_argument("--warren")
+    ap.add_argument("--date", help="YYYY-MM-DD for saved pages")
+    a = ap.parse_args()
+    now = datetime.fromisoformat(os.environ["PROJ_NOW"]).replace(tzinfo=ET) if os.environ.get("PROJ_NOW") else datetime.now(ET)
+    teams = {x["slug"]: (x["away"], x["home"]) for x in read_csv("teams.csv")}
+    tips = {x["slug"]: x["tip_et"] for x in read_csv("tip_times.csv")}
+    old = {(x["slug"], x["source"]): x for x in read_csv(OUT)}
+    if not teams:
+        print("projections: no teams.csv yet (it appears after the first collector run), skipped")
+        return
+    days = [a.date] if a.date else [(now + timedelta(days=i)).strftime("%Y-%m-%d") for i in (0, 1)]
+    for d in days:
+        for source, path, url, parse, orient in (
+            ("torvik", a.torvik, TORVIK_URL.format(ymd=d.replace("-", "")), parse_torvik, "t"),
+            ("warren", a.warren, WARREN_URL.format(iso=d), parse_warren, "w"),
+        ):
+            try:
+                text = open(path, encoding="utf-8", errors="replace").read() if path else fetch(url)
+                title = re.search(r"<title>([^<]*)", text)
+                if source == "torvik" and d.replace("-", "") not in (title.group(1) if title else ""):
+                    print(f"projections torvik {d}: page is for another day, skipped")
+                    continue
+                games = parse(text)
+                if orient == "t":
+                    n = apply(source, games, teams, tips, now, old, d, torvik_row)
+                else:
+                    def wr(g, away, home, flip):
+                        return warren_row(g, flip)
+                    n = apply(source, games, teams, tips, now, old, d, wr)
+                todays = [s for s, t in tips.items() if t.startswith(d)]
+                print(f"projections {source} {d}: read {len(games)} games, matched {n} of {len(todays)} on our slate")
+            except Exception as e:
+                print(f"projections {source} {d} skipped: {e}", file=sys.stderr)
+    keep = sorted(old.values(), key=lambda x: (x["date"], x["slug"], x["source"]))
+    with open(OUT, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w.writeheader()
+        w.writerows(keep)
+    print(f"projections: {len(keep)} rows -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

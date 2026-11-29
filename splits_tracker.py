@@ -163,8 +163,48 @@ def update_tips(date=None):
             w.writeheader()
             w.writerows(keep)
         print(f"tip times: read {len(tips)} of {n} games on the main page -> {TIPS}")
+        update_teams(r.text)
     except Exception as e:
         print("tip times skipped:", e, file=sys.stderr)
+
+
+TEAMS = "teams.csv"
+
+
+def parse_teams(html_text):
+    """{slug: (away name, home name)} from the main page cards."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    out = {}
+    for card in soup.find_all("div", class_="event-card", id=re.compile(r"^ncaab\.\d+$")):
+        a = card.find("a", href=SLUG_RE)
+        if not a:
+            continue
+        names = {}
+        for tr in card.select("tr.event-card-row"):
+            nm = tr.select_one(".team-name a")
+            if nm and tr.get("data-side") in ("away", "home"):
+                names[tr["data-side"]] = re.sub(r"\s*\(\d+\)$", "", nm.get_text(strip=True))
+        if len(names) == 2:
+            out[a["href"].split("?")[0].rstrip("/").split("/")[-1]] = (names["away"], names["home"])
+    return out
+
+
+def update_teams(html_text):
+    """Remember who is away and home for each game (needed to line up model projections)."""
+    try:
+        found = parse_teams(html_text)
+        old = {}
+        if os.path.exists(TEAMS):
+            old = {x["slug"]: x for x in csv.DictReader(open(TEAMS, encoding="utf-8-sig"))}
+        for slug, (away, home) in found.items():
+            old[slug] = {"slug": slug, "away": away, "home": home}
+        with open(TEAMS, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["slug", "away", "home"])
+            w.writeheader()
+            w.writerows(old.values())
+        print(f"teams: {len(found)} games -> {TEAMS}")
+    except Exception as e:
+        print("teams skipped:", e, file=sys.stderr)
 
 
 EVENT_URL = "https://www.scoresandodds.com/ncaab/events/{}/details"

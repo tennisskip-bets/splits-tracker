@@ -21,6 +21,9 @@ import build_page as bp
 RESULTS = "results.csv"
 OUT = "docs/report.html"
 MIN_GAMES = 100  # below this per group, say so loudly
+# Chosen before looking at any results, so they are not tuned to look good:
+TOTAL_GAP = 4.0   # model total vs closing market total, in points
+SPREAD_GAP = 3.0  # model spread vs closing market spread, in points
 
 GROUPS = [
     ("reverse", "Reverse move",
@@ -88,6 +91,42 @@ def signal(market, snaps, tip):
             "a": snaps[-1]["a"], "b": snaps[-1]["b"]}
 
 
+def model_groups(data, tips, results, projs):
+    """Grade the side a model prefers over the closing market line, per source."""
+    out = {}
+    for slug, mk in data.items():
+        res, tip, pr = results.get(slug), tips.get(slug), projs.get(slug)
+        if not res or tip is None or not pr:
+            continue
+        for market in ("total", "spread"):
+            if market not in mk:
+                continue
+            pre = [x for x in bp.prep(mk[market]) if x["t"] < tip and x["line"] is not None]
+            if not pre:
+                continue
+            close = pre[-1]["line"]
+            for src, r in pr.items():
+                v = bp.num(r.get("proj_total" if market == "total" else "spread_away"))
+                if v is None:
+                    continue
+                gap = v - close
+                if market == "total":
+                    if abs(gap) < TOTAL_GAP:
+                        continue
+                    key = (market, src, "Model total 4+ above market (graded: Over)" if gap > 0
+                           else "Model total 4+ below market (graded: Under)")
+                    aligned_a = gap > 0
+                else:
+                    if abs(gap) < SPREAD_GAP:
+                        continue
+                    # model gives the away team more points than the market: it likes home more
+                    key = (market, src, "Model likes home 3+ pts more than market (graded: home covers)" if gap > 0
+                           else "Model likes away 3+ pts more than market (graded: away covers)")
+                    aligned_a = gap < 0
+                out.setdefault(key, []).append(outcome(market, res, close, aligned_a))
+    return out
+
+
 def wilson(w, n, z=1.96):
     if n == 0:
         return None
@@ -152,6 +191,22 @@ def main():
                 detail.append((tip, bp.pretty(slug), market, side, sig["first"], sig["close"],
                                f"{res['away']} {res['a']}, {res['home']} {res['h']}", oc, of))
 
+    projs = {}
+    if os.path.exists(bp.PROJ):
+        for r in csv.DictReader(open(bp.PROJ, encoding="utf-8-sig")):
+            projs.setdefault(r["slug"], {})[r["source"]] = r
+    mg = model_groups(data, tips, results, projs)
+    mrows = ""
+    for (market, src, name), items in sorted(mg.items()):
+        mrows += (f"<tr><td class='l'><b>{bp.SRC_NAMES.get(src, src)}</b> · {market}<br><small>{name}</small></td>"
+                  f"{cells(items)}</tr>")
+    model_html = (
+        "<h2>Model projections vs the market</h2><p class='sub'>Graded: the side a model prefers over the "
+        "closing market line, using the projection saved before tip-off.</p>"
+        + ("<div class='tw'><table><tr><th class='l'>Group</th><th>Games</th><th>Won</th><th>Lost</th>"
+           f"<th>Push</th><th>Win %</th><th>95% range</th></tr>{mrows}</table></div>" if mrows else
+           "<p class='note'>No graded games with a saved projection yet. Projections are saved before tip-off, "
+           "so results start to appear the day after the first collector run that includes them.</p>"))
     parts = []
     for market, title in (("spread", "Spread"), ("total", "Total")):
         what = "side the line moved toward covered" if market == "spread" else "side the line moved toward hit (Over if the total went up)"
@@ -188,7 +243,7 @@ def main():
         f"<title>Results report</title><style>{bp.CSS}{EXTRA}</style></head><body><main>"
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
-        '<a href="index.html">Back to games</a></p>' + warn + "".join(parts) +
+        '<a href="index.html">Back to games</a></p>' + warn + "".join(parts) + model_html +
         "<h2>Recent reverse moves</h2><div class='tw'><table><tr><th class='l'>Game</th><th>Final</th>"
         f"<th>Vs close</th><th>Vs first</th></tr>{drows or '<tr><td class=l colspan=4>None graded yet</td></tr>'}</table></div>"
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
