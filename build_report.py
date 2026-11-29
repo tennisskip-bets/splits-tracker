@@ -195,7 +195,7 @@ def main():
         r["t"] = datetime.strptime(r["ts_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=bp.ET)
         for k in ("bets_a", "bets_b", "money_a", "money_b"):
             r[k] = bp.pct(r[k])
-    tips, results = bp.read_tips(), read_results()
+    tips, results, teams = bp.read_tips(), read_results(), bp.read_teams()
     data = {}
     for r in rows:
         data.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
@@ -227,7 +227,7 @@ def main():
                 if t["code"] == "reverse":
                     sign = 1 if t["side_a"] else -1
                     f_, c_ = c["first"] * (sign if market == "spread" else 1), c["close"] * (sign if market == "spread" else 1)
-                    detail.append((tip, bp.pretty(slug), market, t["team"], f_, c_,
+                    detail.append((tip, bp.game_title(slug, teams), market, t["team"], f_, c_,
                                    f"{res['away']} {res['a']}, {res['home']} {res['h']}", oc, of))
 
     basewin = {m: {} for m in markets}

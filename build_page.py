@@ -140,6 +140,22 @@ def pretty(slug):
     return " vs ".join(team(p) for p in slug.split("-vs-"))
 
 
+def read_teams():
+    """{slug: (away, home)} from teams.csv (saved from the main page)."""
+    try:
+        return {r["slug"]: (r["away"], r["home"])
+                for r in csv.DictReader(open("teams.csv", encoding="utf-8-sig"))}
+    except Exception:
+        return {}
+
+
+def game_title(slug, teams):
+    """'Away @ Home' when we know who is home, else the slug-based name."""
+    if slug in teams:
+        return f"{teams[slug][0]} @ {teams[slug][1]}"
+    return pretty(slug)
+
+
 def fmt_line(market, x):
     if x is None:
         return ""
@@ -546,6 +562,7 @@ def main():
     tips = read_tips()
     projs = read_projections()
     tstats = read_tagstats()
+    teams = read_teams()
 
     games = []
     for slug, mk in data.items():
@@ -569,7 +586,7 @@ def main():
             badge += '<span class="badge rev">Reverse move</span>'
         if nflags:
             badge += f'<span class="badge">{nflags} flag{"s" if nflags != 1 else ""}</span>'
-        name = pretty(slug)
+        name = game_title(slug, teams)
         card = (
             f'<div class="card" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
