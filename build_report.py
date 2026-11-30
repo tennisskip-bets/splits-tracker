@@ -54,58 +54,6 @@ def outcome(market, res, line, toward_a):
     return "win" if a_wins == toward_a else "loss"
 
 
-def model_groups(data, tips, results, projs):
-    """Grade the side a model prefers over the closing market line, per source."""
-    out = {}
-    for slug, mk in data.items():
-        res, tip, pr = results.get(slug), tips.get(slug), projs.get(slug)
-        if not res or tip is None or not pr:
-            continue
-        for market in ("total", "spread"):
-            if market not in mk:
-                continue
-            pre = [x for x in bp.prep(mk[market]) if x["t"] < tip and x["line"] is not None]
-            if not pre:
-                continue
-            close = pre[-1]["line"]
-            for src, r in pr.items():
-                v = bp.num(r.get("proj_total" if market == "total" else "spread_away"))
-                if v is None:
-                    continue
-                gap = v - close
-                if market == "total":
-                    if abs(gap) < TOTAL_GAP:
-                        continue
-                    key = (market, src, "Model total 4+ above market (graded: Over)" if gap > 0
-                           else "Model total 4+ below market (graded: Under)")
-                    aligned_a = gap > 0
-                else:
-                    if abs(gap) < SPREAD_GAP:
-                        continue
-                    # model gives the away team more points than the market: it likes home more
-                    key = (market, src, "Model likes home 3+ pts more than market (graded: home covers)" if gap > 0
-                           else "Model likes away 3+ pts more than market (graded: away covers)")
-                    aligned_a = gap < 0
-                out.setdefault(key, []).append(outcome(market, res, close, aligned_a))
-    return out
-
-
-def direction(market, sig):
-    """Which kind of move this was, for direction-matched comparisons."""
-    if market == "total":
-        return "Over side (total went up)" if sig["toward_a"] else "Under side (total went down)"
-    line = sig["close"] if sig["toward_a"] else -sig["close"]   # line on the side moved toward
-    if line < 0:
-        return "Toward the favorite"
-    if line > 0:
-        return "Toward the underdog"
-    return "Toward a pick'em (line 0)"
-
-
-DIRS = {"spread": ["Toward the favorite", "Toward the underdog", "Toward a pick'em (line 0)"],
-        "total": ["Over side (total went up)", "Under side (total went down)"]}
-
-
 def wilson(w, n, z=1.96):
     if n == 0:
         return None
@@ -196,6 +144,7 @@ def main():
         for k in ("bets_a", "bets_b", "money_a", "money_b"):
             r[k] = bp.pct(r[k])
     tips, results, teams = bp.read_tips(), read_results(), bp.read_teams()
+    projs = bp.read_projections()
     data = {}
     for r in rows:
         data.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
@@ -212,7 +161,7 @@ def main():
         for market in markets:
             if market not in mk:
                 continue
-            c = tg.classify(market, bp.prep(mk[market]), tip)
+            c = tg.classify(market, bp.prep(mk[market]), tip, projs.get(slug))
             if not c:
                 continue
             if c["has_pct"]:
@@ -241,8 +190,9 @@ def main():
     stats = {}
     for m in markets:
         for r in recs[m]:
-            s = stats.setdefault(r["key"], [0, 0, 0])
-            s[{"win": 0, "loss": 1, "push": 2}[r["oc"]]] += 1
+            for kk in (r["key"], f'{r["key"]}|{r["rel"]}'):
+                s = stats.setdefault(kk, [0, 0, 0])
+                s[{"win": 0, "loss": 1, "push": 2}[r["oc"]]] += 1
         for d in tg.DIRS[m]:
             s = [0, 0, 0]
             for dd, o in base[m]:
@@ -253,40 +203,47 @@ def main():
     json.dump({"updated": bp.stamp(bp.NOW), "stats": stats}, open(STATS_OUT, "w"))
 
     # ---- legend
-    legend = "".join(f"<tr><td class='l'>{tg.TAGS[c][1]} <b>{tg.TAGS[c][2]}</b></td>"
-                     f"<td class='l'>{html.escape(tg.TAGS[c][3])}</td></tr>" for c in tg.ORDER)
-    legend_html = ("<details class='sec'><summary class='big'>Tag legend (same icons as the game cards)</summary>"
-                   f"<div class='tw'><table>{legend}</table></div>"
-                   "<p class='note'>Each tag points to a side: the side the line moved toward, the side holding the "
-                   "majority, or the side where money outweighs bets. Spread tags also say whether that side is the "
+    def legend_rows(codes):
+        return "".join(f"<tr><td class='l'>{tg.TAGS[c][1]} <b>{tg.TAGS[c][2]}</b></td>"
+                       f"<td class='l'>{html.escape(tg.TAGS[c][3])}</td></tr>" for c in codes)
+    legend_html = ("<details class='sec'><summary class='big'>Tag legend</summary>"
+                   "<p class='sub'>Card tags (shown on the game cards):</p>"
+                   f"<div class='tw'><table>{legend_rows(tg.CARD_CODES)}</table></div>"
+                   "<p class='sub'>Detail tags (kept here for auditing, not shown on cards):</p>"
+                   f"<div class='tw'><table>{legend_rows(tg.DETAIL_CODES)}</table></div>"
+                   "<p class='note'>Each tag points to a side. Spread tags also say whether that side is the "
                    "favorite or underdog at the close; total tags say Over or Under.</p></details>")
 
     # ---- summary
     srows = ""
-    for m, title in (("spread", "Spread"), ("total", "Total")):
-        for code in tg.ORDER:
-            items = [(r["dir"], r["oc"], r["of"]) for r in recs[m] if r["code"] == code]
-            if not items:
-                continue
-            w, l, _ = tally([x[1] for x in items])
-            srows += row(f"{title} · {label(code)}", items, basewin[m]).replace(
-                "</tr>", f"<td>{sample(w + l)}</td></tr>")
+    for group_title, codes in (("Card tags", tg.CARD_CODES), ("Detail tags (not shown on cards)", tg.DETAIL_CODES)):
+        part = ""
+        for m, title in (("spread", "Spread"), ("total", "Total")):
+            for code in codes:
+                items = [(r["dir"], r["oc"], r["of"]) for r in recs[m] if r["code"] == code]
+                if not items:
+                    continue
+                w, l, _ = tally([x[1] for x in items])
+                part += row(f"{title} · {label(code)}", items, basewin[m]).replace(
+                    "</tr>", f"<td>{sample(w + l)}</td></tr>")
+        if part:
+            srows += f"<tr class='bh'><td class='l' colspan='10'><b>{group_title}</b></td></tr>" + part
     summary_html = (
         "<h2>Summary</h2><p class='sub'>One row per tag, directions combined. <b>Expected</b> is the win % you would "
         "get by taking the same favorite/underdog or Over/Under sides at random games, so <b>vs exp</b> shows what the "
         "tag adds beyond that tilt. Sample: small is under 30 graded games, growing is 30-99, ok is 100+.</p>"
-        "<div class='tw'><table>" + head() .replace("</tr>", "<th>Sample</th></tr>", 1) +
+        "<div class='tw'><table>" + head().replace("</tr>", "<th>Sample</th></tr>", 1) +
         (srows or "<tr><td class='l' colspan='10'>Nothing graded yet</td></tr>") + "</table></div>")
 
     # ---- detail sections
     sections = ""
     for m, title in (("spread", "Spread"), ("total", "Total")):
         allrows = ""
-        for code in [c for c in tg.ORDER if tg.TAGS[c][0] == "move"]:
+        for code in [c for c in tg.ORDER if tg.TAGS[c][0] in ("move", "fast", "flip")]:
             items = [(r["dir"], r["oc"], r["of"]) for r in recs[m] if r["code"] == code]
             if items:
                 allrows += row(label(code), items, basewin[m], first=True)
-        move_codes = [c for c in tg.ORDER if tg.TAGS[c][0] == "move"]
+        move_codes = [c for c in tg.ORDER if tg.TAGS[c][0] in ("move", "fast", "flip")]
         sections += (
             f"<details class='sec'><summary class='big'>{title}: line moves</summary>"
             "<p class='sub'>Graded: the side the line moved toward. The first block pools directions; the blocks "
@@ -313,24 +270,14 @@ def main():
             + row("<b>Every majority side</b>", allmaj, basewin[m], cls="bh")
             + (rb or "<tr><td class='l' colspan='9'>No graded games yet</td></tr>") + "</table></div></details>")
 
-    projs = {}
-    if os.path.exists(bp.PROJ):
-        for r in csv.DictReader(open(bp.PROJ, encoding="utf-8-sig")):
-            projs.setdefault(r["slug"], {})[r["source"]] = r
-    mg = model_groups(data, tips, results, projs)
-    mrows = ""
-    for (market, src, name), items in sorted(mg.items()):
-        mrows += (f"<tr><td class='l'><b>{bp.SRC_NAMES.get(src, src)}</b> · {market}<br><small>{name}</small></td>"
-                  f"{cells(items)}</tr>")
-    model_html = (
-        "<details class='sec'><summary class='big'>Model projections vs the market</summary>"
-        "<p class='sub'>Graded: the side a model prefers over the closing market line, using the projection saved "
-        "before tip-off.</p>"
-        + ("<div class='tw'><table><tr><th class='l'>Group</th><th>Games</th><th>Won</th><th>Lost</th>"
-           f"<th>Push</th><th>Win %</th><th>95% range</th></tr>{mrows}</table></div>" if mrows else
-           "<p class='note'>No graded games with a saved projection yet. Projections are saved before tip-off, "
-           "so results start to appear the day after the first collector run that includes them.</p>")
-        + "</details>")
+    model_html = ""
+    for m, title in (("spread", "Spread"), ("total", "Total")):
+        mc = [c for c in tg.ORDER if tg.TAGS[c][0] == "model"]
+        model_html += (
+            f"<details class='sec'><summary class='big'>{title}: model gaps</summary>"
+            f"<p class='sub'>Graded: the side a model prefers when its projection is {tg.MODEL_GAP[m]:g}+ points from "
+            "the closing line, using the projection saved before tip-off.</p>"
+            f"<div class='tw'><table>{head()}{dir_blocks(m, recs, base, mc, basewin)}</table></div></details>")
 
     detail.sort(key=lambda x: x[0], reverse=True)
     drows = "".join(

@@ -204,8 +204,6 @@ def analyze(market, snaps, tip):
             ob = lp["bets"] if other == a else 100 - lp["bets"]
             om = lp["money"] if other == a else 100 - lp["money"]
             parts = []
-            if ob >= LEAN_MIN:
-                parts.append(f"{ob}% of bets")
             if om >= LEAN_MIN:
                 parts.append(f"{om}% of money")
             if parts:
@@ -422,30 +420,40 @@ def read_tagstats():
         return {}
 
 
-def tag_chips(market, snaps, tip, tstats):
-    """Icon chips for the tags on this game-market, with how the same tag has done so far."""
-    c = tg.classify(market, snaps, tip)
-    if not c or not c["tags"]:
+def tag_chips(market, snaps, tip, tstats, proj=None):
+    """Icon chips for the card tags on this game-market. Tap a chip to see its record by what the line did."""
+    c = tg.classify(market, snaps, tip, proj)
+    if not c:
         return ""
+    st = tstats or {}
     out = ""
     for t in c["tags"]:
+        if not t["card"]:
+            continue
         code = t["code"]
-        _, icon, short, meaning = tg.TAGS[code]
-        w, l, p = (tstats or {}).get(t["key"], [0, 0, 0])
+        _, icon, short, meaning = tg.TAGS[code][:4]
+        w, l, p = st.get(t["key"], [0, 0, 0])
         n = w + l
         if n:
             hist = f"history {w}-{l}" + (f"-{p}" if p else "") + f" · {100 * w / n:.0f}%"
-            bw, bl, _ = (tstats or {}).get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
+            bw, bl, _ = st.get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
             if bw + bl:
                 hist += f" · base {100 * bw / (bw + bl):.0f}%"
             if n < 30:
                 hist += " · small sample"
         else:
             hist = "no graded games yet"
+        parts = []
+        for rel, text in (("toward", "line moved toward"), ("away", "line moved away"), ("flat", "line didn't move")):
+            rw, rl, _ = st.get(f"{t['key']}|{rel}", [0, 0, 0])
+            seg = f"{text}: {rw}-{rl}" if rw + rl else f"{text}: none yet"
+            parts.append(f"<b>{seg}</b>" if rel == t["rel"] else seg)
+        who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
+        det = f" ({html.escape(t['detail'])})" if t["detail"] else ""
         cls = "tg rv" if code == "reverse" else "tg"
-        out += (f'<span class="{cls}" title="{html.escape(meaning)}">{icon} {html.escape(short)} · '
-                f'{html.escape(t["dir"])}{"" if market == "total" else " → " + html.escape(str(t["team"]))}'
-                f'<small> {hist}</small></span>')
+        out += (f'<details class="tgd"><summary class="{cls}" title="{html.escape(meaning)}">{icon} {html.escape(short)} · '
+                f'{html.escape(t["dir"])}{who}{det}<small> {hist}</small></summary>'
+                f'<div class="tgx">{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts)}</div></details>')
     return f'<div class="tgs">{out}</div>'
 
 
@@ -478,7 +486,7 @@ def market_block(market, label, snaps, tip, proj=None, tstats=None):
         lb = f' · {b} {fmt_line(market, last["line_b"])}' if last.get("line_b") is not None else ""
         now_row += f'<p class="now">Odds now: {a} {fmt_line(market, last["line"])}{lb} (price shown on ScoresAndOdds)</p>'
     now_row += models_line(market, ls, a, proj)
-    now_row += tag_chips(market, snaps, tip, tstats)
+    now_row += tag_chips(market, snaps, tip, tstats, proj)
     chips = "".join(f'<p class="flag">{html.escape(x)}</p>' for x in flags)
     chips += "".join(f'<p class="chip">{html.escape(x)}</p>' for x in notes)
     return len(flags), any(x.startswith("Reverse") for x in flags), (
@@ -505,6 +513,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
+.tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
@@ -618,7 +627,7 @@ def main():
         f'<div id="list">{"".join(g["html"] for g in games)}</div>'
         '<p class="note">Chart key: blue line is money % minus bets % for the first listed side (above 0 means '
         'money is heavier than tickets); the black step line is the market line; an orange dashed line marks a '
-        'line move; icon chips are tags, and each shows how that same tag has done in finished games (see the Results report legend); a blue ring marks a gap jump of 5+ points; gray means no data or after tip-off. '
+        'line move; icon chips are tags; each shows how that same tag has done in finished games, and tapping a chip shows its record split by what the line did (see the Results report legend); a blue ring marks a gap jump of 5+ points; gray means no data or after tip-off. '
         'Line moves are measured from the first snapshot, not the true opening line. Flags only use '
         'snapshots before tip-off. Majority flips show as notes, not flags. A reverse move needs a 1-point spread move (1.5 on totals) toward one side '
         'while 60%+ of bets or money sit on the other. These are prompts to look closer, not betting '
