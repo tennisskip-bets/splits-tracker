@@ -435,10 +435,13 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
         w, l, p = st.get(t["key"], [0, 0, 0])
         n = w + l
         if n:
-            hist = f"history {w}-{l}" + (f"-{p}" if p else "") + f" · {100 * w / n:.0f}%"
+            hist = f"vs close {w}-{l}" + (f"-{p}" if p else "") + f" · {100 * w / n:.0f}%"
             bw, bl, _ = st.get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
             if bw + bl:
                 hist += f" · base {100 * bw / (bw + bl):.0f}%"
+            fw, fl, fp = st.get(t["key"] + "|F", [0, 0, 0])
+            if fw + fl:
+                hist += f" · vs first {fw}-{fl} · {100 * fw / (fw + fl):.0f}%"
             if n < 30:
                 hist += " · small sample"
         else:
@@ -446,7 +449,10 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
         parts = []
         for rel, text in (("toward", "line moved toward"), ("away", "line moved away"), ("flat", "line didn't move")):
             rw, rl, _ = st.get(f"{t['key']}|{rel}", [0, 0, 0])
+            fw2, fl2, _ = st.get(f"{t['key']}|{rel}|F", [0, 0, 0])
             seg = f"{text}: {rw}-{rl}" if rw + rl else f"{text}: none yet"
+            if rw + rl:
+                seg += f" (vs first {fw2}-{fl2})"
             parts.append(f"<b>{seg}</b>" if rel == t["rel"] else seg)
         who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
         det = f" ({html.escape(t['detail'])})" if t["detail"] else ""

@@ -193,6 +193,8 @@ def main():
             for kk in (r["key"], f'{r["key"]}|{r["rel"]}'):
                 s = stats.setdefault(kk, [0, 0, 0])
                 s[{"win": 0, "loss": 1, "push": 2}[r["oc"]]] += 1
+                sf = stats.setdefault(kk + "|F", [0, 0, 0])      # same games graded vs the first line seen
+                sf[{"win": 0, "loss": 1, "push": 2}[r["of"]]] += 1
         for d in tg.DIRS[m]:
             s = [0, 0, 0]
             for dd, o in base[m]:
