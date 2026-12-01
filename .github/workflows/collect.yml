@@ -23,8 +23,9 @@ jobs:
           wc -l < splits_log.csv > /tmp/before
           python splits_tracker.py once
           python projections.py || echo "projections skipped"
+          python booklines.py || echo "booklines skipped"
           mkdir -p /tmp/keep
-          for f in tip_times.csv results.csv teams.csv projections.csv; do cp $f /tmp/keep/ 2>/dev/null || true; done
+          for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv; do cp $f /tmp/keep/ 2>/dev/null || true; done
       - name: Save results
         run: |
           git config user.name "splits-bot"
@@ -36,11 +37,11 @@ jobs:
             git fetch origin main -q
             git reset --hard origin/main -q
             cat /tmp/new_rows.csv >> splits_log.csv
-            for f in tip_times.csv results.csv teams.csv projections.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
+            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
             python build_report.py || echo "report skipped"
             python build_page.py
             git add splits_log.csv docs/index.html
-            for f in tip_times.csv results.csv teams.csv projections.csv; do [ -f $f ] && git add $f; done
+            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv; do [ -f $f ] && git add $f; done
             [ -f docs/report.html ] && git add docs/report.html
             [ -f docs/tagstats.json ] && git add docs/tagstats.json
             git commit -qm "snapshot $(date -u +%FT%TZ)"
