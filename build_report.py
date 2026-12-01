@@ -17,6 +17,7 @@ import os
 from datetime import datetime
 
 import build_page as bp
+import ml_report
 import tags as tg
 
 RESULTS = "results.csv"
@@ -281,6 +282,12 @@ def main():
             "the closing line, using the projection saved before tip-off.</p>"
             f"<div class='tw'><table>{head()}{dir_blocks(m, recs, base, mc, basewin)}</table></div></details>")
 
+    try:
+        ml_html = ml_report.section(data, results, tips)
+    except Exception as e:                      # never let the moneyline section break the rest of the report
+        print("moneyline section skipped:", e)
+        ml_html = ""
+
     detail.sort(key=lambda x: x[0], reverse=True)
     drows = "".join(
         f"<tr><td class='l'>{html.escape(n)}<br><small>{m} · toward {html.escape(s)} · "
@@ -303,7 +310,7 @@ def main():
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
         '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + sections +
-        model_html + recent_html +
+        model_html + ml_html + recent_html +
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "
         "rose). Grades use the closing line (our last pregame snapshot, up to 15 minutes before tip); line-move "

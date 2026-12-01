@@ -1,0 +1,101 @@
+"""Moneyline grading for the results report.
+
+Each finished game gives two records, one per side. A side wins or loses outright, so we also show the
+return per 1 unit bet at the price, because win % alone says nothing about whether a price paid.
+Cutoffs below were chosen before looking at results.
+"""
+import html
+
+import build_page as bp
+
+MONEY_LEAD = 60      # % of the money a side must hold (same rule as the spread and total tags)
+MOVE_PTS = 2.0       # price move that counts: change in implied win probability, in points
+SMALL, OK = 30, 100
+
+
+def dec(american):
+    if american is None or american == 0:
+        return None
+    return 1 + american / 100 if american > 0 else 1 + 100 / abs(american)
+
+
+def side_records(snaps, tip, res):
+    """Two records (away, home) for one finished game, or [] when the odds were not saved."""
+    pre = [s for s in snaps if (tip is None or s["t"] < tip) and s["line"] is not None and s.get("line_b") is not None]
+    if not pre:
+        return []
+    f, c = pre[0], pre[-1]
+    fa, fh, ca, ch = dec(f["line"]), dec(f["line_b"]), dec(c["line"]), dec(c["line_b"])
+    if None in (fa, fh, ca, ch) or res["a"] == res["h"]:
+        return []
+    pm = [s for s in pre if s["money"] is not None]
+    m_a = pm[-1]["money"] if pm else None
+    out = []
+    for away in (True, False):
+        first_o, close_o = (fa, ca) if away else (fh, ch)
+        other_close = ch if away else ca
+        won = (res["a"] > res["h"]) == away
+        money = None if m_a is None else (m_a if away else 100 - m_a)
+        shift = 100 * (1 / close_o - 1 / first_o)      # + means the price shortened (side got more likely)
+        rel = "toward" if shift >= MOVE_PTS else ("away" if shift <= -MOVE_PTS else "flat")
+        if abs(close_o - other_close) < 0.005:
+            continue                                     # a true pick'em has no favorite to compare against
+        out.append({"dir": "Favorite" if close_o < other_close else "Underdog", "rel": rel, "money": money,
+                    "won": won, "close": close_o, "first": first_o})
+    return out
+
+
+def groups(recs):
+    """(title, filter) pairs. Every group is shown split into favorites and underdogs."""
+    led = lambda r: r["money"] is not None and r["money"] >= MONEY_LEAD
+    return [
+        ("All sides (baseline)", lambda r: True),
+        ("Price moved toward the side", lambda r: r["rel"] == "toward"),
+        ("Price moved away from the side", lambda r: r["rel"] == "away"),
+        (f"Reverse: {MONEY_LEAD}%+ of the money, price moved away", lambda r: led(r) and r["rel"] == "away"),
+        (f"With the money: {MONEY_LEAD}%+ of the money, price moved toward", lambda r: led(r) and r["rel"] == "toward"),
+        (f"{MONEY_LEAD}%+ of the money, price flat", lambda r: led(r) and r["rel"] == "flat"),
+    ]
+
+
+def line(label, items, cls=""):
+    n = len(items)
+    if not n:
+        return ""
+    w = sum(1 for r in items if r["won"])
+    be = 100 * sum(1 / r["close"] for r in items) / n
+    uc = sum((r["close"] - 1) if r["won"] else -1 for r in items)
+    uf = sum((r["first"] - 1) if r["won"] else -1 for r in items)
+    smp = "small" if n < SMALL else ("growing" if n < OK else "ok")
+    return (f"<tr class='{cls}'><td class='l'>{label}</td><td>{n}</td><td>{w}</td><td>{100 * w / n:.1f}%</td>"
+            f"<td>{be:.1f}%</td><td>{100 * w / n - be:+.1f}</td><td>{uc:+.1f}</td><td>{uc / n:+.2f}</td>"
+            f"<td>{uf / n:+.2f}</td><td>{smp}</td></tr>")
+
+
+def section(rows_by_slug, results, tips):
+    recs = []
+    for slug, mk in rows_by_slug.items():
+        res, tip = results.get(slug), tips.get(slug)
+        if not res or "moneyline" not in mk:
+            continue
+        recs += side_records(bp.prep(mk["moneyline"]), tip, res)
+    games = len(recs) // 2
+    body = ""
+    for title, fn in groups(recs):
+        sub = [r for r in recs if fn(r)]
+        body += line(f"<b>{html.escape(title)}</b>", sub, "bh")
+        for d in ("Favorite", "Underdog"):
+            body += line("&nbsp;&nbsp;" + d, [r for r in sub if r["dir"] == d])
+    head = ("<tr><th class='l'>Group</th><th>Sides</th><th>Won</th><th>Win %</th><th>Break-even</th>"
+            "<th>vs B/E</th><th>Units</th><th>Per bet</th><th>Per bet at first price</th><th>Sample</th></tr>")
+    return (
+        "<details class='sec'><summary class='big'>Moneyline</summary>"
+        f"<p class='sub'>{games} finished games with saved odds (saving began Nov 29). Each game gives two rows, one "
+        "per side. <b>Break-even</b> is the win % a side needs at its closing decimal price (1 divided by the odds). "
+        "<b>Units</b> is profit if you bet 1 unit on every side in the group at the closing price; <b>Per bet</b> divides "
+        "that by the number of sides. A price moves &ldquo;toward&rdquo; a side when its implied win chance rises "
+        f"{MOVE_PTS:g}+ points between the first price we saw and the close.</p>"
+        f"<div class='tw'><table>{head}{body or '<tr><td class=l colspan=10>No graded games yet</td></tr>'}</table></div>"
+        "<p class='note'>Every number here is small-sample until each row is in the hundreds. Games where both sides "
+        "closed at the same price are left out. Favorites win most of the time and still can lose money, so look at "
+        "Per bet and not just Win %.</p></details>")
