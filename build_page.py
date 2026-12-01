@@ -65,6 +65,37 @@ def read_tips():
 
 
 PROJ = "projections.csv"
+BOOK = "booklines.csv"
+
+
+def read_booklines():
+    """{slug: row} from booklines.csv (ESPN feed: first and latest book line, used when the spread isn't posted yet)."""
+    out = {}
+    if not os.path.exists(BOOK):
+        return out
+    for r in csv.DictReader(open(BOOK, encoding="utf-8-sig")):
+        out[r["slug"]] = r
+    return out
+
+
+def book_block(bl, away, proj):
+    """Spread block for a game whose spread isn't on ScoresAndOdds yet: book line, first seen, models. No splits."""
+    la, fa = num(bl.get("line_away")), num(bl.get("first_line_away"))
+    if la is None:
+        return ""
+    a = html.escape(away)
+    try:
+        seen = stamp(datetime.strptime(bl["first_seen_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET))
+    except (KeyError, ValueError):
+        seen = "earlier"
+    who = html.escape(bl.get("provider") or "a sportsbook")
+    now_txt = f"{a} pick'em" if la == 0 else f"{a} {fmt_line('spread', la)}"
+    first_txt = "" if fa is None or fa == la else f" · first seen {fmt_line('spread', fa)} ({seen})"
+    return ('<div class="mk"><p class="h">Spread<span class="lnx">' + now_txt + '</span></p>'
+            f'<p class="now">Book line from ESPN ({who}): {now_txt}{first_txt}.</p>'
+            '<p class="sides">ScoresAndOdds has not posted this spread yet, so there is no bets or money split and '
+            'no line-move tracking. This is the book\'s number, shown so you can compare it with the models.</p>'
+            + models_line("spread", [la], a, proj) + '</div>')
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
 
 
@@ -578,11 +609,14 @@ def main():
     projs = read_projections()
     tstats = read_tagstats()
     teams = read_teams()
+    booklines = read_booklines()
 
     games = []
     for slug, mk in data.items():
         tip = tips.get(slug)
         blocks, nflags, anyrev = [], 0, False
+        if "spread" not in mk and slug in booklines and slug in teams:
+            blocks.append(book_block(booklines[slug], teams[slug][0], projs.get(slug)))
         for market, label in MARKETS:
             if market in mk:
                 n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug), tstats)
