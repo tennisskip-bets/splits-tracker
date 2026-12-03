@@ -20,7 +20,7 @@ OUT = "booklines.csv"
 URL = ("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
        "?dates={ymd}&groups=50&limit=400")
 FIELDS = ["slug", "away", "home", "provider", "first_line_away", "first_total", "first_seen_et",
-          "line_away", "total", "last_seen_et"]
+          "line_away", "total", "last_seen_et", "conf", "neutral"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/124.0 Safari/537.36"}
 
@@ -70,7 +70,8 @@ def parse_event(ev):
     if line_away is None and total is None:
         return None
     return {"away": names(away_t), "home": names(home_t), "t1": names(away_t), "t2": names(home_t),
-            "provider": (odds.get("provider") or {}).get("name", ""), "line_away": line_away, "total": total}
+            "provider": (odds.get("provider") or {}).get("name", ""), "line_away": line_away, "total": total,
+            "conf": "1" if comp.get("conferenceCompetition") else "0", "neutral": "1" if comp.get("neutralSite") else "0"}
 
 
 def fmt(x):
@@ -121,7 +122,8 @@ def main(now=None, payloads=None):
                "first_line_away": prev.get("first_line_away", ""), "first_total": prev.get("first_total", ""),
                "first_seen_et": prev.get("first_seen_et", ""),
                "line_away": fmt(g["line_away"]) or prev.get("line_away", ""),
-               "total": fmt(g["total"]) or prev.get("total", ""), "last_seen_et": stamp}
+               "total": fmt(g["total"]) or prev.get("total", ""), "last_seen_et": stamp,
+               "conf": g.get("conf", prev.get("conf", "")), "neutral": g.get("neutral", prev.get("neutral", ""))}
         if not row["first_line_away"] and row["line_away"]:
             row["first_line_away"], row["first_seen_et"] = row["line_away"], prev.get("first_seen_et") or stamp
         if not row["first_total"] and row["total"]:
@@ -132,7 +134,7 @@ def main(now=None, payloads=None):
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
-        w.writerows(old.values())
+        w.writerows({k: v for k, v in r.items() if k in FIELDS} for r in old.values())
     print(f"booklines: matched {matched} of {len(teams)} tracked games, saved {saved}")
 
 

@@ -70,6 +70,106 @@ def _num(s):
     return float(m.group()) if m else None
 
 
+# ---- segments: fixed slices of each card tag, written down before looking at results -----------------------------
+# The same bands feed the report's slice tables and the tap-open text under each chip on the game cards.
+MOVE_BANDS = {"spread": (("1-1.9", 2.0), ("2-2.9", 3.0), ("3+", None)),
+              "total": (("1.5-2.4", 2.5), ("2.5-3.9", 4.0), ("4+", None))}
+JUMP_BANDS = {"spread": (("1.5-1.9", 2.0), ("2-2.9", 3.0), ("3+", None)),
+              "total": (("2-2.9", 3.0), ("3-4.9", 5.0), ("5+", None))}
+MODEL_BANDS = {"spread": (("3-4.9", 5.0), ("5-7.9", 8.0), ("8+", None)),
+               "total": (("4-5.9", 6.0), ("6-9.9", 10.0), ("10+", None))}
+GAP_BANDS = (("10-19", 20), ("20-29", 30), ("30+", None))
+MONEY_VS_BETS = ("Money 10+ above bets", "Money and bets within 10", "Bets 10+ above money")
+TIMING = ("Last move within 2h of tip", "Last move 2-6h before tip", "Last move over 6h before tip")
+AGREE = ("Other model: same side", "Other model: opposite side", "Other model: no chip")
+
+
+def seg_dims(code, market):
+    """[(dimension, [labels in display order])] for a tag. Empty for tags with no slices."""
+    mv, jp, md = MOVE_BANDS[market], JUMP_BANDS[market], MODEL_BANDS[market]
+    if code == "reverse":
+        return [("Move size", [x[0] for x in mv]), ("Money on the side it moved away from", ["60-69%", "70%+"]),
+                ("Money vs bets (side it moved toward)", list(MONEY_VS_BETS)), ("Timing", list(TIMING))]
+    if code == "crowd":
+        return [("Move size", [x[0] for x in mv]), ("Money on this side", ["60-69%", "70%+"]),
+                ("Money vs bets", list(MONEY_VS_BETS)), ("Timing", list(TIMING))]
+    if code == "gap":
+        return [("Gap size", [x[0] for x in GAP_BANDS]), ("Money on this side", ["Under 40%", "40-59%", "60%+"])]
+    if code == "fast":
+        return [("Jump size", [x[0] for x in jp]), ("Timing", list(TIMING))]
+    if code == "flip":
+        return [("Landed", ["At pick'em", "Crossed to a real favorite"])]
+    if code in ("mwarren", "mhaslam"):
+        return [("Gap size", [x[0] for x in md]), ("Other model", list(AGREE)),
+                ("Money on the model's side", ["50%+", "Under 50%"])]
+    return []
+
+
+def _band(x, bands):
+    for label, upper in bands:
+        if upper is None or x < upper:
+            return label
+    return bands[-1][0]
+
+
+def _segments(market, out, ls, pp, tip, fast, delta, close):
+    """Attach t['seg'] = {dimension: label} to every card tag."""
+    lp = pp[-1] if pp else None
+    models = {t["code"]: t for t in out["tags"] if t["code"] in ("mwarren", "mhaslam")}
+    last_change = None
+    for p, c in zip(ls, ls[1:]):
+        if c["line"] != p["line"]:
+            last_change = c["t"]
+
+    def timing(when):
+        if tip is None or when is None:
+            return None
+        mins = (tip - when).total_seconds() / 60
+        return TIMING[0] if mins <= 120 else (TIMING[1] if mins <= 360 else TIMING[2])
+
+    def mvb(diff):
+        return MONEY_VS_BETS[0] if diff >= 10 else (MONEY_VS_BETS[2] if diff <= -10 else MONEY_VS_BETS[1])
+
+    for t in out["tags"]:
+        seg, code, sa = {}, t["code"], t["side_a"]
+        mine = (lambda v: v if sa else 100 - v)
+        if code in ("reverse", "crowd"):
+            seg["Move size"] = _band(abs(delta), MOVE_BANDS[market])
+            if lp:
+                tm, tb = mine(lp["money"]), mine(lp["bets"])
+                if code == "reverse":
+                    other = 100 - tm
+                    seg["Money on the side it moved away from"] = "70%+" if other >= 70 else "60-69%"
+                    seg["Money vs bets (side it moved toward)"] = mvb(tm - tb)
+                else:
+                    seg["Money on this side"] = "70%+" if tm >= 70 else "60-69%"
+                    seg["Money vs bets"] = mvb(tm - tb)
+            tm_ = timing(last_change)
+            if tm_:
+                seg["Timing"] = tm_
+        elif code == "gap" and lp:
+            g = abs(lp["money"] - lp["bets"])
+            seg["Gap size"] = _band(g, GAP_BANDS)
+            m = mine(lp["money"])
+            seg["Money on this side"] = "Under 40%" if m < 40 else ("40-59%" if m < 60 else "60%+")
+        elif code == "fast" and fast:
+            seg["Jump size"] = _band(abs(fast[1]["line"] - fast[0]["line"]), JUMP_BANDS[market])
+            tm_ = timing(fast[1]["t"])
+            if tm_:
+                seg["Timing"] = tm_
+        elif code == "flip":
+            seg["Landed"] = "At pick'em" if close == 0 else "Crossed to a real favorite"
+        elif code in ("mwarren", "mhaslam"):
+            g = _num(t["detail"])
+            if g is not None:
+                seg["Gap size"] = _band(abs(g), MODEL_BANDS[market])
+            other = models.get("mhaslam" if code == "mwarren" else "mwarren")
+            seg["Other model"] = AGREE[2] if not other else (AGREE[0] if other["side_a"] == sa else AGREE[1])
+            if lp:
+                seg["Money on the model's side"] = "50%+" if mine(lp["money"]) >= 50 else "Under 50%"
+        t["seg"] = seg
+
+
 def classify(market, snaps, tip, proj=None):
     """Tags for one game-market from pregame snapshots (all of them when tip is unknown).
 
@@ -165,4 +265,5 @@ def classify(market, snaps, tip, proj=None):
         if abs(g) < MODEL_GAP[market]:
             continue
         add(code, (g > 0) if market == "total" else (g < 0), f"{g:+.1f} vs line")
+    _segments(market, out, ls, pp, tip, fast, delta, close)
     return out

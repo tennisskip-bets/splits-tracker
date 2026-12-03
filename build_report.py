@@ -17,6 +17,7 @@ import os
 from datetime import datetime
 
 import build_page as bp
+import combos_report
 import ml_report
 import tags as tg
 
@@ -138,6 +139,56 @@ def dir_blocks(market, recs, base, codes, basewin, first=False):
     return body or "<tr><td class='l' colspan='9'>No graded games yet</td></tr>"
 
 
+def seg_section(m, title, recs, basewin):
+    """One collapsible block per market: every card tag split into its fixed slices (see tags.seg_dims)."""
+    body, cells_n, cells_edge = "", 0, 0
+    for code in tg.CARD_CODES:
+        for d in tg.DIRS[m]:
+            items = [r for r in recs[m] if r["code"] == code and r["dir"] == d]
+            dims = tg.seg_dims(code, m)
+            if not items or not dims:
+                continue
+            w, l, _ = tally([r["oc"] for r in items])
+            rows = (f"<tr class='bh'><td class='l'>All {label(code)} · {d}</td><td>{w + l}</td><td>{w}-{l}</td>"
+                    f"<td>{100 * w / (w + l):.1f}%</td>" if w + l else "")
+            if w + l:
+                wf, lf, _ = tally([r["of"] for r in items])
+                rows += (f"<td>{wf}-{lf}</td><td>{100 * wf / (wf + lf):.1f}%</td><td>{sample(w + l)}</td></tr>"
+                         if wf + lf else "<td></td><td></td><td></td></tr>")
+            for dim, labels in dims:
+                rows += f"<tr><td class='l' colspan='7'><i>{html.escape(dim)}</i></td></tr>"
+                for lab in labels:
+                    sub = [r for r in items if r["seg"].get(dim) == lab]
+                    ws, ls_, _ = tally([r["oc"] for r in sub])
+                    n = ws + ls_
+                    if not n:
+                        rows += f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>0</td><td>-</td><td>-</td><td></td><td></td><td></td></tr>"
+                        continue
+                    wf, lf, _ = tally([r["of"] for r in sub])
+                    lo, hi = wilson(ws, n)
+                    if n >= 10:
+                        cells_n += 1
+                        cells_edge += 1 if (lo > 0.524 or hi < 0.476) else 0
+                    rows += (f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>{n}</td><td>{ws}-{ls_}</td>"
+                             f"<td>{100 * ws / n:.1f}%</td><td>{wf}-{lf}</td>"
+                             f"<td>{(100 * wf / (wf + lf)):.1f}%</td><td>{sample(n)}</td></tr>"
+                             if wf + lf else
+                             f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>{n}</td><td>{ws}-{ls_}</td>"
+                             f"<td>{100 * ws / n:.1f}%</td><td></td><td></td><td>{sample(n)}</td></tr>")
+            body += (f"<div class='tw'><table><tr><th class='l'>Slice</th><th>Games</th><th>vs close</th><th>Win %</th>"
+                     f"<th>vs first</th><th>Win %</th><th>Sample</th></tr>{rows}</table></div>")
+    if not body:
+        body = "<p class='sub'>Nothing graded yet.</p>"
+    luck = (f"<p class='note'><b>Luck check:</b> {cells_n} slices here have 10+ graded games, and {cells_edge} of them have "
+            f"a 95% range fully above 52.4% or below 47.6%. With that many slices, about {cells_n * 0.05:.1f} would look "
+            "that way by luck alone, so a slice only means something if it keeps holding on new games.</p>")
+    return (f"<details class='sec'><summary class='big'>{title}: slices of each tag</summary>"
+            "<p class='sub'>Each card tag split by fixed slices (size of the move or gap, how much money, agreement "
+            "between the models, timing). The same slices show under each chip on the game cards, with the current "
+            "game's slice in bold. Graded the same way as the chips: the side the tag points to against the close "
+            "(and against the first line seen).</p>" + body + luck + "</details>")
+
+
 def main():
     rows = bp.read_rows()
     for r in rows:
@@ -173,7 +224,7 @@ def main():
                 oc = outcome(market, res, c["close"], t["side_a"])
                 of = outcome(market, res, c["first"], t["side_a"])
                 recs[market].append({"code": t["code"], "kind": t["kind"], "dir": t["dir"], "rel": t["rel"],
-                                     "oc": oc, "of": of, "key": t["key"]})
+                                     "oc": oc, "of": of, "key": t["key"], "seg": t.get("seg", {}), "slug": slug})
                 if t["code"] == "reverse":
                     sign = 1 if t["side_a"] else -1
                     f_, c_ = c["first"] * (sign if market == "spread" else 1), c["close"] * (sign if market == "spread" else 1)
@@ -191,7 +242,7 @@ def main():
     stats = {}
     for m in markets:
         for r in recs[m]:
-            for kk in (r["key"], f'{r["key"]}|{r["rel"]}'):
+            for kk in (r["key"], f'{r["key"]}|{r["rel"]}') + tuple(f'{r["key"]}|s|{d}|{lab}' for d, lab in r["seg"].items()):
                 s = stats.setdefault(kk, [0, 0, 0])
                 s[{"win": 0, "loss": 1, "push": 2}[r["oc"]]] += 1
                 sf = stats.setdefault(kk + "|F", [0, 0, 0])      # same games graded vs the first line seen
@@ -282,6 +333,12 @@ def main():
             "the closing line, using the projection saved before tip-off.</p>"
             f"<div class='tw'><table>{head()}{dir_blocks(m, recs, base, mc, basewin)}</table></div></details>")
 
+    seg_html = seg_section('spread', 'Spread', recs, basewin) + seg_section('total', 'Total', recs, basewin)
+    try:
+        combos_html = combos_report.section(data, results, tips, projs, teams, outcome)
+    except Exception as e:
+        print("combinations section skipped:", repr(e)[:160])
+        combos_html = ""
     try:
         ml_html = ml_report.section(data, results, tips)
     except Exception as e:                      # never let the moneyline section break the rest of the report
@@ -310,7 +367,7 @@ def main():
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
         '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + sections +
-        model_html + ml_html + recent_html +
+        model_html + seg_html + combos_html + ml_html + recent_html +
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "
         "rose). Grades use the closing line (our last pregame snapshot, up to 15 minutes before tip); line-move "

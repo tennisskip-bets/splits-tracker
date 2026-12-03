@@ -485,13 +485,65 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
             if rw + rl:
                 seg += f" (vs first {fw2}-{fl2})"
             parts.append(f"<b>{seg}</b>" if rel == t["rel"] else seg)
+        # fixed slices of this tag, with the slice this game falls in shown in bold
+        for dim, labels in tg.seg_dims(code, market):
+            cur = t.get("seg", {}).get(dim)
+            if cur is None:
+                continue
+            bits = []
+            for lab in labels:
+                sw, sl, _ = st.get(f"{t['key']}|s|{dim}|{lab}", [0, 0, 0])
+                fw3, fl3, _ = st.get(f"{t['key']}|s|{dim}|{lab}|F", [0, 0, 0])
+                txt = f"{html.escape(lab)}: {sw}-{sl}" if sw + sl else f"{html.escape(lab)}: none yet"
+                if sw + sl:
+                    txt += f" (vs first {fw3}-{fl3})"
+                bits.append(f"<b>{txt}</b>" if lab == cur else txt)
+            parts.append(f"<span class='sg'><i>{html.escape(dim)}</i> " + " · ".join(bits) + "</span>")
         who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
         det = f" ({html.escape(t['detail'])})" if t["detail"] else ""
         cls = "tg rv" if code == "reverse" else "tg"
         out += (f'<details class="tgd"><summary class="{cls}" title="{html.escape(meaning)}">{icon} {html.escape(short)} · '
                 f'{html.escape(t["dir"])}{who}{det}<small> {hist}</small></summary>'
-                f'<div class="tgx">{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts)}</div></details>')
+                f'<div class="tgx">{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts[:3])}'
+                f'{"".join("<br>" + x for x in parts[3:])}</div></details>')
     return f'<div class="tgs">{out}</div>'
+
+
+def add_note(blk, note):
+    """Insert a small note just before the closing </div> of a market block."""
+    if not note or "</div>" not in blk:
+        return blk
+    head, _, tail = blk.rpartition("</div>")
+    return head + note + "</div>" + tail
+
+
+def book_check(market, snaps, bl, away):
+    """Flag a 1+ point gap between ESPN's sportsbook line and ScoresAndOdds (a rough stale-line check)."""
+    cur = next((s for s in reversed(snaps) if s["line"] is not None), None)
+    if not cur or not bl:
+        return ""
+    other = num(bl.get("line_away")) if market == "spread" else num(bl.get("total"))
+    if other is None or abs(other - cur["line"]) < 1:
+        return ""
+    who = html.escape(bl.get("provider") or "a sportsbook")
+    if market == "spread":
+        a = html.escape(away)
+        here, there = f"{a} {fmt_line('spread', cur['line'])}", f"{a} {fmt_line('spread', other)}"
+    else:
+        here, there = fmt_line("total", cur["line"]), fmt_line("total", other)
+    return (f'<p class="sides">Line check: ESPN ({who}) shows {there}, ScoresAndOdds shows {here} '
+            f'({abs(other - cur["line"]):g} apart). Different books move at different times.</p>')
+
+
+def ml_notes(snaps, tip, names, stats):
+    try:
+        import ml_report
+        lines = ml_report.game_note(snaps, tip, names[0], names[1], stats)
+    except Exception:
+        return ""
+    if not lines:
+        return ""
+    return ('<p class="sides"><b>Moneyline groups this game falls in</b> (see the report):<br>' + "<br>".join(lines) + '</p>')
 
 
 def market_block(market, label, snaps, tip, proj=None, tstats=None):
@@ -550,7 +602,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
-.tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}
+.tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
@@ -610,6 +662,11 @@ def main():
     tstats = read_tagstats()
     teams = read_teams()
     booklines = read_booklines()
+    try:
+        import ml_report
+        mlstats = ml_report.read_stats()
+    except Exception:
+        mlstats = {}
 
     games = []
     for slug, mk in data.items():
@@ -620,6 +677,11 @@ def main():
         for market, label in MARKETS:
             if market in mk:
                 n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug), tstats)
+                if (tip is None or tip >= NOW) and slug in teams:
+                    if market in ("spread", "total"):
+                        blk = add_note(blk, book_check(market, prep(mk[market]), booklines.get(slug), teams[slug][0]))
+                    elif market == "moneyline":
+                        blk = add_note(blk, ml_notes(prep(mk[market]), tip, teams[slug], mlstats))
                 nflags += n
                 anyrev = anyrev or rev
                 blocks.append(blk)

@@ -1,0 +1,373 @@
+"""Combinations and situational tables for the results report (#11 and #13).
+
+Everything here is graded against the closing line, with rules written down before looking at results:
+  - total move up/down: first-to-close change of 1.5+ points (same as the total tags)
+  - moneyline shift: change of 2+ points in implied win chance (same as ml_report.py)
+  - spread move: 1.0+ points (same as the spread tags)
+Every table is small-sample until the groups reach about 100 games. Information only.
+"""
+import csv
+import html
+import math
+import os
+from collections import defaultdict
+from datetime import timedelta
+
+import build_page as bp
+import ml_report as ml
+import tags as tg
+
+TOTAL_MOVE, SPREAD_MOVE = 1.5, 1.0
+WATCH_START = "2026-12-02"       # the WarrenNolan-spread / total-gap watch pair is graded from this date forward
+WATCH_GOAL = 30
+BREAK_EVEN = 0.524
+
+
+def wil(w, n, z=1.96):
+    if not n:
+        return None
+    p = w / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return max(0, c - h), min(1, c + h)
+
+
+def sample(n):
+    return "small" if n < 30 else ("growing" if n < 100 else "ok")
+
+
+def wl_cells(w, l):
+    n = w + l
+    if not n:
+        return "<td>0</td><td>-</td><td>-</td><td></td>"
+    lo, hi = wil(w, n)
+    return f"<td>{n}</td><td>{w}-{l}</td><td>{100 * w / n:.0f}%</td><td>{100 * lo:.0f}-{100 * hi:.0f}%</td>"
+
+
+def table(head, rows):
+    th = "".join(f"<th class='l'>{h}</th>" if i == 0 else f"<th>{h}</th>" for i, h in enumerate(head))
+    return f"<div class='tw'><table><tr>{th}</tr>{''.join(rows)}</table></div>"
+
+
+def tally(items):
+    return sum(1 for x in items if x == "win"), sum(1 for x in items if x == "loss")
+
+
+def dog_cover(res, line):
+    """True when the underdog covers the closing spread (line is the away line), None on a push or pick'em."""
+    if line == 0:
+        return None
+    v = (res["a"] - res["h"]) + line
+    if v == 0:
+        return None
+    return (v > 0) == (line > 0)          # away is the dog when its line is positive
+
+
+def collect(data, results, tips, projs):
+    games = []
+    for slug, mk in data.items():
+        res, tip = results.get(slug), tips.get(slug)
+        if not res or tip is None:
+            continue
+        g = {"slug": slug, "res": res, "tip": tip, "cs": None, "ct": None, "sp": [], "mlp": []}
+        if "spread" in mk:
+            g["sp"] = [s for s in bp.prep(mk["spread"]) if s["line"] is not None and s["t"] < tip]
+            g["cs"] = tg.classify("spread", bp.prep(mk["spread"]), tip, projs.get(slug))
+        if "total" in mk:
+            g["ct"] = tg.classify("total", bp.prep(mk["total"]), tip, projs.get(slug))
+        if "moneyline" in mk:
+            g["mlp"] = [s for s in bp.prep(mk["moneyline"])
+                        if s["line"] is not None and s.get("line_b") is not None and s["t"] < tip]
+        games.append(g)
+    return games
+
+
+# ---------------------------------------------------------------- A. cross-market: total move vs spread result
+def cross_market(games, outcome):
+    by_total = defaultdict(lambda: [0, 0])          # total move class -> [dog covered, fav covered]
+    by_spread = defaultdict(lambda: [0, 0])         # spread move class -> [over, under]
+    for g in games:
+        res, cs, ct = g["res"], g["cs"], g["ct"]
+        if cs and ct:
+            d = ct["close"] - ct["first"]
+            tcls = "Total moved up 1.5+" if d >= TOTAL_MOVE else ("Total moved down 1.5+" if d <= -TOTAL_MOVE else "Total flat")
+            dc = dog_cover(res, cs["close"])
+            if dc is not None:
+                by_total[tcls][0 if dc else 1] += 1
+                by_total["All games"][0 if dc else 1] += 1
+        if cs and ct:
+            if not cs["moved"]:
+                scls = "Spread flat"
+            else:
+                fav_toward = (cs["close"] < 0) == bool(cs["toward_a"]) if cs["close"] != 0 else None
+                scls = "Spread moved toward the favorite" if fav_toward else "Spread moved toward the underdog"
+            v = (res["a"] + res["h"]) - ct["close"]
+            if v != 0:
+                by_spread[scls][0 if v > 0 else 1] += 1
+                by_spread["All games"][0 if v > 0 else 1] += 1
+    out = "<h3>Total move vs who covers the spread</h3>"
+    rows = []
+    for k in ("All games", "Total moved up 1.5+", "Total flat", "Total moved down 1.5+"):
+        w, l = by_total[k]
+        rows.append(f"<tr><td class='l'>{k}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+    out += ("<p class='sub'>Win = the underdog covered the closing spread. First line seen to close on the total.</p>"
+            + table(["Group", "Games", "Dog covered", "Dog %", "95% range", "Sample"], rows))
+    out += "<h3>Spread move vs Over/Under result</h3>"
+    rows = []
+    for k in ("All games", "Spread flat", "Spread moved toward the favorite", "Spread moved toward the underdog"):
+        w, l = by_spread[k]
+        rows.append(f"<tr><td class='l'>{k}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+    out += ("<p class='sub'>Win = the game went Over the closing total.</p>"
+            + table(["Group", "Games", "Over", "Over %", "95% range", "Sample"], rows))
+    return out
+
+
+# ---------------------------------------------------------------- B. moneyline shift vs spread move
+def ml_vs_spread(games):
+    cells = defaultdict(lambda: [0, 0])
+    xs, ys = [], []
+    for g in games:
+        sp, mlp, res = g["sp"], g["mlp"], g["res"]
+        if not sp or not mlp:
+            continue
+        t0 = mlp[0]["t"]
+        before = [s for s in sp if s["t"] <= t0]
+        start = before[-1] if before else sp[0]           # the spread as of the first saved moneyline price
+        f, c = start["line"], sp[-1]["line"]
+        if c == 0:
+            continue
+        fav_away = c < 0
+        dx = (c - f) if fav_away else (-c + f)             # the favorite's own number: negative = moved toward it
+        a1, a2 = ((ml.dec(mlp[0]["line"]), ml.dec(mlp[-1]["line"])) if fav_away
+                  else (ml.dec(mlp[0]["line_b"]), ml.dec(mlp[-1]["line_b"])))
+        if not a1 or not a2:
+            continue
+        dy = 100 * (1 / a2 - 1 / a1)
+        xs.append(dx)
+        ys.append(dy)
+        scls = "Spread moved toward the favorite" if dx <= -SPREAD_MOVE else (
+            "Spread moved toward the underdog" if dx >= SPREAD_MOVE else "Spread flat")
+        mcls = "Favorite's moneyline shortened" if dy >= ml.MOVE_PTS else (
+            "Favorite's moneyline lengthened" if dy <= -ml.MOVE_PTS else "Favorite's moneyline flat")
+        v = (res["a"] - res["h"]) + c
+        if v != 0:
+            cells[(mcls, scls)][0 if (v > 0) == fav_away else 1] += 1
+    n = len(xs)
+    r_txt = "not enough games"
+    if n >= 10:
+        mx, my = sum(xs) / n, sum(ys) / n
+        den = math.sqrt(sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys))
+        if den:
+            r = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den
+            r_txt = f"{r:+.2f}"
+    rows = []
+    for m in ("Favorite's moneyline shortened", "Favorite's moneyline flat", "Favorite's moneyline lengthened"):
+        tds = ""
+        for s in ("Spread moved toward the favorite", "Spread flat", "Spread moved toward the underdog"):
+            w, l = cells[(m, s)]
+            tds += f"<td>{w + l} games · fav covered {w}-{l}</td>" if w + l else "<td>0</td>"
+        rows.append(f"<tr><td class='l'>{m}</td>{tds}</tr>")
+    note = (f"<p class='sub'>{n} finished games with spread and moneyline history, with the spread measured from the time "
+            "of the first saved moneyline price so both moves cover the same window. The correlation between the two "
+            f"moves is {r_txt} (if they moved together it would be strongly negative on the way this is measured). "
+            "Moneyline prices were only saved from Nov 29, and heavy favorites barely move on the moneyline, so most "
+            "games sit in the flat row.</p>")
+    return "<h3>Moneyline shift vs spread move (favorite's view)</h3>" + note + table(
+        ["", "Spread toward favorite", "Spread flat", "Spread toward underdog"], rows)
+
+
+# ---------------------------------------------------------------- C. every card tag against every other tag
+def cross_reference(games, outcome):
+    inst = []
+    for g in games:
+        one = []
+        for m, key in (("spread", "cs"), ("total", "ct")):
+            c = g[key]
+            if not c:
+                continue
+            for t in c["tags"]:
+                if t["card"]:
+                    one.append((m, t["code"], outcome(m, g["res"], c["close"], t["side_a"])))
+        if one:
+            inst.append(one)
+    name = {c: f"{tg.TAGS[c][1]} {tg.TAGS[c][2]}" for c in tg.TAGS}
+    single = defaultdict(list)
+    pair = defaultdict(lambda: [[], []])
+    for one in inst:
+        for m, c, o in one:
+            single[(m, c)].append(o)
+        for i in range(len(one)):
+            for j in range(i + 1, len(one)):
+                a, b = one[i], one[j]
+                if (a[0], a[1]) == (b[0], b[1]):
+                    continue
+                if (a[0], a[1]) > (b[0], b[1]):
+                    a, b = b, a
+                pair[((a[0], a[1]), (b[0], b[1]))][0].append(a[2])
+                pair[((a[0], a[1]), (b[0], b[1]))][1].append(b[2])
+    rows = []
+    for k, v in sorted(single.items(), key=lambda x: -len(x[1])):
+        w, l = tally(v)
+        if w + l < 8:
+            continue
+        rows.append(f"<tr><td class='l'>{k[0].title()} · {name[k[1]]}</td><td>{w + l}</td><td>{w}-{l} ({100 * w / (w + l):.0f}%)</td>"
+                    f"<td>{l}-{w} ({100 * l / (w + l):.0f}%)</td></tr>")
+    out = ("<h3>Each card tag: bet it or fade it</h3><p class='sub'>Bet = the side the tag points to beat the closing line. "
+           "Fade = the other side did. Fading is the mirror image, so it only helps if the bet side is clearly below 50%.</p>"
+           + table(["Tag", "Games", "Bet", "Fade"], rows))
+    prow, tested, edge = [], 0, 0
+    for k, (oa, ob) in sorted(pair.items(), key=lambda x: -len(x[1][0])):
+        for idx, (key_, o, other) in enumerate(((k[0], oa, k[1]), (k[1], ob, k[0]))):
+            w, l = tally(o)
+            if w + l < 10:
+                continue
+            lo, hi = wil(w, w + l)
+            tested += 1
+            edge += 1 if (lo > BREAK_EVEN or hi < 1 - BREAK_EVEN) else 0
+            prow.append(f"<tr><td class='l'>{key_[0].title()} · {name[key_[1]]}<br><small>when with {other[0]} · {name[other[1]]}</small></td>"
+                        f"{wl_cells(w, l)}</tr>")
+    out += ("<h3>Tag pairs on the same game</h3><p class='sub'>One row per tag in each pair, graded for its own side. "
+            "Pairs can sit in different markets or on opposite sides.</p>"
+            + table(["Tag, with partner", "Games", "Bet", "Win %", "95% range"], prow[:40] or ["<tr><td class='l'>Nothing with 10+ games yet</td></tr>"]))
+    out += (f"<p class='note'><b>Luck check:</b> {tested} pair records have 10+ games, and {edge} have a 95% range fully above "
+            f"52.4% or below 47.6%. About {tested * 0.05:.1f} would look that way by luck alone. Looking at this many "
+            "pairs, the best-looking one is expected to be luck until it keeps holding on new games.</p>")
+    return out
+
+
+# ---------------------------------------------------------------- D. the watch pair, graded forward only
+def watch_pair(games, outcome):
+    rows, sp, tf = [], [], []
+    for g in games:
+        if g["tip"].strftime("%Y-%m-%d") < WATCH_START or not g["cs"] or not g["ct"]:
+            continue
+        w = [t for t in g["cs"]["tags"] if t["code"] == "mwarren"]
+        gp = [t for t in g["ct"]["tags"] if t["code"] == "gap"]
+        if not w or not gp:
+            continue
+        so = outcome("spread", g["res"], g["cs"]["close"], w[0]["side_a"])
+        to = outcome("total", g["res"], g["ct"]["close"], gp[0]["side_a"])
+        sp.append(so)
+        tf.append("win" if to == "loss" else ("loss" if to == "win" else "push"))
+    sw, sl = tally(sp)
+    fw, fl = tally(tf)
+    both_w, both_l = sw + fw, sl + fl
+    n = len(sp)
+    status = (f"{n} of {WATCH_GOAL} games so far" if n < WATCH_GOAL else f"{n} games, past the {WATCH_GOAL}-game mark")
+    rows = [f"<tr><td class='l'>Take the WarrenNolan spread chip's side</td>{wl_cells(sw, sl)}</tr>",
+            f"<tr><td class='l'>Fade the total money-outweighs-bets chip's side</td>{wl_cells(fw, fl)}</tr>",
+            f"<tr><td class='l'>Both together (one bet each)</td>{wl_cells(both_w, both_l)}</tr>"]
+    return ("<h3>Watch pair (graded forward only)</h3><p class='sub'>Rule written Dec 2 and not changed: when the WarrenNolan "
+            f"spread gap chip and the total money-outweighs-bets chip are on the same game, grade the spread chip's side "
+            f"and the opposite of the total chip's side. Games from {WATCH_START} on only. {status}. It is only worth "
+            f"taking seriously if it is still above about 55% after {WATCH_GOAL} games.</p>"
+            + table(["Rule", "Games", "Record", "Win %", "95% range"], rows))
+
+
+# ---------------------------------------------------------------- E. situational spots (#13)
+def situational(games, tips, teams, results, booklines_path="booklines.csv"):
+    # every tracked game (finished or not) gives each team a place in the schedule
+    sched = defaultdict(list)
+    for slug, tip in tips.items():
+        if slug in teams:
+            for team in teams[slug]:
+                sched[team].append((tip, slug))
+    for v in sched.values():
+        v.sort()
+
+    def history(team, tip):
+        prev = [(t, s) for t, s in sched[team] if t < tip]
+        rest = (tip - prev[-1][0]).total_seconds() / 86400 if prev else None
+        last5 = 1 + sum(1 for t, _ in prev if tip - t <= timedelta(days=5))
+        return prev, rest, last5
+
+    rest_rows, tot_rows, fat_rows, bounce = [0, 0], defaultdict(lambda: [0, 0]), [0, 0], [0, 0]
+    known = 0
+    for g in games:
+        slug, tip, res, cs, ct = g["slug"], g["tip"], g["res"], g["cs"], g["ct"]
+        if slug not in teams:
+            continue
+        away, home = teams[slug]
+        pa, ra, la = history(away, tip)
+        ph, rh, lh = history(home, tip)
+        if cs and cs["close"] is not None and ra is not None and rh is not None:
+            known += 1
+            v = (res["a"] - res["h"]) + cs["close"]
+            if v != 0 and abs(ra - rh) >= 2:
+                rester_is_away = ra > rh
+                rest_rows[0 if (v > 0) == rester_is_away else 1] += 1
+        if ct and ra is not None and rh is not None:
+            v = (res["a"] + res["h"]) - ct["close"]
+            if v != 0:
+                cls = ("A team played within the last 2 days" if min(ra, rh) <= 2
+                       else "Both teams had 3+ days of rest")
+                tot_rows[cls][0 if v > 0 else 1] += 1
+        if cs:
+            v = (res["a"] - res["h"]) + cs["close"]
+            if v != 0:
+                for team, plays_away, n5 in ((away, True, la), (home, False, lh)):
+                    if n5 >= 3:
+                        fat_rows[0 if (v > 0) == plays_away else 1] += 1
+                # home bounce-back: the home team's last tracked game was a home loss by 15+
+                if ph:
+                    last_slug = ph[-1][1]
+                    lr = results.get(last_slug)
+                    if lr and last_slug in teams and teams[last_slug][1] == home and lr["h"] - lr["a"] <= -15:
+                        bounce[0 if v < 0 else 1] += 1
+    out = ("<p class='sub'>Rest and schedule are worked out from the games the tracker has seen (since late November), so "
+           f"a team's earlier games are missing for part of the sample. Rest known for both teams in {known} games. "
+           "Rules fixed in advance: rest advantage means 2+ more days than the opponent; fatigue means the team's "
+           "third tracked game in five days.</p>")
+    rows = [f"<tr><td class='l'>Team with 2+ more days of rest covered the spread</td>{wl_cells(*rest_rows)}<td>{sample(sum(rest_rows))}</td></tr>",
+            f"<tr><td class='l'>A team on its 3rd game in 5 days covered the spread</td>{wl_cells(*fat_rows)}<td>{sample(sum(fat_rows))}</td></tr>",
+            f"<tr><td class='l'>Home team off a home loss by 15+ covered the spread</td>{wl_cells(*bounce)}<td>{sample(sum(bounce))}</td></tr>"]
+    for k in ("A team played within the last 2 days", "Both teams had 3+ days of rest"):
+        w, l = tot_rows[k]
+        rows.append(f"<tr><td class='l'>Went Over the total: {k.lower()}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+    out += table(["Spot", "Games", "Record", "Win %", "95% range", "Sample"], rows)
+    # conference vs non-conference, from the ESPN feed (saved only since the book-line fallback went in)
+    conf = {}
+    if os.path.exists(booklines_path):
+        for r in csv.DictReader(open(booklines_path, encoding="utf-8-sig")):
+            if r.get("conf") in ("1", "0"):
+                conf[r["slug"]] = r["conf"] == "1"
+    crow = defaultdict(lambda: {"ou": [0, 0], "dog": [0, 0]})
+    for g in games:
+        if g["slug"] not in conf:
+            continue
+        lab = "Conference games" if conf[g["slug"]] else "Non-conference games"
+        if g["ct"]:
+            v = (g["res"]["a"] + g["res"]["h"]) - g["ct"]["close"]
+            if v != 0:
+                crow[lab]["ou"][0 if v > 0 else 1] += 1
+        if g["cs"]:
+            dc = dog_cover(g["res"], g["cs"]["close"])
+            if dc is not None:
+                crow[lab]["dog"][0 if dc else 1] += 1
+    out += ("<p class='sub'>Conference flag: the ESPN feed marks conference games, saved from the day the book-line fallback "
+            f"went in. {len(conf)} games have it so far, so this stays thin for a while.</p>")
+    if conf:
+        rows2 = []
+        for lab in ("Conference games", "Non-conference games"):
+            rows2.append(f"<tr><td class='l'>{lab}: went Over</td>{wl_cells(*crow[lab]['ou'])}</tr>")
+            rows2.append(f"<tr><td class='l'>{lab}: underdog covered</td>{wl_cells(*crow[lab]['dog'])}</tr>")
+        out += table(["Group", "Games", "Record", "Win %", "95% range"], rows2)
+    return "<h3>Situational spots</h3>" + out
+
+
+def section(data, results, tips, projs, teams, outcome):
+    games = collect(data, results, tips, projs)
+    parts = []
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games),
+               lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
+               lambda: situational(games, tips, teams, results)):
+        try:
+            parts.append(fn())
+        except Exception as e:                       # one table failing must not take the rest of the report down
+            print("combinations table skipped:", repr(e)[:160])
+    body = "".join(parts)
+    return ("<details class='sec'><summary class='big'>Combinations and situational spots</summary>"
+            f"<p class='sub'>{len(games)} finished games. Every table is graded against the closing line, with the rules "
+            "written before looking at results. Treat anything under about 100 games as a question, not an answer.</p>"
+            + body + "</details>")

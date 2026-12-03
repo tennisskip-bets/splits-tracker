@@ -5,6 +5,8 @@ return per 1 unit bet at the price, because win % alone says nothing about wheth
 Cutoffs below were chosen before looking at results.
 """
 import html
+import json
+import os
 
 import build_page as bp
 
@@ -41,7 +43,7 @@ def side_records(snaps, tip, res):
         if abs(close_o - other_close) < 0.005:
             continue                                     # a true pick'em has no favorite to compare against
         out.append({"dir": "Favorite" if close_o < other_close else "Underdog", "rel": rel, "money": money,
-                    "won": won, "close": close_o, "first": first_o})
+                    "won": won, "close": close_o, "first": first_o, "away": away})
     return out
 
 
@@ -72,6 +74,48 @@ def line(label, items, cls=""):
             f"<td>{uf / n:+.2f}</td><td>{smp}</td></tr>")
 
 
+STATS_OUT = "docs/mlstats.json"
+
+
+def write_stats(recs):
+    """Per group and direction: [sides, won, return per bet at close, break-even %] for the moneyline card notes."""
+    out = {}
+    for title, fn in groups(recs):
+        for d in ("Favorite", "Underdog"):
+            items = [r for r in recs if fn(r) and r["dir"] == d]
+            n = len(items)
+            if not n:
+                continue
+            w = sum(1 for r in items if r["won"])
+            u = sum((r["close"] - 1) if r["won"] else -1 for r in items) / n
+            out[f"{title}|{d}"] = [n, w, round(u, 3), round(100 * sum(1 / r["close"] for r in items) / n, 1)]
+    os.makedirs(os.path.dirname(STATS_OUT), exist_ok=True)
+    json.dump(out, open(STATS_OUT, "w"))
+
+
+def read_stats():
+    try:
+        return json.load(open(STATS_OUT, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def game_note(snaps, tip, away_name, home_name, stats):
+    """HTML lines for a moneyline card: which report groups each side falls into and how they have done."""
+    recs = side_records(snaps, tip, {"a": 1, "h": 0})
+    lines = []
+    for r in recs:
+        who = away_name if r["away"] else home_name
+        for title, fn in groups(recs)[1:]:                   # skip the all-sides baseline
+            if not fn(r):
+                continue
+            n, w, u, be = stats.get(f"{title}|{r['dir']}", [0, 0, 0, 0])
+            hist = (f"{n} sides, won {w}, {u:+.2f} per bet at the close (needs {be:.0f}% to break even)"
+                    + (" · small sample" if n < SMALL else "")) if n else "no graded games yet"
+            lines.append(f"<b>{html.escape(who)}</b> ({r['dir'].lower()}): {html.escape(title)} - {hist}")
+    return lines
+
+
 def section(rows_by_slug, results, tips):
     recs = []
     for slug, mk in rows_by_slug.items():
@@ -79,6 +123,7 @@ def section(rows_by_slug, results, tips):
         if not res or "moneyline" not in mk:
             continue
         recs += side_records(bp.prep(mk["moneyline"]), tip, res)
+    write_stats(recs)
     games = len(recs) // 2
     body = ""
     for title, fn in groups(recs):
