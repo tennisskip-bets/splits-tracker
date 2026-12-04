@@ -16,6 +16,7 @@ from datetime import timedelta
 import build_page as bp
 import ml_report as ml
 import align
+import spread_report
 import tags as tg
 
 TOTAL_MOVE, SPREAD_MOVE = 1.5, 1.0
@@ -359,6 +360,62 @@ def model_gaps(games, projs):
     return out
 
 
+
+# ---------------------------------------------------------------- B5. distance between the two models' own numbers
+DIST_BANDS = (("0-1.9", 2), ("2-3.9", 4), ("4-5.9", 6), ("6-8.9", 9), ("9+", None))
+
+
+def _dband(x):
+    for lab, up in DIST_BANDS:
+        if up is None or x < up:
+            return lab
+
+
+def model_distance(games, projs):
+    out = ""
+    for mk, title in (("spread", "Spread"), ("total", "Total")):
+        opp = defaultdict(lambda: [[0, 0], [0, 0]])      # band -> [WarrenNolan side W-L, Haslametrics side W-L]
+        same = defaultdict(lambda: [0, 0])               # band -> shared side W-L
+        for g in games:
+            c = g["cs"] if mk == "spread" else g["ct"]
+            pr = projs.get(g["slug"]) or {}
+            pw, ph = pr.get("warren"), pr.get("haslam")
+            if not pw or not ph or not c:
+                continue
+            key = "proj_total" if mk == "total" else "spread_away"
+            vw, vh = tg._num(pw.get(key)), tg._num(ph.get(key))
+            mw, mh = _model_side(mk, g, c, pw), _model_side(mk, g, c, ph)
+            if vw is None or vh is None or not mw or not mh:
+                continue
+            b = _dband(abs(vw - vh))
+            cw, ch = _graded(mk, g, c, mw[1]), _graded(mk, g, c, mh[1])
+            if cw is None or ch is None:
+                continue
+            if mw[1] == mh[1]:
+                same[b][0 if cw else 1] += 1
+            else:
+                opp[b][0][0 if cw else 1] += 1
+                opp[b][1][0 if ch else 1] += 1
+        r1, r2 = [], []
+        for lab, _ in DIST_BANDS:
+            (ww, wl), (hw, hl) = opp[lab] if lab in opp else ([0, 0], [0, 0])
+            n = ww + wl
+            if n:
+                r1.append(f"<tr><td class='l'>{lab}</td><td>{n}</td><td>{ww}-{wl}</td><td>{100 * ww / n:.0f}%</td>"
+                          f"<td>{hw}-{hl}</td><td>{100 * hw / n:.0f}%</td><td>{sample(n)}</td></tr>")
+            sw, sl = same.get(lab, [0, 0])
+            r2.append(f"<tr><td class='l'>{lab}</td>{wl_cells(sw, sl)}<td>{sample(sw + sl)}</td></tr>")
+        out += (f"<details class='sec'><summary class='big'>{title}: distance between the two models</summary>"
+                "<p class='sub'>Distance = how far apart WarrenNolan's and Haslametrics' own numbers are, in points. Graded "
+                f"against the closing {mk}. Bands are fixed in advance. Games where either model had no projection are left out.</p>"
+                "<h3>Models on opposite sides</h3>"
+                + table(["Distance", "Games", "WarrenNolan's side", "Win %", "Haslametrics's side", "Win %", "Sample"],
+                        r1 or ["<tr><td class='l' colspan='7'>None yet</td></tr>"])
+                + "<h3>Models on the same side</h3><p class='sub'>Graded: the shared side.</p>"
+                + table(["Distance", "Games", "Won", "Win %", "95% range", "Sample"], r2) + "</details>")
+    return out
+
+
 # ---------------------------------------------------------------- C. every card tag against every other tag
 def cross_reference(games, outcome):
     inst = []
@@ -541,7 +598,7 @@ def situational(games, tips, teams, results, booklines_path="booklines.csv"):
 def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
-    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: alignment(games),
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
                lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:

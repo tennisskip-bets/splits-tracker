@@ -556,6 +556,19 @@ def ml_notes(snaps, tip, names, stats):
     return ('<p class="sides"><b>Moneyline groups this game falls in</b> (<a href="report.html#moneyline">see the report</a>):<br>' + "<br>".join(lines) + '</p>')
 
 
+def spread_notes(snaps, tip, proj, stats):
+    try:
+        import spread_report
+        cs = tg.classify("spread", snaps, tip, proj)
+        lines = spread_report.game_note(cs, stats)
+    except Exception:
+        return ""
+    if not lines:
+        return ""
+    return ('<p class="sides"><b>Spread groups this game falls in</b> (<a href="report.html#spreadbands">see the report</a>):<br>'
+            + "<br>".join(lines) + '</p>')
+
+
 def market_block(market, label, snaps, tip, proj=None, tstats=None):
     flags, notes = analyze(market, snaps, tip)
     last = snaps[-1]
@@ -678,6 +691,11 @@ def main():
     except Exception:
         mlstats = {}
     try:
+        import spread_report as _sr
+        spreadstats = _sr.read_stats()
+    except Exception:
+        spreadstats = {}
+    try:
         import align
         alignstats = align.read_stats()
     except Exception:
@@ -695,6 +713,8 @@ def main():
                 if (tip is None or tip >= NOW) and slug in teams:
                     if market in ("spread", "total"):
                         blk = add_note(blk, book_check(market, prep(mk[market]), booklines.get(slug), teams[slug][0]))
+                        if market == "spread":
+                            blk = add_note(blk, spread_notes(prep(mk[market]), tip, projs.get(slug), spreadstats))
                     elif market == "moneyline":
                         blk = add_note(blk, ml_notes(prep(mk[market]), tip, teams[slug], mlstats))
                 nflags += n
