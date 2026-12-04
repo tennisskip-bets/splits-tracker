@@ -14,13 +14,16 @@ MONEY_LEAD = 60      # % of the money a side must hold (same rule as the spread 
 MOVE_PTS = 2.0       # price move that counts: change in implied win probability, in points
 SMALL, OK = 30, 100
 # closing decimal price bands, fixed before looking at results
-PRICE_BANDS = (("under 1.30", 1.30), ("1.30-1.59", 1.60), ("1.60-1.80", 1.805), ("1.81-1.99", 2.00), ("2.00-2.19", 2.20),
-               ("2.20-2.34", 2.35), ("2.35-2.49", 2.50), ("2.50-3.49", 3.50), ("3.50+", None))
+PRICE_BANDS = (("under 1.30", 1.30), ("1.30-1.49", 1.50), ("1.50-1.59", 1.60), ("1.60-1.69", 1.70),
+               ("1.70-1.79", 1.80), ("1.80-1.89", 1.90), ("1.90-1.99", 2.00), ("2.00-2.09", 2.10),
+               ("2.10-2.19", 2.20), ("2.20-2.29", 2.30), ("2.30-2.39", 2.40), ("2.40-2.49", 2.50),
+               ("2.50-2.69", 2.70), ("2.70-2.99", 3.00), ("3.00-3.49", 3.50), ("3.50-4.99", 5.00), ("5+", None))
 
 
 def price_band(close):
+    c = round(close, 2)                                   # band on the price as it is displayed
     for label, upper in PRICE_BANDS:
-        if upper is None or close < upper:
+        if upper is None or c < upper:
             return label
 
 
