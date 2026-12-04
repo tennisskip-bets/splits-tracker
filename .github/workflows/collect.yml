@@ -45,6 +45,7 @@ jobs:
             [ -f docs/report.html ] && git add docs/report.html
             [ -f docs/tagstats.json ] && git add docs/tagstats.json
             [ -f docs/mlstats.json ] && git add docs/mlstats.json
+            [ -f docs/alignstats.json ] && git add docs/alignstats.json
             git commit -qm "snapshot $(date -u +%FT%TZ)"
             if git push; then exit 0; fi
             sleep $((RANDOM % 10 + 3))
