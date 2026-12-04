@@ -478,9 +478,19 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
         else:
             hist = "no graded games yet"
         parts = []
-        for rel, text in (("toward", "line moved toward"), ("away", "line moved away"), ("flat", "line didn't move")):
+        if market == "total":
+            up = t["dir"] == "Over"
+            rtexts = (("toward", f"total moved {'up' if up else 'down'} (toward the {t['dir']})"),
+                      ("away", f"total moved {'down' if up else 'up'} (away from the {t['dir']})"),
+                      ("flat", "total didn't move enough"))
+        else:
+            rtexts = (("toward", f"line moved toward {t['team']}"), ("away", f"line moved away from {t['team']}"),
+                      ("flat", "line didn't move enough"))
+        for rel, text in rtexts:
             rw, rl, _ = st.get(f"{t['key']}|{rel}", [0, 0, 0])
             fw2, fl2, _ = st.get(f"{t['key']}|{rel}|F", [0, 0, 0])
+            if not (rw + rl) and code in ("reverse", "crowd", "fast"):
+                continue                                   # these tags always follow a move, so the other rows are always empty
             seg = f"{text}: {rw}-{rl}" if rw + rl else f"{text}: none yet"
             if rw + rl:
                 seg += f" (vs first {fw2}-{fl2})"
@@ -494,11 +504,11 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
             for lab in labels:
                 sw, sl, _ = st.get(f"{t['key']}|s|{dim}|{lab}", [0, 0, 0])
                 fw3, fl3, _ = st.get(f"{t['key']}|s|{dim}|{lab}|F", [0, 0, 0])
-                txt = f"{html.escape(lab)}: {sw}-{sl}" if sw + sl else f"{html.escape(lab)}: none yet"
+                txt = f"{html.escape(tg.lab_text(lab))}: {sw}-{sl}" if sw + sl else f"{html.escape(tg.lab_text(lab))}: none yet"
                 if sw + sl:
                     txt += f" (vs first {fw3}-{fl3})"
                 bits.append(f"<b>{txt}</b>" if lab == cur else txt)
-            parts.append(f"<span class='sg'><i>{html.escape(dim)}</i> " + " · ".join(bits) + "</span>")
+            parts.append(f"<span class='sg'><i>{html.escape(tg.dim_text(dim))}</i> " + " · ".join(bits) + "</span>")
         who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
         det = f" ({html.escape(t['detail'])})" if t["detail"] else ""
         cls = "tg rv" if code == "reverse" else "tg"

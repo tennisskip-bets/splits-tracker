@@ -121,6 +121,34 @@ def _seg_dims(code, market):
     return []
 
 
+DIM_TEXT = {
+    "Money on the side it moved away from": "Share of the money on the other side (the side the line moved away from)",
+    "Money vs bets (side it moved toward)": "Money share compared with bets share, on the side the line moved toward",
+    "Money vs bets": "Money share compared with bets share, on this side",
+    "Money on this side": "Share of the money on this side",
+    "Timing": "When the last line move happened",
+    "Move size": "Size of the move (points)",
+    "Money on the model's side": "Share of the money on the side the model prefers",
+    "Money on this side now": "Share of the money on this side now",
+}
+LAB_TEXT = {
+    "Money 10+ above bets": "money 10+ points above bets",
+    "Money and bets within 10": "money and bets within 10 points",
+    "Bets 10+ above money": "bets 10+ points above money",
+    "Last move within 2h of tip": "within 2 hours of tip",
+    "Last move 2-6h before tip": "2-6 hours before tip",
+    "Last move over 6h before tip": "more than 6 hours before tip",
+}
+
+
+def dim_text(dim):
+    return DIM_TEXT.get(dim, dim)
+
+
+def lab_text(lab):
+    return LAB_TEXT.get(lab, lab)
+
+
 def _band(x, bands):
     for label, upper in bands:
         if upper is None or x < upper:
@@ -222,6 +250,14 @@ def classify(market, snaps, tip, proj=None):
         """A line as that side sees it: '+4.5' / '-3.5' for spreads, '150.5' for totals."""
         return f"{(x if side_a else -x):+g}" if market == "spread" else f"{x:g}"
 
+    def move_phrase(toward, tname):
+        """Plain-words sentence for what the line did, naming the direction for totals."""
+        if market == "spread":
+            return f"The spread moved toward {tname} ({tname} {sline(toward, first)} to {sline(toward, close)})"
+        side = "the Over" if toward else "the Under"
+        return (f"The total moved {'up' if close > first else 'down'} {abs(close - first):g} points "
+                f"({first:g} to {close:g}), toward {side},")
+
     def add(code, side_a, detail="", why=""):
         kind = TAGS[code][0]
         d = side_dir(market, side_a, close)
@@ -242,11 +278,11 @@ def classify(market, snaps, tip, proj=None):
                          else f"total {first:g} to {close:g}")
             if 100 - tm >= LEAN_MIN:
                 who_o = oname if market == "spread" else ("the Under" if toward_a else "the Over")
-                add("reverse", toward_a, why=f"The line moved toward {tname if market == 'spread' else ('the Over' if toward_a else 'the Under')} "
-                    f"({moved_txt}) while {who_o} holds {100 - tm}% of the money and {100 - tb}% of the bets.")
+                add("reverse", toward_a, why=f"{move_phrase(toward_a, tname)} while {who_o} holds {100 - tm}% of the money and "
+                    f"{100 - tb}% of the bets.")
             elif tm >= LEAN_MIN:
-                add("crowd", toward_a, why=f"The line moved toward {tname if market == 'spread' else ('the Over' if toward_a else 'the Under')} "
-                    f"({moved_txt}) and that side holds {tm}% of the money and {tb}% of the bets.")
+                add("crowd", toward_a, why=f"{move_phrase(toward_a, tname)} and that side holds {tm}% of the money and "
+                    f"{tb}% of the bets.")
             else:
                 add("split", toward_a)
     if pp:

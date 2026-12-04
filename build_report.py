@@ -156,24 +156,24 @@ def seg_section(m, title, recs, basewin):
                 rows += (f"<td>{wf}-{lf}</td><td>{100 * wf / (wf + lf):.1f}%</td><td>{sample(w + l)}</td></tr>"
                          if wf + lf else "<td></td><td></td><td></td></tr>")
             for dim, labels in dims:
-                rows += f"<tr><td class='l' colspan='7'><i>{html.escape(dim)}</i></td></tr>"
+                rows += f"<tr><td class='l' colspan='7'><i>{html.escape(tg.dim_text(dim))}</i></td></tr>"
                 for lab in labels:
                     sub = [r for r in items if r["seg"].get(dim) == lab]
                     ws, ls_, _ = tally([r["oc"] for r in sub])
                     n = ws + ls_
                     if not n:
-                        rows += f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>0</td><td>-</td><td>-</td><td></td><td></td><td></td></tr>"
+                        rows += f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(tg.lab_text(lab))}</td><td>0</td><td>-</td><td>-</td><td></td><td></td><td></td></tr>"
                         continue
                     wf, lf, _ = tally([r["of"] for r in sub])
                     lo, hi = wilson(ws, n)
                     if n >= 10:
                         cells_n += 1
                         cells_edge += 1 if (lo > 0.524 or hi < 0.476) else 0
-                    rows += (f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>{n}</td><td>{ws}-{ls_}</td>"
+                    rows += (f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(tg.lab_text(lab))}</td><td>{n}</td><td>{ws}-{ls_}</td>"
                              f"<td>{100 * ws / n:.1f}%</td><td>{wf}-{lf}</td>"
                              f"<td>{(100 * wf / (wf + lf)):.1f}%</td><td>{sample(n)}</td></tr>"
                              if wf + lf else
-                             f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(lab)}</td><td>{n}</td><td>{ws}-{ls_}</td>"
+                             f"<tr><td class='l'>&nbsp;&nbsp;{html.escape(tg.lab_text(lab))}</td><td>{n}</td><td>{ws}-{ls_}</td>"
                              f"<td>{100 * ws / n:.1f}%</td><td></td><td></td><td>{sample(n)}</td></tr>")
             body += (f"<div class='tw'><table><tr><th class='l'>Slice</th><th>Games</th><th>vs close</th><th>Win %</th>"
                      f"<th>vs first</th><th>Win %</th><th>Sample</th></tr>{rows}</table></div>")
