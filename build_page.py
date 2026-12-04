@@ -667,6 +667,11 @@ def main():
         mlstats = ml_report.read_stats()
     except Exception:
         mlstats = {}
+    try:
+        import align
+        alignstats = align.read_stats()
+    except Exception:
+        align, alignstats = None, {}
 
     games = []
     for slug, mk in data.items():
@@ -685,6 +690,15 @@ def main():
                 nflags += n
                 anyrev = anyrev or rev
                 blocks.append(blk)
+        align_html = ""
+        if align and "spread" in mk:
+            try:
+                cs_ = tg.classify("spread", prep(mk["spread"]), tip, projs.get(slug))
+                mlr_ = ml_report.side_records(prep(mk["moneyline"]), tip, {"a": 1, "h": 0}) if "moneyline" in mk else []
+                if cs_:
+                    align_html = align.note(cs_, mlr_, cs_["a"], cs_["b"], alignstats)
+            except Exception:
+                align_html = ""
         first_ts = min(r["t"] for v in mk.values() for r in v)
         if tip is None:
             status = "Tip time unknown"
@@ -702,7 +716,7 @@ def main():
             f'<div class="card" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
-            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{"".join(blocks)}</div>')
+            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{align_html}{"".join(blocks)}</div>')
         games.append({"tip": tip, "name": name, "html": card})
     games.sort(key=order_key)
 

@@ -15,6 +15,8 @@ FAST_MIN = 60                              # minutes
 FAST_PTS = {"spread": 1.5, "total": 2.0}   # points inside FAST_MIN
 MODEL_GAP = {"spread": 3.0, "total": 4.0}  # model vs market, points
 MODELS = {"warren": "mwarren", "haslam": "mhaslam"}
+SWING_MIN = 20                             # money-share points between two pregame snapshots
+SWING_LINE = 0.5                           # the line must stay within this of the first line seen
 
 # code: (kind, icon, short label, what it means, shown on cards)
 TAGS = {
@@ -30,6 +32,8 @@ TAGS = {
                 "WarrenNolan's projection is 3+ points (spread) or 4+ (total) from the closing line; points to the side it prefers", True),
     "mhaslam": ("model", "\U0001F4CA", "Haslametrics gap",
                 "Haslametrics' projection is 3+ points (spread) or 4+ (total) from the closing line; points to the side it prefers", True),
+    "swing": ("swing", "\U0001F30A", "Money swing, line flat",
+              "A side's share of the money moved 20+ points between two snapshots while the line stayed within 0.5 of the first line; points to the side the money moved toward", True),
     "crowd": ("move", "\U0001F465", "Moved with the crowd",
               "Line moved toward a side that held 60%+ of the money (bets alone don't count)", True),
     "split": ("move", "↔️", "Moved, no clear crowd",
@@ -79,6 +83,8 @@ JUMP_BANDS = {"spread": (("1.5-1.9", 2.0), ("2-2.9", 3.0), ("3+", None)),
 MODEL_BANDS = {"spread": (("3-4.9", 5.0), ("5-7.9", 8.0), ("8+", None)),
                "total": (("4-5.9", 6.0), ("6-9.9", 10.0), ("10+", None))}
 GAP_BANDS = (("10-19", 20), ("20-29", 30), ("30+", None))
+SWING_BANDS = (("20-29", 30), ("30+", None))
+SPREAD_SIZE = (("0-3.5", 4.0), ("4-7.5", 8.0), ("8-12.5", 13.0), ("13+", None))   # closing spread size, spread tags only
 MONEY_VS_BETS = ("Money 10+ above bets", "Money and bets within 10", "Bets 10+ above money")
 TIMING = ("Last move within 2h of tip", "Last move 2-6h before tip", "Last move over 6h before tip")
 AGREE = ("Other model: same side", "Other model: opposite side", "Other model: no chip")
@@ -86,6 +92,13 @@ AGREE = ("Other model: same side", "Other model: opposite side", "Other model: n
 
 def seg_dims(code, market):
     """[(dimension, [labels in display order])] for a tag. Empty for tags with no slices."""
+    d = _seg_dims(code, market)
+    if d and market == "spread":
+        d = d + [("Spread size", [x[0] for x in SPREAD_SIZE])]
+    return d
+
+
+def _seg_dims(code, market):
     mv, jp, md = MOVE_BANDS[market], JUMP_BANDS[market], MODEL_BANDS[market]
     if code == "reverse":
         return [("Move size", [x[0] for x in mv]), ("Money on the side it moved away from", ["60-69%", "70%+"]),
@@ -95,6 +108,9 @@ def seg_dims(code, market):
                 ("Money vs bets", list(MONEY_VS_BETS)), ("Timing", list(TIMING))]
     if code == "gap":
         return [("Gap size", [x[0] for x in GAP_BANDS]), ("Money on this side", ["Under 40%", "40-59%", "60%+"])]
+    if code == "swing":
+        return [("Swing size", [x[0] for x in SWING_BANDS]), ("Timing", list(TIMING)),
+                ("Money on this side now", ["Under 40%", "40-59%", "60%+"])]
     if code == "fast":
         return [("Jump size", [x[0] for x in jp]), ("Timing", list(TIMING))]
     if code == "flip":
@@ -152,6 +168,15 @@ def _segments(market, out, ls, pp, tip, fast, delta, close):
             seg["Gap size"] = _band(g, GAP_BANDS)
             m = mine(lp["money"])
             seg["Money on this side"] = "Under 40%" if m < 40 else ("40-59%" if m < 60 else "60%+")
+        elif code == "swing" and out.get("swing"):
+            sp, sc, sd = out["swing"]
+            seg["Swing size"] = _band(abs(sd), SWING_BANDS)
+            tm_ = timing(sc["t"])
+            if tm_:
+                seg["Timing"] = tm_
+            if lp:
+                m = mine(lp["money"])
+                seg["Money on this side now"] = "Under 40%" if m < 40 else ("40-59%" if m < 60 else "60%+")
         elif code == "fast" and fast:
             seg["Jump size"] = _band(abs(fast[1]["line"] - fast[0]["line"]), JUMP_BANDS[market])
             tm_ = timing(fast[1]["t"])
@@ -167,7 +192,10 @@ def _segments(market, out, ls, pp, tip, fast, delta, close):
             seg["Other model"] = AGREE[2] if not other else (AGREE[0] if other["side_a"] == sa else AGREE[1])
             if lp:
                 seg["Money on the model's side"] = "50%+" if mine(lp["money"]) >= 50 else "Under 50%"
+        if market == "spread" and seg:
+            seg["Spread size"] = _band(abs(close), SPREAD_SIZE)
         t["seg"] = seg
+    out.pop("swing", None)
 
 
 def classify(market, snaps, tip, proj=None):
@@ -239,6 +267,24 @@ def classify(market, snaps, tip, proj=None):
             gb = ba if ga > 0 else 100 - ba
             add("gap", ga > 0, f"{abs(ga)} pts", why=f"{gs_name} holds {gm}% of the money on {gb}% of the bets.")
             add("gapbig" if abs(ga) >= GAP_BIG else "gapmid", ga > 0)
+    # money swing with the line flat: the biggest change in a side's money share between two pregame snapshots
+    if len(pp) >= 2 and abs(delta) < SWING_LINE:
+        best = None
+        for i, p in enumerate(pp):
+            for c in pp[i + 1:]:
+                d = c["money"] - p["money"]
+                if abs(d) >= SWING_MIN and (best is None or abs(d) > abs(best[2])):
+                    best = (p, c, d)
+        if best:
+            p, c, d = best
+            toward_a_money = d > 0
+            nm = (a if toward_a_money else b) if market == "spread" else ("the Over" if toward_a_money else "the Under")
+            m0, m1 = (p["money"], c["money"]) if toward_a_money else (100 - p["money"], 100 - c["money"])
+            clk = lambda x: x["t"].strftime("%I:%M %p").lstrip("0")
+            add("swing", toward_a_money, f"{abs(d)} pts",
+                why=f"{nm}'s share of the money went from {m0}% to {m1}% between {clk(p)} and {clk(c)} while the line "
+                    f"stayed within half a point of where it started.")
+            out["swing"] = best
     # fast move: the last big jump inside an hour, between consecutive pregame lines
     fast = None
     for p, c in zip(ls, ls[1:]):

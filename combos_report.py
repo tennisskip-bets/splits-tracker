@@ -15,6 +15,7 @@ from datetime import timedelta
 
 import build_page as bp
 import ml_report as ml
+import align
 import tags as tg
 
 TOTAL_MOVE, SPREAD_MOVE = 1.5, 1.0
@@ -175,6 +176,95 @@ def ml_vs_spread(games):
             "games sit in the flat row.</p>")
     return "<h3>Moneyline shift vs spread move (favorite's view)</h3>" + note + table(
         ["", "Spread toward favorite", "Spread flat", "Spread toward underdog"], rows)
+
+
+
+# ---------------------------------------------------------------- B2. moneyline price move vs outright win and spread cover
+def side_cover(r, res, away_line):
+    """True when this side covers the closing spread, None on a push. away_line is the away team's closing line."""
+    line = away_line if r["away"] else -away_line
+    margin = (res["a"] - res["h"]) if r["away"] else (res["h"] - res["a"])
+    v = margin + line
+    return None if v == 0 else v > 0
+
+
+def ml_cover(games):
+    cells = defaultdict(list)                       # (dir, band, rel) -> [(won, covered)]
+    for g in games:
+        if not g["cs"] or not g["mlp"]:
+            continue
+        for r in ml.side_records(g["mlp"], g["tip"], g["res"]):
+            cv = side_cover(r, g["res"], g["cs"]["close"])
+            if cv is None:
+                continue
+            band = ml.price_band(r["close"])
+            for b in (band, "All prices"):
+                for rel in (r["rel"], "any move"):
+                    cells[(r["dir"], b, rel)].append((r["won"], cv))
+    out = "<h3>Moneyline price move: outright win vs spread cover</h3>"
+    out += ("<p class='sub'>Each finished game gives two sides. For every side we check whether it won outright and whether it "
+            "covered the closing spread (pushes left out). Price move uses the same 2-point rule as the moneyline section; price "
+            "bands are the same as the moneyline table. The question: when the price moved toward a side and it did not win, did it "
+            "at least cover?</p>")
+    order = ["All prices"] + [b for b, _ in ml.PRICE_BANDS]
+    for d, lose_txt in (("Underdog", "Lost outright"), ("Favorite", "Won outright")):
+        rows = []
+        for b in order:
+            for rel, text in (("any move", "any price move"), ("toward", "price moved toward"), ("flat", "price flat"),
+                              ("away", "price moved away")):
+                it = cells.get((d, b, rel), [])
+                n = len(it)
+                if not n:
+                    continue
+                won = sum(1 for w, c in it if w)
+                cov = sum(1 for w, c in it if c)
+                if d == "Underdog":
+                    sub = [c for w, c in it if not w]          # lost outright: did they cover?
+                else:
+                    sub = [c for w, c in it if w]              # won outright: did they cover?
+                sw = sum(1 for c in sub if c)
+                subtxt = f"{len(sub)}"
+                subp = f"{sw}-{len(sub) - sw} ({100 * sw / len(sub):.0f}%)" if sub else "-"
+                lab = f"<b>{b}</b> · {text}" if rel == "any move" else f"&nbsp;&nbsp;{text}"
+                rows.append(f"<tr class='{'bh' if rel == 'any move' else ''}'><td class='l'>{lab}</td><td>{n}</td>"
+                            f"<td>{100 * won / n:.0f}%</td><td>{100 * cov / n:.0f}%</td><td>{subtxt}</td><td>{subp}</td>"
+                            f"<td>{sample(n)}</td></tr>")
+        out += (f"<h4>{d} sides</h4>"
+                + table(["Group", "Sides", "Won outright", "Covered spread", lose_txt, "Of those, covered", "Sample"], rows))
+    return out
+
+
+# ---------------------------------------------------------------- B3. how many views line up on a side
+def alignment(games):
+    cells = defaultdict(lambda: [0, 0])
+    for g in games:
+        cs = g["cs"]
+        if not cs:
+            continue
+        mlr = ml.side_records(g["mlp"], g["tip"], g["res"]) if g["mlp"] else []
+        v = align.views(cs, mlr)
+        ld = align.lead(cs, v)
+        if not ld:
+            continue
+        side, n, d = ld
+        cv = side_cover({"away": side == "a"}, g["res"], cs["close"])
+        if cv is None or d == "Pick'em":
+            continue
+        cells[align.key(d, n)][0 if cv else 1] += 1
+    align.write_stats({k: v for k, v in cells.items()})
+    rows = []
+    for d in ("Favorite", "Underdog"):
+        for n in (1, 2, 3):
+            w, l = cells.get(align.key(d, n), [0, 0])
+            lab = f"{d} leads by {align.net_label(n)}"
+            rows.append(f"<tr><td class='l'>{lab}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+    return ("<h3>Views lined up: does the side with more views cover?</h3>"
+            "<p class='sub'>For each game we count the views pointing at each side of the spread: the spread card tags "
+            "(reverse move, moved with the crowd, money outweighs bets, fast move, favorite flip, WarrenNolan gap, Haslametrics "
+            "gap) plus two moneyline views (price moved toward the side, 60%+ of the moneyline money on it). The side with more "
+            "views &ldquo;leads&rdquo;; win = that side covered the closing spread. Games with equal counts are left out. "
+            "Several views use the same money data, so they overlap and are not independent signals.</p>"
+            + table(["Group", "Games", "Led side covered", "Cover %", "95% range", "Sample"], rows))
 
 
 # ---------------------------------------------------------------- C. every card tag against every other tag
@@ -359,7 +449,7 @@ def situational(games, tips, teams, results, booklines_path="booklines.csv"):
 def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
-    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games),
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: ml_cover(games), lambda: alignment(games),
                lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:
