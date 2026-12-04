@@ -324,6 +324,15 @@ def main():
             + row("<b>Every majority side</b>", allmaj, basewin[m], cls="bh")
             + (rb or "<tr><td class='l' colspan='9'>No graded games yet</td></tr>") + "</table></div></details>")
 
+    swing_html = ""
+    for m, title in (("spread", "Spread"), ("total", "Total")):
+        sc_ = [c for c in tg.ORDER if tg.TAGS[c][0] == "swing"]
+        swing_html += (
+            f"<details class='sec'><summary class='big'>{title}: money swings, line flat</summary>"
+            f"<p class='sub'>Graded: the side the money moved toward, against the closing line. A swing is a {tg.SWING_MIN}+ "
+            f"point change in one side's share of the money between any two pregame snapshots while the line stayed within "
+            f"{tg.SWING_LINE:g} of the first line seen. Cutoffs were set before looking at results.</p>"
+            f"<div class='tw'><table>{head()}{dir_blocks(m, recs, base, sc_, basewin)}</table></div></details>")
     model_html = ""
     for m, title in (("spread", "Spread"), ("total", "Total")):
         mc = [c for c in tg.ORDER if tg.TAGS[c][0] == "model"]
@@ -367,7 +376,7 @@ def main():
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
         '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + sections +
-        model_html + seg_html + combos_html + ml_html + recent_html +
+        swing_html + model_html + seg_html + combos_html + ml_html + recent_html +
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "
         "rose). Grades use the closing line (our last pregame snapshot, up to 15 minutes before tip); line-move "
@@ -377,7 +386,9 @@ def main():
         "counted, and one game can carry several tags. With this many rows, a few will look good by luck; "
         "watch rows that stay good as the sample grows. Results describe the past, not a prediction. "
         "Information only, not betting advice.</p>"
-        "</main></body></html>")
+        "</main><script>(function(){function go(){var h=location.hash.slice(1);if(!h)return;var e=document.getElementById(h);"
+        "if(!e)return;if(e.tagName==='DETAILS')e.open=true;setTimeout(function(){e.scrollIntoView();},50);}"
+        "go();window.addEventListener('hashchange',go);})();</script></body></html>")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page)
     print(f"wrote {OUT}: {n_games} graded games, {len(detail)} reverse moves")

@@ -543,7 +543,7 @@ def ml_notes(snaps, tip, names, stats):
         return ""
     if not lines:
         return ""
-    return ('<p class="sides"><b>Moneyline groups this game falls in</b> (see the report):<br>' + "<br>".join(lines) + '</p>')
+    return ('<p class="sides"><b>Moneyline groups this game falls in</b> (<a href="report.html#moneyline">see the report</a>):<br>' + "<br>".join(lines) + '</p>')
 
 
 def market_block(market, label, snaps, tip, proj=None, tstats=None):
@@ -604,7 +604,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
-.mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
+.mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
 .ll{fill:none;stroke:var(--text);stroke-width:1.5}.mv{stroke:var(--warn);stroke-dasharray:2 3}.tipl{stroke:var(--muted);stroke-dasharray:2 3}
 .dot{fill:var(--warn)}.ring{fill:none;stroke:var(--accent);stroke-width:1.5}.tk{fill:var(--muted);font-size:11px}.tx{fill:var(--text2);font-size:11px}

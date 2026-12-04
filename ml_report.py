@@ -166,7 +166,7 @@ def section(rows_by_slug, results, tips):
     head = ("<tr><th class='l'>Group</th><th>Sides</th><th>Won</th><th>Win %</th><th>Break-even</th>"
             "<th>vs B/E</th><th>Units</th><th>Per bet</th><th>Per bet at first price</th><th>Sample</th></tr>")
     return (
-        "<details class='sec'><summary class='big'>Moneyline</summary>"
+        "<details class='sec' id='moneyline'><summary class='big'>Moneyline</summary>"
         f"<p class='sub'>{games} finished games with saved odds (saving began Nov 29). Each game gives two rows, one "
         "per side. <b>Break-even</b> is the win % a side needs at its closing decimal price (1 divided by the odds). "
         "<b>Units</b> is profit if you bet 1 unit on every side in the group at the closing price; <b>Per bet</b> divides "
