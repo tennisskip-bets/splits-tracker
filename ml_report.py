@@ -13,6 +13,15 @@ import build_page as bp
 MONEY_LEAD = 60      # % of the money a side must hold (same rule as the spread and total tags)
 MOVE_PTS = 2.0       # price move that counts: change in implied win probability, in points
 SMALL, OK = 30, 100
+# closing decimal price bands, fixed before looking at results
+PRICE_BANDS = (("under 1.30", 1.30), ("1.30-1.59", 1.60), ("1.60-1.80", 1.805), ("1.81-1.99", 2.00), ("2.00-2.19", 2.20),
+               ("2.20-2.34", 2.35), ("2.35-2.49", 2.50), ("2.50-3.49", 3.50), ("3.50+", None))
+
+
+def price_band(close):
+    for label, upper in PRICE_BANDS:
+        if upper is None or close < upper:
+            return label
 
 
 def dec(american):
@@ -89,6 +98,14 @@ def write_stats(recs):
             w = sum(1 for r in items if r["won"])
             u = sum((r["close"] - 1) if r["won"] else -1 for r in items) / n
             out[f"{title}|{d}"] = [n, w, round(u, 3), round(100 * sum(1 / r["close"] for r in items) / n, 1)]
+    for band, _ in PRICE_BANDS:
+        for rel in ("all", "toward", "away", "flat"):
+            items = [r for r in recs if price_band(r["close"]) == band and (rel == "all" or r["rel"] == rel)]
+            n = len(items)
+            if n:
+                w = sum(1 for r in items if r["won"])
+                u = sum((r["close"] - 1) if r["won"] else -1 for r in items) / n
+                out[f"price|{band}|{rel}"] = [n, w, round(u, 3), round(100 * sum(1 / r["close"] for r in items) / n, 1)]
     os.makedirs(os.path.dirname(STATS_OUT), exist_ok=True)
     json.dump(out, open(STATS_OUT, "w"))
 
@@ -110,9 +127,16 @@ def game_note(snaps, tip, away_name, home_name, stats):
             if not fn(r):
                 continue
             n, w, u, be = stats.get(f"{title}|{r['dir']}", [0, 0, 0, 0])
-            hist = (f"{n} sides, won {w}, {u:+.2f} per bet at the close (needs {be:.0f}% to break even)"
+            hist = (f"{n} sides, won {w} ({100 * w / n:.0f}%), {u:+.2f} per bet at the close (needs {be:.0f}% to break even)"
                     + (" · small sample" if n < SMALL else "")) if n else "no graded games yet"
             lines.append(f"<b>{html.escape(who)}</b> ({r['dir'].lower()}): {html.escape(title)} - {hist}")
+        band = price_band(r["close"])
+        for rel, text in (("all", "all sides"), (r["rel"], f"price {'moved toward' if r['rel'] == 'toward' else 'moved away' if r['rel'] == 'away' else 'flat'}")):
+            if rel == "all" or r["rel"] != "all":
+                n, w, u, be = stats.get(f"price|{band}|{rel}", [0, 0, 0, 0])
+                hist = (f"{n} sides, won {w} ({100 * w / n:.0f}%), {u:+.2f} per bet at the close (needs {be:.0f}% to break even)"
+                        + (" · small sample" if n < SMALL else "")) if n else "no graded games yet"
+                lines.append(f"<b>{html.escape(who)}</b> (closing price in {band}): {text} - {hist}")
     return lines
 
 
@@ -131,6 +155,14 @@ def section(rows_by_slug, results, tips):
         body += line(f"<b>{html.escape(title)}</b>", sub, "bh")
         for d in ("Favorite", "Underdog"):
             body += line("&nbsp;&nbsp;" + d, [r for r in sub if r["dir"] == d])
+    pbody = ""
+    for band, _ in PRICE_BANDS:
+        pr = [r for r in recs if price_band(r["close"]) == band]
+        if not pr:
+            continue
+        pbody += line(f"<b>Closing price {band}</b>", pr, "bh")
+        for rel, text in (("toward", "Price moved toward"), ("flat", "Price flat"), ("away", "Price moved away")):
+            pbody += line("&nbsp;&nbsp;" + text, [r for r in pr if r["rel"] == rel])
     head = ("<tr><th class='l'>Group</th><th>Sides</th><th>Won</th><th>Win %</th><th>Break-even</th>"
             "<th>vs B/E</th><th>Units</th><th>Per bet</th><th>Per bet at first price</th><th>Sample</th></tr>")
     return (
@@ -141,6 +173,9 @@ def section(rows_by_slug, results, tips):
         "that by the number of sides. A price moves &ldquo;toward&rdquo; a side when its implied win chance rises "
         f"{MOVE_PTS:g}+ points between the first price we saw and the close.</p>"
         f"<div class='tw'><table>{head}{body or '<tr><td class=l colspan=10>No graded games yet</td></tr>'}</table></div>"
+        "<h3>By closing price</h3><p class='sub'>The same sides grouped by the decimal price they closed at, so a 2.10 "
+        "favorite-sized underdog is not pooled with a 4.00 long shot. Bands were fixed before looking at results.</p>"
+        f"<div class='tw'><table>{head}{pbody or '<tr><td class=l colspan=10>No graded games yet</td></tr>'}</table></div>"
         "<p class='note'>Every number here is small-sample until each row is in the hundreds. Games where both sides "
         "closed at the same price are left out. Favorites win most of the time and still can lose money, so look at "
         "Per bet and not just Win %.</p></details>")
