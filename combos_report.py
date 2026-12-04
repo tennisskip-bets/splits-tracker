@@ -267,6 +267,98 @@ def alignment(games):
             + table(["Group", "Games", "Led side covered", "Cover %", "95% range", "Sample"], rows))
 
 
+
+# ---------------------------------------------------------------- B4. model gap sizes, one model and both models
+GAP_SIZES = {"spread": (("0-0.9", 1), ("1-1.9", 2), ("2-2.9", 3), ("3-3.9", 4), ("4-4.9", 5), ("5+", None)),
+             "total": (("0-1.9", 2), ("2-3.9", 4), ("4-4.9", 5), ("5+", None))}
+
+
+def _gband(x, mk):
+    for lab, up in GAP_SIZES[mk]:
+        if up is None or x < up:
+            return lab
+
+
+def _model_side(mk, g, c, r):
+    """(gap size, side_a) for one model on one game, or None."""
+    if not r:
+        return None
+    v = tg._num(r.get("proj_total" if mk == "total" else "spread_away"))
+    if v is None or c is None:
+        return None
+    gap = v - c["close"]
+    if gap == 0:
+        return None
+    return abs(gap), ((gap > 0) if mk == "total" else (gap < 0))
+
+
+def _graded(mk, g, c, side_a):
+    if mk == "spread":
+        return side_cover({"away": side_a}, g["res"], c["close"])
+    t = g["res"]["a"] + g["res"]["h"] - c["close"]
+    return None if t == 0 else ((t > 0) == side_a)
+
+
+def model_gaps(games, projs):
+    names = (("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
+    out = ""
+    for mk, title in (("spread", "Spread"), ("total", "Total")):
+        one = defaultdict(lambda: [0, 0])            # (band, model) -> [covered, not]
+        same = defaultdict(lambda: [0, 0])           # smaller of the two gaps' band -> [covered, not]
+        opp = defaultdict(lambda: [0, 0])            # model -> record while the models disagree
+        both_big = defaultdict(lambda: [0, 0])
+        for g in games:
+            c = g["cs"] if mk == "spread" else g["ct"]
+            pr = projs.get(g["slug"]) or {}
+            ms = {k: _model_side(mk, g, c, pr.get(k)) for k, _ in names}
+            for k, _ in names:
+                if ms[k]:
+                    cv = _graded(mk, g, c, ms[k][1])
+                    if cv is not None:
+                        one[(_gband(ms[k][0], mk), k)][0 if cv else 1] += 1
+            if ms["warren"] and ms["haslam"]:
+                (gw, sw), (gh, sh) = ms["warren"], ms["haslam"]
+                if sw == sh:
+                    cv = _graded(mk, g, c, sw)
+                    if cv is not None:
+                        same[_gband(min(gw, gh), mk)][0 if cv else 1] += 1
+                else:
+                    for k, (gg, ss) in (("warren", ms["warren"]), ("haslam", ms["haslam"])):
+                        cv = _graded(mk, g, c, ss)
+                        if cv is not None:
+                            opp[k][0 if cv else 1] += 1
+                            if min(gw, gh) >= tg.MODEL_GAP[mk]:
+                                both_big[k][0 if cv else 1] += 1
+        rows = []
+        for lab, _ in GAP_SIZES[mk]:
+            for k, nm in names:
+                w, l = one.get((lab, k), [0, 0])
+                rows.append(f"<tr><td class='l'>{lab}</td><td class='l'>{nm}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+        out += (f"<details class='sec'><summary class='big'>{title}: model gap sizes, one model and both</summary>"
+                f"<p class='sub'>Graded: the side a model prefers, against the closing {'spread' if mk == 'spread' else 'total'}, "
+                "for every game with a projection, however small the gap. Bands are fixed in advance. The card chip appears at "
+                f"{tg.MODEL_GAP[mk]:g}+.</p>"
+                + table(["Gap from line", "Model", "Games", "Won", "Win %", "95% range", "Sample"], rows)
+                + "<h3>Both models point to the same side</h3><p class='sub'>Grouped by the smaller of the two gaps "
+                "(so &ldquo;0-0.9&rdquo; means at least one model is barely off the line). Graded: the shared side.</p>")
+        rows = []
+        for lab, _ in GAP_SIZES[mk]:
+            w, l = same.get(lab, [0, 0])
+            rows.append(f"<tr><td class='l'>{lab}</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+        tw = sum(v[0] for v in same.values())
+        tl = sum(v[1] for v in same.values())
+        rows.append(f"<tr class='bh'><td class='l'>All same-side games</td>{wl_cells(tw, tl)}<td>{sample(tw + tl)}</td></tr>")
+        out += table(["Smaller gap", "Games", "Won", "Win %", "95% range", "Sample"], rows)
+        rows = []
+        for k, nm in names:
+            for lab, dd in (("Models on opposite sides", opp), (f"Opposite sides, both gaps {tg.MODEL_GAP[mk]:g}+", both_big)):
+                w, l = dd.get(k, [0, 0])
+                rows.append(f"<tr><td class='l'>{lab} · {nm}'s side</td>{wl_cells(w, l)}<td>{sample(w + l)}</td></tr>")
+        out += ("<h3>The models disagree</h3>" + table(["Group", "Games", "Won", "Win %", "95% range", "Sample"], rows)
+                + "</details>")
+    return out
+
+
 # ---------------------------------------------------------------- C. every card tag against every other tag
 def cross_reference(games, outcome):
     inst = []
@@ -449,7 +541,7 @@ def situational(games, tips, teams, results, booklines_path="booklines.csv"):
 def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
-    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: ml_cover(games), lambda: alignment(games),
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: alignment(games),
                lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:
