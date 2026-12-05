@@ -556,6 +556,15 @@ def ml_notes(snaps, tip, names, stats):
     return ('<p class="sides"><b>Moneyline groups this game falls in</b> (<a href="report.html#moneyline">see the report</a>):<br>' + "<br>".join(lines) + '</p>')
 
 
+def pair_notes(market, snaps, tip, proj, stats):
+    try:
+        import model_pair
+        c = tg.classify(market, snaps, tip, proj)
+        return model_pair.note(market, c, proj, stats)
+    except Exception:
+        return ""
+
+
 def spread_notes(snaps, tip, proj, stats):
     try:
         import spread_report
@@ -691,6 +700,11 @@ def main():
     except Exception:
         mlstats = {}
     try:
+        import model_pair as _mp
+        pairstats = _mp.read_stats()
+    except Exception:
+        pairstats = {}
+    try:
         import spread_report as _sr
         spreadstats = _sr.read_stats()
     except Exception:
@@ -715,6 +729,7 @@ def main():
                         blk = add_note(blk, book_check(market, prep(mk[market]), booklines.get(slug), teams[slug][0]))
                         if market == "spread":
                             blk = add_note(blk, spread_notes(prep(mk[market]), tip, projs.get(slug), spreadstats))
+                        blk = add_note(blk, pair_notes(market, prep(mk[market]), tip, projs.get(slug), pairstats))
                     elif market == "moneyline":
                         blk = add_note(blk, ml_notes(prep(mk[market]), tip, teams[slug], mlstats))
                 nflags += n
