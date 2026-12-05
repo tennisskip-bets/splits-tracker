@@ -1,6 +1,4 @@
 slug,source,our_name,closest_names
-boston-university-vs-new-hampshire,haslam,New Hampshire,New Haven (0.64) | UNC Asheville (0.54) | Notre Dame (0.52)
-boston-university-vs-new-hampshire,haslam,Boston University,Boston U (0.86) | Houston (0.77) | Stetson (0.62)
 cal-state-bakersfield-vs-cal-state-northridge,haslam,Cal State Northridge,CSU Northridge (0.76) | Ball State (0.53) | Incarnate Word (0.53)
 cal-state-bakersfield-vs-cal-state-northridge,haslam,Cal State Bakersfield,CSU Bakersfield (0.78) | Mt. St. Mary's (0.57) | Ball State (0.52)
 belmont-vs-middle-tennessee,haslam,Middle Tennessee,Tennessee (0.72) | ETSU (0.61) | Tennessee St. (0.58)
