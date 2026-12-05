@@ -293,6 +293,37 @@ def fetch(url):
     return r.text
 
 
+UNMATCHED = "unmatched_models.csv"
+
+
+def write_unmatched(teams, tips, old, seen_names, now, days):
+    """For upcoming games with no row from a model site, list the 3 closest names that site uses for each team.
+    Read this file to add the right ALIASES. Only teams whose best match is not near-exact are listed."""
+    rows = []
+    for slug, (away, home) in teams.items():
+        tip = tips.get(slug, "")
+        if not any(tip.startswith(d) for d in days):
+            continue
+        try:
+            if datetime.strptime(tip, "%Y-%m-%d %H:%M").replace(tzinfo=ET) <= now:
+                continue
+        except ValueError:
+            continue
+        for source, names in seen_names.items():
+            if not names or (slug, source) in old:
+                continue
+            for team in (away, home):
+                best = sorted(((sim(team, n), n) for n in names), reverse=True)[:3]
+                if best and best[0][0] < 0.97:
+                    rows.append({"slug": slug, "source": source, "our_name": team,
+                                 "closest_names": " | ".join(f"{n} ({sc:.2f})" for sc, n in best)})
+    with open(UNMATCHED, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["slug", "source", "our_name", "closest_names"])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"projections: {len(rows)} unmatched team names -> {UNMATCHED}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--torvik")
@@ -307,6 +338,7 @@ def main():
     if not teams:
         print("projections: no teams.csv yet (it appears after the first collector run), skipped")
         return
+    seen_names = {"warren": set(), "haslam": set()}
     days = [a.date] if a.date else [(now + timedelta(days=i)).strftime("%Y-%m-%d") for i in (0, 1)]
     for d in days:
         for source, path, url, parse, orient in (
@@ -320,6 +352,8 @@ def main():
                     print(f"projections torvik {d}: page is for another day, skipped (title: {(title.group(1) if title else 'none')[:90]!r})")
                     continue
                 games = parse(text)
+                if source in seen_names:
+                    seen_names[source] |= {g[k] for g in games for k in ("t1", "t2") if g.get(k)}
                 if source == "haslam":
                     mdy = f"{int(d[5:7])}/{int(d[8:10])}/{d[:4]}"
                     games = [g for g in games if g["date"] == mdy]
@@ -335,6 +369,10 @@ def main():
                 print(f"projections {source} {d}: read {len(games)} games, matched {n} of {len(todays)} on our slate")
             except Exception as e:
                 print(f"projections {source} {d} skipped: {e}", file=sys.stderr)
+    try:
+        write_unmatched(teams, tips, old, seen_names, now, days)
+    except Exception as e:
+        print(f"projections: unmatched list skipped: {e}", file=sys.stderr)
     keep = sorted(old.values(), key=lambda x: (x["date"], x["slug"], x["source"]))
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
