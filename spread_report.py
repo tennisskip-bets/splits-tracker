@@ -16,6 +16,14 @@ CATS = (("all", "all games in this range"), ("toward_dog", "line moved toward th
         ("flat", "line barely moved"), ("toward_fav", "line moved toward the favorite"))
 
 
+ROLES = (("home_fav", "home favorite"), ("away_fav", "away favorite"))
+
+
+def role(close):
+    """The away line is positive when the away team gets points, so the home team is then the favorite."""
+    return "home_fav" if close > 0 else "away_fav"
+
+
 def band(close):
     x = abs(close)
     for lab, up in BANDS:
@@ -53,8 +61,8 @@ def records(games):
         cc, cf = _cover(margin, dog_close), _cover(margin, dog_first)
         if cc is None:
             continue
-        b, c = band(cs["close"]), cat(cs["first"], cs["close"])
-        for k in (f"{b}|all", f"{b}|{c}"):
+        b, c, ro = band(cs["close"]), cat(cs["first"], cs["close"]), role(cs["close"])
+        for k in (f"{b}|all", f"{b}|{c}", f"{ro}|{b}|all", f"{ro}|{b}|{c}"):
             r = out.setdefault(k, [0, 0, 0, 0])
             r[0 if cc else 1] += 1
             if cf is not None:
@@ -97,6 +105,13 @@ def game_note(cs, stats):
              + _txt(stats.get(f"{b}|all", [0, 0, 0, 0]), html.escape(dog), html.escape(fav))]
     label = dict(CATS)[c]
     lines.append(f"<b>{head}</b>: {label} - " + _txt(stats.get(f"{b}|{c}", [0, 0, 0, 0]), html.escape(dog), html.escape(fav)))
+    ro = role(cs["close"])
+    rtxt = dict(ROLES)[ro]
+    rh = f"closing spread {b} ({html.escape(fav)} {rtxt} -{dog_line:g})"
+    lines.append(f"<b>{rh}</b>: all {rtxt}s in this range - "
+                 + _txt(stats.get(f"{ro}|{b}|all", [0, 0, 0, 0]), html.escape(dog), html.escape(fav)))
+    lines.append(f"<b>{rh}</b>: {rtxt}s, {label} - "
+                 + _txt(stats.get(f"{ro}|{b}|{c}", [0, 0, 0, 0]), html.escape(dog), html.escape(fav)))
     return lines
 
 
@@ -117,6 +132,18 @@ def section(games):
             fp = f"{100 * fw / (fw + fl):.0f}%" if fw + fl else "-"
             rows += (f"<tr class='{cls}'><td class='l'>{name}</td><td>{n}</td><td>{w}-{l}</td><td>{100 * w / n:.0f}%</td>"
                      f"<td>{100 * l / n:.0f}%</td><td>{fw}-{fl}</td><td>{fp}</td><td>{smp}</td></tr>")
+        for ro, rtxt in ROLES:
+            for k, text in CATS:
+                r = stats.get(f"{ro}|{lab}|{k}")
+                if not r:
+                    continue
+                w, l, fw, fl = r
+                n = w + l
+                smp = "small" if n < SMALL else ("growing" if n < OK else "ok")
+                name = f"&nbsp;&nbsp;<b>{rtxt}s</b> · {text}"
+                fp = f"{100 * fw / (fw + fl):.0f}%" if fw + fl else "-"
+                rows += (f"<tr><td class='l'>{name}</td><td>{n}</td><td>{w}-{l}</td><td>{100 * w / n:.0f}%</td>"
+                         f"<td>{100 * l / n:.0f}%</td><td>{fw}-{fl}</td><td>{fp}</td><td>{smp}</td></tr>")
     head = ("<tr><th class='l'>Group</th><th>Games</th><th>Underdog covered the close</th><th>Underdog %</th>"
             "<th>Favorite %</th><th>Underdog covered the first line</th><th>Underdog % vs first</th><th>Sample</th></tr>")
     return ("<details class='sec' id='spreadbands'><summary class='big'>Spread: by closing spread and line move</summary>"
