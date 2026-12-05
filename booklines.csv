@@ -154,8 +154,8 @@ florida-am-vs-norfolk-state,Florida A&M,Norfolk State,DraftKings,5.5,139.5,2026-
 arizona-vs-st-johns,Arizona,St. John's,Draft Kings,3.5,166.5,2026-12-04 00:01:37,3.5,166.5,2026-12-05 11:47:04,0,0,136,-162,124,-148
 louisville-vs-michigan,Louisville,Michigan,Draft Kings,-3.5,164.5,2026-12-04 00:01:37,-3.5,163.5,2026-12-05 11:47:04,0,1,-180,150,-205,170
 creighton-vs-nebraska,Nebraska,Creighton,DraftKings,-1.5,156.5,2026-12-04 00:01:37,2.5,157.5,2026-12-05 12:46:32,0,0,120,-142,105,-125
-iowa-state-vs-purdue,Purdue,Iowa State,DraftKings,6.5,141.5,2026-12-04 00:01:37,9.5,138.5,2026-12-05 18:16:51,0,0,350,-455,340,-440
-gonzaga-vs-ucla,Gonzaga,UCLA,DraftKings,1.5,152.5,2026-12-04 00:01:37,1.5,151.5,2026-12-05 18:16:51,0,1,110,-130,105,-125
+iowa-state-vs-purdue,Purdue,Iowa State,Draft Kings,6.5,141.5,2026-12-04 00:01:37,9.5,138.5,2026-12-05 18:32:14,0,0,350,-455,340,-440
+gonzaga-vs-ucla,Gonzaga,UCLA,Draft Kings,1.5,152.5,2026-12-04 00:01:37,1.5,151.5,2026-12-05 18:32:14,0,1,110,-130,105,-125
 baylor-vs-memphis,Memphis,Baylor,Draft Kings,10.5,158.5,2026-12-04 16:16:20,10.5,157.5,2026-12-05 11:47:04,0,0,390,-520,410,-550
 arizona-state-vs-oklahoma,Arizona State,Oklahoma,Draft Kings,-1.5,141.5,2026-12-04 16:16:20,-1.5,144.5,2026-12-05 11:47:04,0,1,-130,110,-125,105
 providence-vs-rhode-island,Providence,Rhode Island,Draft Kings,-5.5,141.5,2026-12-04 16:16:20,-5.5,143.5,2026-12-05 11:47:04,0,0,-238,195,-238,195
@@ -190,12 +190,12 @@ virginia-tech-vs-west-virginia,Virginia Tech,West Virginia,Draft Kings,8.5,148.5
 buffalo-vs-miami-oh,Miami (OH),Buffalo,DraftKings,-6.5,153.5,2026-12-04 17:01:50,-6.5,155.5,2026-12-05 16:47:04,1,0,-278,225,-278,225
 troy-vs-uab,UAB,Troy,DraftKings,-1.5,147.5,2026-12-04 17:01:50,-2.5,148.5,2026-12-05 17:01:42,0,0,-142,120,-142,120
 depaul-vs-smu,SMU,DePaul,Draft Kings,7.5,144.5,2026-12-04 17:01:50,7.5,144.5,2026-12-05 17:17:04,0,0,250,-310,250,-310
-duquesne-vs-kansas-city,Kansas City,Duquesne,DraftKings,9.5,141.5,2026-12-04 17:01:50,9.5,139.5,2026-12-05 18:16:51,0,1,410,-550,400,-535
-cincinnati-vs-xavier,Xavier,Cincinnati,DraftKings,5.5,152.5,2026-12-04 17:01:50,3.5,153.5,2026-12-05 18:16:51,0,0,145,-175,145,-175
-montana-state-vs-northern-arizona,Montana State,Northern Arizona,DraftKings,-7.5,143.5,2026-12-04 17:01:50,-6.5,139.5,2026-12-05 18:16:51,1,0,-305,245,-325,260
-grand-canyon-vs-santa-clara,Santa Clara,Grand Canyon,DraftKings,7.5,163.5,2026-12-04 17:01:50,7.5,165.5,2026-12-05 18:16:51,0,0,260,-325,260,-325
-san-jose-state-vs-seattle,Seattle,San Jose State,DraftKings,-2.5,143.5,2026-12-04 17:01:50,-2.5,145.5,2026-12-05 18:16:51,0,0,-142,120,-142,120
-colorado-vs-colorado-state,Colorado State,Colorado,DraftKings,3.5,149.5,2026-12-04 17:01:50,3.5,150.5,2026-12-05 18:16:51,0,0,140,-166,154,-185
+duquesne-vs-kansas-city,Kansas City,Duquesne,Draft Kings,9.5,141.5,2026-12-04 17:01:50,9.5,139.5,2026-12-05 18:32:14,0,1,410,-550,400,-535
+cincinnati-vs-xavier,Xavier,Cincinnati,Draft Kings,5.5,152.5,2026-12-04 17:01:50,3.5,153.5,2026-12-05 18:32:14,0,0,145,-175,145,-175
+montana-state-vs-northern-arizona,Montana State,Northern Arizona,Draft Kings,-7.5,143.5,2026-12-04 17:01:50,-6.5,139.5,2026-12-05 18:32:14,1,0,-305,245,-325,260
+grand-canyon-vs-santa-clara,Santa Clara,Grand Canyon,Draft Kings,7.5,163.5,2026-12-04 17:01:50,7.5,165.5,2026-12-05 18:32:14,0,0,260,-325,260,-325
+san-jose-state-vs-seattle,Seattle,San Jose State,Draft Kings,-2.5,143.5,2026-12-04 17:01:50,-2.5,145.5,2026-12-05 18:32:14,0,0,-142,120,-142,120
+colorado-vs-colorado-state,Colorado State,Colorado,Draft Kings,3.5,149.5,2026-12-04 17:01:50,3.5,150.5,2026-12-05 18:32:14,0,0,140,-166,154,-185
 furman-vs-unc-greensboro,Furman,UNC Greensboro,DraftKings,-7.5,149.5,2026-12-04 17:16:23,-6.5,151.5,2026-12-05 13:55:27,1,0,-305,245,-325,260
 evansville-vs-western-kentucky,Western Kentucky,Evansville,DraftKings,-9.5,150.5,2026-12-04 17:16:23,-9.5,151.5,2026-12-05 13:55:27,0,0,-520,390,-500,380
 pittsburgh-vs-tarleton-state,Tarleton State,Pittsburgh,DraftKings,22.5,147.5,2026-12-04 17:16:23,21.5,147.5,2026-12-05 14:46:40,0,0,1800,-5000,1800,-5000
@@ -203,39 +203,39 @@ oklahoma-state-vs-saint-marys,Saint Mary's,Oklahoma State,DraftKings,5.5,159.5,2
 mercer-vs-wofford,Wofford,Mercer,Draft Kings,5.5,164.5,2026-12-04 17:16:23,4.5,164.5,2026-12-05 15:47:01,1,0,160,-192,185,-225
 byu-vs-northwestern,Northwestern,BYU,Draft Kings,15.5,147.5,2026-12-04 17:16:23,14.5,151.5,2026-12-05 15:47:01,0,1,850,-1450,800,-1350
 arkansas-vs-oral-roberts,Oral Roberts,Arkansas,Draft Kings,23.5,149.5,2026-12-04 17:16:23,22.5,153.5,2026-12-05 15:47:01,0,1,2000,-6500,2000,-6500
-oregon-state-vs-southern-miss,Southern Miss,Oregon State,DraftKings,17.5,157.5,2026-12-04 17:16:23,17.5,158.5,2026-12-05 18:16:51,0,0,1200,-2400,1200,-2400
-california-baptist-vs-uc-riverside,California Baptist,UC Riverside,DraftKings,7.5,142.5,2026-12-04 17:16:23,7.5,144.5,2026-12-05 18:16:51,1,0,260,-325,260,-325
-idaho-state-vs-utah-tech,Idaho State,Utah Tech,DraftKings,2.5,151.5,2026-12-04 17:16:23,3.5,152.5,2026-12-05 18:16:51,1,0,130,-155,120,-142
+oregon-state-vs-southern-miss,Southern Miss,Oregon State,Draft Kings,17.5,157.5,2026-12-04 17:16:23,17.5,158.5,2026-12-05 18:32:14,0,0,1200,-2400,1200,-2400
+california-baptist-vs-uc-riverside,California Baptist,UC Riverside,Draft Kings,7.5,142.5,2026-12-04 17:16:23,7.5,144.5,2026-12-05 18:32:14,1,0,260,-325,260,-325
+idaho-state-vs-utah-tech,Idaho State,Utah Tech,Draft Kings,2.5,151.5,2026-12-04 17:16:23,3.5,152.5,2026-12-05 18:32:14,1,0,130,-155,120,-142
 samford-vs-tennessee-tech,Samford,Tennessee Tech,DraftKings,8.5,171.5,2026-12-04 17:31:48,8.5,171.5,2026-12-05 16:47:04,1,0,310,-395,280,-355
 cal-state-bakersfield-vs-cal-state-northridge,Cal State Northridge,Cal State Bakersfield,DraftKings,1.5,162.5,2026-12-04 17:31:48,-1.5,161.5,2026-12-05 16:47:04,1,0,-122,102,-118,-102
 austin-peay-vs-kennesaw-state,Kennesaw State,Austin Peay,Draft Kings,1.5,154.5,2026-12-04 17:31:48,1.5,157.5,2026-12-05 17:17:04,0,0,-102,-118,-102,-118
 kent-state-vs-toledo,Kent State,Toledo,DraftKings,3.5,150.5,2026-12-04 17:31:48,1.5,152.5,2026-12-05 17:46:50,1,0,110,-130,114,-135
 montana-vs-utah-state,Montana,Utah State,DraftKings,25.5,152.5,2026-12-04 17:31:48,24.5,151.5,2026-12-05 18:16:51,0,0,2500,-9000,3000,-10000
-san-francisco-vs-south-dakota,South Dakota,San Francisco,DraftKings,8.5,144.5,2026-12-04 17:31:48,8.5,142.5,2026-12-05 18:16:51,0,0,310,-395,320,-410
-boise-state-vs-wichita-state,Boise State,Wichita State,DraftKings,5.5,160.5,2026-12-04 17:31:48,4.5,161.5,2026-12-05 18:16:51,0,0,180,-218,170,-205
-cal-state-fullerton-vs-long-beach-state,Long Beach State,Cal State Fullerton,DraftKings,9.5,157.5,2026-12-04 17:31:48,7.5,156.5,2026-12-05 18:16:51,1,0,300,-380,300,-380
-belmont-vs-middle-tennessee,Middle Tennessee,Belmont,DraftKings,6.5,141.5,2026-12-04 17:31:48,6.5,141.5,2026-12-05 18:16:51,0,0,205,-250,205,-250
-uc-irvine-vs-uc-san-diego,UC San Diego,UC Irvine,DraftKings,7.5,152.5,2026-12-04 17:31:48,6.5,152.5,2026-12-05 18:16:51,1,0,250,-310,260,-325
+san-francisco-vs-south-dakota,South Dakota,San Francisco,Draft Kings,8.5,144.5,2026-12-04 17:31:48,8.5,142.5,2026-12-05 18:32:14,0,0,310,-395,320,-410
+boise-state-vs-wichita-state,Boise State,Wichita State,Draft Kings,5.5,160.5,2026-12-04 17:31:48,4.5,161.5,2026-12-05 18:32:14,0,0,180,-218,170,-205
+cal-state-fullerton-vs-long-beach-state,Long Beach State,Cal State Fullerton,Draft Kings,9.5,157.5,2026-12-04 17:31:48,7.5,156.5,2026-12-05 18:32:14,1,0,300,-380,300,-380
+belmont-vs-middle-tennessee,Middle Tennessee,Belmont,Draft Kings,6.5,141.5,2026-12-04 17:31:48,6.5,141.5,2026-12-05 18:32:14,0,0,205,-250,205,-250
+uc-irvine-vs-uc-san-diego,UC San Diego,UC Irvine,Draft Kings,7.5,152.5,2026-12-04 17:31:48,6.5,152.5,2026-12-05 18:32:14,1,0,250,-310,260,-325
 north-dakota-vs-utep,North Dakota,UTEP,Draft Kings,12.5,145.5,2026-12-04 17:46:19,11.5,145.5,2026-12-05 15:47:01,0,0,575,-850,600,-900
 san-diego-vs-wyoming,San Diego,Wyoming,Draft Kings,9.5,143.5,2026-12-04 17:46:19,9.5,146.5,2026-12-05 15:47:01,0,0,360,-470,330,-425
 denver-vs-siu-edwardsville,Denver,SIU Edwardsville,Draft Kings,1.5,134.5,2026-12-04 17:46:19,1.5,135.5,2026-12-05 15:47:01,0,0,100,-120,100,-120
 sacramento-state-vs-utah-valley,Sacramento State,Utah Valley,Draft Kings,7.5,154.5,2026-12-04 17:46:19,7.5,154.5,2026-12-05 15:47:01,1,0,270,-340,270,-340
 idaho-vs-portland-state,Idaho,Portland State,DraftKings,6.5,150.5,2026-12-04 17:46:19,7.5,149.5,2026-12-05 16:47:04,1,0,245,-305,220,-270
 houston-vs-texas-state,Texas State,Houston,Draft Kings,21.5,140.5,2026-12-04 17:46:19,23.5,136.5,2026-12-05 17:17:04,0,0,2000,-6500,2000,-6500
-cal-poly-vs-uc-santa-barbara,Cal Poly,UC Santa Barbara,DraftKings,11.5,156.5,2026-12-04 17:46:19,11.5,159.5,2026-12-05 18:16:51,1,0,500,-700,600,-900
-unc-wilmington-vs-valparaiso,Valparaiso,UNC Wilmington,DraftKings,6.5,151.5,2026-12-04 18:16:21,5.5,154.5,2026-12-05 18:16:51,0,0,200,-245,210,-258
-southern-utah-vs-weber-state,Weber State,Southern Utah,DraftKings,3.5,161.5,2026-12-04 18:16:21,3.5,160.5,2026-12-05 18:16:51,1,0,142,-170,136,-162
+cal-poly-vs-uc-santa-barbara,Cal Poly,UC Santa Barbara,Draft Kings,11.5,156.5,2026-12-04 17:46:19,11.5,159.5,2026-12-05 18:32:14,1,0,500,-700,600,-900
+unc-wilmington-vs-valparaiso,Valparaiso,UNC Wilmington,Draft Kings,6.5,151.5,2026-12-04 18:16:21,5.5,154.5,2026-12-05 18:32:14,0,0,200,-245,210,-258
+southern-utah-vs-weber-state,Weber State,Southern Utah,Draft Kings,3.5,161.5,2026-12-04 18:16:21,3.5,160.5,2026-12-05 18:32:14,1,0,142,-170,136,-162
 colgate-vs-cornell,Cornell,Colgate,DraftKings,4.5,153.5,2026-12-04 18:31:37,4.5,157.5,2026-12-05 13:55:27,0,0,164,-198,160,-192
 east-carolina-vs-radford,Radford,East Carolina,DraftKings,1.5,144.5,2026-12-04 18:31:37,2.5,143.5,2026-12-05 13:55:27,0,0,114,-135,124,-148
 holy-cross-vs-stonehill,Holy Cross,Stonehill,DraftKings,7.5,142.5,2026-12-04 18:46:40,7.5,142.5,2026-12-05 12:46:32,0,0,270,-340,240,-298
 maine-vs-stony-brook,Stony Brook,Maine,DraftKings,-5.5,134.5,2026-12-04 18:46:40,-6.5,134.5,2026-12-05 12:46:32,0,0,-290,235,-245,200
 gardner-webb-vs-queens-university,Queens University,Gardner-Webb,DraftKings,-9.5,158.5,2026-12-04 18:46:40,-8.5,158.5,2026-12-05 12:46:32,0,0,-375,295,-455,350
 chicago-state-vs-illinois-state,Illinois State,Chicago State,DraftKings,-12.5,139.5,2026-12-04 18:46:40,-15.5,139.5,2026-12-05 13:55:27,0,0,-1600,900,-1100,700
-abilene-christian-vs-south-dakota-state,South Dakota State,Abilene Christian,DraftKings,2.5,147.5,2026-12-04 18:46:40,1.5,147.5,2026-12-05 18:16:51,0,0,110,-130,114,-135
+abilene-christian-vs-south-dakota-state,South Dakota State,Abilene Christian,Draft Kings,2.5,147.5,2026-12-04 18:46:40,1.5,146.5,2026-12-05 18:32:14,0,0,110,-130,114,-135
 campbell-vs-norfolk-state,Norfolk State,Campbell,DraftKings,12.5,144.5,2026-12-04 19:01:50,11.5,144.5,2026-12-05 13:55:27,0,0,470,-650,490,-675
 maryland-eastern-shore-vs-north-carolina-at,North Carolina A&T,Maryland-Eastern Shore,DraftKings,-4.5,132.5,2026-12-04 19:01:50,-5.5,132.5,2026-12-05 13:55:27,0,0,-250,205,-218,180
 lehigh-vs-monmouth,Monmouth,Lehigh,DraftKings,1.5,141.5,2026-12-04 19:01:50,1.5,144.5,2026-12-05 13:55:27,0,0,100,-120,-108,-112
-army-vs-university-at-albany,Army,University at Albany,DraftKings,3.5,138.5,2026-12-04 19:01:50,2.5,142.5,2026-12-05 18:16:51,0,0,124,-148,130,-155
+army-vs-university-at-albany,Army,University at Albany,Draft Kings,3.5,138.5,2026-12-04 19:01:50,2.5,142.5,2026-12-05 18:32:14,0,0,124,-148,130,-155
 mercyhurst-vs-morgan-state,Mercyhurst,Morgan State,DraftKings,-3.5,139.5,2026-12-04 20:31:27,-2.5,139.5,2026-12-05 13:55:27,0,0,-148,124,-142,120
 bucknell-vs-st-thomas,St. Thomas,Bucknell,DraftKings,-7.5,145.5,2026-12-04 20:31:27,-9.5,145.5,2026-12-05 13:55:27,0,0,-485,370,-470,360
 fresno-state-vs-southern-university,Southern University,Fresno State,DraftKings,10.5,152.5,2026-12-04 20:31:27,12.5,153.5,2026-12-05 14:16:45,0,0,575,-850,550,-800
@@ -250,45 +250,45 @@ boston-university-vs-new-hampshire,New Hampshire,Boston University,Draft Kings,9
 miami-fl-vs-stetson,Stetson,Miami (FL),DraftKings,35.5,152.5,2026-12-04 20:46:38,35.5,153.5,2026-12-05 16:47:04,0,0,,,,
 houston-christian-vs-mcneese,Houston Christian,McNeese,DraftKings,9.5,142.5,2026-12-04 20:46:38,9.5,141.5,2026-12-05 16:47:04,1,0,340,-440,425,-575
 florida-am-vs-tennessee-state,Tennessee State,Florida A&M,DraftKings,-18.5,151.5,2026-12-04 20:46:38,-18.5,149.5,2026-12-05 17:46:50,0,1,-2800,1300,-2800,1300
-bethune-cookman-vs-marshall,Bethune-Cookman,Marshall,DraftKings,6.5,151.5,2026-12-04 20:46:38,6.5,152.5,2026-12-05 18:16:51,0,0,225,-278,225,-278
-florida-gulf-coast-vs-pepperdine,Florida Gulf Coast,Pepperdine,DraftKings,9.5,151.5,2026-12-04 20:46:38,9.5,149.5,2026-12-05 18:16:51,0,0,370,-485,340,-440
-lamar-vs-northwestern-state,Northwestern State,Lamar,DraftKings,14.5,154.5,2026-12-04 20:54:05,13.5,150.5,2026-12-05 18:16:51,1,0,675,-1050,700,-1100
-east-texas-am-vs-stephen-f-austin,East Texas A&M,Stephen F. Austin,DraftKings,11.5,142.5,2026-12-04 20:54:05,12.5,142.5,2026-12-05 18:16:51,1,0,550,-800,550,-800
-hampton-vs-howard,Hampton,Howard,DraftKings,5.5,134.5,2026-12-04 20:54:05,7.5,136.5,2026-12-05 18:16:51,0,1,270,-340,235,-290
+bethune-cookman-vs-marshall,Bethune-Cookman,Marshall,Draft Kings,6.5,151.5,2026-12-04 20:46:38,6.5,152.5,2026-12-05 18:32:14,0,0,225,-278,225,-278
+florida-gulf-coast-vs-pepperdine,Florida Gulf Coast,Pepperdine,Draft Kings,9.5,151.5,2026-12-04 20:46:38,9.5,148.5,2026-12-05 18:32:14,0,0,370,-485,340,-440
+lamar-vs-northwestern-state,Northwestern State,Lamar,Draft Kings,14.5,154.5,2026-12-04 20:54:05,13.5,150.5,2026-12-05 18:32:14,1,0,675,-1050,700,-1100
+east-texas-am-vs-stephen-f-austin,East Texas A&M,Stephen F. Austin,Draft Kings,11.5,142.5,2026-12-04 20:54:05,12.5,142.5,2026-12-05 18:32:14,1,0,550,-800,550,-800
+hampton-vs-howard,Hampton,Howard,Draft Kings,5.5,134.5,2026-12-04 20:54:05,7.5,136.5,2026-12-05 18:32:14,0,1,270,-340,235,-290
 lsu-new-orleans-vs-ut-rio-grande-valley,UT Rio Grande Valley,LSU New Orleans,DraftKings,-3.5,147.5,2026-12-04 23:01:31,-3.5,148.5,2026-12-05 17:46:50,1,0,-166,140,-155,130
-charleston-southern-vs-south-carolina-state,Charleston Southern,South Carolina State,DraftKings,-1.5,150.5,2026-12-04 23:01:31,-1.5,149.5,2026-12-05 18:16:51,0,0,-122,102,-118,-102
-boston-college-vs-umass-lowell,UMass Lowell,Boston College,DraftKings,17.5,133.5,2026-12-04 23:16:28,16.5,136.5,2026-12-05 18:16:51,0,0,1200,-2400,1200,-2400
-saint-josephs-vs-villanova,Villanova,Saint Joseph's,DraftKings,-9.5,146.5,2026-12-05 14:16:45,-9.5,146.5,2026-12-05 18:16:51,0,1,-520,390,-550,410
-maryland-vs-ohio-state,Maryland,Ohio State,DraftKings,7.5,155.5,2026-12-05 14:46:40,7.5,155.5,2026-12-05 18:16:51,1,0,,,,
-butler-vs-north-carolina,Butler,North Carolina,DraftKings,6.5,157.5,2026-12-05 14:46:40,6.5,156.5,2026-12-05 18:16:51,0,0,230,-285,230,-285
-kansas-vs-missouri,Kansas,Missouri,DraftKings,-5.5,154.5,2026-12-05 14:46:40,-6.5,153.5,2026-12-05 18:16:51,0,1,-298,240,-270,220
-nc-state-vs-tennessee,NC State,Tennessee,DraftKings,3.5,146.5,2026-12-05 14:46:40,4.5,146.5,2026-12-05 18:16:51,0,1,170,-205,170,-205
-california-vs-vanderbilt,Vanderbilt,California,DraftKings,-9.5,150.5,2026-12-05 14:46:40,-9.5,151.5,2026-12-05 18:16:51,0,0,-455,350,-455,350
-south-carolina-vs-tennessee-martin,Tennessee-Martin,South Carolina,DraftKings,13.5,137.5,2026-12-05 17:01:42,14.5,138.5,2026-12-05 18:16:51,0,0,,,,
-umass-vs-wake-forest,Wake Forest,UMass,DraftKings,-9.5,145.5,2026-12-05 17:01:42,-9.5,146.5,2026-12-05 18:16:51,0,1,,,,
-northeastern-vs-princeton,Princeton,Northeastern,DraftKings,-1.5,144.5,2026-12-05 17:01:42,-1.5,145.5,2026-12-05 18:16:51,0,0,-120,100,-120,100
-indiana-state-vs-southern-indiana,Southern Indiana,Indiana State,DraftKings,10.5,141.5,2026-12-05 17:01:42,10.5,141.5,2026-12-05 18:16:51,0,0,,,,
-fairfield-vs-merrimack,Fairfield,Merrimack,DraftKings,6.5,128.5,2026-12-05 17:01:42,6.5,129.5,2026-12-05 18:16:51,1,0,260,-325,260,-325
-iona-vs-marist,Marist,Iona,DraftKings,4.5,127.5,2026-12-05 17:01:42,4.5,128.5,2026-12-05 18:16:51,1,0,,,,
-canisius-vs-mount-st-marys,Mount St. Mary's,Canisius,DraftKings,-2.5,138.5,2026-12-05 17:01:42,-2.5,142.5,2026-12-05 18:16:51,1,0,,,,
-charlotte-vs-north-alabama,North Alabama,Charlotte,DraftKings,16.5,143.5,2026-12-05 17:01:42,16.5,143.5,2026-12-05 18:16:51,0,0,,,,
-saint-louis-vs-southeast-missouri-state,Southeast Missouri State,Saint Louis,DraftKings,25.5,161.5,2026-12-05 17:01:42,24.5,162.5,2026-12-05 18:16:51,0,0,,,,
-charleston-vs-davidson,Davidson,Charleston,DraftKings,-1.5,147.5,2026-12-05 17:01:42,-1.5,147.5,2026-12-05 18:16:51,0,0,,,,
-niagara-vs-rider,Rider,Niagara,DraftKings,5.5,140.5,2026-12-05 17:01:42,5.5,140.5,2026-12-05 18:16:51,1,0,,,,
-sacred-heart-vs-saint-peters,Sacred Heart,Saint Peter's,DraftKings,-1.5,133.5,2026-12-05 17:01:42,-1.5,133.5,2026-12-05 18:16:51,1,0,-125,105,-125,105
-quinnipiac-vs-siena,Siena,Quinnipiac,DraftKings,-3.5,161.5,2026-12-05 17:01:42,-2.5,161.5,2026-12-05 18:16:51,1,0,,,,
-louisiana-vs-tulane,Louisiana,Tulane,DraftKings,5.5,134.5,2026-12-05 17:01:42,4.5,134.5,2026-12-05 18:16:51,0,0,230,-285,230,-285
-arkansas-state-vs-little-rock,Little Rock,Arkansas State,DraftKings,10.5,170.5,2026-12-05 17:01:42,10.5,170.5,2026-12-05 18:16:51,0,0,,,,
-auburn-vs-eastern-kentucky,Eastern Kentucky,Auburn,DraftKings,28.5,152.5,2026-12-05 17:01:42,28.5,152.5,2026-12-05 18:16:51,0,0,,,,
-north-dakota-state-vs-washington-state,North Dakota State,Washington State,DraftKings,10.5,150.5,2026-12-05 17:01:42,11.5,148.5,2026-12-05 18:16:51,0,0,,,,
-georgia-tech-vs-murray-state,Murray State,Georgia Tech,DraftKings,-8.5,167.5,2026-12-05 17:01:42,-8.5,167.5,2026-12-05 18:16:51,0,1,,,,
-pacific-vs-stanford,Pacific,Stanford,DraftKings,11.5,133.5,2026-12-05 17:01:42,11.5,133.5,2026-12-05 18:16:51,0,0,,,,
-jacksonville-state-vs-louisiana-tech,Louisiana Tech,Jacksonville State,DraftKings,2.5,133.5,2026-12-05 17:01:42,2.5,133.5,2026-12-05 18:16:51,0,0,,,,
-missouri-state-vs-tulsa,Tulsa,Missouri State,DraftKings,-10.5,141.5,2026-12-05 17:01:42,-10.5,141.5,2026-12-05 18:16:51,0,0,,,,
-florida-vs-vermont,Vermont,Florida,DraftKings,34.5,145.5,2026-12-05 17:31:56,33.5,142.5,2026-12-05 18:16:51,0,0,,,,
-american-vs-ucf,American,UCF,DraftKings,15.5,152.5,2026-12-05 17:31:56,15.5,151.5,2026-12-05 18:16:51,0,0,,,,
-clemson-vs-le-moyne,Le Moyne,Clemson,DraftKings,22.5,145.5,2026-12-05 17:46:50,24.5,145.5,2026-12-05 18:16:51,0,0,,,,
-air-force-vs-navy,Navy,Air Force,DraftKings,6.5,148.5,2026-12-05 17:46:50,6.5,148.5,2026-12-05 18:16:51,0,0,,,,
-mississippi-valley-state-vs-north-texas,Mississippi Valley State,North Texas,DraftKings,24.5,143.5,2026-12-05 18:02:23,24.5,142.5,2026-12-05 18:16:51,0,0,,,,
-arkansas-pine-bluff-vs-texas-am,Arkansas-Pine Bluff,Texas A&M,DraftKings,50.5,168.5,2026-12-05 18:02:23,49.5,169.5,2026-12-05 18:16:51,0,0,,,,
-james-madison-vs-longwood,Longwood,James Madison,DraftKings,9.5,157.5,2026-12-05 18:02:23,9.5,156.5,2026-12-05 18:16:51,0,0,,,,
+charleston-southern-vs-south-carolina-state,Charleston Southern,South Carolina State,Draft Kings,-1.5,150.5,2026-12-04 23:01:31,-1.5,149.5,2026-12-05 18:32:14,0,0,-122,102,-118,-102
+boston-college-vs-umass-lowell,UMass Lowell,Boston College,Draft Kings,17.5,133.5,2026-12-04 23:16:28,16.5,136.5,2026-12-05 18:32:14,0,0,1100,-2100,1200,-2400
+saint-josephs-vs-villanova,Villanova,Saint Joseph's,Draft Kings,-9.5,146.5,2026-12-05 14:16:45,-9.5,146.5,2026-12-05 18:32:14,0,1,-520,390,-550,410
+maryland-vs-ohio-state,Maryland,Ohio State,Draft Kings,7.5,155.5,2026-12-05 14:46:40,7.5,155.5,2026-12-05 18:32:14,1,0,,,,
+butler-vs-north-carolina,Butler,North Carolina,Draft Kings,6.5,157.5,2026-12-05 14:46:40,6.5,156.5,2026-12-05 18:32:14,0,0,230,-285,230,-285
+kansas-vs-missouri,Kansas,Missouri,Draft Kings,-5.5,154.5,2026-12-05 14:46:40,-6.5,153.5,2026-12-05 18:32:14,0,1,-298,240,-270,220
+nc-state-vs-tennessee,NC State,Tennessee,Draft Kings,3.5,146.5,2026-12-05 14:46:40,4.5,146.5,2026-12-05 18:32:14,0,1,170,-205,170,-205
+california-vs-vanderbilt,Vanderbilt,California,Draft Kings,-9.5,150.5,2026-12-05 14:46:40,-9.5,151.5,2026-12-05 18:32:14,0,0,-455,350,-455,350
+south-carolina-vs-tennessee-martin,Tennessee-Martin,South Carolina,Draft Kings,13.5,137.5,2026-12-05 17:01:42,13.5,138.5,2026-12-05 18:32:14,0,0,,,,
+umass-vs-wake-forest,Wake Forest,UMass,Draft Kings,-9.5,145.5,2026-12-05 17:01:42,-10.5,146.5,2026-12-05 18:32:14,0,1,,,,
+northeastern-vs-princeton,Princeton,Northeastern,Draft Kings,-1.5,144.5,2026-12-05 17:01:42,-1.5,145.5,2026-12-05 18:32:14,0,0,-120,100,-120,100
+indiana-state-vs-southern-indiana,Southern Indiana,Indiana State,Draft Kings,10.5,141.5,2026-12-05 17:01:42,10.5,141.5,2026-12-05 18:32:14,0,0,,,,
+fairfield-vs-merrimack,Fairfield,Merrimack,Draft Kings,6.5,128.5,2026-12-05 17:01:42,6.5,129.5,2026-12-05 18:32:14,1,0,260,-325,260,-325
+iona-vs-marist,Marist,Iona,Draft Kings,4.5,127.5,2026-12-05 17:01:42,4.5,128.5,2026-12-05 18:32:14,1,0,,,,
+canisius-vs-mount-st-marys,Mount St. Mary's,Canisius,Draft Kings,-2.5,138.5,2026-12-05 17:01:42,-2.5,141.5,2026-12-05 18:32:14,1,0,,,,
+charlotte-vs-north-alabama,North Alabama,Charlotte,Draft Kings,16.5,143.5,2026-12-05 17:01:42,16.5,143.5,2026-12-05 18:32:14,0,0,,,,
+saint-louis-vs-southeast-missouri-state,Southeast Missouri State,Saint Louis,Draft Kings,25.5,161.5,2026-12-05 17:01:42,24.5,162.5,2026-12-05 18:32:14,0,0,,,,
+charleston-vs-davidson,Davidson,Charleston,Draft Kings,-1.5,147.5,2026-12-05 17:01:42,-1.5,147.5,2026-12-05 18:32:14,0,0,,,,
+niagara-vs-rider,Rider,Niagara,Draft Kings,5.5,140.5,2026-12-05 17:01:42,5.5,140.5,2026-12-05 18:32:14,1,0,,,,
+sacred-heart-vs-saint-peters,Sacred Heart,Saint Peter's,Draft Kings,-1.5,133.5,2026-12-05 17:01:42,-1.5,133.5,2026-12-05 18:32:14,1,0,-125,105,-125,105
+quinnipiac-vs-siena,Siena,Quinnipiac,Draft Kings,-3.5,161.5,2026-12-05 17:01:42,-2.5,161.5,2026-12-05 18:32:14,1,0,,,,
+louisiana-vs-tulane,Louisiana,Tulane,Draft Kings,5.5,134.5,2026-12-05 17:01:42,4.5,134.5,2026-12-05 18:32:14,0,0,230,-285,230,-285
+arkansas-state-vs-little-rock,Little Rock,Arkansas State,Draft Kings,10.5,170.5,2026-12-05 17:01:42,10.5,170.5,2026-12-05 18:32:14,0,0,,,,
+auburn-vs-eastern-kentucky,Eastern Kentucky,Auburn,Draft Kings,28.5,152.5,2026-12-05 17:01:42,28.5,152.5,2026-12-05 18:32:14,0,0,,,,
+north-dakota-state-vs-washington-state,North Dakota State,Washington State,Draft Kings,10.5,150.5,2026-12-05 17:01:42,11.5,148.5,2026-12-05 18:32:14,0,0,,,,
+georgia-tech-vs-murray-state,Murray State,Georgia Tech,Draft Kings,-8.5,167.5,2026-12-05 17:01:42,-8.5,167.5,2026-12-05 18:32:14,0,1,,,,
+pacific-vs-stanford,Pacific,Stanford,Draft Kings,11.5,133.5,2026-12-05 17:01:42,11.5,133.5,2026-12-05 18:32:14,0,0,,,,
+jacksonville-state-vs-louisiana-tech,Louisiana Tech,Jacksonville State,Draft Kings,2.5,133.5,2026-12-05 17:01:42,2.5,134.5,2026-12-05 18:32:14,0,0,,,,
+missouri-state-vs-tulsa,Tulsa,Missouri State,Draft Kings,-10.5,141.5,2026-12-05 17:01:42,-9.5,141.5,2026-12-05 18:32:14,0,0,,,,
+florida-vs-vermont,Vermont,Florida,Draft Kings,34.5,145.5,2026-12-05 17:31:56,33.5,142.5,2026-12-05 18:32:14,0,0,,,,
+american-vs-ucf,American,UCF,Draft Kings,15.5,152.5,2026-12-05 17:31:56,15.5,151.5,2026-12-05 18:32:14,0,0,,,,
+clemson-vs-le-moyne,Le Moyne,Clemson,Draft Kings,22.5,145.5,2026-12-05 17:46:50,24.5,145.5,2026-12-05 18:32:14,0,0,,,,
+air-force-vs-navy,Navy,Air Force,Draft Kings,6.5,148.5,2026-12-05 17:46:50,6.5,148.5,2026-12-05 18:32:14,0,0,,,,
+mississippi-valley-state-vs-north-texas,Mississippi Valley State,North Texas,Draft Kings,24.5,143.5,2026-12-05 18:02:23,24.5,142.5,2026-12-05 18:32:14,0,0,,,,
+arkansas-pine-bluff-vs-texas-am,Arkansas-Pine Bluff,Texas A&M,Draft Kings,50.5,168.5,2026-12-05 18:02:23,49.5,169.5,2026-12-05 18:32:14,0,0,,,,
+james-madison-vs-longwood,Longwood,James Madison,Draft Kings,9.5,157.5,2026-12-05 18:02:23,9.5,155.5,2026-12-05 18:32:14,0,0,,,,
