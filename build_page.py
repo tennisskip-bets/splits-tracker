@@ -78,7 +78,7 @@ def read_booklines():
     return out
 
 
-def book_block(bl, away, proj):
+def book_block(bl, away, proj, home="", tip=None, tstats=None):
     """Spread block for a game whose spread isn't on ScoresAndOdds yet: book line, first seen, models. No splits."""
     la, fa = num(bl.get("line_away")), num(bl.get("first_line_away"))
     if la is None:
@@ -91,11 +91,29 @@ def book_block(bl, away, proj):
     who = html.escape(bl.get("provider") or "a sportsbook")
     now_txt = f"{a} pick'em" if la == 0 else f"{a} {fmt_line('spread', la)}"
     first_txt = "" if fa is None or fa == la else f" · first seen {fmt_line('spread', fa)} ({seen})"
+    chips = ""
+    try:
+        def at(key):
+            return datetime.strptime(bl[key], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+        mk_ = lambda t, ln: {"t": t, "line": ln, "line_b": None, "bets": None, "money": None, "gap": None,
+                             "a": away, "b": home or "Home"}
+        snaps = [mk_(at("first_seen_et"), fa if fa is not None else la)]
+        if fa is not None and fa != la:
+            snaps.append(mk_(at("last_seen_et"), la))
+        chips = tag_chips("spread", snaps, tip, tstats, proj)
+        if 'class="tgd"' not in chips:
+            chips = ""
+        if chips:
+            chips += ('<p class="sides">Model gap chips use the book number above and ESPN\'s own line history. The records '
+                      'under them were graded against ScoresAndOdds closing lines, and there are no betting splits yet, so '
+                      'the money slices are not available.</p>')
+    except Exception:
+        chips = ""
     return ('<div class="mk"><p class="h">Spread<span class="lnx">' + now_txt + '</span></p>'
             f'<p class="now">Book line from ESPN ({who}): {now_txt}{first_txt}.</p>'
             '<p class="sides">ScoresAndOdds has not posted this spread yet, so there is no bets or money split and '
             'no line-move tracking. This is the book\'s number, shown so you can compare it with the models.</p>'
-            + models_line("spread", [la], a, proj) + '</div>')
+            + models_line("spread", [la], a, proj) + chips + '</div>')
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
 
 
@@ -720,7 +738,7 @@ def main():
         tip = tips.get(slug)
         blocks, nflags, anyrev = [], 0, False
         if "spread" not in mk and slug in booklines and slug in teams:
-            blocks.append(book_block(booklines[slug], teams[slug][0], projs.get(slug)))
+            blocks.append(book_block(booklines[slug], teams[slug][0], projs.get(slug), teams[slug][1], tip, tstats))
         for market, label in MARKETS:
             if market in mk:
                 n, rev, blk = market_block(market, label, prep(mk[market]), tip, projs.get(slug), tstats)
