@@ -103,26 +103,39 @@ def _rec(r):
     return f"{w}-{l} ({100 * w / n:.0f}%)" + (" · small sample" if n < SMALL else "")
 
 
+def _row(market, lab, kind, bands, cur, stats):
+    bits = []
+    for b, _ in bands:
+        w, l = stats.get(f"{market}|{lab}|{kind}|{b}", [0, 0])
+        txt = f"{b}: {w}-{l}" + (f" ({100 * w / (w + l):.0f}%)" if w + l else "") if w + l else f"{b}: none yet"
+        bits.append(f"<b>{txt}</b>" if b == cur else txt)
+    return " · ".join(bits)
+
+
 def note(market, c, proj, stats):
     """HTML paragraph for a market block, or '' when the models are on different sides or one has no number."""
     p = pair(market, c, proj)
     if not p:
         return ""
     lab = p["label"]
+    side_txt = lab if market == "total" else lab.lower() + " side"
     gb, db = _band(p["small"], GAP_BANDS[market]), _band(p["dist"], DIST_BANDS)
+    near = "WarrenNolan" if p["w"][0] <= p["h"][0] else "Haslametrics"
     unit = "total" if market == "total" else "spread"
-    first = (f"<b>Both models on the {html.escape(lab.lower() if market == 'spread' else lab)}</b>"
-             f"{' side' if market == 'spread' else ''}: " + (
-                 f"WarrenNolan {p['w'][2]:g} ({p['w'][0]:.1f} from the line), Haslametrics {p['h'][2]:g} "
-                 f"({p['h'][0]:.1f} from the line)" if market == "total" else
-                 f"WarrenNolan {p['w'][0]:.1f} from the line, Haslametrics {p['h'][0]:.1f} from the line")
-             + f", {p['dist']:.1f} points apart.")
-    lines = [first,
-             f"All past games with both on the {lab.lower() if market == 'spread' else lab}: " + _rec(stats.get(f"{market}|{lab}|all", [0, 0])),
-             f"Smaller of the two gaps {gb}: " + _rec(stats.get(f"{market}|{lab}|gap|{gb}", [0, 0])),
-             f"Models {db} points apart: " + _rec(stats.get(f"{market}|{lab}|dist|{db}", [0, 0]))]
-    return ('<p class="sides">' + "<br>".join(lines[:1]) + "<br>"
-            f'<i>Record of the shared side against the closing {unit}:</i><br>' + "<br>".join(lines[1:]) + "</p>")
+    first = (f"<b>Both models on the {html.escape(side_txt)}</b>: " + (
+        f"WarrenNolan {p['w'][2]:g} ({p['w'][0]:.1f} from the line), Haslametrics {p['h'][2]:g} ({p['h'][0]:.1f} from the line)"
+        if market == "total" else
+        f"WarrenNolan {p['w'][0]:.1f} from the line, Haslametrics {p['h'][0]:.1f} from the line")
+        + f", {p['dist']:.1f} points apart.")
+    w, l = stats.get(f"{market}|{lab}|all", [0, 0])
+    allr = f"{w}-{l} ({100 * w / (w + l):.0f}%)" if w + l else "no graded games yet"
+    return ('<p class="sides">' + first + "<br>"
+            f'<i>Record of the shared side against the closing {unit} (this game\'s group in bold):</i><br>'
+            f"All past games with both on the {html.escape(side_txt)}: {allr}<br>"
+            f"<i>Closer model's distance from the line</i> ({near}, {p['small']:.1f}) "
+            + _row(market, lab, "gap", GAP_BANDS[market], gb, stats) + "<br>"
+            f"<i>Distance between the two models' numbers</i> ({p['dist']:.1f}) "
+            + _row(market, lab, "dist", DIST_BANDS, db, stats) + "</p>")
 
 
 def section(games, projs):
