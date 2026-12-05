@@ -155,12 +155,15 @@ def _plain(title, d, who_dir):
         f"{pl} with {MONEY_LEAD}%+ of the money, price flat" if "price flat" in title else title)
 
 
-def _row(label, st):
+def _row(label, st, bold=False, tag_small=False):
     n, w, u, be = st
     if not n:
         return f"<tr><td class='l'>{label}</td><td colspan='5'>no graded games yet</td></tr>"
-    return (f"<tr><td class='l'>{label}</td><td>{n}</td><td>{w}</td><td>{100 * w / n:.0f}%</td><td>{be:.0f}%</td>"
-            f"<td>{u:+.2f}</td></tr>")
+    if tag_small and n < SMALL:
+        label += " <small>(small sample)</small>"
+    t = (lambda x: f"<b>{x}</b>") if bold else (lambda x: x)
+    return (f"<tr><td class='l'>{t(label)}</td><td>{t(n)}</td><td>{t(w)}</td><td>{t(f'{100 * w / n:.0f}%')}</td>"
+            f"<td>{t(f'{be:.0f}%')}</td><td>{t(f'{u:+.2f}')}</td></tr>")
 
 
 def game_chips(snaps, tip, away_name, home_name, stats):
@@ -171,16 +174,21 @@ def game_chips(snaps, tip, away_name, home_name, stats):
         who = away_name if r["away"] else home_name
         band = price_band(r["close"])
         move = {"toward": "moved toward them", "away": "moved away from them", "flat": "stayed flat"}[r["rel"]]
-        rows = _row(f"All sides priced {band}", stats.get(f"price|{band}|all", [0, 0, 0, 0]))
-        rows += _row(f"Sides priced {band} whose price {move}", stats.get(f"price|{band}|{r['rel']}", [0, 0, 0, 0]))
+        items = [(f"All sides priced {band}", stats.get(f"price|{band}|all", [0, 0, 0, 0])),
+                 (f"Sides priced {band} whose price {move}", stats.get(f"price|{band}|{r['rel']}", [0, 0, 0, 0]))]
         for title, fn in groups(recs)[1:]:
             if fn(r):
-                rows += _row(html.escape(_plain(title, r["dir"], r["dir"])), stats.get(f"{title}|{r['dir']}", [0, 0, 0, 0]))
+                items.append((html.escape(_plain(title, r["dir"], r["dir"])), stats.get(f"{title}|{r['dir']}", [0, 0, 0, 0])))
+        rows = "".join(_row(lab, st, bold=(i == len(items) - 1 and len(items) > 1), tag_small=True)
+                       for i, (lab, st) in enumerate(items))
+        intro = (f"<p class='mln' style='margin:0 0 4px'>{html.escape(who)} is in all {len(items)} groups below. "
+                 "The bottom row (bold) has the most conditions, so it is the closest match to this game.</p>"
+                 if len(items) > 1 else "")
         n, w, u, be = stats.get(f"price|{band}|all", [0, 0, 0, 0])
         head = (f"{n} sides at this price: won {w} ({100 * w / n:.0f}%) · needs {be:.0f}%"
                 + (" · small sample" if n < SMALL else "")) if n else "no graded games yet"
         out += (f'<details class="tgd"><summary class="tg">\U0001F4B5 {html.escape(who)} \u00b7 {r["dir"].lower()} \u00b7 '
-                f'price {r["close"]:.2f}<small> {head}</small></summary><div class="tgx">'
+                f'price {r["close"]:.2f}<small> {head}</small></summary><div class="tgx">{intro}'
                 "<table class='mlt'><tr><th class='l'>Past sides in this group</th><th>Sides</th><th>Won</th><th>Win %</th>"
                 f"<th>Needs*</th><th>Profit per 1 bet**</th></tr>{rows}</table>"
                 "<p class='mln'>* The win % at which betting every side in the group would break even at its closing price. "
