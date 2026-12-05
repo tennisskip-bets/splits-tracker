@@ -566,19 +566,21 @@ def book_check(market, snaps, bl, away):
 def ml_notes(snaps, tip, names, stats):
     try:
         import ml_report
-        lines = ml_report.game_note(snaps, tip, names[0], names[1], stats)
+        chips = ml_report.game_chips(snaps, tip, names[0], names[1], stats)
     except Exception:
         return ""
-    if not lines:
+    if not chips:
         return ""
-    return ('<p class="sides"><b>Moneyline groups this game falls in</b> (<a href="report.html#moneyline">see the report</a>):<br>' + "<br>".join(lines) + '</p>')
+    return ('<p class="sides"><b>Moneyline records</b> (tap a team to open; <a href="report.html#moneyline">full report</a>)</p>'
+            f'<div class="tgs">{chips}</div>')
 
 
 def pair_notes(market, snaps, tip, proj, stats):
     try:
         import model_pair
         c = tg.classify(market, snaps, tip, proj)
-        return model_pair.note(market, c, proj, stats)
+        ch = model_pair.chip(market, c, proj, stats)
+        return f'<div class="tgs">{ch}</div>' if ch else ""
     except Exception:
         return ""
 
@@ -587,13 +589,12 @@ def spread_notes(snaps, tip, proj, stats):
     try:
         import spread_report
         cs = tg.classify("spread", snaps, tip, proj)
-        lines = spread_report.game_note(cs, stats)
+        ch = spread_report.game_chip(cs, stats)
     except Exception:
         return ""
-    if not lines:
+    if not ch:
         return ""
-    return ('<p class="sides"><b>Spread groups this game falls in</b> (<a href="report.html#spreadbands">see the report</a>):<br>'
-            + "<br>".join(lines) + '</p>')
+    return f'<div class="tgs">{ch}</div>'
 
 
 def market_block(market, label, snaps, tip, proj=None, tstats=None):
@@ -653,6 +654,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
+.mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}

@@ -143,6 +143,53 @@ def game_note(snaps, tip, away_name, home_name, stats):
     return lines
 
 
+def _plain(title, d, who_dir):
+    """Plain-language row label for a report group, written for the side's role (favorite or underdog)."""
+    pl = f"{who_dir}s"
+    return {
+        "Price moved toward the side": f"{pl} whose price moved toward them",
+        "Price moved away from the side": f"{pl} whose price moved away from them",
+    }.get(title) or (
+        f"{pl} with {MONEY_LEAD}%+ of the money, price moved away (a reverse move)" if title.startswith("Reverse") else
+        f"{pl} with {MONEY_LEAD}%+ of the money, price moved toward them" if title.startswith("With the money") else
+        f"{pl} with {MONEY_LEAD}%+ of the money, price flat" if "price flat" in title else title)
+
+
+def _row(label, st):
+    n, w, u, be = st
+    if not n:
+        return f"<tr><td class='l'>{label}</td><td colspan='5'>no graded games yet</td></tr>"
+    return (f"<tr><td class='l'>{label}</td><td>{n}</td><td>{w}</td><td>{100 * w / n:.0f}%</td><td>{be:.0f}%</td>"
+            f"<td>{u:+.2f}</td></tr>")
+
+
+def game_chips(snaps, tip, away_name, home_name, stats):
+    """Tap-to-open chip per side with a small table of the report groups the side falls into, or ''."""
+    recs = side_records(snaps, tip, {"a": 1, "h": 0})
+    out = ""
+    for r in recs:
+        who = away_name if r["away"] else home_name
+        band = price_band(r["close"])
+        move = {"toward": "moved toward them", "away": "moved away from them", "flat": "stayed flat"}[r["rel"]]
+        rows = _row(f"All sides priced {band}", stats.get(f"price|{band}|all", [0, 0, 0, 0]))
+        rows += _row(f"Sides priced {band} whose price {move}", stats.get(f"price|{band}|{r['rel']}", [0, 0, 0, 0]))
+        for title, fn in groups(recs)[1:]:
+            if fn(r):
+                rows += _row(html.escape(_plain(title, r["dir"], r["dir"])), stats.get(f"{title}|{r['dir']}", [0, 0, 0, 0]))
+        n, w, u, be = stats.get(f"price|{band}|all", [0, 0, 0, 0])
+        head = (f"{n} sides at this price: won {w} ({100 * w / n:.0f}%) · needs {be:.0f}%"
+                + (" · small sample" if n < SMALL else "")) if n else "no graded games yet"
+        out += (f'<details class="tgd"><summary class="tg">\U0001F4B5 {html.escape(who)} \u00b7 {r["dir"].lower()} \u00b7 '
+                f'price {r["close"]:.2f}<small> {head}</small></summary><div class="tgx">'
+                "<table class='mlt'><tr><th class='l'>Past sides in this group</th><th>Sides</th><th>Won</th><th>Win %</th>"
+                f"<th>Needs*</th><th>Profit per 1 bet**</th></tr>{rows}</table>"
+                "<p class='mln'>* The win % at which betting every side in the group would break even at its closing price. "
+                "** Average profit if you bet 1 unit on each side in the group at its closing price. Prices are decimal. "
+                "Groups with fewer than 30 sides are small samples.</p></div></details>")
+    return out
+
+
+
 def section(rows_by_slug, results, tips):
     recs = []
     for slug, mk in rows_by_slug.items():

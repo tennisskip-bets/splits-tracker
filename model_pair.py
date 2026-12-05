@@ -138,6 +138,47 @@ def note(market, c, proj, stats):
             + _row(market, lab, "dist", DIST_BANDS, db, stats) + "</p>")
 
 
+def _trow(label, r, bold=False):
+    w, l = r
+    n = w + l
+    t = lambda x: f"<b>{x}</b>" if bold else x
+    if not n:
+        return f"<tr><td class='l'>{t(label)}</td><td colspan='3'>none yet</td></tr>"
+    return f"<tr><td class='l'>{t(label)}</td><td>{t(n)}</td><td>{t(f'{w}-{l}')}</td><td>{t(f'{100 * w / n:.0f}%')}</td></tr>"
+
+
+def chip(market, c, proj, stats):
+    """Tap-to-open chip for both models on the same side, or ''."""
+    p = pair(market, c, proj)
+    if not p:
+        return ""
+    lab = p["label"]
+    side_txt = lab if market == "total" else lab.lower() + " side"
+    gb, db = _band(p["small"], GAP_BANDS[market]), _band(p["dist"], DIST_BANDS)
+    near = "WarrenNolan" if p["w"][0] <= p["h"][0] else "Haslametrics"
+    unit = "total" if market == "total" else "spread"
+    allr = stats.get(f"{market}|{lab}|all", [0, 0])
+    n = allr[0] + allr[1]
+    head = (f"all past games: {allr[0]}-{allr[1]} ({100 * allr[0] / n:.0f}%)" + (" \u00b7 small sample" if n < SMALL else "")) if n \
+        else "no graded games yet"
+    rows = _trow(f"All games with both on the {html.escape(side_txt)}", allr)
+    rows += f"<tr><td class='l' colspan='4'><i>How far the closer model ({near}, {p['small']:.1f}) is from the line</i></td></tr>"
+    for b, _ in GAP_BANDS[market]:
+        rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|gap|{b}", [0, 0]), b == gb)
+    rows += f"<tr><td class='l' colspan='4'><i>How far apart the two models' numbers are ({p['dist']:.1f})</i></td></tr>"
+    for b, _ in DIST_BANDS:
+        rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|dist|{b}", [0, 0]), b == db)
+    nums = (f"WarrenNolan {p['w'][2]:g} ({p['w'][0]:.1f} from the line), Haslametrics {p['h'][2]:g} ({p['h'][0]:.1f} from the line)"
+            if market == "total" else
+            f"WarrenNolan {p['w'][0]:.1f} from the line, Haslametrics {p['h'][0]:.1f} from the line")
+    return (f'<details class="tgd"><summary class="tg">\U0001F91D Both models on the {html.escape(side_txt)}'
+            f'<small> {head}</small></summary><div class="tgx"><p class="mln" style="margin:0 0 4px">{nums}, '
+            f'{p["dist"]:.1f} points apart.</p><table class="mlt"><tr><th class="l">Past games in this group</th><th>Games</th>'
+            f'<th>Won</th><th>Win %</th></tr>{rows}</table><p class="mln">Won = the shared side beat the closing {unit}. '
+            'Your game\'s group is in bold. Groups with fewer than 30 games are small samples.</p></div></details>')
+
+
+
 def section(games, projs):
     stats = records(games, projs)
     write_stats(stats)

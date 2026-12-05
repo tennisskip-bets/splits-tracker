@@ -115,6 +115,44 @@ def game_note(cs, stats):
     return lines
 
 
+def _crow(label, r, bold=False):
+    w, l, fw, fl = r
+    n = w + l
+    if not n:
+        return f"<tr><td class='l'>{label}</td><td colspan='4'>no graded games yet</td></tr>"
+    t = lambda x: f"<b>{x}</b>" if bold else x
+    return (f"<tr><td class='l'>{t(label)}</td><td>{t(n)}</td><td>{t(f'{l}-{w} ({100 * l / n:.0f}%)')}</td>"
+            f"<td>{t(f'{w}-{l} ({100 * w / n:.0f}%)')}</td><td>{t(f'{fw}-{fl}')}</td></tr>")
+
+
+def game_chip(cs, stats):
+    """One tap-to-open chip with a small table of the spread groups this game falls in, or ''."""
+    if not cs or cs["close"] == 0 or cs.get("first") is None:
+        return ""
+    away_dog = cs["close"] > 0
+    dog, fav = (cs["a"], cs["b"]) if away_dog else (cs["b"], cs["a"])
+    b, c, ro = band(cs["close"]), cat(cs["first"], cs["close"]), role(cs["close"])
+    rtxt = dict(ROLES)[ro]
+    ctxt = dict(CATS)[c]
+    dl = abs(cs["close"])
+    keys = (("all", f"All games with a closing spread of {b}", f"{b}|all"),
+            ("cat", f"...where the {ctxt[0].lower() + ctxt[1:]}".replace("...where the line", "...where the line"), f"{b}|{c}"),
+            ("rall", f"{rtxt.capitalize()}s with a closing spread of {b}", f"{ro}|{b}|all"),
+            ("rcat", f"...{rtxt}s where the {ctxt}".replace("where the line barely moved", "where the line barely moved"), f"{ro}|{b}|{c}"))
+    rows = "".join(_crow(html.escape(lab), stats.get(k, [0, 0, 0, 0])) for _, lab, k in keys)
+    w, l, _, _ = stats.get(f"{ro}|{b}|all", [0, 0, 0, 0])
+    n = w + l
+    head = (f"{rtxt}s in this range: favorite covered {l}-{w} ({100 * l / n:.0f}%)" + (" \u00b7 small sample" if n < SMALL else "")) if n \
+        else "no graded games yet"
+    return (f'<details class="tgd"><summary class="tg">\U0001F4D0 Spread groups \u00b7 {html.escape(fav)} {rtxt} -{dl:g}'
+            f'<small> {head}</small></summary><div class="tgx"><table class="mlt"><tr><th class="l">Past games in this group</th>'
+            f'<th>Games</th><th>{html.escape(fav)}-type covered</th><th>Underdog covered</th><th>Underdog vs first line</th></tr>{rows}</table>'
+            '<p class="mln">The favorite is the team laying points and the underdog is getting them. Covered = beat the closing '
+            'spread (pushes left out). The line counts as moved at 1+ point. Groups with fewer than 30 games are small samples.</p>'
+            '</div></details>')
+
+
+
 def section(games):
     stats = records(games)
     write_stats(stats)
