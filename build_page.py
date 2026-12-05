@@ -114,6 +114,95 @@ def book_block(bl, away, proj, home="", tip=None, tstats=None):
             '<p class="sides">ScoresAndOdds has not posted this spread yet, so there is no bets or money split and '
             'no line-move tracking. This is the book\'s number, shown so you can compare it with the models.</p>'
             + models_line("spread", [la], a, proj) + chips + '</div>')
+def _bsnaps(bl, first_key, now_key, away, home, scale=None):
+    """Two snapshots (first seen, latest) from a booklines row for a market, or []."""
+    try:
+        t0 = datetime.strptime(bl["first_seen_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+        t1 = datetime.strptime(bl["last_seen_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+    except (KeyError, ValueError):
+        return []
+    f, n = num(bl.get(first_key)), num(bl.get(now_key))
+    if n is None:
+        return []
+    mk_ = lambda t, ln: {"t": t, "line": ln, "line_b": None, "bets": None, "money": None, "gap": None,
+                         "a": away, "b": home or "Home"}
+    out = [mk_(t0, f if f is not None else n)]
+    if f is not None and f != n:
+        out.append(mk_(t1, n))
+    return out
+
+
+def total_book_block(bl, away, home, proj, tip, tstats, pstats):
+    nt, ft = num(bl.get("total")), num(bl.get("first_total"))
+    if nt is None:
+        return ""
+    who = html.escape(bl.get("provider") or "a sportsbook")
+    first_txt = "" if ft is None or ft == nt else f" · first seen {ft:g}"
+    chips = ""
+    try:
+        snaps = _bsnaps(bl, "first_total", "total", away, home)
+        chips = tag_chips("total", snaps, tip, tstats, proj)
+        if 'class="tgd"' not in chips:
+            chips = ""
+        chips = (f'<div class="tgs">{chips}</div>' if chips else "") + (pair_notes("total", snaps, tip, proj, pstats) if snaps else "")
+    except Exception:
+        chips = ""
+    return ('<div class="mk"><p class="h">Total<span class="lnx">' + f"{nt:g}" + '</span></p>'
+            f'<p class="now">Book line from ESPN ({who}): {nt:g}{first_txt}.</p>'
+            + models_line("total", [nt], html.escape(away), proj) + chips + '</div>')
+
+
+def ml_book_block(bl, away, home, tip, mlstats):
+    ma, mh = num(bl.get("ml_away")), num(bl.get("ml_home"))
+    if not ma or not mh:
+        return ""
+    da, dh = decimal_odds(ma), decimal_odds(mh)
+    pa, ph = 1 / float(da), 1 / float(dh)
+    tot = pa + ph
+    who = html.escape(bl.get("provider") or "a sportsbook")
+    fa, fh = num(bl.get("first_ml_away")), num(bl.get("first_ml_home"))
+    first_txt = ""
+    if fa and fh and (fa, fh) != (ma, mh):
+        first_txt = f" · first seen {decimal_odds(fa)} / {decimal_odds(fh)}"
+    chips = ""
+    try:
+        import ml_report
+        mk_ = lambda t, a_, b_: {"t": t, "line": a_, "line_b": b_, "bets": None, "money": None, "gap": None, "a": away, "b": home}
+        t0 = datetime.strptime(bl["first_seen_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+        t1 = datetime.strptime(bl["last_seen_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+        snaps = [mk_(t0, fa or ma, fh or mh)]
+        if fa and fh and (fa, fh) != (ma, mh):
+            snaps.append(mk_(t1, ma, mh))
+        c = ml_report.game_chips(snaps, tip, away, home, mlstats)
+        chips = f'<div class="tgs">{c}</div>' if c else ""
+    except Exception:
+        chips = ""
+    return ('<div class="mk"><p class="h">Moneyline<span class="lnx">' + f"{da} / {dh}" + '</span></p>'
+            f'<p class="now">Book prices from ESPN ({who}): {html.escape(away)} {da} ({100 * pa / tot:.0f}% win chance), '
+            f'{html.escape(home)} {dh} ({100 * ph / tot:.0f}% win chance){first_txt}.</p>'
+            '<p class="sides">Win chance is the price turned into a percent with the book\'s margin removed. '
+            'Prices are decimal. No bets or money split yet.</p>' + chips + '</div>')
+
+
+def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pairstats):
+    away, home = teams
+    blocks = []
+    if bl:
+        blocks.append(book_block(bl, away, projs, home, tip, tstats))
+        blocks.append(total_book_block(bl, away, home, projs, tip, tstats, pairstats))
+        blocks.append(ml_book_block(bl, away, home, tip, mlstats))
+    blocks = [x for x in blocks if x]
+    if not blocks:
+        return None
+    name = f"{away} @ {home}"
+    return {"tip": tip, "name": name, "html": (
+        f'<div class="card" data-n="{html.escape(name.lower())}" data-tip="{int(tip.timestamp())}" data-flags="0" '
+        f'data-rev="0" data-day="{(tip.date() - NOW.date()).days}">'
+        f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd"><span class="badge">Early read</span></div></div>'
+        f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
+        'so this is the sportsbook\'s early line only</p>' + "".join(blocks) + '</div>')}
+
+
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
 
 
@@ -783,6 +872,18 @@ def main():
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{align_html}{"".join(blocks)}</div>')
         games.append({"tip": tip, "name": name, "html": card})
+    for slug, bl in booklines.items():
+        if slug in data or slug not in teams:
+            continue
+        tip = tips.get(slug)
+        if tip is None or tip < NOW:
+            continue
+        try:
+            g_ = presplit_card(slug, bl, teams[slug], tip, projs.get(slug), tstats, mlstats, spreadstats, pairstats)
+        except Exception:
+            g_ = None
+        if g_:
+            games.append(g_)
     games.sort(key=order_key)
 
     age = (NOW - latest).total_seconds() / 60

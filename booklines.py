@@ -20,7 +20,8 @@ OUT = "booklines.csv"
 URL = ("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
        "?dates={ymd}&groups=50&limit=400")
 FIELDS = ["slug", "away", "home", "provider", "first_line_away", "first_total", "first_seen_et",
-          "line_away", "total", "last_seen_et", "conf", "neutral"]
+          "line_away", "total", "last_seen_et", "conf", "neutral",
+          "ml_away", "ml_home", "first_ml_away", "first_ml_home"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/124.0 Safari/537.36"}
 
@@ -36,6 +37,29 @@ def to_num(x):
         return float(x)
     except (TypeError, ValueError):
         return None
+
+
+def _ml(odds, side):
+    """American moneyline for 'away' or 'home' from ESPN's odds block, trying the layouts ESPN uses, else None."""
+    cands = []
+    blk = odds.get("moneyline")
+    if isinstance(blk, dict) and isinstance(blk.get(side), dict):
+        for k in ("close", "open"):
+            cands.append((blk[side].get(k) or {}).get("odds"))
+    t = odds.get(f"{side}TeamOdds")
+    if isinstance(t, dict):
+        cands += [t.get("moneyLine"), t.get("moneyline")]
+    for c in cands:
+        if c is None:
+            continue
+        c = str(c).strip().upper().replace("EVEN", "+100")
+        try:
+            v = float(c)
+        except ValueError:
+            continue
+        if abs(v) >= 100:
+            return v
+    return None
 
 
 def parse_event(ev):
@@ -67,10 +91,14 @@ def parse_event(ev):
                 x = -abs(x)                                       # the favorite carries the minus sign
                 line_away = x if fav_is_away else -x
     total = to_num(odds.get("overUnder"))
-    if line_away is None and total is None:
+    ml_a, ml_h = _ml(odds, "away"), _ml(odds, "home")
+    if ml_a is None or ml_h is None:
+        ml_a = ml_h = None
+    if line_away is None and total is None and ml_a is None:
         return None
     return {"away": names(away_t), "home": names(home_t), "t1": names(away_t), "t2": names(home_t),
             "provider": (odds.get("provider") or {}).get("name", ""), "line_away": line_away, "total": total,
+            "ml_away": ml_a, "ml_home": ml_h,
             "conf": "1" if comp.get("conferenceCompetition") else "0", "neutral": "1" if comp.get("neutralSite") else "0"}
 
 
@@ -123,12 +151,17 @@ def main(now=None, payloads=None):
                "first_seen_et": prev.get("first_seen_et", ""),
                "line_away": fmt(g["line_away"]) or prev.get("line_away", ""),
                "total": fmt(g["total"]) or prev.get("total", ""), "last_seen_et": stamp,
+               "ml_away": fmt(g.get("ml_away")) or prev.get("ml_away", ""),
+               "ml_home": fmt(g.get("ml_home")) or prev.get("ml_home", ""),
+               "first_ml_away": prev.get("first_ml_away", ""), "first_ml_home": prev.get("first_ml_home", ""),
                "conf": g.get("conf", prev.get("conf", "")), "neutral": g.get("neutral", prev.get("neutral", ""))}
         if not row["first_line_away"] and row["line_away"]:
             row["first_line_away"], row["first_seen_et"] = row["line_away"], prev.get("first_seen_et") or stamp
         if not row["first_total"] and row["total"]:
             row["first_total"] = row["total"]
             row["first_seen_et"] = row["first_seen_et"] or stamp
+        if not row["first_ml_away"] and row["ml_away"] and row["ml_home"]:
+            row["first_ml_away"], row["first_ml_home"] = row["ml_away"], row["ml_home"]
         old[slug] = row
         saved += 1
     with open(OUT, "w", newline="", encoding="utf-8") as f:
