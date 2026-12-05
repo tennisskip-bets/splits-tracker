@@ -22,6 +22,7 @@ import tags as tg
 TOTAL_MOVE, SPREAD_MOVE = 1.5, 1.0
 WATCH_START = "2026-12-02"       # the WarrenNolan-spread / total-gap watch pair is graded from this date forward
 WATCH_GOAL = 30
+SWING_START = "2026-12-05"       # the money-swing / WarrenNolan spread pair is graded from this date forward
 BREAK_EVEN = 0.524
 
 
@@ -504,6 +505,55 @@ def watch_pair(games, outcome):
             + table(["Rule", "Games", "Record", "Win %", "95% range"], rows))
 
 
+def swing_pair(games, outcome):
+    """Rule written Dec 4 and not changed: when the spread money-swing chip and the spread WarrenNolan chip are on the
+    same game, take WarrenNolan's side (which fades the swing when they disagree). Games from SWING_START on only."""
+    grp = {"agree": [], "disagree": [], "wn_fav": [], "wn_dog": [], "swing_fav_disagree": []}
+    for g in games:
+        c = g["cs"]
+        if g["tip"].strftime("%Y-%m-%d") < SWING_START or not c:
+            continue
+        w = [t for t in c["tags"] if t["code"] == "mwarren"]
+        s = [t for t in c["tags"] if t["code"] == "swing"]
+        if not w or not s:
+            continue
+        o = outcome("spread", g["res"], c["close"], w[0]["side_a"])
+        same = w[0]["side_a"] == s[0]["side_a"]
+        grp["agree" if same else "disagree"].append(o)
+        grp["wn_fav" if w[0]["dir"] == "Favorite" else "wn_dog"].append(o)
+        if not same and s[0]["dir"] == "Favorite":
+            grp["swing_fav_disagree"].append(o)
+    dog = []                                        # separate forward rule: any spread money-swing chip on the underdog
+    for g in games:
+        c = g["cs"]
+        if g["tip"].strftime("%Y-%m-%d") < SWING_START or not c:
+            continue
+        for t in c["tags"]:
+            if t["code"] == "swing" and t["dir"] == "Underdog":
+                dog.append(outcome("spread", g["res"], c["close"], t["side_a"]))
+    allo = grp["agree"] + grp["disagree"]
+    n = len([x for x in allo if x != "push"])
+    status = (f"{n} of {WATCH_GOAL} games so far" if n < WATCH_GOAL else f"{n} games, past the {WATCH_GOAL}-game mark")
+    lab = [("All games: take WarrenNolan's side", allo),
+           ("Tags agree (same side)", grp["agree"]),
+           ("Tags disagree (WarrenNolan side = fade the swing)", grp["disagree"]),
+           ("&nbsp;&nbsp;of which: swing on the favorite, WarrenNolan on the dog", grp["swing_fav_disagree"]),
+           ("WarrenNolan on the favorite", grp["wn_fav"]),
+           ("WarrenNolan on the underdog", grp["wn_dog"])]
+    rows = [f"<tr><td class='l'>{t}</td>{wl_cells(*tally(o))}</tr>" for t, o in lab]
+    dw, dl = tally(dog)
+    dstat = f"{dw + dl} of {WATCH_GOAL} games so far" if dw + dl < WATCH_GOAL else f"{dw + dl} games, past the {WATCH_GOAL}-game mark"
+    rows.append("<tr><td class='l' colspan='5'><b>Separate rule: \U0001F30A money swing on the underdog</b> (written Dec 4, "
+                f"any game, with or without a model chip; {dstat}; first look through Dec 4: 22-9 on the underdog)</td></tr>")
+    rows.append(f"<tr><td class='l'>Take the underdog the money swung toward</td>{wl_cells(dw, dl)}</tr>")
+    return ("<h3>Swing pair (graded forward only)</h3><p class='sub'>Rule written Dec 4 and not changed: when the spread "
+            "\U0001F30A money-swing chip and the spread \U0001F4CA WarrenNolan chip are on the same game, take WarrenNolan's "
+            f"side. Games from {SWING_START} on only. {status}. First look before the rule (through Dec 4, chosen after "
+            "looking): WarrenNolan side 16-4; agree 9-2, disagree 7-2; WarrenNolan dog with a swing chip 13-2. "
+            f"Only worth taking seriously if still above about 55% after {WATCH_GOAL} new games.</p>"
+            + table(["Rule", "Games", "Record", "Win %", "95% range"], rows))
+
+
 # ---------------------------------------------------------------- E. situational spots (#13)
 def situational(games, tips, teams, results, booklines_path="booklines.csv"):
     # every tracked game (finished or not) gives each team a place in the schedule
@@ -599,7 +649,7 @@ def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
     for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
-               lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
+               lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome), lambda: swing_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:
             parts.append(fn())
