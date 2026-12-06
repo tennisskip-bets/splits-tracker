@@ -37,6 +37,7 @@ jobs:
             git fetch origin main -q
             git reset --hard origin/main -q
             cat /tmp/new_rows.csv >> splits_log.csv
+            python fix_ml_orientation.py || echo "orientation fix skipped"
             for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
             python build_report.py || echo "report skipped"
             python build_page.py
