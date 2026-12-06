@@ -1,10 +1,4 @@
 slug,source,our_name,closest_names
-elon-vs-nc-wesleyan,warren,NC Wesleyan,LSU New Orleans (0.46) | Tennessee-Martin (0.44) | McNeese (0.44)
-elon-vs-nc-wesleyan,warren,Elon,Vermont (0.55) | Clemson (0.55) | Penn (0.50)
-elon-vs-nc-wesleyan,haslam,NC Wesleyan,New Orleans (0.55) | Long Island (0.55) | Northwestern (0.52)
-alice-lloyd-vs-unc-asheville,warren,Alice Lloyd,Le Moyne (0.53) | Little Rock (0.45) | Princeton (0.40)
-alice-lloyd-vs-unc-asheville,warren,UNC Asheville,Seton Hall (0.43) | Jacksonville State (0.39) | Tennessee (0.36)
-alice-lloyd-vs-unc-asheville,haslam,Alice Lloyd,Le Moyne (0.53) | Cal Poly (0.53) | Lindenwood (0.48)
 jacksonville-state-vs-louisiana-tech,haslam,Louisiana Tech,Louisiana (0.78) | SE Louisiana (0.69) | Virginia Tech (0.67)
 james-madison-vs-longwood,haslam,James Madison,George Mason (0.56) | Fair. Dickinson (0.52) | Memphis (0.50)
 medgar-evers-vs-new-haven,warren,Medgar Evers,Mercyhurst (0.45) | Marist (0.44) | McNeese (0.42)
