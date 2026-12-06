@@ -674,6 +674,16 @@ def pair_notes(market, snaps, tip, proj, stats):
         return ""
 
 
+def calib_notes(market, snaps, tip, proj, stats):
+    try:
+        import model_calib
+        c = tg.classify(market, snaps, tip, proj)
+        ch = model_calib.chip(market, c, proj, stats)
+        return f'<div class="tgs">{ch}</div>' if ch else ""
+    except Exception:
+        return ""
+
+
 def spread_notes(snaps, tip, proj, stats):
     try:
         import spread_report
@@ -814,6 +824,11 @@ def main():
     except Exception:
         pairstats = {}
     try:
+        import model_calib as _mc
+        calibstats = _mc.read_stats()
+    except Exception:
+        calibstats = {}
+    try:
         import spread_report as _sr
         spreadstats = _sr.read_stats()
     except Exception:
@@ -839,6 +854,7 @@ def main():
                         if market == "spread":
                             blk = add_note(blk, spread_notes(prep(mk[market]), tip, projs.get(slug), spreadstats))
                         blk = add_note(blk, pair_notes(market, prep(mk[market]), tip, projs.get(slug), pairstats))
+                        blk = add_note(blk, calib_notes(market, prep(mk[market]), tip, projs.get(slug), calibstats))
                     elif market == "moneyline":
                         blk = add_note(blk, ml_notes(prep(mk[market]), tip, teams[slug], mlstats))
                 nflags += n
