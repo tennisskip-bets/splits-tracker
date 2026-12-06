@@ -873,7 +873,7 @@ def main():
         if (tip is None or tip >= NOW) and slug in teams:
             try:
                 import glance
-                glance_html = glance.build({m: prep(mk[m]) for m in mk}, tip, projs.get(slug), teams[slug], calibstats, pairstats, mlstats)
+                glance_html = glance.build({m: prep(mk[m]) for m in mk}, tip, projs.get(slug), teams[slug], tstats, pairstats, mlstats)
             except Exception:
                 glance_html = ""
         first_ts = min(r["t"] for v in mk.values() for r in v)

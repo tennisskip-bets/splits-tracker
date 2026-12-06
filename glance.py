@@ -26,16 +26,28 @@ def _money(snaps, market):
     return f"{cur['money']}% of the money on {cur['bets']}% of the bets on {html.escape(cur['a'])} (gap {cur['gap']:+d})"
 
 
-def _model_lines(market, c, proj, calib, away, home):
+def _model_lines(market, c, proj, tstats, away, home):
+    """Same numbers as the chips: the card tag's record (this direction, gap at or over the chip threshold)."""
     out = []
-    for code, name in model_calib.MODELS:
+    tags = {t["code"]: t for t in c["tags"] if t["code"] in ("mwarren", "mhaslam") and t["card"]}
+    thr = "3" if market == "spread" else "4"
+    for code, tcode in (("warren", "mwarren"), ("haslam", "mhaslam")):
+        name = dict(model_calib.MODELS)[code]
         ms = model_pair.model_side(market, c["close"], (proj or {}).get(code))
         if not ms:
             continue
         side = ("Over" if ms[1] else "Under") if market == "total" else html.escape(away if ms[1] else home)
-        band = model_pair._band(ms[0], model_calib.BANDS[market])
-        out.append(f"{name}: {side}, {ms[0]:.1f} {'past the line' if market == 'spread' else 'from the line'}. "
-                   f"At this distance its side has covered {_rec(calib.get(f'{market}|{code}|{band}', [0, 0]))}.")
+        dist = f"{ms[0]:.1f} {'past the line' if market == 'spread' else 'from the line'}"
+        t = tags.get(tcode)
+        if not t:
+            out.append(f"{name}: {side}, {dist}. Under {thr} points from the line, so no chip record.")
+            continue
+        w, l, _ = tstats.get(t["key"], [0, 0, 0])
+        n = w + l
+        bw, bl, _ = tstats.get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
+        base = f" · base {100 * bw / (bw + bl):.0f}%" if bw + bl else ""
+        rec = (f"{w}-{l} ({100 * w / n:.0f}%, {n} games{base}" + (", small sample)" if n < SMALL else ")")) if n else "no graded games yet"
+        out.append(f"{name}: {side}, {dist}. Past games {thr}+ from the line on the {t['dir']}: {rec}.")
     return out
 
 
@@ -51,7 +63,7 @@ def _pair_line(market, c, proj, pairstats, away, home):
            f"{_rec(pairstats.get(f'{market}|{lab}|all', [0, 0]))}."
 
 
-def build(snaps_by_market, tip, proj, teams, calib, pairstats, mlstats):
+def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats):
     """snaps_by_market: {'spread': snaps, 'total': snaps, 'moneyline': snaps} (prepped). Returns HTML or ''."""
     away, home = teams
     rows = []
@@ -74,7 +86,7 @@ def build(snaps_by_market, tip, proj, teams, calib, pairstats, mlstats):
         m = _money(snaps, market)
         if m:
             bits.append(m)
-        bits += _model_lines(market, c, proj, calib, away, home)
+        bits += _model_lines(market, c, proj, tstats or {}, away, home)
         pl = _pair_line(market, c, proj, pairstats, away, home)
         if pl:
             bits.append(pl)
