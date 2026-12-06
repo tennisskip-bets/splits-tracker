@@ -753,7 +753,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
-.mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}
+.mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}.glance{background:var(--nd);border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:12px;color:var(--text2)}.glance .gh{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}.glance .gr{margin:0 0 6px}.glance b{color:var(--text)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
@@ -869,6 +869,13 @@ def main():
                     align_html = align.note(cs_, mlr_, cs_["a"], cs_["b"], alignstats)
             except Exception:
                 align_html = ""
+        glance_html = ""
+        if (tip is None or tip >= NOW) and slug in teams:
+            try:
+                import glance
+                glance_html = glance.build({m: prep(mk[m]) for m in mk}, tip, projs.get(slug), teams[slug], calibstats, pairstats, mlstats)
+            except Exception:
+                glance_html = ""
         first_ts = min(r["t"] for v in mk.values() for r in v)
         if tip is None:
             status = "Tip time unknown"
@@ -886,7 +893,7 @@ def main():
             f'<div class="card" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
-            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{align_html}{"".join(blocks)}</div>')
+            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{glance_html}{align_html}{"".join(blocks)}</div>')
         games.append({"tip": tip, "name": name, "html": card})
     for slug, bl in booklines.items():
         if slug in data or slug not in teams:
