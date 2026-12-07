@@ -1,115 +1,118 @@
-"""One compact block at the top of a game card: the spread, total and moneyline in the same order, each with what the
-data shows now and the past record for this game's group. Counts only, no recommendation. Several lines use the same
-money data, so they overlap and are not independent."""
+"""One compact block at the top of a game card: for each market (spread, total, moneyline) a small table of the views
+that apply to this game, each with the past record and win % of its group. Counts only, no recommendation. Several rows
+use the same money data, so they overlap and are not independent."""
 import html
 
 import ml_report as ml
-import model_calib
 import model_pair
 import tags as tg
 
 SMALL = 30
 
 
-def _rec(r):
-    w, l = r
+def _pct(w, l):
     n = w + l
-    if not n:
-        return "no graded games yet"
-    return f"{w}-{l} ({100 * w / n:.0f}%, {n} games" + (", small sample)" if n < SMALL else ")")
+    return f"{100 * w / n:.0f}%" if n else "-"
 
 
-def _money(snaps, market):
+def _tr(label, side, w, l, small_note=""):
+    n = w + l
+    rec = f"{w}-{l} <small>({n} games{', small' if n < SMALL else ''})</small>" if n else "<small>none yet</small>"
+    return (f"<tr><td class='l'>{label}</td><td class='l'>{side}</td><td>{rec}</td>"
+            f"<td><b>{_pct(w, l)}</b></td></tr>")
+
+
+def _plain_tr(label, side, text):
+    return f"<tr><td class='l'>{label}</td><td class='l'>{side}</td><td colspan='2'><small>{text}</small></td></tr>"
+
+
+def _money(snaps):
     cur = next((s for s in reversed(snaps) if s.get("gap") is not None), None)
     if not cur:
         return ""
-    return f"{cur['money']}% of the money on {cur['bets']}% of the bets on {html.escape(cur['a'])} (gap {cur['gap']:+d})"
+    return (f"Money {cur['money']}% vs bets {cur['bets']}% on {html.escape(cur['a'])} "
+            f"(gap {cur['gap']:+d})")
 
 
-def _model_lines(market, c, proj, tstats, away, home):
-    """Same numbers as the chips: the card tag's record (this direction, gap at or over the chip threshold)."""
-    out = []
-    tags = {t["code"]: t for t in c["tags"] if t["code"] in ("mwarren", "mhaslam") and t["card"]}
+def _market(market, label, snaps, tip, proj, teams, tstats, pairstats):
+    away, home = teams
+    try:
+        c = tg.classify(market, snaps, tip, proj)
+    except Exception:
+        return ""
+    if not c or (market == "spread" and c["close"] == 0):
+        return ""
+    line = (f"{html.escape(home if c['close'] > 0 else away)} -{abs(c['close']):g}" if market == "spread"
+            else f"{c['close']:g}")
+    head = f"<p class='gm'><b>{label} {line}</b> <small>{_money(snaps)}</small></p>"
+    rows = ""
     thr = "3" if market == "spread" else "4"
-    for code, tcode in (("warren", "mwarren"), ("haslam", "mhaslam")):
-        name = dict(model_calib.MODELS)[code]
+    tagd = {t["code"]: t for t in c["tags"] if t["card"]}
+    for t in c["tags"]:                                   # money / line-move tags: the same record the chip shows
+        if not t["card"] or t["code"] in ("mwarren", "mhaslam"):
+            continue
+        _, icon, short = tg.TAGS[t["code"]][:3]
+        w, l, _ = tstats.get(t["key"], [0, 0, 0])
+        rows += _tr(f"{icon} {short}", html.escape(str(t.get("team") or t.get("dir") or "")), w, l)
+    for code, tcode, name in (("warren", "mwarren", "WarrenNolan"), ("haslam", "mhaslam", "Haslametrics")):
         ms = model_pair.model_side(market, c["close"], (proj or {}).get(code))
         if not ms:
             continue
         side = ("Over" if ms[1] else "Under") if market == "total" else html.escape(away if ms[1] else home)
-        dist = f"{ms[0]:.1f} {'past the line' if market == 'spread' else 'from the line'}"
-        t = tags.get(tcode)
-        if not t:
-            out.append(f"{name}: {side}, {dist}. Under {thr} points from the line, so no chip record.")
-            continue
-        w, l, _ = tstats.get(t["key"], [0, 0, 0])
-        n = w + l
-        bw, bl, _ = tstats.get(f"{market}|base|-|{t['dir']}", [0, 0, 0])
-        base = f" · base {100 * bw / (bw + bl):.0f}%" if bw + bl else ""
-        rec = (f"{w}-{l} ({100 * w / n:.0f}%, {n} games{base}" + (", small sample)" if n < SMALL else ")")) if n else "no graded games yet"
-        out.append(f"{name}: {side}, {dist}. Past games {thr}+ from the line on the {t['dir']}: {rec}.")
-    return out
-
-
-def _pair_line(market, c, proj, pairstats, away, home):
+        t = tagd.get(tcode)
+        if t:
+            w, l, _ = tstats.get(t["key"], [0, 0, 0])
+            rows += _tr(f"\U0001F4CA {name} {ms[0]:.1f}", side, w, l)
+        else:
+            rows += _plain_tr(f"\U0001F4CA {name} {ms[0]:.1f}", side, f"under {thr} pts off the line, no record")
     p = model_pair.pair(market, c, proj)
-    if not p:
-        if all(model_pair.model_side(market, c["close"], (proj or {}).get(k)) for k, _ in model_calib.MODELS):
-            return "The two models are on different sides."
+    if p:
+        lab = p["label"]
+        who = lab if market == "total" else html.escape(away if p["side_a"] else home)
+        w, l = (pairstats.get(f"{market}|{lab}|all") or [0, 0])[:2]
+        rows += _tr("\U0001F91D Both models", who, w, l)
+    elif all(model_pair.model_side(market, c["close"], (proj or {}).get(k)) for k in ("warren", "haslam")):
+        rows += _plain_tr("\U0001F91D Both models", "-", "on different sides")
+    if not rows:
+        return head
+    return head + ("<table class='gt'><tr><th class='l'>View</th><th class='l'>Side</th><th>Past games</th><th>Win %</th></tr>"
+                   + rows + "</table>")
+
+
+def _ml(snaps, tip, teams, mlstats):
+    away, home = teams
+    try:
+        recs = ml.side_records(snaps, tip, {"a": 1, "h": 0})
+    except Exception:
         return ""
-    lab = p["label"]
-    who = lab if market == "total" else (html.escape(away if p["side_a"] else home))
-    return f"Both models on {who}: past games with both on the {lab.lower() if market == 'spread' else lab}: " \
-           f"{_rec(pairstats.get(f'{market}|{lab}|all', [0, 0]))}."
+    rows = ""
+    for r in recs:
+        nm = html.escape(away if r["away"] else home)
+        band = ml.price_band(r["close"])
+        n, w, u, be = mlstats.get(f"price|{band}|all", [0, 0, 0, 0])
+        if n:
+            rows += (f"<tr><td class='l'>{nm} at {r['close']:.2f}</td><td class='l'>won {w} of {n}"
+                     f"<small>{' (small)' if n < SMALL else ''}</small></td><td><small>needs {be:.0f}%</small></td>"
+                     f"<td><b>{100 * w / n:.0f}%</b></td></tr>")
+        else:
+            rows += f"<tr><td class='l'>{nm} at {r['close']:.2f}</td><td colspan='3'><small>none yet</small></td></tr>"
+    if not rows:
+        return ""
+    return ("<p class='gm'><b>Moneyline</b> <small>sides at the same price</small></p><table class='gt'>"
+            "<tr><th class='l'>Side</th><th class='l'>Past games</th><th>Break-even</th><th>Win %</th></tr>" + rows + "</table>")
 
 
 def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats):
     """snaps_by_market: {'spread': snaps, 'total': snaps, 'moneyline': snaps} (prepped). Returns HTML or ''."""
-    away, home = teams
-    rows = []
+    parts = []
     for market, label in (("spread", "Spread"), ("total", "Total")):
-        snaps = snaps_by_market.get(market)
-        if not snaps:
-            continue
-        try:
-            c = tg.classify(market, snaps, tip, proj)
-        except Exception:
-            c = None
-        if not c or (market == "spread" and c["close"] == 0):
-            continue
-        last = snaps[-1]
-        if market == "spread":
-            line = f"{html.escape(home if c['close'] > 0 else away)} -{abs(c['close']):g}"
-        else:
-            line = f"{c['close']:g}"
-        bits = [f"<b>{label} {line}</b>"]
-        m = _money(snaps, market)
-        if m:
-            bits.append(m)
-        bits += _model_lines(market, c, proj, tstats or {}, away, home)
-        pl = _pair_line(market, c, proj, pairstats, away, home)
-        if pl:
-            bits.append(pl)
-        rows.append("<br>".join(bits))
-    ms = snaps_by_market.get("moneyline")
-    if ms:
-        try:
-            recs = ml.side_records(ms, tip, {"a": 1, "h": 0})
-            bits = ["<b>Moneyline</b>"]
-            for r in recs:
-                nm = away if r["away"] else home
-                band = ml.price_band(r["close"])
-                n, w, u, be = mlstats.get(f"price|{band}|all", [0, 0, 0, 0])
-                txt = (f"{html.escape(nm)} {r['close']:.2f}: sides at this price won {w} of {n} ({100 * w / n:.0f}%), needs {be:.0f}%"
-                       + (" (small sample)" if n < SMALL else "")) if n else f"{html.escape(nm)} {r['close']:.2f}: no graded games yet"
-                bits.append(txt)
-            if len(bits) > 1:
-                rows.append("<br>".join(bits))
-        except Exception:
-            pass
-    if not rows:
+        if snaps_by_market.get(market):
+            parts.append(_market(market, label, snaps_by_market[market], tip, proj, teams, tstats or {}, pairstats or {}))
+    if snaps_by_market.get("moneyline"):
+        parts.append(_ml(snaps_by_market["moneyline"], tip, teams, mlstats or {}))
+    parts = [p for p in parts if p]
+    if not parts:
         return ""
-    return ('<div class="glance"><p class="gh">This game at a glance</p>'
-            + "".join(f"<p class='gr'>{r}</p>" for r in rows)
-            + '<p class="mln">Past records are against the closing line or price. Break-even at -110 is 52.4%. '
-              'Groups under 30 games are small samples. Several lines use the same data, so they overlap.</p></div>')
+    return ('<div class="glance"><p class="gh">This game at a glance</p>' + "".join(parts)
+            + '<p class="mln">Win % = how often past games in that group covered the closing line (moneyline: won the game). '
+              'Break-even at -110 is 52.4%. "Small" = under 30 games. Rows overlap, so they are not independent.</p></div>')
