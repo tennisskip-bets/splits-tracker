@@ -45,6 +45,8 @@ ALIASES = {  # normalized spelling on one site -> normalized spelling on another
     "nc state": "north carolina state", "southeast missouri": "southeast missouri state",
     "southeast missouri st": "southeast missouri state", "umkc": "kansas city", "utrgv": "ut rio grande valley",
     "tennessee martin": "tennessee martin", "ut martin": "tennessee martin",
+    "fgcu": "florida gulf coast", "iu indianapolis": "iu indy", "texas a and m cc": "texas a and m corpus christi",
+    "new orleans": "lsu new orleans", "boston u": "boston", "st joes": "st josephs", "long island": "liu",
 }
 
 
