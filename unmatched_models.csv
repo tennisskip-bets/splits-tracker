@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-lsu-new-orleans-vs-texas-am-corpus-christi,haslam,Texas A&M-Corpus Christi,Texas A&M-CC (0.73) | Texas A&M (0.63) | East Texas A&M (0.57)
-lsu-new-orleans-vs-texas-am-corpus-christi,haslam,LSU New Orleans,New Orleans (0.85) | New Haven (0.50) | CSU Northridge (0.48)
-florida-gulf-coast-vs-loyola-marymount,warren,Florida Gulf Coast,Colorado State (0.44) | Morgan State (0.40) | Fordham (0.40)
-florida-gulf-coast-vs-loyola-marymount,haslam,Florida Gulf Coast,Florida State (0.65) | Florida A&M (0.61) | Florida (0.56)
 chattanooga-vs-point-university,warren,Point University,Providence (0.53) | Montana (0.50) | Hampton (0.50)
 chattanooga-vs-point-university,warren,Chattanooga,Manhattan (0.60) | Montana (0.44) | Hampton (0.44)
 chattanooga-vs-point-university,haslam,Point University,High Point (0.67) | Princeton (0.57) | Providence (0.53)
