@@ -78,6 +78,15 @@ def read_booklines():
     return out
 
 
+def _calib_early(market, snaps, tip, proj):
+    """The distance-from-the-line chip for book-line-only blocks (no splits yet)."""
+    try:
+        import model_calib
+        return calib_notes(market, snaps, tip, proj, model_calib.read_stats())
+    except Exception:
+        return ""
+
+
 def book_block(bl, away, proj, home="", tip=None, tstats=None):
     """Spread block for a game whose spread isn't on ScoresAndOdds yet: book line, first seen, models. No splits."""
     la, fa = num(bl.get("line_away")), num(bl.get("first_line_away"))
@@ -107,6 +116,7 @@ def book_block(bl, away, proj, home="", tip=None, tstats=None):
             chips += ('<p class="sides">Model gap chips use the book number above and ESPN\'s own line history. The records '
                       'under them were graded against ScoresAndOdds closing lines, and there are no betting splits yet, so '
                       'the money slices are not available.</p>')
+        chips += _calib_early("spread", snaps, tip, proj)
     except Exception:
         chips = ""
     return ('<div class="mk"><p class="h">Spread<span class="lnx">' + now_txt + '</span></p>'
@@ -145,6 +155,7 @@ def total_book_block(bl, away, home, proj, tip, tstats, pstats):
         if 'class="tgd"' not in chips:
             chips = ""
         chips = (f'<div class="tgs">{chips}</div>' if chips else "") + (pair_notes("total", snaps, tip, proj, pstats) if snaps else "")
+        chips += _calib_early("total", snaps, tip, proj) if snaps else ""
     except Exception:
         chips = ""
     return ('<div class="mk"><p class="h">Total<span class="lnx">' + f"{nt:g}" + '</span></p>'
