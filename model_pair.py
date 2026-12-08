@@ -159,7 +159,10 @@ def chip(market, c, proj, stats):
     unit = "total" if market == "total" else "spread"
     allr = stats.get(f"{market}|{lab}|all", [0, 0])
     n = allr[0] + allr[1]
-    head = (f"all past games: {allr[0]}-{allr[1]} ({100 * allr[0] / n:.0f}%)" + (" \u00b7 small sample" if n < SMALL else "")) if n \
+    gr = stats.get(f"{market}|{lab}|gap|{gb}", [0, 0])
+    gn = gr[0] + gr[1]
+    head = (f"closer model {gb} from line: {gr[0]}-{gr[1]} ({100 * gr[0] / gn:.0f}%)" + (" \u00b7 small sample" if gn < SMALL else "")
+            + f" \u00b7 all {allr[0]}-{allr[1]} ({100 * allr[0] / n:.0f}%)") if gn and n \
         else "no graded games yet"
     rows = _trow(f"All games with both on the {html.escape(side_txt)}", allr)
     rows += f"<tr><td class='l' colspan='4'><i>How far the closer model ({near}, {p['small']:.1f}) is from the line</i></td></tr>"
