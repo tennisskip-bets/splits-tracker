@@ -75,6 +75,9 @@ def records(games, projs):
             cv = _graded(market, g["res"], c, p["side_a"])
             if cv is None:
                 continue
+            if market == "spread" and 1 <= p["w"][0] < 3 and 1 <= p["h"][0] < 3:
+                r = out.setdefault(f"spread|{p['label']}|both12", [0, 0])
+                r[0 if cv else 1] += 1
             for k in (f"{market}|{p['label']}|all",
                       f"{market}|{p['label']}|gap|{_band(p['small'], GAP_BANDS[market])}",
                       f"{market}|{p['label']}|dist|{_band(p['dist'], DIST_BANDS)}"):
@@ -165,6 +168,9 @@ def chip(market, c, proj, stats):
             + f" \u00b7 all {allr[0]}-{allr[1]} ({100 * allr[0] / n:.0f}%)") if gn and n \
         else "no graded games yet"
     rows = _trow(f"All games with both on the {html.escape(side_txt)}", allr)
+    if market == "spread":
+        rows += _trow("Both models 1-2.9 from the line", stats.get(f"spread|{lab}|both12", [0, 0]),
+                      1 <= p["w"][0] < 3 and 1 <= p["h"][0] < 3)
     rows += f"<tr><td class='l' colspan='4'><i>How far the closer model ({near}, {p['small']:.1f}) is from the line</i></td></tr>"
     for b, _ in GAP_BANDS[market]:
         rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|gap|{b}", [0, 0]), b == gb)

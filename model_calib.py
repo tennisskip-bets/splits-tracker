@@ -28,6 +28,14 @@ def records(games, projs):
             c = g.get(ck)
             if not c or (market == "spread" and c["close"] == 0):
                 continue
+            if market == "spread":
+                _p = projs.get(g["slug"]) or {}
+                _w, _h = model_side("spread", c["close"], _p.get("warren")), model_side("spread", c["close"], _p.get("haslam"))
+                if _w and _h and 1 <= _w[0] < 3 and 1 <= _h[0] < 3:
+                    _d = _graded("spread", g["res"], c, c["close"] > 0)
+                    if _d is not None:
+                        _r = out.setdefault("spread|both12|dog", [0, 0])
+                        _r[0 if _d else 1] += 1
             for code, _ in MODELS:
                 ms = model_side(market, c["close"], (projs.get(g["slug"]) or {}).get(code))
                 if not ms:
@@ -86,6 +94,11 @@ def chip(market, c, proj, stats):
             rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{code}|{b}", [0, 0]), b == cur)
     if not rows:
         return ""
+    if market == "spread":
+        _w, _h = model_side("spread", c["close"], proj.get("warren")), model_side("spread", c["close"], proj.get("haslam"))
+        if _w and _h and 1 <= _w[0] < 3 and 1 <= _h[0] < 3:
+            rows += ("<tr><td class='l' colspan='4'><i>Both models 1-2.9 from the line (this game)</i></td></tr>"
+                     + _trow("&nbsp;&nbsp;Underdog covered, either model side", stats.get("spread|both12|dog", [0, 0]), True))
     return (f'<details class="tgd"><summary class="tg">\U0001F4CF Model distance from the {unit}'
             f'<small> {" · ".join(heads)} from the line</small></summary><div class="tgx">'
             f'<table class="mlt"><tr><th class="l">Past games, by distance</th><th>Games</th><th>Won</th><th>Win %</th></tr>{rows}</table>'
