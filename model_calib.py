@@ -8,7 +8,7 @@ import json
 import os
 
 import tags as tg
-from model_pair import _band, _cells, _graded, model_side
+from model_pair import _band, _cells, _graded, explain, model_side
 
 STATS_OUT = "docs/modelcalib.json"
 SMALL = 30
@@ -77,7 +77,7 @@ def _trow(label, r, bold=False):
             f"<td>{t(_pct(r))}</td></tr>")
 
 
-def chip(market, c, proj, stats):
+def chip(market, c, proj, stats, names=None):
     """Tap-to-open chip: how far each model is from the line, with the record for that distance. '' when no model number."""
     if not c or not proj or (market == "spread" and c["close"] == 0):
         return ""
@@ -89,7 +89,7 @@ def chip(market, c, proj, stats):
             continue
         cur = _band(ms[0], BANDS[market])
         heads.append(f"{name} {ms[0]:.1f}")
-        rows += f"<tr><td class='l' colspan='4'><i>{name}: {ms[0]:.1f} from the line</i></td></tr>"
+        rows += f"<tr><td class='l' colspan='4'><i>{explain(market, c['close'], name, ms, names)}</i></td></tr>"
         for b, _ in BANDS[market]:
             rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{code}|{b}", [0, 0]), b == cur)
     if not rows:
@@ -101,7 +101,7 @@ def chip(market, c, proj, stats):
                      + _trow("&nbsp;&nbsp;Underdog covered, either model side", stats.get("spread|both12|dog", [0, 0]), True))
     return (f'<details class="tgd"><summary class="tg">\U0001F4CF Model distance from the {unit}'
             f'<small> {" · ".join(heads)} from the line</small></summary><div class="tgx">'
-            f'<table class="mlt"><tr><th class="l">Past games, by distance</th><th>Games</th><th>Won</th><th>Win %</th></tr>{rows}</table>'
+            f'<table class="mlt"><tr><th class="l">Past games, by distance from the book line</th><th>Games</th><th>Won</th><th>Win %</th></tr>{rows}</table>'
             f'<p class="mln">Every past game with a model number counts, however close to the line. Won = the model\'s side '
             f'beat the closing {unit}. Break-even at -110 is 52.4%. Your game\'s distance is in bold. Groups under 30 games are small samples.</p>'
             '</div></details>')

@@ -679,7 +679,7 @@ def pair_notes(market, snaps, tip, proj, stats):
     try:
         import model_pair
         c = tg.classify(market, snaps, tip, proj)
-        ch = model_pair.chip(market, c, proj, stats)
+        ch = model_pair.chip(market, c, proj, stats, (snaps[-1].get('a'), snaps[-1].get('b')))
         return f'<div class="tgs">{ch}</div>' if ch else ""
     except Exception:
         return ""
@@ -689,7 +689,7 @@ def calib_notes(market, snaps, tip, proj, stats):
     try:
         import model_calib
         c = tg.classify(market, snaps, tip, proj)
-        ch = model_calib.chip(market, c, proj, stats)
+        ch = model_calib.chip(market, c, proj, stats, (snaps[-1].get('a'), snaps[-1].get('b')))
         return f'<div class="tgs">{ch}</div>' if ch else ""
     except Exception:
         return ""
@@ -884,7 +884,19 @@ def main():
         if (tip is None or tip >= NOW) and slug in teams:
             try:
                 import glance
-                glance_html = glance.build({m: prep(mk[m]) for m in mk}, tip, projs.get(slug), teams[slug], tstats, pairstats, mlstats)
+                sbm = {m: prep(mk[m]) for m in mk}
+                _bl = booklines.get(slug)
+                if _bl:
+                    _aw, _hm = teams[slug]
+                    if "spread" not in sbm:
+                        _s = _bsnaps(_bl, "first_line_away", "line_away", _aw, _hm)
+                        if _s:
+                            sbm["spread"] = _s
+                    if "total" not in sbm:
+                        _s = _bsnaps(_bl, "first_total", "total", _aw, _hm)
+                        if _s:
+                            sbm["total"] = _s
+                glance_html = glance.build(sbm, tip, projs.get(slug), teams[slug], tstats, pairstats, mlstats, calibstats)
             except Exception:
                 glance_html = ""
         first_ts = min(r["t"] for v in mk.values() for r in v)

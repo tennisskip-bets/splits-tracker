@@ -150,7 +150,21 @@ def _trow(label, r, bold=False):
     return f"<tr><td class='l'>{t(label)}</td><td>{t(n)}</td><td>{t(f'{w}-{l}')}</td><td>{t(f'{100 * w / n:.0f}%')}</td></tr>"
 
 
-def chip(market, c, proj, stats):
+def explain(market, close, name, ms, names=None):
+    """One plain sentence: the model's number, the book number, which team/side the model is on, and what the distance is measured against."""
+    gap, side_a, v = ms
+    if market == "total":
+        return (f"{name} has {v:g} against the book's {close:g}: its side is the {'Over' if side_a else 'Under'}, "
+                f"{gap:.1f} points from the book total.")
+    a, b = (names or ("the away team", "the home team"))
+    a, b = html.escape(str(a)), html.escape(str(b))
+    team, line = (a, close) if side_a else (b, -close)
+    role = "pick'em" if line == 0 else ("favorite" if line < 0 else "underdog")
+    return (f"{name} has {a} {v:+g} against the book's {close:+g}: its side is {team} {line:+g} ({role}), "
+            f"{gap:.1f} points from the book spread.")
+
+
+def chip(market, c, proj, stats, names=None):
     """Tap-to-open chip for both models on the same side, or ''."""
     p = pair(market, c, proj)
     if not p:
@@ -177,12 +191,10 @@ def chip(market, c, proj, stats):
     rows += f"<tr><td class='l' colspan='4'><i>How far apart the two models' numbers are ({p['dist']:.1f})</i></td></tr>"
     for b, _ in DIST_BANDS:
         rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|dist|{b}", [0, 0]), b == db)
-    nums = (f"WarrenNolan {p['w'][2]:g} ({p['w'][0]:.1f} from the line), Haslametrics {p['h'][2]:g} ({p['h'][0]:.1f} from the line)"
-            if market == "total" else
-            f"WarrenNolan {p['w'][0]:.1f} from the line, Haslametrics {p['h'][0]:.1f} from the line")
+    nums = (explain(market, c["close"], "WarrenNolan", p["w"], names) + " " + explain(market, c["close"], "Haslametrics", p["h"], names)
+            + f" The two models are {p['dist']:.1f} points apart")
     return (f'<details class="tgd"><summary class="tg">\U0001F91D Both models on the {html.escape(side_txt)}'
-            f'<small> {head}</small></summary><div class="tgx"><p class="mln" style="margin:0 0 4px">{nums}, '
-            f'{p["dist"]:.1f} points apart.</p><table class="mlt"><tr><th class="l">Past games in this group</th><th>Games</th>'
+            f'<small> {head}</small></summary><div class="tgx"><p class="mln" style="margin:0 0 4px">{nums}.</p><table class="mlt"><tr><th class="l">Past games in this group</th><th>Games</th>'
             f'<th>Won</th><th>Win %</th></tr>{rows}</table><p class="mln">Won = the shared side beat the closing {unit}. '
             'Your game\'s group is in bold. Groups with fewer than 30 games are small samples.</p></div></details>')
 

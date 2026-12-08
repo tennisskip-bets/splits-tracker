@@ -4,6 +4,7 @@ use the same money data, so they overlap and are not independent."""
 import html
 
 import ml_report as ml
+import model_calib
 import model_pair
 import tags as tg
 
@@ -34,7 +35,8 @@ def _money(snaps):
             f"(gap {cur['gap']:+d})")
 
 
-def _market(market, label, snaps, tip, proj, teams, tstats, pairstats):
+def _market(market, label, snaps, tip, proj, teams, tstats, pairstats, calibstats=None):
+    calibstats = calibstats or {}
     away, home = teams
     try:
         c = tg.classify(market, snaps, tip, proj)
@@ -64,13 +66,23 @@ def _market(market, label, snaps, tip, proj, teams, tstats, pairstats):
             w, l, _ = tstats.get(t["key"], [0, 0, 0])
             rows += _tr(f"\U0001F4CA {name} {ms[0]:.1f}", side, w, l)
         else:
-            rows += _plain_tr(f"\U0001F4CA {name} {ms[0]:.1f}", side, f"under {thr} pts off the line, no record")
+            b = model_calib._band(ms[0], model_calib.BANDS[market])
+            w, l = (calibstats.get(f"{market}|{code}|{b}") or [0, 0])[:2]
+            if w + l:
+                rows += _tr(f"\U0001F4CF {name} {ms[0]:.1f} off ({b})", side, w, l)
+            else:
+                rows += _plain_tr(f"\U0001F4CA {name} {ms[0]:.1f}", side, f"under {thr} pts off the line, no record")
     p = model_pair.pair(market, c, proj)
     if p:
         lab = p["label"]
         who = lab if market == "total" else html.escape(away if p["side_a"] else home)
-        w, l = (pairstats.get(f"{market}|{lab}|all") or [0, 0])[:2]
-        rows += _tr("\U0001F91D Both models", who, w, l)
+        gb = model_pair._band(p["small"], model_pair.GAP_BANDS[market])
+        w, l = (pairstats.get(f"{market}|{lab}|gap|{gb}") or [0, 0])[:2]
+        if w + l:
+            rows += _tr(f"\U0001F91D Both models, closer one {gb} off", who, w, l)
+        else:
+            w, l = (pairstats.get(f"{market}|{lab}|all") or [0, 0])[:2]
+            rows += _tr("\U0001F91D Both models", who, w, l)
     elif all(model_pair.model_side(market, c["close"], (proj or {}).get(k)) for k in ("warren", "haslam")):
         rows += _plain_tr("\U0001F91D Both models", "-", "on different sides")
     if not rows:
@@ -102,12 +114,12 @@ def _ml(snaps, tip, teams, mlstats):
             "<tr><th class='l'>Side</th><th class='l'>Past games</th><th>Break-even</th><th>Win %</th></tr>" + rows + "</table>")
 
 
-def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats):
+def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats, calibstats=None):
     """snaps_by_market: {'spread': snaps, 'total': snaps, 'moneyline': snaps} (prepped). Returns HTML or ''."""
     parts = []
     for market, label in (("spread", "Spread"), ("total", "Total")):
         if snaps_by_market.get(market):
-            parts.append(_market(market, label, snaps_by_market[market], tip, proj, teams, tstats or {}, pairstats or {}))
+            parts.append(_market(market, label, snaps_by_market[market], tip, proj, teams, tstats or {}, pairstats or {}, calibstats or {}))
     if snaps_by_market.get("moneyline"):
         parts.append(_ml(snaps_by_market["moneyline"], tip, teams, mlstats or {}))
     parts = [p for p in parts if p]
