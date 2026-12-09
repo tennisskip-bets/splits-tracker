@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-chattanooga-vs-point-university,warren,Point University,Providence (0.53) | Montana (0.50) | Hampton (0.50)
-chattanooga-vs-point-university,warren,Chattanooga,Manhattan (0.60) | Montana (0.44) | Hampton (0.44)
-chattanooga-vs-point-university,haslam,Point University,High Point (0.67) | Princeton (0.57) | Providence (0.53)
-chattanooga-vs-point-university,haslam,Chattanooga,Manhattan (0.60) | Coast. Carolina (0.48) | Charleston (0.48)
 saint-xavier-vs-valparaiso,warren,Saint Xavier,Xavier (0.80) | Saint Bonaventure (0.61) | West Virginia (0.55)
 saint-xavier-vs-valparaiso,warren,Valparaiso,Alabama (0.47) | Davidson (0.44) | Arkansas (0.44)
 saint-xavier-vs-valparaiso,haslam,Saint Xavier,Xavier (0.80) | St. Bonaventure (0.61) | Saint Mary's (0.59)
