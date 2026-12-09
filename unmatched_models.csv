@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-brown-vs-wheaton-college-ma,warren,Wheaton College (MA),Boston College (0.69) | Saint Mary's College (0.53) | East Carolina (0.52)
-brown-vs-wheaton-college-ma,warren,Brown,Bryant (0.55) | Georgetown (0.53) | Vermont (0.50)
-brown-vs-wheaton-college-ma,haslam,Wheaton College (MA),Boston College (0.69) | Seton Hall (0.50) | West Georgia (0.47)
-brown-vs-wheaton-college-ma,haslam,Brown,Towson (0.55) | Oregon (0.55) | Bryant (0.55)
 james-madison-vs-north-carolina-at,haslam,James Madison,George Mason (0.56) | Memphis (0.50) | UT Martin (0.48)
 james-madison-vs-north-carolina-at,haslam,North Carolina A&T,NC State (0.81) | North Carolina (0.78) | South Carolina (0.67)
 coastal-carolina-vs-east-carolina,haslam,Coastal Carolina,Coast. Carolina (0.93) | South Carolina (0.73) | North Carolina (0.73)
