@@ -9,6 +9,34 @@ import model_pair
 import tags as tg
 
 SMALL = 30
+MIN_GAMES, MIN_WIN, ML_EDGE = 30, 58.0, 8.0     # cut-offs for the top-reads list, fixed in advance
+_HITS = None                                    # when a list, rows that clear the cut-offs are appended here
+_CTX = ""
+
+
+def wilson(w, l, z=1.96):
+    n = w + l
+    if not n:
+        return 0.0, 0.0
+    p = w / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    m = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)
+    return 100 * (c - m) / d, 100 * (c + m) / d
+
+
+def _hit(label, side, w, l, be=None):
+    """Record a row for the top-reads list when it clears the fixed cut-offs."""
+    if _HITS is None or w + l < MIN_GAMES:
+        return
+    pct = 100 * w / (w + l)
+    if be is None:
+        ok = pct >= MIN_WIN
+    else:
+        ok = pct >= be + ML_EDGE
+    if ok:
+        lo, hi = wilson(w, l)
+        _HITS.append({"ctx": _CTX, "label": label, "side": side, "w": w, "l": l, "pct": pct, "lo": lo, "hi": hi, "be": be})
 
 
 def _pct(w, l):
@@ -18,6 +46,7 @@ def _pct(w, l):
 
 def _tr(label, side, w, l, small_note=""):
     n = w + l
+    _hit(label, side, w, l)
     rec = f"{w}-{l} <small>({n} games{', small' if n < SMALL else ''})</small>" if n else "<small>none yet</small>"
     return (f"<tr><td class='l'>{label}</td><td class='l'>{side}</td><td>{rec}</td>"
             f"<td><b>{_pct(w, l)}</b></td></tr>")
@@ -46,6 +75,8 @@ def _market(market, label, snaps, tip, proj, teams, tstats, pairstats, calibstat
         return ""
     line = (f"{html.escape(home if c['close'] > 0 else away)} -{abs(c['close']):g}" if market == "spread"
             else f"{c['close']:g}")
+    global _CTX
+    _CTX = f"{label} {line}"
     head = f"<p class='gm'><b>{label} {line}</b> <small>{_money(snaps)}</small></p>"
     rows = ""
     thr = "3" if market == "spread" else "4"
@@ -103,6 +134,9 @@ def _ml(snaps, tip, teams, mlstats):
         band = ml.price_band(r["close"])
         n, w, u, be = mlstats.get(f"price|{band}|all", [0, 0, 0, 0])
         if n:
+            global _CTX
+            _CTX = "Moneyline"
+            _hit(f"{nm} at {r['close']:.2f}", "wins outright", w, n - w, be)
             rows += (f"<tr><td class='l'>{nm} at {r['close']:.2f}</td><td class='l'>won {w} of {n}"
                      f"<small>{' (small)' if n < SMALL else ''}</small></td><td><small>needs {be:.0f}%</small></td>"
                      f"<td><b>{100 * w / n:.0f}%</b></td></tr>")
@@ -114,7 +148,9 @@ def _ml(snaps, tip, teams, mlstats):
             "<tr><th class='l'>Side</th><th class='l'>Past games</th><th>Break-even</th><th>Win %</th></tr>" + rows + "</table>")
 
 
-def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats, calibstats=None):
+def build(snaps_by_market, tip, proj, teams, tstats, pairstats, mlstats, calibstats=None, hits=None):
+    global _HITS
+    _HITS = hits
     """snaps_by_market: {'spread': snaps, 'total': snaps, 'moneyline': snaps} (prepped). Returns HTML or ''."""
     parts = []
     for market, label in (("spread", "Spread"), ("total", "Total")):
