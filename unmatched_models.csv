@@ -1,10 +1,4 @@
 slug,source,our_name,closest_names
-arkansas-baptist-vs-louisiana-tech,warren,Arkansas Baptist,California Baptist (0.65) | UMKC (0.59) | Arkansas-Pine Bluff (0.57)
-arkansas-baptist-vs-louisiana-tech,warren,Louisiana Tech,Virginia Tech (0.67) | Georgia Tech (0.62) | Southeastern Louisiana (0.50)
-arkansas-baptist-vs-louisiana-tech,haslam,Arkansas Baptist,Arkansas State (0.73) | Arkansas (0.67) | Cal Baptist (0.65)
-arkansas-baptist-vs-louisiana-tech,haslam,Louisiana Tech,Louisiana (0.78) | SE Louisiana (0.69) | Virginia Tech (0.67)
-marquette-vs-new-hampshire,haslam,New Hampshire,New Haven (0.64) | UNC Asheville (0.54) | Notre Dame (0.52)
-stephen-f-austin-vs-ut-arlington,warren,UT Arlington,East Carolina (0.56) | George Washington (0.55) | Washington State (0.50)
 southeast-missouri-state-vs-southern-illinois,haslam,Southeast Missouri State,SE Missouri St. (0.83) | Missouri State (0.74) | South Dakota St. (0.62)
 southeast-missouri-state-vs-southern-illinois,haslam,Southern Illinois,S. Illinois (0.74) | N. Illinois (0.74) | E. Illinois (0.74)
 oakwood-vs-tennessee-state,warren,Oakwood,Wofford (0.57) | Howard (0.46) | North Dakota (0.42)
