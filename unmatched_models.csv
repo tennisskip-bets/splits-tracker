@@ -1,9 +1,4 @@
 slug,source,our_name,closest_names
-james-madison-vs-north-carolina-at,haslam,James Madison,George Mason (0.56) | Memphis (0.50) | UT Martin (0.48)
-james-madison-vs-north-carolina-at,haslam,North Carolina A&T,NC State (0.81) | North Carolina (0.78) | South Carolina (0.67)
-coastal-carolina-vs-east-carolina,haslam,Coastal Carolina,Coast. Carolina (0.93) | South Carolina (0.73) | North Carolina (0.73)
-coastal-carolina-vs-east-carolina,haslam,East Carolina,Coast. Carolina (0.89) | South Carolina (0.81) | W. Carolina (0.78)
-jacksonville-vs-south-florida,haslam,South Florida,North Florida (0.85) | West Florida (0.80) | Florida (0.70)
 arkansas-baptist-vs-louisiana-tech,warren,Arkansas Baptist,California Baptist (0.65) | UMKC (0.59) | Arkansas-Pine Bluff (0.57)
 arkansas-baptist-vs-louisiana-tech,warren,Louisiana Tech,Virginia Tech (0.67) | Georgia Tech (0.62) | Southeastern Louisiana (0.50)
 arkansas-baptist-vs-louisiana-tech,haslam,Arkansas Baptist,Arkansas State (0.73) | Arkansas (0.67) | Cal Baptist (0.65)
