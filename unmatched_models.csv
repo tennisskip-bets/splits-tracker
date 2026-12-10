@@ -1,7 +1,4 @@
 slug,source,our_name,closest_names
-oregon-vs-western-oregon,warren,Western Oregon,Western Michigan (0.67) | Eastern Michigan (0.60) | Maryland Eastern Shore (0.56)
-oregon-vs-western-oregon,warren,Oregon,Georgetown (0.62) | George Washington (0.52) | Toledo (0.50)
-oregon-vs-western-oregon,haslam,Western Oregon,West Georgia (0.62) | Oregon (0.60) | Northwestern St. (0.56)
 pepperdine-vs-prairie-view-am,haslam,Prairie View A&M,PV A&M (0.67) | Florida A&M (0.57) | Texas A&M (0.55)
 new-mexico-state-vs-saint-marys,warren,Saint Mary's,Saint Thomas (0.71) | Saint Mary's College (0.67) | Mount Saint Mary's (0.64)
 maryland-eastern-shore-vs-virginia-tech,haslam,Maryland-Eastern Shore,Maryland (0.53) | Northwestern St. (0.50) | Northeastern (0.47)
