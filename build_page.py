@@ -611,7 +611,7 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
                 continue                                   # these tags always follow a move, so the other rows are always empty
             seg = f"{text}: {rw}-{rl}" if rw + rl else f"{text}: none yet"
             if rw + rl:
-                seg += f" (vs first {fw2}-{fl2})"
+                seg += f"{_pc(rw, rl)} (vs first {fw2}-{fl2}{_pc(fw2, fl2)})"
             parts.append(f"<b>{seg}</b>" if rel == t["rel"] else seg)
         # fixed slices of this tag, with the slice this game falls in shown in bold
         for dim, labels in tg.seg_dims(code, market):
@@ -624,7 +624,7 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
                 fw3, fl3, _ = st.get(f"{t['key']}|s|{dim}|{lab}|F", [0, 0, 0])
                 txt = f"{html.escape(tg.lab_text(lab))}: {sw}-{sl}" if sw + sl else f"{html.escape(tg.lab_text(lab))}: none yet"
                 if sw + sl:
-                    txt += f" (vs first {fw3}-{fl3})"
+                    txt += f"{_pc(sw, sl)} (vs first {fw3}-{fl3}{_pc(fw3, fl3)})"
                 bits.append(f"<b>{txt}</b>" if lab == cur else txt)
             parts.append(f"<span class='sg'><i>{html.escape(tg.dim_text(dim))}</i> " + " · ".join(bits) + "</span>")
         who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
@@ -635,6 +635,10 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
                 f'<div class="tgx">{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts[:3])}'
                 f'{"".join("<br>" + x for x in parts[3:])}</div></details>')
     return f'<div class="tgs">{out}</div>'
+
+
+def _pc(w, l):
+    return f" \u00b7 {100 * w / (w + l):.0f}%" if w + l else ""
 
 
 def add_note(blk, note):
