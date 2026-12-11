@@ -24,9 +24,11 @@ SYSTEMS = [
     {"id": "low_vig_road_dog", "short": "Low Vig Road Dog 7.5-12.5", "added": D11,
      "name": "Low Vig Point Spread Road Underdog by 7.5 to 12.5 pts (same conference)",
      "side": "away", "lo": 7.5, "hi": 12.5, "conf": "same", "cost": (-130, -101), "last": False, "src": ""},
-    {"id": "home_fav_after_loss", "short": "Home Fav 2.5-8.5 after loss", "added": D10,
-     "name": "Home Point Spread Favorite favored by 2.5 to 8.5 pts (same conference, after a loss and failing to cover)",
-     "side": "home", "lo": -8.5, "hi": -2.5, "conf": "same", "cost": None, "last": True, "src": ""},
+    {"id": "fade_home_fav_after_loss", "short": "Road Dog +2.5-8.5 vs Home Fav after loss", "added": D11,
+     "name": "Road Underdog +2.5 to +8.5 at a home favorite (same conference) that lost and did not cover its last game",
+     "side": "away", "lo": 2.5, "hi": 8.5, "conf": "same", "cost": None, "last": True, "last_of": "home",
+     "src": "This tracks the road underdog, which is the opposite side of the source's system 'Home Point Spread Favorite favored by 2.5 to 8.5 pts after a loss and failing to cover'. "
+            "Source reports that home-favorite side at 46.8% and -34.7u over the last year, and 33.3% and -5.5u so far this season (not our data)."},
 ]
 
 
@@ -83,11 +85,12 @@ def evaluate(s, close, away, home, conf, last, price_row):
         except (TypeError, ValueError):
             out["missing"].append("price")
     if s["last"]:
-        lg = last.get(team)
+        lt = home if s.get("last_of") == "home" else team
+        lg = last.get(lt)
         if not lg:
             out["missing"].append("last game")
         elif not ((not lg[0]) and lg[1] is False):
-            out["reasons"].append("its last tracked game was a " + ("win" if lg[0] else "loss") + ", " +
+            out["reasons"].append(f"{lt}'s last tracked game was a " + ("win" if lg[0] else "loss") + ", " +
                                   ("covered the spread" if lg[1] else "did not cover" if lg[1] is False else "cover result unknown")
                                   + " (the system needs a loss that also failed to cover)")
     out["state"] = "near" if out["reasons"] else ("partial" if out["missing"] else "fit")
