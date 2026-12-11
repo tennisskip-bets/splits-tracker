@@ -87,7 +87,9 @@ def evaluate(s, close, away, home, conf, last, price_row):
         if not lg:
             out["missing"].append("last game")
         elif not ((not lg[0]) and lg[1] is False):
-            out["reasons"].append("did not both lose and fail to cover last game")
+            out["reasons"].append("its last tracked game was a " + ("win" if lg[0] else "loss") + ", " +
+                                  ("covered the spread" if lg[1] else "did not cover" if lg[1] is False else "cover result unknown")
+                                  + " (the system needs a loss that also failed to cover)")
     out["state"] = "near" if out["reasons"] else ("partial" if out["missing"] else "fit")
     return out
 
@@ -206,7 +208,7 @@ def today_box(stats, games):
     last = _last(stats)
     body = ""
     for s in SYSTEMS:
-        lines = []
+        lines, hidden = [], 0
         for tip, name, away, home, close, conf_raw, pr in sorted(games, key=lambda g: g[0]):
             e = evaluate(s, close, away, home, _conf(conf_raw), last, pr)
             if e["state"] == "out":
@@ -220,11 +222,13 @@ def today_box(stats, games):
             elif e["state"] == "partial":
                 lines.append(f"<li><b>may fit</b> · {html.escape(name)} <small>{when} ET · {html.escape(wh)} · check: {html.escape(', '.join(e['missing']))}</small></li>")
             else:
-                lines.append(f"<li>line fits, but not in the system · {html.escape(name)} <small>{when} ET · {html.escape(wh)} · {html.escape('; '.join(e['reasons']))}</small></li>")
+                hidden += 1
         r = stats["records"][s["id"]]
         src = f" <small>{html.escape(s['src'])}</small>" if s["src"] else ""
         body += (f"<div class='tgrp'><p class='tn'><b>{html.escape(s['name'])}</b> <small>forward {_rec(r['fwd'])} · {status(r['fwd'])}</small>{src}</p>"
-                 + (f"<ul>{''.join(lines)}</ul>" if lines else "<p class='mln'>No games today with a line in this system's range.</p>") + "</div>")
+                 + (f"<ul>{''.join(lines)}</ul>" if lines else "<p class='mln'>No games fit this system right now.</p>")
+                 + (f"<p class='mln'>{hidden} other game{'s' if hidden != 1 else ''} with a line in range {'do' if hidden != 1 else 'does'} not meet another condition and "
+                    f"{'are' if hidden != 1 else 'is'} not listed.</p>" if hidden else "") + "</div>")
     return ("<details class='top' open><summary>Systems today and tomorrow</summary>" + body +
             "<p class='mln'>Counts and conditions only. A game 'fits' when every condition is known and met. 'May fit' means nothing fails but a fact is missing. "
-            "The rest are games whose line is in range, shown with the condition that fails. Prices are shown in decimal.</p></details>")
+            "Games that fail a known condition are not listed. Prices are shown in decimal.</p></details>")
