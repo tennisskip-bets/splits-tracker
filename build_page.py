@@ -939,6 +939,28 @@ def order_key(item):
     return (1, -ts, name)
 
 
+def systems_today_html(teams, tips, booklines):
+    """Box listing, for each system, today's games whose line is in the system's range (fit, may fit, or why not)."""
+    try:
+        import systems, prices
+        stats = systems.read_stats()
+        pr = prices.read_prices()
+        games = []
+        for slug, tp in tips.items():
+            tm = teams.get(slug)
+            if tp is None or tp < NOW or not tm:
+                continue
+            p = pr.get(slug) or {}
+            bl = booklines.get(slug) or {}
+            raw = p.get("spread_away") if p.get("spread_away") not in (None, "") else bl.get("line_away")
+            if raw in (None, ""):
+                continue
+            games.append((tp, f"{tm[0]} @ {tm[1]}", tm[0], tm[1], float(raw), bl.get("conf"), p))
+        return systems.today_box(stats, games)
+    except Exception:
+        return ""
+
+
 def top_reads_html(top_hits):
     """Groups (same past record) that clear the fixed cut-offs, each with today's games that belong to it. Records, not picks."""
     if not top_hits:
@@ -1130,6 +1152,7 @@ def main():
         '<div class="seg days"><span>Day</span><button data-d="all" class="on">All</button>'
         '<button data-d="-1">Yesterday</button><button data-d="0">Today</button>'
         '<button data-d="1">Tomorrow</button></div>'
+        f'{systems_today_html(teams, tips, booklines)}'
         f'{top_reads_html(top_hits)}'
         f'<div id="list">{"".join(g["html"] for g in games)}</div>'
         '<p class="note">Chart key: blue line is money % minus bets % for the first listed side (above 0 means '

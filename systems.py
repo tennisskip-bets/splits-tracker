@@ -4,7 +4,6 @@ Last game = the team's most recent game that this tracker saw, so a game we miss
 import html
 import json
 import os
-from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 
 import model_pair
@@ -13,93 +12,106 @@ from glance import wilson
 STATS_OUT = "docs/systems.json"
 ET = timezone(timedelta(hours=-5))
 MIN_FWD, MIN_WIN, BREAK_EVEN = 50, 55.0, 52.4          # the bar, fixed in advance
-ADDED = datetime(2026, 12, 10, 0, 0, tzinfo=ET)        # games from here on count as forward
+D10, D11 = datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0, tzinfo=ET)
 
+# side: 'away' | 'home' | 'dog' (whichever team is the underdog). lo/hi are the line on that team, e.g. home favorite -8.5 to -2.5.
+# conf: 'same' | 'non' | None. cost: American price range on the system's side, or None. last: lost and did not cover last game.
 SYSTEMS = [
-    {"id": "away_dog_7_15", "name": "Visiting underdogs +7 to +15.5, same conference",
-     "short": "Away dog +7 to +15.5", "side": "away", "need_conf": True, "lo": 7.0, "hi": 15.5, "last": False, "cost": (-130, -101)},
-    {"id": "home_fav_after_loss", "name": "Home favorites -2.5 to -8.5, lost and did not cover last game, same conference",
-     "short": "Home fav after loss", "side": "home", "need_conf": True, "lo": -8.5, "hi": -2.5, "last": True},
+    {"id": "ats_dog_9_15", "short": "ATS Dog 9.5-15 (non-conf)", "added": D11,
+     "name": "Against the Spread Underdog by 9.5 to 15 pts (non-conference)",
+     "side": "dog", "lo": 9.5, "hi": 15.0, "conf": "non", "cost": None, "last": False,
+     "src": "Source reports 56.6% hit rate, 7.8% ROI, +67.3u from last season to now; 2026 season so far 49.6%, -6.4u (not our data)."},
+    {"id": "low_vig_road_dog", "short": "Low Vig Road Dog 7.5-12.5", "added": D11,
+     "name": "Low Vig Point Spread Road Underdog by 7.5 to 12.5 pts (same conference)",
+     "side": "away", "lo": 7.5, "hi": 12.5, "conf": "same", "cost": (-130, -101), "last": False, "src": ""},
+    {"id": "home_fav_after_loss", "short": "Home Fav 2.5-8.5 after loss", "added": D10,
+     "name": "Home Point Spread Favorite favored by 2.5 to 8.5 pts (same conference, after a loss and failing to cover)",
+     "side": "home", "lo": -8.5, "hi": -2.5, "conf": "same", "cost": None, "last": True, "src": ""},
 ]
 
 
-def _cost_ok(s, price):
-    """price = the American price on the system's side, as text. None when not captured."""
-    if not s.get("cost"):
-        return True
+def _dec(american):
     try:
-        p = float(price)
+        a = float(american)
     except (TypeError, ValueError):
         return None
-    return s["cost"][0] <= p <= s["cost"][1]
+    return 1 + a / 100 if a > 0 else 1 + 100 / abs(a)
 
 
-def fits(s, close, away, home, conf, last, price=None, need_price=True):
-    """True/False/None (None = cannot tell: a needed fact is missing). close = away team's line.
-    price: American price on the system's side. need_price False skips the cost check (the backtest has no prices)."""
+def _team_side(s, close):
+    """('away'|'home', line on that team) or None. close = away team's line."""
     if close is None:
         return None
-    line = close if s["side"] == "away" else -close          # the line on the system's side
+    if s["side"] == "away":
+        return "away", close
+    if s["side"] == "home":
+        return "home", -close
+    if close > 0:
+        return "away", close
+    if close < 0:
+        return "home", -close
+    return None
+
+
+def evaluate(s, close, away, home, conf, last, price_row):
+    """{'state': 'fit' | 'partial' | 'near' | 'out', 'team', 'line', 'missing': [...], 'reasons': [...], 'price'}.
+    out = the line is outside the system's range; near = line fits but a known condition fails; partial = nothing fails but facts are missing."""
+    ts = _team_side(s, close)
+    if not ts:
+        return {"state": "out", "missing": [], "reasons": []}
+    side, line = ts
+    team = away if side == "away" else home
+    out = {"state": "out", "team": team, "side": side, "line": line, "missing": [], "reasons": [], "price": None}
     if not (s["lo"] <= line <= s["hi"]):
-        return False
-    if s["need_conf"]:
+        return out
+    pr = price_row or {}
+    price = pr.get("spread_away_price" if side == "away" else "spread_home_price")
+    out["price"] = price
+    if s["conf"]:
         if conf is None:
-            return None
-        if not conf:
-            return False
-    if need_price and s.get("cost"):
-        ok = _cost_ok(s, price)
-        if ok is None:
-            return None
-        if not ok:
-            return False
+            out["missing"].append("conference")
+        elif s["conf"] == "same" and not conf:
+            out["reasons"].append("non-conference game")
+        elif s["conf"] == "non" and conf:
+            out["reasons"].append("conference game")
+    if s.get("cost"):
+        try:
+            p = float(price)
+            if not (s["cost"][0] <= p <= s["cost"][1]):
+                d = _dec(price)
+                out["reasons"].append(f"price {d:.2f} outside {_dec(s['cost'][0]):.2f} to {_dec(s['cost'][1]):.2f}")
+        except (TypeError, ValueError):
+            out["missing"].append("price")
     if s["last"]:
-        lg = last.get(home if s["side"] == "home" else away)
+        lg = last.get(team)
         if not lg:
-            return None
-        return bool((not lg[0]) and lg[1] is False)
-    return True
-
-
-def _lasts(games, teams, before=None):
-    """{team: (won, covered, tip)} for each team's latest graded game strictly before `before` (or overall)."""
-    out = {}
-    for g in sorted(games, key=lambda g: g["tip"]):
-        if before is not None and g["tip"] >= before:
-            break
-        c, res, tm = g.get("cs"), g["res"], teams.get(g["slug"])
-        if not c or not tm:
-            continue
-        cvA = model_pair._graded("spread", res, c, True)
-        for team, is_away in ((tm[0], True), (tm[1], False)):
-            won = (res["a"] > res["h"]) if is_away else (res["h"] > res["a"])
-            cov = cvA if is_away else (None if cvA is None else (not cvA))
-            out[team] = (won, cov, g["tip"])
+            out["missing"].append("last game")
+        elif not ((not lg[0]) and lg[1] is False):
+            out["reasons"].append("did not both lose and fail to cover last game")
+    out["state"] = "near" if out["reasons"] else ("partial" if out["missing"] else "fit")
     return out
 
 
-def records(games, teams, conf, prices=None):
-    prices = prices or {}
+def records(games, teams, conf):
     out = {s["id"]: {"back": [0, 0], "fwd": [0, 0]} for s in SYSTEMS}
-    ordered = sorted(games, key=lambda g: g["tip"])
     last = {}
-    for g in ordered:
+    for g in sorted(games, key=lambda g: g["tip"]):
         c, res, tm = g.get("cs"), g["res"], teams.get(g["slug"])
-        if c and tm and c["close"] != 0:
-            cvA = model_pair._graded("spread", res, c, True)
+        if not (c and tm):
+            continue
+        cvA = model_pair._graded("spread", res, c, True)
+        if c["close"] != 0 and cvA is not None:
             for s in SYSTEMS:
-                fwd = g["tip"] >= ADDED
-                pr = prices.get(g["slug"]) or {}
-                price = pr.get("spread_away_price" if s["side"] == "away" else "spread_home_price")
-                if fits(s, c["close"], tm[0], tm[1], conf.get(g["slug"]), last, price, need_price=fwd) is True and cvA is not None:
-                    cv = cvA if s["side"] == "away" else (not cvA)
-                    out[s["id"]]["fwd" if g["tip"] >= ADDED else "back"][0 if cv else 1] += 1
-        if c and tm:                                                  # update each team's last game after grading this one
-            cvA = model_pair._graded("spread", res, c, True)
-            for team, is_away in ((tm[0], True), (tm[1], False)):
-                won = (res["a"] > res["h"]) if is_away else (res["h"] > res["a"])
-                cov = cvA if is_away else (None if cvA is None else (not cvA))
-                last[team] = (won, cov, g["tip"])
+                # prices are only captured from Dec 11 on, so the cost range is ignored here (said in the report)
+                s2 = dict(s, cost=None)
+                e = evaluate(s2, c["close"], tm[0], tm[1], conf.get(g["slug"]), last, None)
+                if e["state"] == "fit":
+                    cv = cvA if e["side"] == "away" else (not cvA)
+                    out[s["id"]]["fwd" if g["tip"] >= s["added"] else "back"][0 if cv else 1] += 1
+        for team, is_away in ((tm[0], True), (tm[1], False)):             # update each team's last game after grading this one
+            won = (res["a"] > res["h"]) if is_away else (res["h"] > res["a"])
+            cov = cvA if is_away else (None if cvA is None else (not cvA))
+            last[team] = (won, cov, g["tip"])
     return {"records": out, "last": {t: [v[0], v[1], v[2].isoformat()] for t, v in last.items()}}
 
 
@@ -120,7 +132,7 @@ def _rec(r):
 
 
 def section(games, teams, conf, prices=None):
-    data = records(games, teams, conf, prices)
+    data = records(games, teams, conf)
     os.makedirs(os.path.dirname(STATS_OUT), exist_ok=True)
     json.dump(data, open(STATS_OUT, "w"))
     rows = ""
@@ -128,13 +140,15 @@ def section(games, teams, conf, prices=None):
         r = data["records"][s["id"]]
         w, l = r["fwd"]
         lo, hi = wilson(w, l) if w + l else (0, 0)
-        rows += (f"<tr><td class='l'>{html.escape(s['name'])}</td><td>{_rec(r['back'])}</td><td>{_rec(r['fwd'])}</td>"
+        src = f"<br><small>{html.escape(s['src'])}</small>" if s["src"] else ""
+        rows += (f"<tr><td class='l'>{html.escape(s['name'])}{src}</td><td>{_rec(r['back'])}</td><td>{_rec(r['fwd'])}</td>"
                  f"<td>{('%.0f-%.0f%%' % (lo, hi)) if w + l else '-'}</td><td class='l'>{status(r['fwd'])}</td></tr>")
     return ("<details class='sec'><summary class='big'>Systems: tracked two ways</summary>"
-            f"<p class='sub'>Each system was written down before it was graded. Backtest = games before Dec 10, forward = games from Dec 10 on. "
-            f"Only the forward record counts toward the bar: at least {MIN_FWD} forward games, a win % of {MIN_WIN:.0f}% or more, and a 95% range "
-            f"that stays above break-even ({BREAK_EVEN}% at -110). That bar is strict on purpose. Conference is known for only some games, and "
-            "'last game' is the last game this tracker saw, and prices are only captured from Dec 11 on, so the backtest ignores the cost range while forward games must have a captured price. Both rows are thinner than the real system. Adding more systems makes some look good by luck.</p>"
+            f"<p class='sub'>Each system was written down before it was graded. Backtest = games before the date it was added (Dec 10 or Dec 11), "
+            f"forward = games from then on. Only the forward record counts toward the bar: at least {MIN_FWD} forward games, a win % of {MIN_WIN:.0f}% or more, "
+            f"and a 95% range that stays above break-even ({BREAK_EVEN}% at -110). That bar is strict on purpose. Conference is known for only some games, "
+            "'last game' is the last game this tracker saw, and prices are only captured from Dec 11 on, so our backtest and forward rows ignore the cost range "
+            "and are thinner than the real system. Adding more systems makes some look good by luck.</p>"
             "<div class='tw'><table><tr><th class='l'>System</th><th>Backtest</th><th>Forward</th><th>Fwd 95% range</th><th class='l'>Status</th></tr>"
             f"{rows}</table></div></details>")
 
@@ -146,70 +160,71 @@ def read_stats():
         return {}
 
 
+def _conf(conf_raw):
+    return None if conf_raw in (None, "") else (str(conf_raw) == "1")
+
+
+def _last(stats):
+    return {t: (v[0], v[1], v[2]) for t, v in (stats.get("last") or {}).items()}
+
+
 def card_note(stats, close, away, home, conf_raw, price_row=None):
-    """Short paragraph for a spread block when the game fits a system, else ''."""
+    """Short paragraph for a spread block when the game fits (or may fit) a system, else ''."""
     if not stats or close is None or close == 0:
         return ""
-    conf = None if conf_raw in (None, "") else (str(conf_raw) == "1")
-    last = {t: (v[0], v[1], v[2]) for t, v in (stats.get("last") or {}).items()}
     out = ""
     for s in SYSTEMS:
-        pr = price_row or {}
-        price = pr.get("spread_away_price" if s["side"] == "away" else "spread_home_price")
-        res = fits(s, close, away, home, conf, last, price)
-        cost_unknown = False
-        if res is None and s.get("cost"):                      # everything but the price fits? then say so
-            res = fits(s, close, away, home, conf, last, need_price=False)
-            cost_unknown = res is True
-        if res is True:
-            r = stats["records"][s["id"]]
-            team = away if s["side"] == "away" else home
-            extra = " The price on this side is not captured yet, so the cost range could not be checked." if cost_unknown else ""
-            out += (f"<p class='sides'>\U0001F4CB <b>This game fits a tracked system:</b> {html.escape(s['name'])} "
-                    f"(side: {html.escape(team)}). Forward {_rec(r['fwd'])} · backtest {_rec(r['back'])} · {status(r['fwd'])}.{extra}</p>")
+        e = evaluate(s, close, away, home, _conf(conf_raw), _last(stats), price_row)
+        if e["state"] not in ("fit", "partial"):
+            continue
+        r = stats["records"][s["id"]]
+        extra = f" Not confirmed yet: {', '.join(e['missing'])}." if e["missing"] else ""
+        src = f" {html.escape(s['src'])}" if s["src"] else ""
+        label = "This game fits a tracked system" if e["state"] == "fit" else "This game may fit a tracked system"
+        out += (f"<p class='sides'>\U0001F4CB <b>{label}:</b> {html.escape(s['name'])} (side: {html.escape(e['team'])}). "
+                f"Forward {_rec(r['fwd'])} · backtest {_rec(r['back'])} · {status(r['fwd'])}.{extra}{src}</p>")
     return out
-
-
-def check(s, close, away, home, conf, last, price):
-    """(state, missing): state 'fit' (every condition known and met), 'partial' (nothing contradicts it but some facts are
-    missing; missing names them) or None (a known condition fails)."""
-    if close is None or close == 0:
-        return None, []
-    line = close if s["side"] == "away" else -close
-    if not (s["lo"] <= line <= s["hi"]):
-        return None, []
-    missing = []
-    if s["need_conf"]:
-        if conf is None:
-            missing.append("conference")
-        elif not conf:
-            return None, []
-    if s.get("cost"):
-        ok = _cost_ok(s, price)
-        if ok is None:
-            missing.append("price")
-        elif not ok:
-            return None, []
-    if s["last"]:
-        lg = last.get(home if s["side"] == "home" else away)
-        if not lg:
-            missing.append("last game")
-        elif not ((not lg[0]) and lg[1] is False):
-            return None, []
-    return ("partial" if missing else "fit"), missing
 
 
 def badges(stats, close, away, home, conf_raw, price_row=None):
     """[(short name, 'fit' | 'partial', missing)] for the card's top-right corner."""
-    if not stats:
+    if not stats or close is None:
         return []
-    conf = None if conf_raw in (None, "") else (str(conf_raw) == "1")
-    last = {t: (v[0], v[1], v[2]) for t, v in (stats.get("last") or {}).items()}
     out = []
     for s in SYSTEMS:
-        pr = price_row or {}
-        price = pr.get("spread_away_price" if s["side"] == "away" else "spread_home_price")
-        st, miss = check(s, close, away, home, conf, last, price)
-        if st:
-            out.append((s["short"], st, miss))
+        e = evaluate(s, close, away, home, _conf(conf_raw), _last(stats), price_row)
+        if e["state"] in ("fit", "partial"):
+            out.append((s["short"], e["state"], e["missing"]))
     return out
+
+
+def today_box(stats, games):
+    """games: [(tip datetime, 'Away @ Home', away, home, close, conf_raw, price_row)] for games still to tip.
+    Lists, per system, every game whose line is in the system's range, fit or not, with the reason. Counts only."""
+    if not stats:
+        return ""
+    last = _last(stats)
+    body = ""
+    for s in SYSTEMS:
+        lines = []
+        for tip, name, away, home, close, conf_raw, pr in sorted(games, key=lambda g: g[0]):
+            e = evaluate(s, close, away, home, _conf(conf_raw), last, pr)
+            if e["state"] == "out":
+                continue
+            d = _dec((pr or {}).get("spread_away_price" if e["side"] == "away" else "spread_home_price"))
+            px = f" at {d:.2f}" if d else ""
+            wh = f"{e['team']} {(close if e['side'] == 'away' else -close):+g}{px}"
+            when = tip.strftime("%a %-I:%M %p")
+            if e["state"] == "fit":
+                lines.append(f"<li><b>fits</b> · {html.escape(name)} <small>{when} ET · {html.escape(wh)}</small></li>")
+            elif e["state"] == "partial":
+                lines.append(f"<li><b>may fit</b> · {html.escape(name)} <small>{when} ET · {html.escape(wh)} · check: {html.escape(', '.join(e['missing']))}</small></li>")
+            else:
+                lines.append(f"<li>line fits, but not in the system · {html.escape(name)} <small>{when} ET · {html.escape(wh)} · {html.escape('; '.join(e['reasons']))}</small></li>")
+        r = stats["records"][s["id"]]
+        src = f" <small>{html.escape(s['src'])}</small>" if s["src"] else ""
+        body += (f"<div class='tgrp'><p class='tn'><b>{html.escape(s['name'])}</b> <small>forward {_rec(r['fwd'])} · {status(r['fwd'])}</small>{src}</p>"
+                 + (f"<ul>{''.join(lines)}</ul>" if lines else "<p class='mln'>No games today with a line in this system's range.</p>") + "</div>")
+    return ("<details class='top' open><summary>Systems today and tomorrow</summary>" + body +
+            "<p class='mln'>Counts and conditions only. A game 'fits' when every condition is known and met. 'May fit' means nothing fails but a fact is missing. "
+            "The rest are games whose line is in range, shown with the condition that fails. Prices are shown in decimal.</p></details>")
