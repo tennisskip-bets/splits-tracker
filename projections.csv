@@ -864,26 +864,26 @@ nicholls-state-vs-rice,haslam,2026-12-10,Nicholls State,Rice,63.5,77.9,141.3,14.
 nicholls-state-vs-rice,warren,2026-12-10,Nicholls State,Rice,66.0,77.0,143.0,11.0,18.0,,,2026-12-10 19:45:33
 st-thomas-vs-unc-asheville,haslam,2026-12-10,UNC Asheville,St. Thomas,70.3,81.8,152.1,11.5,,,,2026-12-10 19:45:33
 st-thomas-vs-unc-asheville,warren,2026-12-10,UNC Asheville,St. Thomas,73.0,79.0,152.0,6.0,30.0,,,2026-12-10 19:45:33
-army-vs-columbia,haslam,2026-12-11,Army,Columbia,58.0,72.8,130.8,14.7,,,,2026-12-10 22:30:55
-army-vs-columbia,warren,2026-12-11,Army,Columbia,65.0,78.0,143.0,13.0,14.0,,,2026-12-10 22:30:55
-colorado-state-vs-wyoming,haslam,2026-12-11,Wyoming,Colorado State,75.0,70.5,145.6,-4.5,,,,2026-12-10 22:30:55
-colorado-state-vs-wyoming,warren,2026-12-11,Wyoming,Colorado State,70.0,75.0,145.0,5.0,33.0,,,2026-12-10 22:30:55
-denver-vs-utsa,haslam,2026-12-11,Denver,UTSA,71.8,68.7,140.5,-3.1,,,,2026-12-10 22:30:55
-denver-vs-utsa,warren,2026-12-11,Denver,UTSA,72.0,77.0,149.0,5.0,33.0,,,2026-12-10 22:30:55
-drake-vs-north-carolina-central,warren,2026-12-11,North Carolina Central,Drake,63.0,79.0,142.0,16.0,10.0,,,2026-12-10 22:30:55
-grand-canyon-vs-memphis,haslam,2026-12-11,Grand Canyon,Memphis,77.2,86.2,163.4,8.9,,,,2026-12-10 22:30:55
-grand-canyon-vs-memphis,warren,2026-12-11,Grand Canyon,Memphis,76.0,77.0,153.0,1.0,46.0,,,2026-12-10 22:30:55
-kansas-state-vs-wichita-state,haslam,2026-12-11,Wichita State,Kansas State,83.0,66.9,149.9,-16.2,,,,2026-12-10 22:30:55
-kansas-state-vs-wichita-state,warren,2026-12-11,Wichita State,Kansas State,77.0,73.0,150.0,-4.0,64.0,,,2026-12-10 22:30:55
-lamar-vs-oregon-state,haslam,2026-12-11,Lamar,Oregon State,77.9,90.7,168.6,12.9,,,,2026-12-10 22:30:55
-lamar-vs-oregon-state,warren,2026-12-11,Lamar,Oregon State,67.0,82.0,149.0,15.0,11.0,,,2026-12-10 22:30:55
-montana-state-vs-san-diego-state,haslam,2026-12-11,Montana State,San Diego State,65.5,83.5,149.0,18.0,,,,2026-12-10 22:30:55
-montana-state-vs-san-diego-state,warren,2026-12-11,Montana State,San Diego State,65.0,81.0,146.0,16.0,10.0,,,2026-12-10 22:30:55
-northern-iowa-vs-uc-irvine,haslam,2026-12-11,Northern Iowa,UC Irvine,68.8,81.7,150.4,12.9,,,,2026-12-10 22:30:55
-northern-iowa-vs-uc-irvine,warren,2026-12-11,Northern Iowa,UC Irvine,67.0,73.0,140.0,6.0,30.0,,,2026-12-10 22:30:55
-northern-kentucky-vs-south-carolina-state,warren,2026-12-11,South Carolina State,Northern Kentucky,67.0,80.0,147.0,13.0,14.0,,,2026-12-10 22:30:55
-prairie-view-am-vs-san-diego,warren,2026-12-11,Prairie View A&M,San Diego,68.0,81.0,149.0,13.0,14.0,,,2026-12-10 22:30:55
-purdue-vs-tennessee,haslam,2026-12-11,Tennessee,Purdue,65.3,61.2,126.5,-4.0,,,,2026-12-10 22:30:55
-purdue-vs-tennessee,warren,2026-12-11,Tennessee,Purdue,73.0,71.0,144.0,-2.0,58.0,,,2026-12-10 22:30:55
-tennessee-state-vs-western-illinois,haslam,2026-12-11,Tennessee State,Western Illinois,79.1,65.2,144.4,-13.9,,,,2026-12-10 22:30:55
-tennessee-state-vs-western-illinois,warren,2026-12-11,Tennessee State,Western Illinois,76.0,65.0,141.0,-11.0,82.0,,,2026-12-10 22:30:55
+army-vs-columbia,haslam,2026-12-11,Army,Columbia,58.0,72.8,130.8,14.7,,,,2026-12-10 22:45:42
+army-vs-columbia,warren,2026-12-11,Army,Columbia,65.0,78.0,143.0,13.0,14.0,,,2026-12-10 22:45:42
+colorado-state-vs-wyoming,haslam,2026-12-11,Wyoming,Colorado State,75.0,70.5,145.6,-4.5,,,,2026-12-10 22:45:42
+colorado-state-vs-wyoming,warren,2026-12-11,Wyoming,Colorado State,70.0,75.0,145.0,5.0,33.0,,,2026-12-10 22:45:42
+denver-vs-utsa,haslam,2026-12-11,Denver,UTSA,71.8,68.7,140.5,-3.1,,,,2026-12-10 22:45:42
+denver-vs-utsa,warren,2026-12-11,Denver,UTSA,72.0,77.0,149.0,5.0,33.0,,,2026-12-10 22:45:42
+drake-vs-north-carolina-central,warren,2026-12-11,North Carolina Central,Drake,63.0,79.0,142.0,16.0,10.0,,,2026-12-10 22:45:42
+grand-canyon-vs-memphis,haslam,2026-12-11,Grand Canyon,Memphis,77.2,86.2,163.4,8.9,,,,2026-12-10 22:45:42
+grand-canyon-vs-memphis,warren,2026-12-11,Grand Canyon,Memphis,76.0,77.0,153.0,1.0,46.0,,,2026-12-10 22:45:42
+kansas-state-vs-wichita-state,haslam,2026-12-11,Wichita State,Kansas State,83.0,66.9,149.9,-16.2,,,,2026-12-10 22:45:42
+kansas-state-vs-wichita-state,warren,2026-12-11,Wichita State,Kansas State,77.0,73.0,150.0,-4.0,64.0,,,2026-12-10 22:45:42
+lamar-vs-oregon-state,haslam,2026-12-11,Lamar,Oregon State,77.9,90.7,168.6,12.9,,,,2026-12-10 22:45:42
+lamar-vs-oregon-state,warren,2026-12-11,Lamar,Oregon State,67.0,82.0,149.0,15.0,11.0,,,2026-12-10 22:45:42
+montana-state-vs-san-diego-state,haslam,2026-12-11,Montana State,San Diego State,65.5,83.5,149.0,18.0,,,,2026-12-10 22:45:42
+montana-state-vs-san-diego-state,warren,2026-12-11,Montana State,San Diego State,65.0,81.0,146.0,16.0,10.0,,,2026-12-10 22:45:42
+northern-iowa-vs-uc-irvine,haslam,2026-12-11,Northern Iowa,UC Irvine,68.8,81.7,150.4,12.9,,,,2026-12-10 22:45:42
+northern-iowa-vs-uc-irvine,warren,2026-12-11,Northern Iowa,UC Irvine,67.0,73.0,140.0,6.0,30.0,,,2026-12-10 22:45:42
+northern-kentucky-vs-south-carolina-state,warren,2026-12-11,South Carolina State,Northern Kentucky,67.0,80.0,147.0,13.0,14.0,,,2026-12-10 22:45:42
+prairie-view-am-vs-san-diego,warren,2026-12-11,Prairie View A&M,San Diego,68.0,81.0,149.0,13.0,14.0,,,2026-12-10 22:45:42
+purdue-vs-tennessee,haslam,2026-12-11,Tennessee,Purdue,65.3,61.2,126.5,-4.0,,,,2026-12-10 22:45:42
+purdue-vs-tennessee,warren,2026-12-11,Tennessee,Purdue,73.0,71.0,144.0,-2.0,58.0,,,2026-12-10 22:45:42
+tennessee-state-vs-western-illinois,haslam,2026-12-11,Tennessee State,Western Illinois,79.1,65.2,144.4,-13.9,,,,2026-12-10 22:45:42
+tennessee-state-vs-western-illinois,warren,2026-12-11,Tennessee State,Western Illinois,76.0,65.0,141.0,-11.0,82.0,,,2026-12-10 22:45:42
