@@ -34,7 +34,7 @@ eastern-illinois-vs-northern-illinois,Northern Illinois,Eastern Illinois
 air-force-vs-brown,Brown,Air Force
 toledo-vs-valparaiso,Toledo,Valparaiso
 coastal-carolina-vs-western-illinois,Western Illinois,Coastal Carolina
-kansas-city-vs-southeast-missouri-state,Southeast Missouri State,Kansas City
+kansas-city-vs-southeast-missouri-state,Kansas City,Southeast Missouri State
 liberty-vs-unc-wilmington,Liberty,UNC Wilmington
 kentucky-christian-vs-tennessee-martin,Kentucky Christian,Tennessee-Martin
 denver-vs-new-mexico-state,Denver,New Mexico State
@@ -250,7 +250,7 @@ usc-vs-washington,Washington,USC
 indiana-vs-western-illinois,Western Illinois,Indiana
 princeton-vs-vermont,Princeton,Vermont
 elon-vs-james-madison,James Madison,Elon
-north-florida-vs-south-dakota,South Dakota,North Florida
+north-florida-vs-south-dakota,North Florida,South Dakota
 binghamton-vs-le-moyne,Binghamton,Le Moyne
 coppin-state-vs-vcu,Coppin State,VCU
 green-bay-vs-northern-illinois,Northern Illinois,Green Bay
@@ -573,3 +573,92 @@ lamar-vs-oregon-state,Lamar,Oregon State
 prairie-view-am-vs-san-diego,Prairie View A&M,San Diego
 montana-state-vs-san-diego-state,Montana State,San Diego State
 northern-iowa-vs-uc-irvine,Northern Iowa,UC Irvine
+georgetown-vs-north-carolina,North Carolina,Georgetown
+florida-vs-georgia-tech,Georgia Tech,Florida
+villanova-vs-wisconsin,Wisconsin,Villanova
+boston-college-vs-george-washington,George Washington,Boston College
+indiana-vs-ucf,UCF,Indiana
+george-mason-vs-old-dominion,Old Dominion,George Mason
+missouri-state-vs-tarleton-state,Missouri State,Tarleton State
+high-point-vs-miami-oh,Miami (OH),High Point
+liu-vs-princeton,Princeton,LIU
+umbc-vs-wagner,UMBC,Wagner
+campbell-vs-gardner-webb,Campbell,Gardner-Webb
+dartmouth-vs-new-hampshire,Dartmouth,New Hampshire
+boston-university-vs-maine,Boston University,Maine
+minnesota-vs-smu,Minnesota,SMU
+st-bonaventure-vs-temple,St. Bonaventure,Temple
+louisiana-monroe-vs-ole-miss,Louisiana-Monroe,Ole Miss
+toledo-vs-western-michigan,Toledo,Western Michigan
+la-salle-vs-stony-brook,La Salle,Stony Brook
+vanderbilt-vs-west-georgia,West Georgia,Vanderbilt
+central-michigan-vs-eastern-michigan,Central Michigan,Eastern Michigan
+illinois-vs-penn-state,Penn State,Illinois
+merrimack-vs-michigan-state,Merrimack,Michigan State
+butler-vs-providence,Butler,Providence
+lindenwood-vs-northern-illinois,Northern Illinois,Lindenwood
+hofstra-vs-quinnipiac,Hofstra,Quinnipiac
+rhode-island-vs-tulane,Rhode Island,Tulane
+buffalo-vs-purdue-fort-wayne,Purdue Fort Wayne,Buffalo
+delaware-state-vs-longwood,Longwood,Delaware State
+stonehill-vs-umass-lowell,Stonehill,UMass Lowell
+oklahoma-vs-oklahoma-state,Oklahoma State,Oklahoma
+florida-atlantic-vs-vcu,Florida Atlantic,VCU
+arizona-vs-tennessee-tech,Tennessee Tech,Arizona
+notre-dame-vs-ohio-state,Ohio State,Notre Dame
+boise-state-vs-texas-am-corpus-christi,Texas A&M-Corpus Christi,Boise State
+florida-state-vs-texas-am,Florida State,Texas A&M
+california-vs-uc-riverside,UC Riverside,California
+milwaukee-vs-uic,UIC,Milwaukee
+arkansas-state-vs-st-thomas,Arkansas State,St. Thomas
+louisiana-vs-oral-roberts,Louisiana,Oral Roberts
+florida-am-vs-tulsa,Florida A&M,Tulsa
+georgia-state-vs-texas-southern,Texas Southern,Georgia State
+chicago-state-vs-valparaiso,Chicago State,Valparaiso
+arkansas-pine-bluff-vs-eastern-illinois,Arkansas-Pine Bluff,Eastern Illinois
+alabama-vs-st-johns,St. John's,Alabama
+unlv-vs-washington-state,Washington State,UNLV
+kentucky-vs-louisville,Louisville,Kentucky
+south-carolina-vs-youngstown-state,Youngstown State,South Carolina
+indiana-state-vs-oregon,Indiana State,Oregon
+furman-vs-north-carolina-at,North Carolina A&T,Furman
+hampton-vs-norfolk-state,Norfolk State,Hampton
+louisiana-tech-vs-stephen-f-austin,Stephen F. Austin,Louisiana Tech
+davidson-vs-usc-upstate,USC Upstate,Davidson
+fresno-state-vs-san-francisco,San Francisco,Fresno State
+byu-vs-cal-state-fullerton,Cal State Fullerton,BYU
+clemson-vs-tcu,Clemson,TCU
+rutgers-vs-seton-hall,Seton Hall,Rutgers
+michigan-vs-northwestern,Northwestern,Michigan
+georgia-southern-vs-unc-wilmington,UNC Wilmington,Georgia Southern
+pacific-vs-utah-valley,Utah Valley,Pacific
+east-tennessee-state-vs-jacksonville-state,East Tennessee State,Jacksonville State
+mercyhurst-vs-syracuse,Mercyhurst,Syracuse
+idaho-vs-south-dakota-state,Idaho,South Dakota State
+cal-poly-vs-montana,Montana,Cal Poly
+miami-fl-vs-texas,Miami (FL),Texas
+florida-international-vs-xavier,Florida International,Xavier
+elon-vs-richmond,Elon,Richmond
+depaul-vs-saint-louis,DePaul,Saint Louis
+new-mexico-vs-saint-marys,Saint Mary's,New Mexico
+marquette-vs-mississippi-state,Mississippi State,Marquette
+missouri-vs-nebraska,Nebraska,Missouri
+uab-vs-western-kentucky,UAB,Western Kentucky
+dayton-vs-south-florida,South Florida,Dayton
+kent-state-vs-umass,UMass,Kent State
+kentucky-christian-vs-marshall,Kentucky Christian,Marshall
+presbyterian-vs-samford,Samford,Presbyterian
+siena-vs-university-at-albany,Siena,University at Albany
+colgate-vs-iona,Colgate,Iona
+canisius-vs-duquesne,Canisius,Duquesne
+kansas-vs-uconn,Kansas,UConn
+iu-indy-vs-loyola-chicago,IU Indy,Loyola Chicago
+little-rock-vs-southern-illinois,Southern Illinois,Little Rock
+uc-santa-barbara-vs-yale,Yale,UC Santa Barbara
+puget-sound-vs-seattle,Puget Sound,Seattle
+san-jose-state-vs-southern-utah,Southern Utah,San Jose State
+central-arkansas-vs-colorado,Central Arkansas,Colorado
+nevada-vs-sam-houston,Sam Houston,Nevada
+creighton-vs-gonzaga,Gonzaga,Creighton
+cal-state-northridge-vs-north-dakota,North Dakota,Cal State Northridge
+utah-state-vs-winthrop,Winthrop,Utah State
