@@ -212,10 +212,11 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
     if not blocks:
         return None
     name = f"{away} @ {home}"
+    _sb = system_badges(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl})
     return {"tip": tip, "name": name, "html": (
         f'<div class="card" data-n="{html.escape(name.lower())}" data-tip="{int(tip.timestamp())}" data-flags="0" '
-        f'data-rev="0" data-day="{(tip.date() - NOW.date()).days}">'
-        f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd"><span class="badge">Early read</span></div></div>'
+        f'data-rev="0" data-sys="{1 if _sb else 0}" data-day="{(tip.date() - NOW.date()).days}">'
+        f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
         'so this is the sportsbook\'s early line only</p>' + "".join(blocks) + '</div>')}
 
@@ -771,6 +772,31 @@ def price_note(market, slug, teams, tip):
         return ""
 
 
+def system_badges(slug, mk, tip, proj, teams, booklines):
+    """Top-right badges for systems this game fits (or may fit). Spread close from the splits rows, else the ESPN book line."""
+    try:
+        import systems, prices
+        tm = teams.get(slug)
+        if not tm:
+            return ""
+        close = None
+        if "spread" in mk:
+            c = tg.classify("spread", prep(mk["spread"]), tip, proj)
+            close = c["close"] if c else None
+        bl = booklines.get(slug) or {}
+        if close is None and bl.get("line_away") not in (None, ""):
+            close = float(bl["line_away"])
+        out = ""
+        for short, st, miss in systems.badges(systems.read_stats(), close, tm[0], tm[1], bl.get("conf"), prices.read_prices().get(slug)):
+            if st == "fit":
+                out += f'<span class="badge sys">\U0001F4CB {html.escape(short)}</span>'
+            else:
+                out += f'<span class="badge syp">\U0001F4CB {html.escape(short)} (check: {html.escape(", ".join(miss))})</span>'
+        return out
+    except Exception:
+        return ""
+
+
 def system_notes(slug, snaps, tip, proj, teams, booklines):
     try:
         import systems
@@ -870,7 +896,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
+.card h2{font-size:15px;font-weight:500;margin:0}.bd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.badge.rev{background:var(--accent);color:var(--bg)}.badge.sys{background:#2d6a4f;color:#fff}.badge.syp{background:transparent;color:var(--muted);border:1px dashed var(--muted)}.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;white-space:nowrap}
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
@@ -888,15 +914,15 @@ table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}th,td{te
 """
 
 JS = """
-const q=document.getElementById('q'),f=document.getElementById('f'),r=document.getElementById('r'),list=document.getElementById('list');
+const q=document.getElementById('q'),f=document.getElementById('f'),r=document.getElementById('r'),sy=document.getElementById('sy'),list=document.getElementById('list');
 function key(c){const t=+c.dataset.tip,now=Date.now()/1000;const g=!t?2:(t>=now?0:1);return [g,g===1?-t:(g===0?t:0)]}
 function sortBy(k){const cs=[...list.children];cs.sort((a,b)=>{if(k==='flags'){const d=(+b.dataset.flags)-(+a.dataset.flags);if(d)return d}
 const A=key(a),B=key(b);return A[0]-B[0]||A[1]-B[1]||a.dataset.n.localeCompare(b.dataset.n)});
 cs.forEach(c=>list.appendChild(c));document.querySelectorAll('.seg:not(.days) button').forEach(x=>x.classList.toggle('on',x.dataset.k===k))}
 let day='all';
 function go(){const t=q.value.toLowerCase();document.querySelectorAll('.toprow').forEach(c=>{c.style.display=(c.dataset.n.includes(t)&&(day==='all'||c.dataset.day===day))?'':'none'});document.querySelectorAll('.tgrp').forEach(g=>{g.style.display=[...g.querySelectorAll('.toprow')].some(x=>x.style.display!=='none')?'':'none'});document.querySelectorAll('.card').forEach(c=>{
-c.style.display=(c.dataset.n.includes(t)&&(!f.checked||+c.dataset.flags>0)&&(!r.checked||+c.dataset.rev>0)&&(day==='all'||c.dataset.day===day))?'':'none'})}
-q.addEventListener('input',go);f.addEventListener('change',go);r.addEventListener('change',go);
+c.style.display=(c.dataset.n.includes(t)&&(!f.checked||+c.dataset.flags>0)&&(!r.checked||+c.dataset.rev>0)&&(!sy.checked||+c.dataset.sys>0)&&(day==='all'||c.dataset.day===day))?'':'none'})}
+q.addEventListener('input',go);f.addEventListener('change',go);r.addEventListener('change',go);sy.addEventListener('change',go);
 document.querySelectorAll('.seg:not(.days) button').forEach(x=>x.addEventListener('click',()=>sortBy(x.dataset.k)));
 document.querySelectorAll('.days button').forEach(x=>x.addEventListener('click',()=>{day=x.dataset.d;document.querySelectorAll('.days button').forEach(y=>y.classList.toggle('on',y===x));go()}));
 sortBy('start');
@@ -1056,7 +1082,8 @@ def main():
             status = f"Tip {day_word(tip)} {clock(tip)} ET"
         else:
             status = f"Started {day_word(tip)} {clock(tip)} ET"
-        badge = ""
+        sysb = system_badges(slug, mk, tip, projs.get(slug), teams, booklines)
+        badge = sysb
         if anyrev:
             badge += '<span class="badge rev">Reverse move</span>'
         if nflags:
@@ -1064,7 +1091,7 @@ def main():
         name = game_title(slug, teams)
         card = (
             f'<div class="card" data-n="{html.escape(name.lower())}" '
-            f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
+            f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{glance_html}{align_html}{"".join(blocks)}</div>')
         games.append({"tip": tip, "name": name, "html": card})
@@ -1096,7 +1123,8 @@ def main():
         f'<a href="report.html">Results report</a></p>{warn}{no_tips}'
         '<div class="ctl"><input id="q" type="search" placeholder="Search a team"><label>'
         '<input id="f" type="checkbox"> Flagged</label><label>'
-        '<input id="r" type="checkbox"> Reverse moves</label></div>'
+        '<input id="r" type="checkbox"> Reverse moves</label><label>'
+        '<input id="sy" type="checkbox"> Fits a system</label></div>'
         '<div class="seg"><span>Sort</span><button data-k="start" class="on">Start time</button>'
         '<button data-k="flags">Most flags</button></div>'
         '<div class="seg days"><span>Day</span><button data-d="all" class="on">All</button>'

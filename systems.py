@@ -17,9 +17,9 @@ ADDED = datetime(2026, 12, 10, 0, 0, tzinfo=ET)        # games from here on coun
 
 SYSTEMS = [
     {"id": "away_dog_7_15", "name": "Visiting underdogs +7 to +15.5, same conference",
-     "side": "away", "need_conf": True, "lo": 7.0, "hi": 15.5, "last": False, "cost": (-130, -101)},
+     "short": "Away dog +7 to +15.5", "side": "away", "need_conf": True, "lo": 7.0, "hi": 15.5, "last": False, "cost": (-130, -101)},
     {"id": "home_fav_after_loss", "name": "Home favorites -2.5 to -8.5, lost and did not cover last game, same conference",
-     "side": "home", "need_conf": True, "lo": -8.5, "hi": -2.5, "last": True},
+     "short": "Home fav after loss", "side": "home", "need_conf": True, "lo": -8.5, "hi": -2.5, "last": True},
 ]
 
 
@@ -167,4 +167,49 @@ def card_note(stats, close, away, home, conf_raw, price_row=None):
             extra = " The price on this side is not captured yet, so the cost range could not be checked." if cost_unknown else ""
             out += (f"<p class='sides'>\U0001F4CB <b>This game fits a tracked system:</b> {html.escape(s['name'])} "
                     f"(side: {html.escape(team)}). Forward {_rec(r['fwd'])} · backtest {_rec(r['back'])} · {status(r['fwd'])}.{extra}</p>")
+    return out
+
+
+def check(s, close, away, home, conf, last, price):
+    """(state, missing): state 'fit' (every condition known and met), 'partial' (nothing contradicts it but some facts are
+    missing; missing names them) or None (a known condition fails)."""
+    if close is None or close == 0:
+        return None, []
+    line = close if s["side"] == "away" else -close
+    if not (s["lo"] <= line <= s["hi"]):
+        return None, []
+    missing = []
+    if s["need_conf"]:
+        if conf is None:
+            missing.append("conference")
+        elif not conf:
+            return None, []
+    if s.get("cost"):
+        ok = _cost_ok(s, price)
+        if ok is None:
+            missing.append("price")
+        elif not ok:
+            return None, []
+    if s["last"]:
+        lg = last.get(home if s["side"] == "home" else away)
+        if not lg:
+            missing.append("last game")
+        elif not ((not lg[0]) and lg[1] is False):
+            return None, []
+    return ("partial" if missing else "fit"), missing
+
+
+def badges(stats, close, away, home, conf_raw, price_row=None):
+    """[(short name, 'fit' | 'partial', missing)] for the card's top-right corner."""
+    if not stats:
+        return []
+    conf = None if conf_raw in (None, "") else (str(conf_raw) == "1")
+    last = {t: (v[0], v[1], v[2]) for t, v in (stats.get("last") or {}).items()}
+    out = []
+    for s in SYSTEMS:
+        pr = price_row or {}
+        price = pr.get("spread_away_price" if s["side"] == "away" else "spread_home_price")
+        st, miss = check(s, close, away, home, conf, last, price)
+        if st:
+            out.append((s["short"], st, miss))
     return out
