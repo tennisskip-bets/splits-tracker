@@ -569,6 +569,38 @@ def read_tagstats():
         return {}
 
 
+def opp_gapmid_chip(c, t, st):
+    """Spread only: the other side of 'money outweighs bets by 10-19' (the money side has covered under half the time).
+    Counts only, the same games seen from the other team. Returns '' when there are no graded games."""
+    import glance as _g
+    mw = ml_ = fw = fl = 0
+    per = []
+    for d in tg.DIRS["spread"]:
+        w, l, _ = st.get(f"spread|gap|gapmid|{d}", [0, 0, 0])
+        f1, f2, _ = st.get(f"spread|gap|gapmid|{d}|F", [0, 0, 0])
+        mw, ml_, fw, fl = mw + w, ml_ + l, fw + f1, fl + f2
+        if w + l:
+            per.append(f"when the money side was the {d.lower()}: the other side {l}-{w} ({100 * l / (w + l):.0f}%)")
+    n = mw + ml_
+    if not n:
+        return ""
+    opp = c["b"] if t["side_a"] else c["a"]
+    odir = "underdog" if t["dir"] == "Favorite" else ("favorite" if t["dir"] == "Underdog" else "pick'em")
+    lo, hi = _g.wilson(ml_, mw)
+    hist = f"vs close {ml_}-{mw} \u00b7 {100 * ml_ / n:.0f}%"
+    if fw + fl:
+        hist += f" \u00b7 vs first {fl}-{fw} \u00b7 {100 * fl / (fw + fl):.0f}%"
+    if n < 30:
+        hist += " \u00b7 small sample"
+    body = (f"{html.escape(str(t['team']))} holds the money lead here (money 10-19 points above bets). In past spread games with that "
+            f"gap, that money side covered {mw}-{ml_}, so the other side covered {ml_}-{mw} ({100 * ml_ / n:.0f}%, 95% range "
+            f"{lo:.0f}-{hi:.0f}%). Break-even at -110 is 52.4%. " + " \u00b7 ".join(per) + ". "
+            "This group was picked from the report because its record stood out, among many groups checked, so part of the gap "
+            "may be luck. It is the same games seen from the other team, not a separate test.")
+    return (f'<details class="tgd"><summary class="tg">\U0001F501 Other side of money 10-19 above bets \u2192 {html.escape(str(opp))} ({odir})'
+            f'<small> {hist}</small></summary><div class="tgx">{body}</div></details>')
+
+
 def tag_chips(market, snaps, tip, tstats, proj=None):
     """Icon chips for the card tags on this game-market. Tap a chip to see its record by what the line did."""
     c = tg.classify(market, snaps, tip, proj)
@@ -577,6 +609,12 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
     st = tstats or {}
     out = ""
     for t in c["tags"]:
+        if t["code"] == "gapmid" and market == "spread":
+            try:
+                out += opp_gapmid_chip(c, t, st)
+            except Exception:
+                pass
+            continue
         if not t["card"]:
             continue
         code = t["code"]
