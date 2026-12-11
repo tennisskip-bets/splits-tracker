@@ -451,6 +451,11 @@ def snapshot(date=None, debug=False, markets=("spread", "total", "moneyline"), g
             k = fill_ml_odds(rows, main)
             if k:
                 print(f"{d}: moneyline odds added to {k} rows")
+            try:
+                import prices
+                prices.update_prices(main)
+            except Exception as e:
+                print(f"{d}: prices skipped ({e})", file=sys.stderr)
         except Exception as e:
             print(f"{d}: Game Details skipped ({e})", file=sys.stderr)
         rows = [r for r in rows if r["market"] in markets and r["slug"] not in seen]

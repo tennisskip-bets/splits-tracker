@@ -119,6 +119,12 @@ def book_block(bl, away, proj, home="", tip=None, tstats=None):
         chips += _calib_early("spread", snaps, tip, proj)
     except Exception:
         chips = ""
+    try:
+        import systems
+        import prices
+        chips += systems.card_note(systems.read_stats(), la, away, home, bl.get("conf"), prices.read_prices().get(bl.get("slug")))
+    except Exception:
+        pass
     return ('<div class="mk"><p class="h">Spread<span class="lnx">' + now_txt + '</span></p>'
             f'<p class="now">Book line from ESPN ({who}): {now_txt}{first_txt}.</p>'
             '<p class="sides">ScoresAndOdds has not posted this spread yet, so there is no bets or money split and '
@@ -730,6 +736,55 @@ def ml_notes(snaps, tip, names, stats):
             f'<div class="tgs">{chips}</div>')
 
 
+def price_note(market, slug, teams, tip):
+    """Decimal prices from prices.csv: current price on each side and the opening line with its price. Counts nothing, just shows them."""
+    try:
+        import prices
+        r = prices.read_prices().get(slug)
+        tm = teams.get(slug)
+        if not r or not tm:
+            return ""
+        dec = lambda p: (lambda v: f"{v:.2f}" if v else "?")(prices.decimal(p))
+        f = lambda x: "" if x in (None, "") else float(x)
+        if market == "spread":
+            a = f(r.get("spread_away"))
+            if a == "":
+                return ""
+            sg = lambda x: f"{x:+g}"
+            s = (f"Prices (decimal): {html.escape(tm[0])} {sg(a)} at {dec(r.get('spread_away_price'))} \u00b7 "
+                 f"{html.escape(tm[1])} {sg(-a)} at {dec(r.get('spread_home_price'))}")
+            o = f(r.get("open_spread_away"))
+            if o != "" and r.get("open_spread_side"):
+                side_home = r["open_spread_side"] == "home"
+                nm, ln = (tm[1], -o) if side_home else (tm[0], o)
+                s += f" \u00b7 opened {html.escape(nm)} {sg(ln)} at {dec(r.get('open_spread_price'))}"
+        else:
+            t = f(r.get("total"))
+            if t == "":
+                return ""
+            s = f"Prices (decimal): Over {t:g} at {dec(r.get('over_price'))} \u00b7 Under {t:g} at {dec(r.get('under_price'))}"
+            o = f(r.get("open_total"))
+            if o != "" and r.get("open_total_side"):
+                s += f" \u00b7 opened {r['open_total_side'].title()} {o:g} at {dec(r.get('open_total_price'))}"
+        return f"<p class='sides'>{s}</p>"
+    except Exception:
+        return ""
+
+
+def system_notes(slug, snaps, tip, proj, teams, booklines):
+    try:
+        import systems
+        c = tg.classify("spread", snaps, tip, proj)
+        if not c:
+            return ""
+        tm = teams[slug]
+        import prices
+        return systems.card_note(systems.read_stats(), c["close"], tm[0], tm[1], (booklines.get(slug) or {}).get("conf"),
+                                 prices.read_prices().get(slug))
+    except Exception:
+        return ""
+
+
 def pair_notes(market, snaps, tip, proj, stats):
     try:
         import model_pair
@@ -952,8 +1007,10 @@ def main():
                 if (tip is None or tip >= NOW) and slug in teams:
                     if market in ("spread", "total"):
                         blk = add_note(blk, book_check(market, prep(mk[market]), booklines.get(slug), teams[slug][0]))
+                        blk = add_note(blk, price_note(market, slug, teams, tip))
                         if market == "spread":
                             blk = add_note(blk, spread_notes(prep(mk[market]), tip, projs.get(slug), spreadstats))
+                            blk = add_note(blk, system_notes(slug, prep(mk[market]), tip, projs.get(slug), teams, booklines))
                         blk = add_note(blk, pair_notes(market, prep(mk[market]), tip, projs.get(slug), pairstats))
                         blk = add_note(blk, calib_notes(market, prep(mk[market]), tip, projs.get(slug), calibstats))
                     elif market == "moneyline":

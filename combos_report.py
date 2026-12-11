@@ -597,10 +597,21 @@ def situational(games, tips, teams, results, booklines_path="booklines.csv"):
     return "<h3>Situational spots</h3>" + out
 
 
+def _conf_map():
+    out = {}
+    try:
+        for r in csv.DictReader(open("booklines.csv", encoding="utf-8-sig")):
+            if r.get("conf") in ("1", "0"):
+                out[r["slug"]] = r["conf"] == "1"
+    except Exception:
+        pass
+    return out
+
+
 def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
-    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: model_pair.section(games, projs), lambda: model_calib.section(games, projs), lambda: __import__('forward').section(games, projs), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: model_pair.section(games, projs), lambda: model_calib.section(games, projs), lambda: __import__('systems').section(games, teams, _conf_map(), __import__('prices').read_prices()), lambda: __import__('forward').section(games, projs), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
                lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:
