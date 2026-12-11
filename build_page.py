@@ -665,12 +665,25 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
                     txt += f"{_pc(sw, sl)} (vs first {fw3}-{fl3}{_pc(fw3, fl3)})"
                 bits.append(f"<b>{txt}</b>" if lab == cur else txt)
             parts.append(f"<span class='sg'><i>{html.escape(tg.dim_text(dim))}</i> " + " · ".join(bits) + "</span>")
+        opp_line = ""
+        try:
+            if n:
+                if market == "total":
+                    opp_name = "Under" if t["dir"] == "Over" else "Over"
+                else:
+                    opp_name = str(c["b"] if t["side_a"] else c["a"])
+                ow, ol = l, w
+                opp_line = (f"<b>Same games, other side ({html.escape(opp_name)}):</b> covered {ow}-{ol} \u00b7 {100 * ow / n:.0f}%"
+                            + (f" (vs first {fl}-{fw} \u00b7 {100 * fl / (fw + fl):.0f}%)" if fw + fl else "")
+                            + (" \u00b7 small sample" if n < 30 else "") + "<br>")
+        except Exception:
+            opp_line = ""
         who = "" if market == "total" else f" → {html.escape(str(t['team']))}"
         det = f" ({html.escape(t['detail'])})" if t["detail"] else ""
         cls = "tg rv" if code == "reverse" else "tg"
         out += (f'<details class="tgd"><summary class="{cls}" title="{html.escape(meaning)}">{icon} {html.escape(short)} · '
                 f'{html.escape(t["dir"])}{who}{det}<small> {hist}</small></summary>'
-                f'<div class="tgx">{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts[:3])}'
+                f'<div class="tgx">{opp_line}{html.escape(t["why"]) + "<br>" if t["why"] else ""}{" · ".join(parts[:3])}'
                 f'{"".join("<br>" + x for x in parts[3:])}</div></details>')
     return f'<div class="tgs">{out}</div>'
 
