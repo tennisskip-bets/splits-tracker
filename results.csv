@@ -2,7 +2,7 @@ slug,event_id,away,home,away_score,home_score,spread_cls_away,total_cls_over,ml_
 virginia-vs-xavier,236922360,Virginia,Xavier,83,71,win,win,win,2026-11-28 23:45:25
 liberty-vs-st-thomas,236953220,Liberty,St. Thomas,76,67,win,loss,win,2026-11-28 23:45:25
 iowa-state-vs-st-johns,241951560,St. John's,Iowa State,80,75,win,win,win,2026-11-28 23:45:25
-merrimack-vs-vermont,236983790,Vermont,Merrimack,84,74,win,win,win,2026-12-11 06:06:57
+merrimack-vs-vermont,236983790,Vermont,Merrimack,84,74,win,win,win,2026-12-11 06:15:20
 hampton-vs-umass-lowell,236921850,Hampton,UMass Lowell,55,72,loss,loss,loss,2026-11-28 23:45:25
 memphis-vs-wake-forest,241946400,Memphis,Wake Forest,88,85,win,win,win,2026-11-28 23:45:25
 fresno-state-vs-south-alabama,236921180,Fresno State,South Alabama,81,61,win,loss,win,2026-11-28 23:45:25
@@ -591,17 +591,17 @@ pepperdine-vs-prairie-view-am,239269400,Prairie View A&M,Pepperdine,68,75,win,lo
 new-mexico-state-vs-saint-marys,236955790,New Mexico State,Saint Mary's,73,77,win,win,loss,2026-12-10 23:45:23
 byu-vs-utah-state,236955800,Utah State,BYU,95,82,win,win,win,2026-12-10 23:45:23
 loyola-marymount-vs-nevada,236955820,Loyola Marymount,Nevada,68,78,win,loss,loss,2026-12-10 23:45:23
-lamar-vs-portland,236935880,Lamar,Portland,79,88,loss,win,loss,2026-12-11 06:06:57
-delaware-vs-william--mary,236934030,William & Mary,Delaware,69,84,loss,loss,loss,2026-12-11 06:06:57
-illinois-state-vs-long-beach-state,236955350,Long Beach State,Illinois State,54,78,loss,loss,loss,2026-12-11 06:06:57
-maryland-eastern-shore-vs-virginia-tech,236955250,Maryland-Eastern Shore,Virginia Tech,51,83,win,win,loss,2026-12-11 06:06:57
-bryant-vs-fordham,236955300,Bryant,Fordham,60,77,loss,loss,loss,2026-12-11 06:06:57
-coppin-state-vs-mount-st-marys,236934630,Mount St. Mary's,Coppin State,60,63,loss,loss,loss,2026-12-11 06:06:57
-iowa-vs-iowa-state,236955130,Iowa State,Iowa,73,61,win,win,win,2026-12-11 06:06:57
-mcneese-vs-southern-miss,238228760,Southern Miss,McNeese,68,83,loss,win,loss,2026-12-11 06:06:57
-nicholls-state-vs-rice,236972600,Nicholls State,Rice,59,88,loss,win,loss,2026-12-11 06:06:57
-st-thomas-vs-unc-asheville,236934890,UNC Asheville,St. Thomas,75,82,win,win,loss,2026-12-11 06:06:57
-air-force-vs-austin-peay,236955320,Air Force,Austin Peay,68,76,loss,loss,loss,2026-12-11 06:06:57
-howard-vs-loyola-chicago,238227310,Loyola Chicago,Howard,71,61,win,loss,win,2026-12-11 06:06:57
-cal-state-fullerton-vs-idaho-state,236934080,Cal State Fullerton,Idaho State,81,51,win,loss,win,2026-12-11 06:06:57
-california-vs-southeastern-louisiana,236955290,Southeastern Louisiana,California,62,77,win,loss,loss,2026-12-11 06:06:57
+lamar-vs-portland,236935880,Lamar,Portland,79,88,loss,win,loss,2026-12-11 06:15:20
+delaware-vs-william--mary,236934030,William & Mary,Delaware,69,84,loss,loss,loss,2026-12-11 06:15:20
+illinois-state-vs-long-beach-state,236955350,Long Beach State,Illinois State,54,78,loss,loss,loss,2026-12-11 06:15:20
+maryland-eastern-shore-vs-virginia-tech,236955250,Maryland-Eastern Shore,Virginia Tech,51,83,win,win,loss,2026-12-11 06:15:20
+bryant-vs-fordham,236955300,Bryant,Fordham,60,77,loss,loss,loss,2026-12-11 06:15:20
+coppin-state-vs-mount-st-marys,236934630,Mount St. Mary's,Coppin State,60,63,loss,loss,loss,2026-12-11 06:15:20
+iowa-vs-iowa-state,236955130,Iowa State,Iowa,73,61,win,win,win,2026-12-11 06:15:20
+mcneese-vs-southern-miss,238228760,Southern Miss,McNeese,68,83,loss,win,loss,2026-12-11 06:15:20
+nicholls-state-vs-rice,236972600,Nicholls State,Rice,59,88,loss,win,loss,2026-12-11 06:15:20
+st-thomas-vs-unc-asheville,236934890,UNC Asheville,St. Thomas,75,82,win,win,loss,2026-12-11 06:15:20
+air-force-vs-austin-peay,236955320,Air Force,Austin Peay,68,76,loss,loss,loss,2026-12-11 06:15:20
+howard-vs-loyola-chicago,238227310,Loyola Chicago,Howard,71,61,win,loss,win,2026-12-11 06:15:20
+cal-state-fullerton-vs-idaho-state,236934080,Cal State Fullerton,Idaho State,81,51,win,loss,win,2026-12-11 06:15:20
+california-vs-southeastern-louisiana,236955290,Southeastern Louisiana,California,62,77,win,loss,loss,2026-12-11 06:15:20
