@@ -12,7 +12,7 @@ from glance import wilson
 STATS_OUT = "docs/systems.json"
 ET = timezone(timedelta(hours=-5))
 MIN_FWD, MIN_WIN, BREAK_EVEN = 50, 55.0, 52.4          # the bar, fixed in advance
-D10, D11 = datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0, tzinfo=ET)
+D10, D11, D12 = datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0, tzinfo=ET), datetime(2026, 12, 12, 0, 0, tzinfo=ET)
 
 # side: 'away' | 'home' | 'dog' (whichever team is the underdog). lo/hi are the line on that team, e.g. home favorite -8.5 to -2.5.
 # conf: 'same' | 'non' | None. cost: American price range on the system's side, or None. last: lost and did not cover last game.
@@ -29,6 +29,12 @@ SYSTEMS = [
      "side": "away", "lo": 2.5, "hi": 8.5, "conf": "same", "cost": None, "last": True, "last_of": "home",
      "src": "This tracks the road underdog, which is the opposite side of the source's system 'Home Point Spread Favorite favored by 2.5 to 8.5 pts after a loss and failing to cover'. "
             "Source reports that home-favorite side at 46.8% and -34.7u over the last year, and 33.3% and -5.5u so far this season (not our data)."},
+    {"id": "low_vig_road_fav", "short": "Home Dog vs Low Vig Road Fav", "added": D12,
+     "name": "Home Underdog hosting a road favorite priced 1.77 to 1.99 (same conference)",
+     "side": "home", "lo": 0.5, "hi": 99.0, "conf": "same", "cost": (-130, -101), "cost_of": "away", "last": False,
+     "src": "This tracks the home underdog, the opposite side of the source's system 'Low Vig Point Spread Favorite, visiting team, price -130 to -101 (1.77 to 1.99), same conference'. "
+            "Source reports that road-favorite side at 47.96% and -100.52u over the last year, and 51.72% and -0.17u so far this season (not our data). "
+            "The opposite side of 47.96% is 52.04% before ties, only about break-even at these prices; the units on one side do not flip to the other."},
 ]
 
 
@@ -78,9 +84,11 @@ def evaluate(s, close, away, home, conf, last, price_row):
             out["reasons"].append("conference game")
     if s.get("cost"):
         try:
-            p = float(price)
+            cside = s.get("cost_of", side)       # cost_of: whose price the range applies to (default the tracked team)
+            cp = pr.get("spread_away_price" if cside == "away" else "spread_home_price")
+            p = float(cp)
             if not (s["cost"][0] <= p <= s["cost"][1]):
-                d = _dec(price)
+                d = _dec(cp)
                 out["reasons"].append(f"price {d:.2f} outside {_dec(s['cost'][0]):.2f} to {_dec(s['cost'][1]):.2f}")
         except (TypeError, ValueError):
             out["missing"].append("price")
