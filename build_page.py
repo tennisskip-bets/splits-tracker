@@ -9,6 +9,7 @@ data or time after tip-off. Cards sort by tip-off time when tip_times.csv has it
 All times are Eastern, 12-hour. Information only, not betting advice.
 """
 import tags as tg
+import systems
 import csv
 import html
 import io
@@ -214,7 +215,7 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
     name = f"{away} @ {home}"
     _sb = system_badges(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl})
     return {"tip": tip, "name": name, "html": (
-        f'<div class="card" data-n="{html.escape(name.lower())}" data-tip="{int(tip.timestamp())}" data-flags="0" '
+        f'<div class="card" id="{systems.gid(name)}" data-n="{html.escape(name.lower())}" data-tip="{int(tip.timestamp())}" data-flags="0" '
         f'data-rev="0" data-sys="{1 if _sb else 0}" data-day="{(tip.date() - NOW.date()).days}">'
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
@@ -888,8 +889,8 @@ CSS = """
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
 .warn{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:13px;margin:0 0 12px}
-.ctl{display:flex;gap:8px;align-items:center;margin:0 0 8px}
-.ctl input[type=search]{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 8px}
+.ctl input[type=search]{flex:1 1 100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:15px}
 .ctl label{font-size:13px;color:var(--muted);white-space:nowrap}
 .seg{display:flex;gap:8px;margin:0 0 12px;align-items:center;font-size:13px;color:var(--muted)}
 .seg button{font:inherit;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text2)}
@@ -900,7 +901,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .mk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
-.mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}.top{background:var(--nd);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:var(--text2)}.top summary{font-size:13px;font-weight:600;color:var(--text);cursor:pointer}.top .tgrp{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.top .tn{margin:2px 0}.top ul{margin:2px 0 2px 16px;padding:0}.top li{margin:2px 0}.top small{color:var(--muted);font-size:10px}.top b{color:var(--text)}.glance{background:var(--nd);border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:12px;color:var(--text2)}.glance .gh{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}.glance .gm{margin:8px 0 2px}.glance small{color:var(--muted);font-size:10px}.glance .gt{width:100%;border-collapse:collapse;font-size:11px}.glance .gt th,.glance .gt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line);vertical-align:top}.glance .gt th.l,.glance .gt td.l{text-align:left}.glance .gt th{font-weight:500;color:var(--muted);font-size:10px}.glance b{color:var(--text)}
+.mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}.top{background:var(--nd);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:var(--text2)}.top summary{font-size:13px;font-weight:600;color:var(--text);cursor:pointer}.top .tgrp{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.top .tn{margin:2px 0}.top .tgrp>summary{font-size:12px;font-weight:400;color:var(--text2);cursor:pointer}.top a.gl{color:inherit;text-decoration:underline dotted}.card.hl{outline:2px solid var(--text2);outline-offset:2px}.card{scroll-margin-top:8px}.top ul{margin:2px 0 2px 16px;padding:0}.top li{margin:2px 0}.top small{color:var(--muted);font-size:10px}.top b{color:var(--text)}.glance{background:var(--nd);border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:12px;color:var(--text2)}.glance .gh{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}.glance .gm{margin:8px 0 2px}.glance small{color:var(--muted);font-size:10px}.glance .gt{width:100%;border-collapse:collapse;font-size:11px}.glance .gt th,.glance .gt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line);vertical-align:top}.glance .gt th.l,.glance .gt td.l{text-align:left}.glance .gt th{font-weight:500;color:var(--muted);font-size:10px}.glance b{color:var(--text)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
@@ -925,6 +926,9 @@ c.style.display=(c.dataset.n.includes(t)&&(!f.checked||+c.dataset.flags>0)&&(!r.
 q.addEventListener('input',go);f.addEventListener('change',go);r.addEventListener('change',go);sy.addEventListener('change',go);
 document.querySelectorAll('.seg:not(.days) button').forEach(x=>x.addEventListener('click',()=>sortBy(x.dataset.k)));
 document.querySelectorAll('.days button').forEach(x=>x.addEventListener('click',()=>{day=x.dataset.d;document.querySelectorAll('.days button').forEach(y=>y.classList.toggle('on',y===x));go()}));
+document.addEventListener('click',e=>{const a=e.target.closest('a.gl');if(!a)return;e.preventDefault();const c=document.getElementById(a.dataset.t);if(!c)return;
+if(c.style.display==='none'){q.value='';f.checked=false;r.checked=false;sy.checked=false;day='all';document.querySelectorAll('.days button').forEach(y=>y.classList.toggle('on',y.dataset.d==='all'));go()}
+c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('hl');setTimeout(()=>c.classList.remove('hl'),2500)});
 sortBy('start');
 """
 
@@ -982,10 +986,10 @@ def top_reads_html(top_hits):
         for g, hh in v["games"]:
             d = (g["tip"].date() - NOW.date()).days
             lis += (f'<li class="toprow" data-n="{html.escape(g["name"].lower())}" data-day="{d}">'
-                    f'{html.escape(g["name"])} <small>{day_word(g["tip"])} {clock(g["tip"])} ET \u00b7 {html.escape(hh["ctx"])} \u00b7 '
+                    f'{systems._link(g["name"])} <small>{day_word(g["tip"])} {clock(g["tip"])} ET \u00b7 {html.escape(hh["ctx"])} \u00b7 '
                     f'{hh["label"] if hh["be"] is not None else ""}{" " if hh["be"] is not None else ""}side: {hh["side"]}</small></li>')
-        items += (f'<div class="tgrp"><p class="tn">{kind} \u00b7 {lab}: <b>{w}-{l} ({h["pct"]:.0f}%)</b> '
-                  f'<small>{w + l} past games \u00b7 95% range {h["lo"]:.0f}-{h["hi"]:.0f}% \u00b7 {vs}</small></p><ul>{lis}</ul></div>')
+        items += (f'<details class="tgrp"{" open" if len(v["games"]) <= 4 else ""}><summary>{kind} \u00b7 {lab}: <b>{w}-{l} ({h["pct"]:.0f}%)</b> '
+                  f'<small>{len(v["games"])} game{"s" if len(v["games"]) != 1 else ""} today \u00b7 {w + l} past games \u00b7 95% range {h["lo"]:.0f}-{h["hi"]:.0f}% \u00b7 {vs}</small></summary><ul>{lis}</ul></details>')
     return ('<details class="top" open><summary>Top reads: past records that stand out</summary>'
             + items +
             f'<p class="mln">A group shows here when it has at least {_g.MIN_GAMES} past games and a win % of {_g.MIN_WIN:.0f}% or more '
@@ -1112,7 +1116,7 @@ def main():
             badge += f'<span class="badge">{nflags} flag{"s" if nflags != 1 else ""}</span>'
         name = game_title(slug, teams)
         card = (
-            f'<div class="card" data-n="{html.escape(name.lower())}" '
+            f'<div class="card" id="{systems.gid(name)}" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{glance_html}{align_html}{"".join(blocks)}</div>')
@@ -1163,6 +1167,9 @@ def main():
         'while 60%+ of bets or money sit on the other. These are prompts to look closer, not betting '
         'advice, and reverse movement is not a proven edge.</p>'
         f'</main><script>{JS}</script></body></html>')
+    ids = set(re.findall(r'class="card" id="([^"]+)"', page))          # a game with no tile gets plain text, not a dead link
+    page = re.sub(r'<a class="gl" href="#([^"]+)" data-t="[^"]+">(.*?)</a>',
+                  lambda m: m.group(0) if m.group(1) in ids else m.group(2), page)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page)
     print(f"wrote {OUT}: {len(games)} games, {len(page) // 1024} KB, "

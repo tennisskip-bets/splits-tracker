@@ -2,6 +2,7 @@
 and a forward record on games after. Counts only; a card says when a game fits a system, never what to do about it.
 Last game = the team's most recent game that this tracker saw, so a game we missed is not counted."""
 import html
+import re
 import json
 import os
 from datetime import datetime, timezone, timedelta
@@ -36,6 +37,15 @@ SYSTEMS = [
             "Source reports that road-favorite side at 47.96% and -100.52u over the last year, and 51.72% and -0.17u so far this season (not our data). "
             "The opposite side of 47.96% is 52.04% before ties, only about break-even at these prices; the units on one side do not flip to the other."},
 ]
+
+
+def gid(name):
+    """Anchor id of a game's card, built from 'Away @ Home' so lists can link to it."""
+    return "g-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def _link(name):
+    return f'<a class="gl" href="#{gid(name)}" data-t="{gid(name)}">{html.escape(name)}</a>'
 
 
 def _dec(american):
@@ -229,17 +239,21 @@ def today_box(stats, games):
             wh = f"{e['team']} {(close if e['side'] == 'away' else -close):+g}{px}"
             when = tip.strftime("%a %-I:%M %p")
             if e["state"] == "fit":
-                lines.append(f"<li><b>fits</b> · {html.escape(name)} <small>{when} ET · {html.escape(wh)}</small></li>")
+                lines.append(f"<li><b>fits</b> · {_link(name)} <small>{when} ET · {html.escape(wh)}</small></li>")
             elif e["state"] == "partial":
-                lines.append(f"<li><b>may fit</b> · {html.escape(name)} <small>{when} ET · {html.escape(wh)} · check: {html.escape(', '.join(e['missing']))}</small></li>")
+                lines.append(f"<li><b>may fit</b> · {_link(name)} <small>{when} ET · {html.escape(wh)} · check: {html.escape(', '.join(e['missing']))}</small></li>")
             else:
                 hidden += 1
         r = stats["records"][s["id"]]
         src = f" <small>{html.escape(s['src'])}</small>" if s["src"] else ""
-        body += (f"<div class='tgrp'><p class='tn'><b>{html.escape(s['name'])}</b> <small>forward {_rec(r['fwd'])} · {status(r['fwd'])}</small>{src}</p>"
+        nfit = sum(1 for x in lines if x.startswith("<li><b>fits"))
+        nmay = len(lines) - nfit
+        cnt = (f"{nfit} fit" + (f", {nmay} may fit" if nmay else "")) if lines else "none today"
+        inner = (f"<p class='tn'><small>forward {_rec(r['fwd'])} · {status(r['fwd'])}</small>{src}</p>"
                  + (f"<ul>{''.join(lines)}</ul>" if lines else "<p class='mln'>No games fit this system right now.</p>")
                  + (f"<p class='mln'>{hidden} other game{'s' if hidden != 1 else ''} with a line in range {'do' if hidden != 1 else 'does'} not meet another condition and "
-                    f"{'are' if hidden != 1 else 'is'} not listed.</p>" if hidden else "") + "</div>")
+                    f"{'are' if hidden != 1 else 'is'} not listed.</p>" if hidden else ""))
+        body += (f"<details class='tgrp'{' open' if len(lines) <= 4 else ''}><summary><b>{html.escape(s['name'])}</b> <small>{cnt}</small></summary>{inner}</details>")
     return ("<details class='top' open><summary>Systems today and tomorrow</summary>" + body +
             "<p class='mln'>Counts and conditions only. A game 'fits' when every condition is known and met. 'May fit' means nothing fails but a fact is missing. "
             "Games that fail a known condition are not listed. Prices are shown in decimal.</p></details>")
