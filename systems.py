@@ -17,9 +17,9 @@ D10, D11 = datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0,
 # side: 'away' | 'home' | 'dog' (whichever team is the underdog). lo/hi are the line on that team, e.g. home favorite -8.5 to -2.5.
 # conf: 'same' | 'non' | None. cost: American price range on the system's side, or None. last: lost and did not cover last game.
 SYSTEMS = [
-    {"id": "ats_dog_9_15", "short": "ATS Dog 9.5-15 (non-conf)", "added": D11,
-     "name": "Against the Spread Underdog by 9.5 to 15 pts (non-conference)",
-     "side": "dog", "lo": 9.5, "hi": 15.0, "conf": "non", "cost": None, "last": False,
+    {"id": "ats_dog_9_15", "short": "ATS Dog 9.5-15", "added": D11,
+     "name": "Against the Spread Underdog by 9.5 to 15 pts",
+     "side": "dog", "lo": 9.5, "hi": 15.0, "conf": None, "cost": (-130, -101), "last": False,
      "src": "Source reports 56.6% hit rate, 7.8% ROI, +67.3u from last season to now; 2026 season so far 49.6%, -6.4u (not our data)."},
     {"id": "low_vig_road_dog", "short": "Low Vig Road Dog 7.5-12.5", "added": D11,
      "name": "Low Vig Point Spread Road Underdog by 7.5 to 12.5 pts (same conference)",
