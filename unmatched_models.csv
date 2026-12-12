@@ -1,9 +1,4 @@
 slug,source,our_name,closest_names
-louisiana-monroe-vs-ole-miss,warren,Louisiana-Monroe,Louisiana Tech (0.73) | Louisiana (0.72) | Louisville (0.54)
-louisiana-monroe-vs-ole-miss,haslam,Louisiana-Monroe,Louisiana (0.72) | SE Louisiana (0.64) | UL Monroe (0.64)
-central-michigan-vs-eastern-michigan,haslam,Central Michigan,Cent. Michigan (0.90) | E. Michigan (0.77) | W. Michigan (0.69)
-central-michigan-vs-eastern-michigan,haslam,Eastern Michigan,E. Michigan (0.77) | Cent. Michigan (0.76) | W. Michigan (0.69)
-rhode-island-vs-tulane,haslam,Rhode Island,Oakland (0.53) | SE Louisiana (0.50) | Richmond (0.50)
 florida-atlantic-vs-vcu,warren,Florida Atlantic,Florida A&M (0.71) | Florida State (0.69) | Florida (0.61)
 florida-atlantic-vs-vcu,haslam,Florida Atlantic,Florida A&M (0.71) | Florida State (0.69) | Florida (0.61)
 arkansas-pine-bluff-vs-eastern-illinois,haslam,Arkansas-Pine Bluff,AR-Pine Bluff (0.81) | Arkansas State (0.61) | Arkansas (0.59)
