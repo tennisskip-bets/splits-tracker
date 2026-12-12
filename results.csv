@@ -605,31 +605,32 @@ air-force-vs-austin-peay,236955320,Air Force,Austin Peay,68,76,loss,loss,loss,20
 howard-vs-loyola-chicago,238227310,Loyola Chicago,Howard,71,61,win,loss,win,2026-12-11 23:45:19
 cal-state-fullerton-vs-idaho-state,236934080,Cal State Fullerton,Idaho State,81,51,win,loss,win,2026-12-11 23:45:19
 california-vs-southeastern-louisiana,236955290,Southeastern Louisiana,California,62,77,win,loss,loss,2026-12-11 23:45:19
-denver-vs-utsa,240588940,Denver,UTSA,81,73,win,win,win,2026-12-12 15:15:19
-kentucky-christian-vs-liberty,236955210,Kentucky Christian,Liberty,47,118,push,push,loss,2026-12-12 15:15:19
-army-vs-columbia,236936290,Army,Columbia,82,88,win,win,loss,2026-12-12 15:15:19
-nc-state-vs-unc-greensboro,236955030,UNC Greensboro,NC State,49,80,loss,loss,loss,2026-12-12 15:15:19
-tennessee-state-vs-western-illinois,236935910,Tennessee State,Western Illinois,70,56,win,loss,win,2026-12-12 15:15:19
-cumberland-vs-north-alabama,237661810,Cumberland,North Alabama,71,118,push,push,loss,2026-12-12 15:15:19
-northern-kentucky-vs-south-carolina-state,236954970,South Carolina State,Northern Kentucky,76,82,win,win,loss,2026-12-12 15:15:19
-drake-vs-north-carolina-central,236976050,North Carolina Central,Drake,67,85,loss,win,loss,2026-12-12 15:15:19
-purdue-vs-tennessee,236955060,Tennessee,Purdue,63,90,loss,win,loss,2026-12-12 15:15:19
-kansas-state-vs-wichita-state,236955000,Wichita State,Kansas State,69,75,loss,loss,loss,2026-12-12 15:15:19
-colorado-state-vs-wyoming,236955010,Wyoming,Colorado State,84,88,loss,win,loss,2026-12-12 15:15:19
-grand-canyon-vs-memphis,236954980,Grand Canyon,Memphis,84,78,win,win,win,2026-12-12 15:15:19
-prairie-view-am-vs-san-diego,236933330,Prairie View A&M,San Diego,66,87,loss,win,loss,2026-12-12 15:15:19
-lamar-vs-oregon-state,236955020,Lamar,Oregon State,90,117,loss,win,loss,2026-12-12 15:15:19
-montana-state-vs-san-diego-state,236972590,Montana State,San Diego State,60,81,loss,loss,loss,2026-12-12 15:15:19
-northern-iowa-vs-uc-irvine,240589070,Northern Iowa,UC Irvine,79,89,win,win,loss,2026-12-12 15:15:19
-villanova-vs-wisconsin,236933780,Wisconsin,Villanova,52,60,loss,loss,loss,2026-12-12 15:15:20
-indiana-vs-ucf,236956860,UCF,Indiana,80,82,win,win,loss,2026-12-12 15:15:20
-georgetown-vs-north-carolina,236956830,North Carolina,Georgetown,79,71,win,loss,win,2026-12-12 15:15:20
-florida-vs-georgia-tech,236956550,Georgia Tech,Florida,77,92,win,win,loss,2026-12-12 15:15:20
-boston-college-vs-george-washington,236956470,George Washington,Boston College,77,74,win,win,win,2026-12-12 15:15:20
-boston-university-vs-maine,236935410,Boston University,Maine,75,49,win,loss,win,2026-12-12 15:15:20
-umbc-vs-wagner,236983840,UMBC,Wagner,51,62,loss,loss,loss,2026-12-12 15:15:20
-dartmouth-vs-new-hampshire,236934090,Dartmouth,New Hampshire,87,75,win,win,win,2026-12-12 15:15:20
-george-mason-vs-old-dominion,236956490,Old Dominion,George Mason,70,79,win,win,loss,2026-12-12 15:15:20
-liu-vs-princeton,236956590,Princeton,LIU,83,84,loss,win,loss,2026-12-12 15:15:20
-high-point-vs-miami-oh,236940090,Miami (OH),High Point,69,92,loss,win,loss,2026-12-12 15:15:20
-missouri-state-vs-tarleton-state,237492840,Missouri State,Tarleton State,58,66,loss,loss,loss,2026-12-12 15:15:20
+denver-vs-utsa,240588940,Denver,UTSA,81,73,win,win,win,2026-12-12 15:30:26
+kentucky-christian-vs-liberty,236955210,Kentucky Christian,Liberty,47,118,push,push,loss,2026-12-12 15:30:26
+army-vs-columbia,236936290,Army,Columbia,82,88,win,win,loss,2026-12-12 15:30:26
+nc-state-vs-unc-greensboro,236955030,UNC Greensboro,NC State,49,80,loss,loss,loss,2026-12-12 15:30:26
+tennessee-state-vs-western-illinois,236935910,Tennessee State,Western Illinois,70,56,win,loss,win,2026-12-12 15:30:26
+cumberland-vs-north-alabama,237661810,Cumberland,North Alabama,71,118,push,push,loss,2026-12-12 15:30:26
+northern-kentucky-vs-south-carolina-state,236954970,South Carolina State,Northern Kentucky,76,82,win,win,loss,2026-12-12 15:30:26
+drake-vs-north-carolina-central,236976050,North Carolina Central,Drake,67,85,loss,win,loss,2026-12-12 15:30:26
+purdue-vs-tennessee,236955060,Tennessee,Purdue,63,90,loss,win,loss,2026-12-12 15:30:26
+kansas-state-vs-wichita-state,236955000,Wichita State,Kansas State,69,75,loss,loss,loss,2026-12-12 15:30:26
+colorado-state-vs-wyoming,236955010,Wyoming,Colorado State,84,88,loss,win,loss,2026-12-12 15:30:26
+grand-canyon-vs-memphis,236954980,Grand Canyon,Memphis,84,78,win,win,win,2026-12-12 15:30:26
+prairie-view-am-vs-san-diego,236933330,Prairie View A&M,San Diego,66,87,loss,win,loss,2026-12-12 15:30:26
+lamar-vs-oregon-state,236955020,Lamar,Oregon State,90,117,loss,win,loss,2026-12-12 15:30:26
+montana-state-vs-san-diego-state,236972590,Montana State,San Diego State,60,81,loss,loss,loss,2026-12-12 15:30:26
+northern-iowa-vs-uc-irvine,240589070,Northern Iowa,UC Irvine,79,89,win,win,loss,2026-12-12 15:30:26
+villanova-vs-wisconsin,236933780,Wisconsin,Villanova,52,60,loss,loss,loss,2026-12-12 15:30:25
+indiana-vs-ucf,236956860,UCF,Indiana,80,82,win,win,loss,2026-12-12 15:30:25
+georgetown-vs-north-carolina,236956830,North Carolina,Georgetown,79,71,win,loss,win,2026-12-12 15:30:25
+florida-vs-georgia-tech,236956550,Georgia Tech,Florida,77,92,win,win,loss,2026-12-12 15:30:25
+boston-college-vs-george-washington,236956470,George Washington,Boston College,77,74,win,win,win,2026-12-12 15:30:25
+boston-university-vs-maine,236935410,Boston University,Maine,75,49,win,loss,win,2026-12-12 15:30:25
+umbc-vs-wagner,236983840,UMBC,Wagner,51,62,loss,loss,loss,2026-12-12 15:30:25
+dartmouth-vs-new-hampshire,236934090,Dartmouth,New Hampshire,87,75,win,win,win,2026-12-12 15:30:25
+george-mason-vs-old-dominion,236956490,Old Dominion,George Mason,70,79,win,win,loss,2026-12-12 15:30:25
+liu-vs-princeton,236956590,Princeton,LIU,83,84,loss,win,loss,2026-12-12 15:30:25
+high-point-vs-miami-oh,236940090,Miami (OH),High Point,69,92,loss,win,loss,2026-12-12 15:30:25
+missouri-state-vs-tarleton-state,237492840,Missouri State,Tarleton State,58,66,loss,loss,loss,2026-12-12 15:30:25
+campbell-vs-gardner-webb,236934420,Campbell,Gardner-Webb,75,71,loss,loss,win,2026-12-12 15:30:25
