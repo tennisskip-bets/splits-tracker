@@ -50,6 +50,28 @@ ALIASES = {  # normalized spelling on one site -> normalized spelling on another
     "fau": "florida atlantic", "fl atlantic": "florida atlantic", "fla atlantic": "florida atlantic",   # guesses for names the sites list differently
     "fiu": "florida international", "fl international": "florida international", "fla international": "florida international",
     "ulm": "louisiana monroe", "ul monroe": "louisiana monroe", "uri": "rhode island",
+    "loyola md": "loyola maryland", "cent conn state": "central connecticut state",      # spellings seen in the Haslametrics closest-match list
+    "ecu": "east carolina", "umes": "maryland eastern shore", "md eastern shore": "maryland eastern shore",   # guesses
+    "nc central": "north carolina central", "n c central": "north carolina central",
+    "texas arlington": "ut arlington", "uta": "ut arlington",
+    # WarrenNolan's own spellings, taken from its NET team list (Dec 13)
+    "central connecticut": "central connecticut state", "detroit": "detroit mercy", "presbyterian college": "presbyterian", "st marys college": "st marys", "sam houston state": "sam houston", "south carolina upstate": "usc upstate",
+    # Haslametrics' own spellings, taken from its team list (Dec 13)
+    "abil christian": "abilene christian", "ar pine bluff": "arkansas pine bluff", "csu bakersfield": "cal state bakersfield",
+    "csu fullerton": "cal state fullerton", "csu northridge": "cal state northridge", "cent arkansas": "central arkansas",
+    "cent michigan": "central michigan", "charleston so": "charleston southern", "coast carolina": "coastal carolina",
+    "e illinois": "eastern illinois", "e kentucky": "eastern kentucky", "e michigan": "eastern michigan",
+    "e washington": "eastern washington", "fair dickinson": "fairleigh dickinson", "g washington": "george washington",
+    "ga southern": "georgia southern", "jmu": "james madison", "la tech": "louisiana tech",
+    "mtsu": "middle tennessee", "miss valley state": "mississippi valley state", "mt state marys": "mount state marys",
+    "unh": "new hampshire", "nicholls": "nicholls state", "nc a and t": "north carolina a and t",
+    "n arizona": "northern arizona", "n colorado": "northern colorado", "n illinois": "northern illinois",
+    "n kentucky": "northern kentucky", "pv a and m": "prairie view a and m", "fort wayne": "purdue fort wayne",
+    "s carolina state": "south carolina state", "usf": "south florida", "se missouri state": "southeast missouri state",
+    "se louisiana": "southeastern louisiana", "s illinois": "southern illinois", "s indiana": "southern indiana",
+    "tarleton": "tarleton state", "tenn tech": "tennessee tech", "ucsb": "uc santa barbara",
+    "uncg": "unc greensboro", "albany": "at albany", "w carolina": "western carolina",
+    "w illinois": "western illinois", "w kentucky": "western kentucky", "w michigan": "western michigan",
 }
 
 
