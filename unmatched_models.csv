@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-dayton-vs-south-florida,haslam,South Florida,North Florida (0.85) | West Florida (0.80) | Florida (0.70)
-kentucky-christian-vs-marshall,warren,Kentucky Christian,Abilene Christian (0.69) | Kentucky (0.62) | Kent State (0.57)
-kentucky-christian-vs-marshall,warren,Marshall,La Salle (0.62) | Seton Hall (0.56) | Utah Valley (0.53)
-kentucky-christian-vs-marshall,haslam,Kentucky Christian,Houston Christian (0.63) | Abil. Christian (0.62) | Kentucky (0.62)
 uc-santa-barbara-vs-yale,haslam,UC Santa Barbara,Santa Clara (0.67) | UC San Diego (0.50) | South Alabama (0.48)
 puget-sound-vs-seattle,warren,Puget Sound,George Mason (0.52) | Georgia Southern (0.52) | Princeton (0.50)
 puget-sound-vs-seattle,warren,Seattle,Boise State (0.56) | Yale (0.55) | La Salle (0.53)
