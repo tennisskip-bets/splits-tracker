@@ -48,7 +48,7 @@ alabama-vs-miami-fl,236954580,Alabama,Miami (FL),68,101,loss,win,loss,2026-12-03
 kentucky-vs-wichita-state,236953230,Wichita State,Kentucky,73,71,win,loss,win,2026-11-28 23:45:25
 louisville-vs-tennessee,241951570,Louisville,Tennessee,84,64,win,loss,win,2026-11-28 23:45:25
 jacksonville-state-vs-omaha,236921610,Jacksonville State,Omaha,69,78,loss,win,loss,2026-11-28 23:45:25
-creighton-vs-gonzaga,236956850,Gonzaga,Creighton,69,73,loss,loss,loss,2026-12-13 12:30:21
+creighton-vs-gonzaga,236956850,Gonzaga,Creighton,69,73,loss,loss,loss,2026-12-13 12:45:25
 san-diego-state-vs-texas-tech,241951620,Texas Tech,San Diego State,78,75,loss,win,win,2026-11-28 23:45:25
 elon-vs-nc-state,236953610,Elon,NC State,72,96,loss,win,loss,2026-11-29 23:45:18
 princeton-vs-st-thomas,236953440,Princeton,St. Thomas,77,76,win,win,win,2026-11-29 23:45:18
@@ -84,7 +84,7 @@ liberty-vs-unc-wilmington,236953480,Liberty,UNC Wilmington,80,83,win,win,loss,20
 denver-vs-new-mexico-state,236977900,Denver,New Mexico State,54,65,loss,loss,loss,2026-11-29 23:45:18
 coastal-carolina-vs-western-illinois,236922460,Western Illinois,Coastal Carolina,57,60,win,loss,loss,2026-11-29 23:45:18
 toledo-vs-valparaiso,236921810,Toledo,Valparaiso,64,74,loss,loss,loss,2026-11-29 23:45:18
-kansas-city-vs-southeast-missouri-state,236977970,Kansas City,Southeast Missouri State,66,67,win,loss,loss,2026-12-13 12:30:21
+kansas-city-vs-southeast-missouri-state,236977970,Kansas City,Southeast Missouri State,66,67,win,loss,loss,2026-12-13 12:45:25
 hofstra-vs-merrimack,237662290,Merrimack,Hofstra,65,54,win,loss,win,2026-11-29 23:45:18
 buffalo-vs-towson,236922230,Buffalo,Towson,69,73,win,win,loss,2026-11-29 23:45:18
 boise-state-vs-north-texas,236953500,North Texas,Boise State,71,84,loss,win,loss,2026-11-29 23:45:18
@@ -299,7 +299,7 @@ usc-vs-washington,236978850,Washington,USC,72,77,win,loss,loss,2026-12-03 23:45:
 indiana-vs-western-illinois,236954720,Western Illinois,Indiana,57,88,win,win,loss,2026-12-04 23:45:18
 princeton-vs-vermont,236954890,Princeton,Vermont,78,73,win,win,win,2026-12-04 23:45:18
 binghamton-vs-le-moyne,236955730,Binghamton,Le Moyne,60,59,win,loss,win,2026-12-04 23:45:18
-north-florida-vs-south-dakota,239269410,North Florida,South Dakota,89,82,win,win,win,2026-12-13 12:30:21
+north-florida-vs-south-dakota,239269410,North Florida,South Dakota,89,82,win,win,win,2026-12-13 12:45:25
 coppin-state-vs-vcu,236955870,Coppin State,VCU,55,93,loss,win,loss,2026-12-04 23:45:18
 elon-vs-james-madison,236954830,James Madison,Elon,70,78,loss,loss,loss,2026-12-04 23:45:18
 green-bay-vs-northern-illinois,236954650,Northern Illinois,Green Bay,74,71,win,win,win,2026-12-04 23:45:18
@@ -621,93 +621,93 @@ prairie-view-am-vs-san-diego,236933330,Prairie View A&M,San Diego,66,87,loss,win
 lamar-vs-oregon-state,236955020,Lamar,Oregon State,90,117,loss,win,loss,2026-12-12 23:45:23
 montana-state-vs-san-diego-state,236972590,Montana State,San Diego State,60,81,loss,loss,loss,2026-12-12 23:45:23
 northern-iowa-vs-uc-irvine,240589070,Northern Iowa,UC Irvine,79,89,win,win,loss,2026-12-12 23:45:23
-villanova-vs-wisconsin,236933780,Wisconsin,Villanova,52,60,loss,loss,loss,2026-12-13 12:30:21
-indiana-vs-ucf,236956860,UCF,Indiana,80,82,win,win,loss,2026-12-13 12:30:21
-georgetown-vs-north-carolina,236956830,North Carolina,Georgetown,79,71,win,loss,win,2026-12-13 12:30:21
-florida-vs-georgia-tech,236956550,Georgia Tech,Florida,77,92,win,win,loss,2026-12-13 12:30:21
-boston-college-vs-george-washington,236956470,George Washington,Boston College,77,74,win,win,win,2026-12-13 12:30:21
-boston-university-vs-maine,236935410,Boston University,Maine,75,49,win,loss,win,2026-12-13 12:30:21
-umbc-vs-wagner,236983840,UMBC,Wagner,51,62,loss,loss,loss,2026-12-13 12:30:21
-dartmouth-vs-new-hampshire,236934090,Dartmouth,New Hampshire,87,75,win,win,win,2026-12-13 12:30:21
-george-mason-vs-old-dominion,236956490,Old Dominion,George Mason,70,79,win,win,loss,2026-12-13 12:30:21
-liu-vs-princeton,236956590,Princeton,LIU,83,84,loss,win,loss,2026-12-13 12:30:21
-high-point-vs-miami-oh,236940090,Miami (OH),High Point,69,92,loss,win,loss,2026-12-13 12:30:21
-missouri-state-vs-tarleton-state,237492840,Missouri State,Tarleton State,58,66,loss,loss,loss,2026-12-13 12:30:21
-campbell-vs-gardner-webb,236934420,Campbell,Gardner-Webb,75,71,loss,loss,win,2026-12-13 12:30:21
-hofstra-vs-quinnipiac,236990440,Hofstra,Quinnipiac,63,66,loss,loss,loss,2026-12-13 12:30:21
-central-michigan-vs-eastern-michigan,236956670,Central Michigan,Eastern Michigan,44,67,loss,loss,loss,2026-12-13 12:30:21
-buffalo-vs-purdue-fort-wayne,236934230,Purdue Fort Wayne,Buffalo,45,73,loss,loss,loss,2026-12-13 12:30:21
-merrimack-vs-michigan-state,237031300,Merrimack,Michigan State,55,83,win,win,loss,2026-12-13 12:30:21
-vanderbilt-vs-west-georgia,236956990,West Georgia,Vanderbilt,59,109,loss,win,loss,2026-12-13 12:30:21
-la-salle-vs-stony-brook,236956710,La Salle,Stony Brook,51,77,loss,loss,loss,2026-12-13 12:30:21
-minnesota-vs-smu,236956900,Minnesota,SMU,84,85,loss,win,loss,2026-12-13 12:30:21
-toledo-vs-western-michigan,236956910,Toledo,Western Michigan,66,75,loss,loss,loss,2026-12-13 12:30:21
-louisiana-monroe-vs-ole-miss,236956500,Louisiana-Monroe,Ole Miss,58,85,win,loss,loss,2026-12-13 12:30:21
-st-bonaventure-vs-temple,236956890,St. Bonaventure,Temple,68,72,loss,loss,loss,2026-12-13 12:30:21
-illinois-vs-penn-state,236978960,Penn State,Illinois,63,115,loss,win,loss,2026-12-13 12:30:21
-delaware-state-vs-longwood,238220230,Longwood,Delaware State,80,91,loss,win,loss,2026-12-13 12:30:21
-stonehill-vs-umass-lowell,236936200,Stonehill,UMass Lowell,72,66,win,loss,win,2026-12-13 12:30:21
-lindenwood-vs-northern-illinois,236935990,Northern Illinois,Lindenwood,61,67,loss,loss,loss,2026-12-13 12:30:21
-rhode-island-vs-tulane,236956370,Rhode Island,Tulane,65,79,loss,loss,loss,2026-12-13 12:30:21
-butler-vs-providence,236972610,Butler,Providence,67,97,loss,win,loss,2026-12-13 12:30:21
-arizona-vs-tennessee-tech,236956950,Tennessee Tech,Arizona,101,132,loss,win,loss,2026-12-13 12:30:21
-boise-state-vs-texas-am-corpus-christi,236957000,Texas A&M-Corpus Christi,Boise State,62,94,loss,loss,loss,2026-12-13 12:30:21
-notre-dame-vs-ohio-state,236983800,Ohio State,Notre Dame,85,88,loss,win,loss,2026-12-13 12:30:21
-arkansas-pine-bluff-vs-eastern-illinois,236973840,Arkansas-Pine Bluff,Eastern Illinois,47,68,loss,loss,loss,2026-12-13 12:30:21
-milwaukee-vs-uic,236956600,UIC,Milwaukee,74,68,win,loss,win,2026-12-13 12:30:21
-florida-am-vs-tulsa,237028500,Florida A&M,Tulsa,64,85,win,win,loss,2026-12-13 12:30:21
-oklahoma-vs-oklahoma-state,236956350,Oklahoma State,Oklahoma,75,79,loss,win,loss,2026-12-13 12:30:21
-florida-atlantic-vs-vcu,236956530,Florida Atlantic,VCU,71,82,loss,loss,loss,2026-12-13 12:30:21
-arkansas-state-vs-st-thomas,236934780,Arkansas State,St. Thomas,84,96,loss,win,loss,2026-12-13 12:30:21
-california-vs-uc-riverside,236956870,UC Riverside,California,72,90,loss,win,loss,2026-12-13 12:30:21
-florida-state-vs-texas-am,236956810,Florida State,Texas A&M,90,95,win,win,loss,2026-12-13 12:30:21
-chicago-state-vs-valparaiso,236933720,Chicago State,Valparaiso,57,87,loss,win,loss,2026-12-13 12:30:21
-louisiana-vs-oral-roberts,236956520,Louisiana,Oral Roberts,67,68,win,win,loss,2026-12-13 12:30:21
-georgia-state-vs-texas-southern,236978480,Texas Southern,Georgia State,80,85,win,win,loss,2026-12-13 12:30:21
-alabama-vs-st-johns,236956820,St. John's,Alabama,83,90,loss,loss,loss,2026-12-13 12:30:21
-unlv-vs-washington-state,236956680,Washington State,UNLV,72,66,win,loss,win,2026-12-13 12:30:21
-indiana-state-vs-oregon,237662370,Indiana State,Oregon,65,79,win,loss,loss,2026-12-13 12:30:21
-louisiana-tech-vs-stephen-f-austin,236956440,Stephen F. Austin,Louisiana Tech,61,64,loss,loss,loss,2026-12-13 12:30:21
-furman-vs-north-carolina-at,236956880,North Carolina A&T,Furman,76,91,loss,win,loss,2026-12-13 12:30:21
-south-carolina-vs-youngstown-state,236977960,Youngstown State,South Carolina,67,76,win,win,loss,2026-12-13 12:30:21
-davidson-vs-usc-upstate,237491390,USC Upstate,Davidson,62,69,win,loss,loss,2026-12-13 12:30:21
-kentucky-vs-louisville,236956920,Louisville,Kentucky,66,68,loss,loss,loss,2026-12-13 12:30:21
-hampton-vs-norfolk-state,236956800,Norfolk State,Hampton,73,86,loss,win,loss,2026-12-13 12:30:21
-fresno-state-vs-san-francisco,237030550,San Francisco,Fresno State,64,52,win,loss,win,2026-12-13 12:30:21
-byu-vs-cal-state-fullerton,236939050,Cal State Fullerton,BYU,57,98,loss,loss,loss,2026-12-13 12:30:21
-clemson-vs-tcu,236956780,Clemson,TCU,53,69,loss,loss,loss,2026-12-13 12:30:21
-michigan-vs-northwestern,236978970,Northwestern,Michigan,74,90,win,win,loss,2026-12-13 12:30:21
-rutgers-vs-seton-hall,236978680,Seton Hall,Rutgers,67,64,win,loss,win,2026-12-13 12:30:21
-pacific-vs-utah-valley,236956580,Utah Valley,Pacific,57,77,loss,loss,loss,2026-12-13 12:30:21
-east-tennessee-state-vs-jacksonville-state,236935230,East Tennessee State,Jacksonville State,72,75,loss,win,loss,2026-12-13 12:30:21
-mercyhurst-vs-syracuse,236956640,Mercyhurst,Syracuse,51,91,loss,win,loss,2026-12-13 12:30:21
-georgia-southern-vs-unc-wilmington,236956480,UNC Wilmington,Georgia Southern,78,68,win,loss,win,2026-12-13 12:30:21
-cal-poly-vs-montana,236935260,Montana,Cal Poly,61,60,win,loss,win,2026-12-13 12:30:21
-elon-vs-richmond,236956720,Elon,Richmond,68,87,loss,win,loss,2026-12-13 12:30:21
-idaho-vs-south-dakota-state,236956700,Idaho,South Dakota State,87,94,loss,win,loss,2026-12-13 12:30:21
-florida-international-vs-xavier,236956940,Florida International,Xavier,73,92,win,loss,loss,2026-12-13 12:30:21
-miami-fl-vs-texas,236957440,Miami (FL),Texas,80,85,loss,win,loss,2026-12-13 12:30:21
-marquette-vs-mississippi-state,236956570,Mississippi State,Marquette,59,73,loss,loss,loss,2026-12-13 12:30:21
-kentucky-christian-vs-marshall,236969680,Kentucky Christian,Marshall,70,115,push,push,loss,2026-12-13 12:30:21
-colgate-vs-iona,236937970,Colgate,Iona,48,69,loss,loss,loss,2026-12-13 12:30:21
-uab-vs-western-kentucky,236936650,UAB,Western Kentucky,68,89,loss,win,loss,2026-12-13 12:30:21
-depaul-vs-saint-louis,236956750,DePaul,Saint Louis,84,86,win,win,loss,2026-12-13 12:30:21
-kent-state-vs-umass,236956730,UMass,Kent State,71,75,win,loss,loss,2026-12-13 12:30:21
-siena-vs-university-at-albany,236956340,Siena,University at Albany,104,72,win,win,win,2026-12-13 12:30:21
-presbyterian-vs-samford,239269540,Samford,Presbyterian,57,73,loss,loss,loss,2026-12-13 12:30:21
-new-mexico-vs-saint-marys,236956660,Saint Mary's,New Mexico,91,92,win,win,loss,2026-12-13 12:30:21
-missouri-vs-nebraska,236956450,Nebraska,Missouri,83,75,win,win,win,2026-12-13 12:30:21
-dayton-vs-south-florida,236956630,South Florida,Dayton,81,77,win,win,win,2026-12-13 12:30:21
-canisius-vs-duquesne,237028590,Canisius,Duquesne,67,85,win,win,loss,2026-12-13 12:30:21
-puget-sound-vs-seattle,236969520,Puget Sound,Seattle,48,85,push,push,loss,2026-12-13 12:30:21
-uc-santa-barbara-vs-yale,238228780,Yale,UC Santa Barbara,51,60,loss,loss,loss,2026-12-13 12:30:21
-little-rock-vs-southern-illinois,236956740,Southern Illinois,Little Rock,99,93,win,win,win,2026-12-13 12:30:21
-iu-indy-vs-loyola-chicago,237666250,IU Indy,Loyola Chicago,66,69,win,loss,loss,2026-12-13 12:30:21
-kansas-vs-uconn,236956930,Kansas,UConn,77,84,loss,win,loss,2026-12-13 12:30:21
-san-jose-state-vs-southern-utah,236941200,Southern Utah,San Jose State,71,82,win,win,loss,2026-12-13 12:30:21
-central-arkansas-vs-colorado,236956620,Central Arkansas,Colorado,72,70,win,loss,win,2026-12-13 12:30:21
-utah-state-vs-winthrop,236956540,Winthrop,Utah State,72,127,loss,win,loss,2026-12-13 12:30:21
-nevada-vs-sam-houston,236956510,Sam Houston,Nevada,64,79,win,loss,loss,2026-12-13 12:30:21
-cal-state-northridge-vs-north-dakota,236936170,North Dakota,Cal State Northridge,72,82,win,loss,loss,2026-12-13 12:30:21
-murray-state-vs-santa-clara,236933920,Murray State,Santa Clara,83,65,win,loss,win,2026-12-13 12:30:21
-hawaii-vs-southeastern-louisiana,238373360,Southeastern Louisiana,Hawai'i,55,81,loss,loss,loss,2026-12-13 12:30:21
+villanova-vs-wisconsin,236933780,Wisconsin,Villanova,52,60,loss,loss,loss,2026-12-13 12:45:25
+indiana-vs-ucf,236956860,UCF,Indiana,80,82,win,win,loss,2026-12-13 12:45:25
+georgetown-vs-north-carolina,236956830,North Carolina,Georgetown,79,71,win,loss,win,2026-12-13 12:45:25
+florida-vs-georgia-tech,236956550,Georgia Tech,Florida,77,92,win,win,loss,2026-12-13 12:45:25
+boston-college-vs-george-washington,236956470,George Washington,Boston College,77,74,win,win,win,2026-12-13 12:45:25
+boston-university-vs-maine,236935410,Boston University,Maine,75,49,win,loss,win,2026-12-13 12:45:25
+umbc-vs-wagner,236983840,UMBC,Wagner,51,62,loss,loss,loss,2026-12-13 12:45:25
+dartmouth-vs-new-hampshire,236934090,Dartmouth,New Hampshire,87,75,win,win,win,2026-12-13 12:45:25
+george-mason-vs-old-dominion,236956490,Old Dominion,George Mason,70,79,win,win,loss,2026-12-13 12:45:25
+liu-vs-princeton,236956590,Princeton,LIU,83,84,loss,win,loss,2026-12-13 12:45:25
+high-point-vs-miami-oh,236940090,Miami (OH),High Point,69,92,loss,win,loss,2026-12-13 12:45:25
+missouri-state-vs-tarleton-state,237492840,Missouri State,Tarleton State,58,66,loss,loss,loss,2026-12-13 12:45:25
+campbell-vs-gardner-webb,236934420,Campbell,Gardner-Webb,75,71,loss,loss,win,2026-12-13 12:45:25
+hofstra-vs-quinnipiac,236990440,Hofstra,Quinnipiac,63,66,loss,loss,loss,2026-12-13 12:45:25
+central-michigan-vs-eastern-michigan,236956670,Central Michigan,Eastern Michigan,44,67,loss,loss,loss,2026-12-13 12:45:25
+buffalo-vs-purdue-fort-wayne,236934230,Purdue Fort Wayne,Buffalo,45,73,loss,loss,loss,2026-12-13 12:45:25
+merrimack-vs-michigan-state,237031300,Merrimack,Michigan State,55,83,win,win,loss,2026-12-13 12:45:25
+vanderbilt-vs-west-georgia,236956990,West Georgia,Vanderbilt,59,109,loss,win,loss,2026-12-13 12:45:25
+la-salle-vs-stony-brook,236956710,La Salle,Stony Brook,51,77,loss,loss,loss,2026-12-13 12:45:25
+minnesota-vs-smu,236956900,Minnesota,SMU,84,85,loss,win,loss,2026-12-13 12:45:25
+toledo-vs-western-michigan,236956910,Toledo,Western Michigan,66,75,loss,loss,loss,2026-12-13 12:45:25
+louisiana-monroe-vs-ole-miss,236956500,Louisiana-Monroe,Ole Miss,58,85,win,loss,loss,2026-12-13 12:45:25
+st-bonaventure-vs-temple,236956890,St. Bonaventure,Temple,68,72,loss,loss,loss,2026-12-13 12:45:25
+illinois-vs-penn-state,236978960,Penn State,Illinois,63,115,loss,win,loss,2026-12-13 12:45:25
+delaware-state-vs-longwood,238220230,Longwood,Delaware State,80,91,loss,win,loss,2026-12-13 12:45:25
+stonehill-vs-umass-lowell,236936200,Stonehill,UMass Lowell,72,66,win,loss,win,2026-12-13 12:45:25
+lindenwood-vs-northern-illinois,236935990,Northern Illinois,Lindenwood,61,67,loss,loss,loss,2026-12-13 12:45:25
+rhode-island-vs-tulane,236956370,Rhode Island,Tulane,65,79,loss,loss,loss,2026-12-13 12:45:25
+butler-vs-providence,236972610,Butler,Providence,67,97,loss,win,loss,2026-12-13 12:45:25
+arizona-vs-tennessee-tech,236956950,Tennessee Tech,Arizona,101,132,loss,win,loss,2026-12-13 12:45:25
+boise-state-vs-texas-am-corpus-christi,236957000,Texas A&M-Corpus Christi,Boise State,62,94,loss,loss,loss,2026-12-13 12:45:25
+notre-dame-vs-ohio-state,236983800,Ohio State,Notre Dame,85,88,loss,win,loss,2026-12-13 12:45:25
+arkansas-pine-bluff-vs-eastern-illinois,236973840,Arkansas-Pine Bluff,Eastern Illinois,47,68,loss,loss,loss,2026-12-13 12:45:25
+milwaukee-vs-uic,236956600,UIC,Milwaukee,74,68,win,loss,win,2026-12-13 12:45:25
+florida-am-vs-tulsa,237028500,Florida A&M,Tulsa,64,85,win,win,loss,2026-12-13 12:45:25
+oklahoma-vs-oklahoma-state,236956350,Oklahoma State,Oklahoma,75,79,loss,win,loss,2026-12-13 12:45:25
+florida-atlantic-vs-vcu,236956530,Florida Atlantic,VCU,71,82,loss,loss,loss,2026-12-13 12:45:25
+arkansas-state-vs-st-thomas,236934780,Arkansas State,St. Thomas,84,96,loss,win,loss,2026-12-13 12:45:25
+california-vs-uc-riverside,236956870,UC Riverside,California,72,90,loss,win,loss,2026-12-13 12:45:25
+florida-state-vs-texas-am,236956810,Florida State,Texas A&M,90,95,win,win,loss,2026-12-13 12:45:25
+chicago-state-vs-valparaiso,236933720,Chicago State,Valparaiso,57,87,loss,win,loss,2026-12-13 12:45:25
+louisiana-vs-oral-roberts,236956520,Louisiana,Oral Roberts,67,68,win,win,loss,2026-12-13 12:45:25
+georgia-state-vs-texas-southern,236978480,Texas Southern,Georgia State,80,85,win,win,loss,2026-12-13 12:45:25
+alabama-vs-st-johns,236956820,St. John's,Alabama,83,90,loss,loss,loss,2026-12-13 12:45:25
+unlv-vs-washington-state,236956680,Washington State,UNLV,72,66,win,loss,win,2026-12-13 12:45:25
+indiana-state-vs-oregon,237662370,Indiana State,Oregon,65,79,win,loss,loss,2026-12-13 12:45:25
+louisiana-tech-vs-stephen-f-austin,236956440,Stephen F. Austin,Louisiana Tech,61,64,loss,loss,loss,2026-12-13 12:45:25
+furman-vs-north-carolina-at,236956880,North Carolina A&T,Furman,76,91,loss,win,loss,2026-12-13 12:45:25
+south-carolina-vs-youngstown-state,236977960,Youngstown State,South Carolina,67,76,win,win,loss,2026-12-13 12:45:25
+davidson-vs-usc-upstate,237491390,USC Upstate,Davidson,62,69,win,loss,loss,2026-12-13 12:45:25
+kentucky-vs-louisville,236956920,Louisville,Kentucky,66,68,loss,loss,loss,2026-12-13 12:45:25
+hampton-vs-norfolk-state,236956800,Norfolk State,Hampton,73,86,loss,win,loss,2026-12-13 12:45:25
+fresno-state-vs-san-francisco,237030550,San Francisco,Fresno State,64,52,win,loss,win,2026-12-13 12:45:25
+byu-vs-cal-state-fullerton,236939050,Cal State Fullerton,BYU,57,98,loss,loss,loss,2026-12-13 12:45:25
+clemson-vs-tcu,236956780,Clemson,TCU,53,69,loss,loss,loss,2026-12-13 12:45:25
+michigan-vs-northwestern,236978970,Northwestern,Michigan,74,90,win,win,loss,2026-12-13 12:45:25
+rutgers-vs-seton-hall,236978680,Seton Hall,Rutgers,67,64,win,loss,win,2026-12-13 12:45:25
+pacific-vs-utah-valley,236956580,Utah Valley,Pacific,57,77,loss,loss,loss,2026-12-13 12:45:25
+east-tennessee-state-vs-jacksonville-state,236935230,East Tennessee State,Jacksonville State,72,75,loss,win,loss,2026-12-13 12:45:25
+mercyhurst-vs-syracuse,236956640,Mercyhurst,Syracuse,51,91,loss,win,loss,2026-12-13 12:45:25
+georgia-southern-vs-unc-wilmington,236956480,UNC Wilmington,Georgia Southern,78,68,win,loss,win,2026-12-13 12:45:25
+cal-poly-vs-montana,236935260,Montana,Cal Poly,61,60,win,loss,win,2026-12-13 12:45:25
+elon-vs-richmond,236956720,Elon,Richmond,68,87,loss,win,loss,2026-12-13 12:45:25
+idaho-vs-south-dakota-state,236956700,Idaho,South Dakota State,87,94,loss,win,loss,2026-12-13 12:45:25
+florida-international-vs-xavier,236956940,Florida International,Xavier,73,92,win,loss,loss,2026-12-13 12:45:25
+miami-fl-vs-texas,236957440,Miami (FL),Texas,80,85,loss,win,loss,2026-12-13 12:45:25
+marquette-vs-mississippi-state,236956570,Mississippi State,Marquette,59,73,loss,loss,loss,2026-12-13 12:45:25
+kentucky-christian-vs-marshall,236969680,Kentucky Christian,Marshall,70,115,push,push,loss,2026-12-13 12:45:25
+colgate-vs-iona,236937970,Colgate,Iona,48,69,loss,loss,loss,2026-12-13 12:45:25
+uab-vs-western-kentucky,236936650,UAB,Western Kentucky,68,89,loss,win,loss,2026-12-13 12:45:25
+depaul-vs-saint-louis,236956750,DePaul,Saint Louis,84,86,win,win,loss,2026-12-13 12:45:25
+kent-state-vs-umass,236956730,UMass,Kent State,71,75,win,loss,loss,2026-12-13 12:45:25
+siena-vs-university-at-albany,236956340,Siena,University at Albany,104,72,win,win,win,2026-12-13 12:45:25
+presbyterian-vs-samford,239269540,Samford,Presbyterian,57,73,loss,loss,loss,2026-12-13 12:45:25
+new-mexico-vs-saint-marys,236956660,Saint Mary's,New Mexico,91,92,win,win,loss,2026-12-13 12:45:25
+missouri-vs-nebraska,236956450,Nebraska,Missouri,83,75,win,win,win,2026-12-13 12:45:25
+dayton-vs-south-florida,236956630,South Florida,Dayton,81,77,win,win,win,2026-12-13 12:45:25
+canisius-vs-duquesne,237028590,Canisius,Duquesne,67,85,win,win,loss,2026-12-13 12:45:25
+puget-sound-vs-seattle,236969520,Puget Sound,Seattle,48,85,push,push,loss,2026-12-13 12:45:25
+uc-santa-barbara-vs-yale,238228780,Yale,UC Santa Barbara,51,60,loss,loss,loss,2026-12-13 12:45:25
+little-rock-vs-southern-illinois,236956740,Southern Illinois,Little Rock,99,93,win,win,win,2026-12-13 12:45:25
+iu-indy-vs-loyola-chicago,237666250,IU Indy,Loyola Chicago,66,69,win,loss,loss,2026-12-13 12:45:25
+kansas-vs-uconn,236956930,Kansas,UConn,77,84,loss,win,loss,2026-12-13 12:45:25
+san-jose-state-vs-southern-utah,236941200,Southern Utah,San Jose State,71,82,win,win,loss,2026-12-13 12:45:25
+central-arkansas-vs-colorado,236956620,Central Arkansas,Colorado,72,70,win,loss,win,2026-12-13 12:45:25
+utah-state-vs-winthrop,236956540,Winthrop,Utah State,72,127,loss,win,loss,2026-12-13 12:45:25
+nevada-vs-sam-houston,236956510,Sam Houston,Nevada,64,79,win,loss,loss,2026-12-13 12:45:25
+cal-state-northridge-vs-north-dakota,236936170,North Dakota,Cal State Northridge,72,82,win,loss,loss,2026-12-13 12:45:25
+murray-state-vs-santa-clara,236933920,Murray State,Santa Clara,83,65,win,loss,win,2026-12-13 12:45:24
+hawaii-vs-southeastern-louisiana,238373360,Southeastern Louisiana,Hawai'i,55,81,loss,loss,loss,2026-12-13 12:45:24
