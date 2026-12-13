@@ -1,7 +1,8 @@
 slug,source,our_name,closest_names
 appalachian-state-vs-east-carolina,haslam,East Carolina,Coast. Carolina (0.89) | South Carolina (0.81) | W. Carolina (0.78)
 american-vs-maryland-eastern-shore,haslam,Maryland-Eastern Shore,Charleston So. (0.57) | Maryland (0.53) | Northwestern St. (0.50)
-arkansas-vs-ut-arlington,warren,UT Arlington,Washington (0.64) | Eastern Washington (0.60) | East Carolina (0.56)
+arkansas-vs-ut-arlington,warren,UT Arlington,Charleston (0.55) | Tennessee-Martin (0.43) | Stetson (0.42)
+arkansas-vs-ut-arlington,warren,Arkansas,Arizona State (0.48) | Charleston (0.33) | Santa Clara (0.32)
 central-connecticut-state-vs-loyola-maryland,haslam,Central Connecticut State,Cent. Conn. St. (0.75) | UConn (0.61) | Alcorn State (0.59)
 central-connecticut-state-vs-loyola-maryland,haslam,Loyola Maryland,Loyola Marymount (0.77) | Loyola (MD) (0.75) | Maryland (0.70)
 iowa-state-vs-north-carolina-central,haslam,North Carolina Central,North Carolina (0.78) | NC State (0.76) | South Carolina (0.67)
