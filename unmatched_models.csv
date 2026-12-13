@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-uc-santa-barbara-vs-yale,haslam,UC Santa Barbara,Santa Clara (0.67) | UC San Diego (0.50) | South Alabama (0.48)
-puget-sound-vs-seattle,warren,Puget Sound,George Mason (0.52) | Georgia Southern (0.52) | Princeton (0.50)
-puget-sound-vs-seattle,warren,Seattle,Boise State (0.56) | Yale (0.55) | La Salle (0.53)
-puget-sound-vs-seattle,haslam,Puget Sound,Stetson (0.56) | GA Southern (0.55) | George Mason (0.52)
 hawaii-vs-southeastern-louisiana,haslam,Southeastern Louisiana,SE Louisiana (0.71) | USC (0.63) | Southern Utah (0.63)
 appalachian-state-vs-east-carolina,haslam,East Carolina,Coast. Carolina (0.89) | South Carolina (0.81) | W. Carolina (0.78)
 american-vs-maryland-eastern-shore,haslam,Maryland-Eastern Shore,Charleston So. (0.57) | Maryland (0.53) | Northwestern St. (0.50)
