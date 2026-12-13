@@ -17,6 +17,16 @@ BANDS = {"spread": (("0-0.9", 1), ("1-1.9", 2), ("2-2.9", 3), ("3-4.9", 5), ("5-
 MODELS = (("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
 
 
+def _stype(market, close, side_a):
+    """Which kind of side the model is on: spread -> 'dog' or 'fav' (by the book line); total -> 'over' or 'under'."""
+    if market == "total":
+        return "over" if side_a else "under"
+    return "dog" if ((close > 0) if side_a else (close < 0)) else "fav"
+
+
+_SLAB = {"dog": "underdog", "fav": "favorite", "over": "Over", "under": "Under"}
+
+
 def records(games, projs):
     """{'market|model|band': [won, lost], plus '|first' and '|second' for the earlier and later half of games}."""
     out = {}
@@ -44,7 +54,9 @@ def records(games, projs):
                 if cv is None:
                     continue
                 b = _band(ms[0], BANDS[market])
-                for k in (f"{market}|{code}|{b}", f"{market}|{code}|{b}|{part}", f"{market}|{code}|all", f"{market}|{code}|all|{part}"):
+                st = _stype(market, c["close"], ms[1])
+                for k in (f"{market}|{code}|{b}", f"{market}|{code}|{b}|{part}", f"{market}|{code}|all", f"{market}|{code}|all|{part}",
+                          f"{market}|{code}|{b}|{st}"):
                     r = out.setdefault(k, [0, 0])
                     r[0 if cv else 1] += 1
     return out
@@ -92,6 +104,11 @@ def chip(market, c, proj, stats, names=None):
         rows += f"<tr><td class='l' colspan='4'><i>{explain(market, c['close'], name, ms, names)}</i></td></tr>"
         for b, _ in BANDS[market]:
             rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{code}|{b}", [0, 0]), b == cur)
+        st = _stype(market, c["close"], ms[1])
+        rows += (f"<tr><td class='l' colspan='4'><i>Same distances, only when {name}{chr(39) if name.endswith('s') else chr(39) + 's'} side is the {_SLAB[st]} "
+                 f"(as in this game):</i></td></tr>")
+        for b, _ in BANDS[market]:
+            rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{code}|{b}|{st}", [0, 0]), b == cur)
     if not rows:
         return ""
     if market == "spread":
@@ -102,7 +119,7 @@ def chip(market, c, proj, stats, names=None):
     return (f'<details class="tgd"><summary class="tg">\U0001F4CF Model distance from the {unit}'
             f'<small> {" · ".join(heads)} from the line</small></summary><div class="tgx">'
             f'<table class="mlt"><tr><th class="l">Past games, by distance from the book line</th><th>Games</th><th>Won</th><th>Win %</th></tr>{rows}</table>'
-            f'<p class="mln">Every past game with a model number counts, however close to the line. Won = the model\'s side '
+            f'<p class="mln">Distance = how far the model\'s own number is from the book\'s number. The model\'s side is the team the model likes more than the book does. Every past game with a model number counts, however close to the line. Won = the model\'s side '
             f'beat the closing {unit}. Break-even at -110 is 52.4%. Your game\'s distance is in bold. Groups under 30 games are small samples.</p>'
             '</div></details>')
 
