@@ -17,6 +17,7 @@ import projections as pj
 
 ET = ZoneInfo("America/New_York")
 OUT = "booklines.csv"
+HIST_OUT = "ml_history.csv"
 URL = ("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
        "?dates={ymd}&groups=50&limit=400")
 FIELDS = ["slug", "away", "home", "provider", "first_line_away", "first_total", "first_seen_et",
@@ -132,6 +133,7 @@ def main(now=None, payloads=None):
         print(f"booklines {ymd}: {len(evs)} events, {len(parsed)} with odds")
         events += parsed
     saved = matched = 0
+    hist = []
     stamp = now.strftime("%Y-%m-%d %H:%M:%S")
     for slug, (away, home) in teams.items():
         tip = tips.get(slug)
@@ -162,12 +164,21 @@ def main(now=None, payloads=None):
             row["first_seen_et"] = row["first_seen_et"] or stamp
         if not row["first_ml_away"] and row["ml_away"] and row["ml_home"]:
             row["first_ml_away"], row["first_ml_home"] = row["ml_away"], row["ml_home"]
+        if row["ml_away"] and row["ml_home"] and (row["ml_away"], row["ml_home"]) != (prev.get("ml_away"), prev.get("ml_home")):
+            hist.append({"ts_et": stamp, "slug": slug, "ml_away": row["ml_away"], "ml_home": row["ml_home"]})
         old[slug] = row
         saved += 1
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows({k: v for k, v in r.items() if k in FIELDS} for r in old.values())
+    if hist:                                                           # moneyline price history: one row each time the price changes
+        new = not os.path.exists(HIST_OUT)
+        with open(HIST_OUT, "a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["ts_et", "slug", "ml_away", "ml_home"])
+            if new:
+                w.writeheader()
+            w.writerows(hist)
     print(f"booklines: matched {matched} of {len(teams)} tracked games, saved {saved}")
 
 

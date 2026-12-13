@@ -47,6 +47,9 @@ ALIASES = {  # normalized spelling on one site -> normalized spelling on another
     "tennessee martin": "tennessee martin", "ut martin": "tennessee martin",
     "fgcu": "florida gulf coast", "iu indianapolis": "iu indy", "texas a and m cc": "texas a and m corpus christi",
     "new orleans": "lsu new orleans", "boston u": "boston", "st joes": "st josephs", "long island": "liu",
+    "fau": "florida atlantic", "fl atlantic": "florida atlantic", "fla atlantic": "florida atlantic",   # guesses for names the sites list differently
+    "fiu": "florida international", "fl international": "florida international", "fla international": "florida international",
+    "ulm": "louisiana monroe", "ul monroe": "louisiana monroe", "uri": "rhode island",
 }
 
 

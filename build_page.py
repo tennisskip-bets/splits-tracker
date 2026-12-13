@@ -793,6 +793,11 @@ def system_badges(slug, mk, tip, proj, teams, booklines):
                 out += f'<span class="badge sys">\U0001F4CB {html.escape(short)}</span>'
             else:
                 out += f'<span class="badge syp">\U0001F4CB {html.escape(short)} (check: {html.escape(", ".join(miss))})</span>'
+        try:
+            import mlsystem
+            out += mlsystem.badge(bl)
+        except Exception:
+            pass
         return out
     except Exception:
         return ""
@@ -964,7 +969,17 @@ def systems_today_html(teams, tips, booklines):
             if raw in (None, ""):
                 continue
             games.append((tp, f"{tm[0]} @ {tm[1]}", tm[0], tm[1], float(raw), bl.get("conf"), p))
-        return systems.today_box(stats, games)
+        box = systems.today_box(stats, games)
+        try:
+            import mlsystem
+            grp = mlsystem.today_group(mlsystem.read_stats(), teams, tips, NOW)
+            if box:
+                box = box.replace("<p class='mln'>Counts and conditions only", grp + "<p class='mln'>Counts and conditions only", 1)
+            else:
+                box = "<details class='top' open><summary>Systems today and tomorrow</summary>" + grp + "</details>"
+        except Exception:
+            pass
+        return box
     except Exception:
         return ""
 
