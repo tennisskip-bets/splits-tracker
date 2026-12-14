@@ -506,7 +506,7 @@ arkansas-vs-ut-arlington,UT Arlington,Arkansas,Draft Kings,23.5,156.5,2026-12-12
 illinois-state-vs-north-dakota-state,North Dakota State,Illinois State,Draft Kings,11.5,146.5,2026-12-12 17:31:48,13.5,146.5,2026-12-13 16:45:53,0,0,680,-960,573,-780
 pepperdine-vs-sacramento-state,Pepperdine,Sacramento State,Draft Kings,-4.5,152.5,2026-12-12 17:31:48,-3.5,155.5,2026-12-13 16:45:53,0,0,-166,137,-182,150
 iowa-vs-western-illinois,Western Illinois,Iowa,DraftKings,33.5,132.5,2026-12-12 17:31:48,31.5,132.5,2026-12-13 17:45:47,0,0,,,,
-ucla-vs-washington,UCLA,Washington,DraftKings,-7.5,145.5,2026-12-12 17:31:48,-9.5,145.5,2026-12-13 19:00:55,1,0,-485,376,-383,303
+ucla-vs-washington,UCLA,Washington,DraftKings,-7.5,145.5,2026-12-12 17:31:48,-9.5,145.5,2026-12-13 19:15:49,1,0,-485,376,-383,303
 virginia-vs-western-carolina,Western Carolina,Virginia,Draft Kings,28.5,149.5,2026-12-12 17:46:37,26.5,148.5,2026-12-13 11:46:08,0,0,2700,-7800,3800,-10000
 appalachian-state-vs-east-carolina,East Carolina,Appalachian State,DraftKings,5.5,138.5,2026-12-12 17:46:37,4.5,139.5,2026-12-13 12:45:49,0,0,180,-220,229,-284
 monmouth-vs-robert-morris,Monmouth,Robert Morris,DraftKings,1.5,136.5,2026-12-12 17:46:37,-1.5,137.5,2026-12-13 13:45:53,0,0,-119,-101,-126,104
@@ -526,14 +526,14 @@ northeastern-vs-vermont,Northeastern,Vermont,DraftKings,3.5,148.5,2026-12-12 22:
 central-connecticut-state-vs-loyola-maryland,Central Connecticut State,Loyola Maryland,Draft Kings,-1.5,131.5,2026-12-12 22:46:59,-2.5,131.5,2026-12-13 16:45:53,0,0,-137,114,-120,100
 iowa-state-vs-north-carolina-central,North Carolina Central,Iowa State,DraftKings,40.5,136.5,2026-12-12 22:46:59,39.5,136.5,2026-12-13 17:45:47,0,0,,,,
 drexel-vs-njit,Drexel,NJIT,DraftKings,-3.5,133.5,2026-12-12 23:02:00,-3.5,134.5,2026-12-13 15:45:59,0,0,-177,146,-189,156
-northwestern-state-vs-tennessee-martin,Northwestern State,Tennessee-Martin,DraftKings,10.5,128.5,2026-12-13 14:44:55,10.5,129.5,2026-12-13 19:00:55,0,0,,,,
+northwestern-state-vs-tennessee-martin,Northwestern State,Tennessee-Martin,DraftKings,10.5,128.5,2026-12-13 14:44:55,10.5,129.5,2026-12-13 19:15:49,0,0,,,,
 boise-state-vs-north-dakota-state,North Dakota State,Boise State,DraftKings,13.5,147.5,2026-12-13 16:15:48,14.5,147.5,2026-12-13 17:00:56,0,0,750,-1100,680,-960
-queens-university-vs-sacred-heart,Queens University,Sacred Heart,DraftKings,-4.5,167.5,2026-12-13 17:15:46,-5.5,167.5,2026-12-13 19:00:55,0,0,-189,156,-189,156
-cincinnati-vs-stetson,Stetson,Cincinnati,DraftKings,30.5,144.5,2026-12-13 17:15:46,30.5,147.5,2026-12-13 19:00:55,0,0,,,,
-winthrop-vs-wyoming,Winthrop,Wyoming,DraftKings,20.5,155.5,2026-12-13 17:15:46,20.5,159.5,2026-12-13 19:00:55,0,0,,,,
-arizona-state-vs-oregon-state,Arizona State,Oregon State,DraftKings,-1.5,151.5,2026-12-13 17:15:46,-1.5,154.5,2026-12-13 19:00:55,0,0,-112,-108,-120,-101
-northern-colorado-vs-stanford,Northern Colorado,Stanford,DraftKings,22.5,139.5,2026-12-13 17:15:46,22.5,139.5,2026-12-13 19:00:55,0,0,,,,
-belmont-vs-charleston,Charleston,Belmont,DraftKings,1.5,155.5,2026-12-13 17:30:53,1.5,155.5,2026-12-13 19:00:55,0,0,-106,-114,-106,-114
-california-baptist-vs-uc-davis,California Baptist,UC Davis,DraftKings,1.5,140.5,2026-12-13 17:30:53,2.5,140.5,2026-12-13 19:00:55,0,0,109,-132,105,-127
-denver-vs-utah-tech,Denver,Utah Tech,DraftKings,2.5,146.5,2026-12-13 17:30:53,2.5,146.5,2026-12-13 19:00:55,0,0,115,-139,115,-139
+queens-university-vs-sacred-heart,Queens University,Sacred Heart,DraftKings,-4.5,167.5,2026-12-13 17:15:46,-5.5,167.5,2026-12-13 19:15:49,0,0,-225,184,-189,156
+cincinnati-vs-stetson,Stetson,Cincinnati,DraftKings,30.5,144.5,2026-12-13 17:15:46,30.5,147.5,2026-12-13 19:15:49,0,0,,,,
+winthrop-vs-wyoming,Winthrop,Wyoming,DraftKings,20.5,155.5,2026-12-13 17:15:46,20.5,160.5,2026-12-13 19:15:49,0,0,,,,
+arizona-state-vs-oregon-state,Arizona State,Oregon State,DraftKings,-1.5,151.5,2026-12-13 17:15:46,-1.5,154.5,2026-12-13 19:15:49,0,0,-112,-108,-120,-101
+northern-colorado-vs-stanford,Northern Colorado,Stanford,DraftKings,22.5,139.5,2026-12-13 17:15:46,22.5,139.5,2026-12-13 19:15:49,0,0,2000,-4300,2000,-4300
+belmont-vs-charleston,Charleston,Belmont,DraftKings,1.5,155.5,2026-12-13 17:30:53,-1.5,155.5,2026-12-13 19:15:49,0,0,-114,-106,-106,-114
+california-baptist-vs-uc-davis,California Baptist,UC Davis,DraftKings,1.5,140.5,2026-12-13 17:30:53,2.5,140.5,2026-12-13 19:15:49,0,0,109,-132,105,-127
+denver-vs-utah-tech,Denver,Utah Tech,DraftKings,2.5,146.5,2026-12-13 17:30:53,2.5,146.5,2026-12-13 19:15:49,0,0,115,-139,115,-139
 loyola-marymount-vs-mcneese,McNeese,Loyola Marymount,DraftKings,-4.5,145.5,2026-12-13 18:45:44,-3.5,145.5,2026-12-13 18:53:11,0,1,-185,152,-185,152
