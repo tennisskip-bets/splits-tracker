@@ -787,17 +787,14 @@ def system_badges(slug, mk, tip, proj, teams, booklines):
         bl = booklines.get(slug) or {}
         if close is None and bl.get("line_away") not in (None, ""):
             close = float(bl["line_away"])
-        out = ""
+        fit, part = [], []
         for short, st, miss in systems.badges(systems.read_stats(), close, tm[0], tm[1], bl.get("conf"), prices.read_prices().get(slug)):
-            if st == "fit":
-                out += f'<span class="badge sys">\U0001F4CB {html.escape(short)}</span>'
-            else:
-                out += f'<span class="badge syp">\U0001F4CB {html.escape(short)} (check: {html.escape(", ".join(miss))})</span>'
-        try:
-            import mlsystem
-            out += mlsystem.badge(bl)
-        except Exception:
-            pass
+            (fit if st == "fit" else part).append((short, miss))
+        out = ""
+        if fit:
+            out += '<span class="badge sys">\U0001F4CB ' + " ".join(s for s, _ in fit) + '</span>'
+        if part:
+            out += '<span class="badge syp">\U0001F4CB ' + " ".join(s + "?" for s, _ in part) + '</span>'
         return out
     except Exception:
         return ""
@@ -970,15 +967,6 @@ def systems_today_html(teams, tips, booklines):
                 continue
             games.append((tp, f"{tm[0]} @ {tm[1]}", tm[0], tm[1], float(raw), bl.get("conf"), p))
         box = systems.today_box(stats, games)
-        try:
-            import mlsystem
-            grp = mlsystem.today_group(mlsystem.read_stats(), teams, tips, NOW)
-            if box:
-                box = box.replace("<p class='mln'>Counts and conditions only", grp + "<p class='mln'>Counts and conditions only", 1)
-            else:
-                box = "<details class='top' open><summary>Systems today and tomorrow</summary>" + grp + "</details>"
-        except Exception:
-            pass
         return box
     except Exception:
         return ""

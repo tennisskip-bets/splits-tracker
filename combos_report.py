@@ -611,7 +611,7 @@ def _conf_map():
 def section(data, results, tips, projs, teams, outcome):
     games = collect(data, results, tips, projs)
     parts = []
-    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: model_pair.section(games, projs), lambda: model_calib.section(games, projs), lambda: __import__('systems').section(games, teams, _conf_map(), __import__('prices').read_prices()), lambda: __import__('mlsystem').section(games, teams), lambda: __import__('forward').section(games, projs), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
+    for fn in (lambda: cross_market(games, outcome), lambda: ml_vs_spread(games), lambda: spread_report.section(games), lambda: model_pair.section(games, projs), lambda: model_calib.section(games, projs), lambda: __import__('systems').section(games, teams, _conf_map(), __import__('prices').read_prices()), lambda: __import__('forward').section(games, projs), lambda: ml_cover(games), lambda: model_gaps(games, projs), lambda: model_distance(games, projs), lambda: alignment(games),
                lambda: cross_reference(games, outcome), lambda: watch_pair(games, outcome),
                lambda: situational(games, tips, teams, results)):
         try:

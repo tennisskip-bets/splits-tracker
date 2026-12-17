@@ -37,6 +37,10 @@ SYSTEMS = [
      "src": "This tracks the home underdog, the opposite side of the source's system 'Low Vig Point Spread Favorite, visiting team, price -130 to -101 (1.77 to 1.99), same conference'. "
             "Source reports that road-favorite side at 47.96% and -100.52u over the last year, and 51.72% and -0.17u so far this season (not our data). "
             "The opposite side of 47.96% is 52.04% before ties, only about break-even at these prices; the units on one side do not flip to the other."},
+    {"id": "low_vig_road_dog_95_13", "short": "Low Vig Road Dog 9.5-13", "added": D17,
+     "name": "Low Vig Point Spread Road Underdog by 9.5 to 13 pts",
+     "side": "away", "lo": 9.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
+     "src": "Source reports 56.3% (395-306-2), 7.6% ROI, +53.5u over the last year; '26 season so far 55.0% (104-85-1), 5.0% ROI, +9.4u (not our data). No conference filter."},
     {"id": "ats_road_dog_7_155", "short": "ATS Road Dog 7-15.5 (same conf)", "added": D17,
      "name": "Against the Spread Road Underdog by 7 to 15.5 pts (same conference)",
      "side": "away", "lo": 7.0, "hi": 15.5, "conf": "same", "cost": (-130, -101), "last": False,
@@ -45,11 +49,12 @@ SYSTEMS = [
      "name": "Low Vig Favorites Point Spread: road underdog by 12.5 to 13 pts",
      "side": "away", "lo": 12.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
      "src": "Source's AI summary says profitable over the last year with positive ROI in every month that had picks; no hit rate or record shown (not our data). Only two line values, so few games."},
-    {"id": "low_vig_road_dog_95_13", "short": "Low Vig Road Dog 9.5-13", "added": D17,
-     "name": "Low Vig Point Spread Road Underdog by 9.5 to 13 pts",
-     "side": "away", "lo": 9.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
-     "src": "Source reports 56.3% (395-306-2), 7.6% ROI, +53.5u over the last year; '26 season so far 55.0% (104-85-1), 5.0% ROI, +9.4u (not our data). No conference filter."},
 ]
+
+
+def tag(s):
+    """Short key used in lists and badges: S1, S2, ..."""
+    return "S" + str(SYSTEMS.index(s) + 1)
 
 
 def gid(name):
@@ -230,43 +235,41 @@ def badges(stats, close, away, home, conf_raw, price_row=None):
     for s in SYSTEMS:
         e = evaluate(s, close, away, home, _conf(conf_raw), _last(stats), price_row)
         if e["state"] in ("fit", "partial"):
-            out.append((s["short"], e["state"], e["missing"]))
+            out.append((tag(s), e["state"], e["missing"]))
     return out
 
 
 def today_box(stats, games):
     """games: [(tip datetime, 'Away @ Home', away, home, close, conf_raw, price_row)] for games still to tip.
-    Lists, per system, every game whose line is in the system's range, fit or not, with the reason. Counts only."""
+    One line per game, with the systems it fits as short tags (S1, S2 ...). 'S2?' = nothing fails but a fact is missing.
+    Counts and conditions only."""
     if not stats:
         return ""
     last = _last(stats)
-    body = ""
-    for s in SYSTEMS:
-        lines, hidden = [], 0
-        for tip, name, away, home, close, conf_raw, pr in sorted(games, key=lambda g: g[0]):
+    rows, used = [], set()
+    for tip, name, away, home, close, conf_raw, pr in sorted(games, key=lambda g: g[0]):
+        by = {}
+        for s in SYSTEMS:
             e = evaluate(s, close, away, home, _conf(conf_raw), last, pr)
-            if e["state"] == "out":
+            if e["state"] not in ("fit", "partial"):
                 continue
             d = _dec((pr or {}).get("spread_away_price" if e["side"] == "away" else "spread_home_price"))
-            px = f" at {d:.2f}" if d else ""
-            wh = f"{e['team']} {(close if e['side'] == 'away' else -close):+g}{px}"
-            when = tip.strftime("%a %-I:%M %p")
-            if e["state"] == "fit":
-                lines.append(f"<li><b>fits</b> · {_link(name)} <small>{when} ET · {html.escape(wh)}</small></li>")
-            elif e["state"] == "partial":
-                lines.append(f"<li><b>may fit</b> · {_link(name)} <small>{when} ET · {html.escape(wh)} · check: {html.escape(', '.join(e['missing']))}</small></li>")
-            else:
-                hidden += 1
-        r = stats["records"][s["id"]]
-        src = f" <small>{html.escape(s['src'])}</small>" if s["src"] else ""
-        nfit = sum(1 for x in lines if x.startswith("<li><b>fits"))
-        nmay = len(lines) - nfit
-        cnt = (f"{nfit} fit" + (f", {nmay} may fit" if nmay else "")) if lines else "none today"
-        inner = (f"<p class='tn'><small>forward {_rec(r['fwd'])} · {status(r['fwd'])}</small>{src}</p>"
-                 + (f"<ul>{''.join(lines)}</ul>" if lines else "<p class='mln'>No games fit this system right now.</p>")
-                 + (f"<p class='mln'>{hidden} other game{'s' if hidden != 1 else ''} with a line in range {'do' if hidden != 1 else 'does'} not meet another condition and "
-                    f"{'are' if hidden != 1 else 'is'} not listed.</p>" if hidden else ""))
-        body += (f"<details class='tgrp'{' open' if len(lines) <= 4 else ''}><summary><b>{html.escape(s['name'])}</b> <small>{cnt}</small></summary>{inner}</details>")
-    return ("<details class='top' open><summary>Systems today and tomorrow</summary>" + body +
-            "<p class='mln'>Counts and conditions only. A game 'fits' when every condition is known and met. 'May fit' means nothing fails but a fact is missing. "
-            "Games that fail a known condition are not listed. Prices are shown in decimal.</p></details>")
+            wh = f"{e['team']} {(close if e['side'] == 'away' else -close):+g}" + (f" at {d:.2f}" if d else "")
+            slot = by.setdefault(wh, [])
+            slot.append((tag(s), e["state"], e["missing"]))
+            used.add(s["id"])
+        if not by:
+            continue
+        parts = []
+        for wh, tgs in by.items():
+            tx = " ".join((f"<b>{t_}</b>" if st == "fit" else f"{t_}?") for t_, st, _ in tgs)
+            miss = sorted({m for _, st, ms in tgs if st != "fit" for m in ms})
+            parts.append(f"{html.escape(wh)} · {tx}" + (f" <i>({html.escape(', '.join(miss))} unconfirmed)</i>" if miss else ""))
+        rows.append(f"<li>{_link(name)} <small>{tip.strftime('%a %-I:%M %p')} ET · {' | '.join(parts)}</small></li>")
+    none = [tag(s) for s in SYSTEMS if s["id"] not in used]
+    key = "".join(f"<li><b>{tag(s)}</b> {html.escape(s['name'])}</li>" for s in SYSTEMS)
+    return (f"<details class='top' open><summary>Systems today and tomorrow <small>{len(rows)} game{'s' if len(rows) != 1 else ''}</small></summary>"
+            + (f"<ul>{''.join(rows)}</ul>" if rows else "<p class='mln'>No games fit a system right now.</p>")
+            + (f"<p class='mln'>No games: {', '.join(none)}</p>" if none else "")
+            + f"<details class='tgrp'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
+              "<p class='mln'>Records and the source's numbers are in the Results report. A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
