@@ -13,7 +13,8 @@ from glance import wilson
 STATS_OUT = "docs/systems.json"
 ET = timezone(timedelta(hours=-5))
 MIN_FWD, MIN_WIN, BREAK_EVEN = 50, 55.0, 52.4          # the bar, fixed in advance
-D10, D11, D12 = datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0, tzinfo=ET), datetime(2026, 12, 12, 0, 0, tzinfo=ET)
+D10, D11, D12, D17 = (datetime(2026, 12, 10, 0, 0, tzinfo=ET), datetime(2026, 12, 11, 0, 0, tzinfo=ET),
+                      datetime(2026, 12, 12, 0, 0, tzinfo=ET), datetime(2026, 12, 17, 0, 0, tzinfo=ET))
 
 # side: 'away' | 'home' | 'dog' (whichever team is the underdog). lo/hi are the line on that team, e.g. home favorite -8.5 to -2.5.
 # conf: 'same' | 'non' | None. cost: American price range on the system's side, or None. last: lost and did not cover last game.
@@ -36,6 +37,18 @@ SYSTEMS = [
      "src": "This tracks the home underdog, the opposite side of the source's system 'Low Vig Point Spread Favorite, visiting team, price -130 to -101 (1.77 to 1.99), same conference'. "
             "Source reports that road-favorite side at 47.96% and -100.52u over the last year, and 51.72% and -0.17u so far this season (not our data). "
             "The opposite side of 47.96% is 52.04% before ties, only about break-even at these prices; the units on one side do not flip to the other."},
+    {"id": "ats_road_dog_7_155", "short": "ATS Road Dog 7-15.5 (same conf)", "added": D17,
+     "name": "Against the Spread Road Underdog by 7 to 15.5 pts (same conference)",
+     "side": "away", "lo": 7.0, "hi": 15.5, "conf": "same", "cost": (-130, -101), "last": False,
+     "src": "Source's screenshot shows no hit rate or record for this system (not our data)."},
+    {"id": "low_vig_road_dog_125_13", "short": "Low Vig Road Dog 12.5-13", "added": D17,
+     "name": "Low Vig Favorites Point Spread: road underdog by 12.5 to 13 pts",
+     "side": "away", "lo": 12.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
+     "src": "Source's AI summary says profitable over the last year with positive ROI in every month that had picks; no hit rate or record shown (not our data). Only two line values, so few games."},
+    {"id": "low_vig_road_dog_95_13", "short": "Low Vig Road Dog 9.5-13", "added": D17,
+     "name": "Low Vig Point Spread Road Underdog by 9.5 to 13 pts",
+     "side": "away", "lo": 9.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
+     "src": "Source reports 56.3% (395-306-2), 7.6% ROI, +53.5u over the last year; '26 season so far 55.0% (104-85-1), 5.0% ROI, +9.4u (not our data). No conference filter."},
 ]
 
 
