@@ -55,6 +55,8 @@ SYSTEMS = [
 
 # What the source reports (win %), for the key. S3 and S4 track the opposite side of the source's system, so those
 # percentages are flipped (100 minus the source's number, before ties) and marked as such.
+SRC_PCT = {"ats_dog_9_15": "57%", "low_vig_road_dog": "57%", "fade_home_fav_after_loss": "53%*", "low_vig_road_fav": "52%*",
+           "low_vig_road_dog_95_13": "56%", "ats_road_dog_7_155": "56%", "low_vig_road_dog_125_13": "62%"}
 SRC_WIN = {
     "ats_dog_9_15": "56.6% last year · 49.6% this season",
     "low_vig_road_dog": "57.34% (375-279-2, 656 bets, 9.18% ROI, +60.01u; period not shown)",
@@ -64,6 +66,40 @@ SRC_WIN = {
     "ats_road_dog_7_155": "55.83% (517-409-5, 931 bets, 6.63% ROI, +61.35u; period not shown)",
     "low_vig_road_dog_125_13": "61.9% (91-56-1, 148 bets, 18.1% ROI, +26.61u; period not shown)",
 }
+
+
+# Static team -> conference table (conferences.csv, one row per team). Used instead of ESPN's per-game flag, which is often blank.
+# Schools that are not Division I never share a conference with anyone on the slate.
+NON_D1 = {"Alice Lloyd", "Allen", "Arkansas Baptist", "Arkansas-Monticello", "Augustana College", "Central Penn College",
+          "Champion Christian College", "Clinton College", "Colorado Christian", "Cumberland", "Eastern Oregon", "Kentucky Christian",
+          "LSU New Orleans", "La Sierra", "Life University", "Lincoln (CA)", "Malone", "Medgar Evers", "Montreat", "NC Wesleyan",
+          "Oakwood", "Our Lady of the Lake", "Peru State", "Piedmont", "Point University", "Puget Sound", "Reinhardt",
+          "Saint Xavier", "Toccoa Falls", "University of the Southwest", "West Florida", "Western Oregon", "Wheaton College (MA)",
+          "Winston-Salem State"}
+_CONF = None
+
+
+def conf_table():
+    global _CONF
+    if _CONF is None:
+        _CONF = {}
+        try:
+            import csv as _csv
+            for r in _csv.DictReader(open("conferences.csv", encoding="utf-8-sig")):
+                _CONF[r["team"]] = r["conf"]
+        except Exception:
+            pass
+    return _CONF
+
+
+def conf_same(away, home):
+    """True / False from the static table; None when either team is not in it (then ESPN's flag is the fallback)."""
+    if away in NON_D1 or home in NON_D1:
+        return False
+    c = conf_table()
+    if away in c and home in c:
+        return c[away] == c[home]
+    return None
 
 
 def tag(s):
@@ -104,6 +140,9 @@ def _team_side(s, close):
 
 
 def evaluate(s, close, away, home, conf, last, price_row):
+    known = conf_same(away, home)
+    if known is not None:
+        conf = known
     """{'state': 'fit' | 'partial' | 'near' | 'out', 'team', 'line', 'missing': [...], 'reasons': [...], 'price'}.
     out = the line is outside the system's range; near = line fits but a known condition fails; partial = nothing fails but facts are missing."""
     ts = _team_side(s, close)
@@ -276,7 +315,12 @@ def today_box(stats, games):
             continue
         parts = []
         for wh, tgs in by.items():
-            tx = " ".join((f"<b>{t_}</b>" if st == "fit" else f"{t_}?") for t_, st, _ in tgs)
+            def _pc(t_):
+                s_ = next(x for x in SYSTEMS if tag(x) == t_)
+                w_, l_ = stats["records"][s_["id"]]["fwd"]
+                fw = f"{100 * w_ / (w_ + l_):.0f}% ({w_ + l_})" if w_ + l_ else "no games"
+                return f" <small>(src {SRC_PCT.get(s_['id'], '-')} · fwd {fw})</small>"
+            tx = " ".join((f"<b>{t_}</b>" if st == "fit" else f"{t_}?") + _pc(t_) for t_, st, _ in tgs)
             miss = sorted({m for _, st, ms in tgs if st != "fit" for m in ms})
             parts.append(f"{html.escape(wh)} · {tx}" + (f" <i>({html.escape(', '.join(miss))} unconfirmed)</i>" if miss else ""))
         rows.append(f"<li>{_link(name)} <small>{tip.strftime('%a %-I:%M %p')} ET · {' | '.join(parts)}</small></li>")
@@ -290,4 +334,4 @@ def today_box(stats, games):
             + (f"<ul>{''.join(rows)}</ul>" if rows else "<p class='mln'>No games fit a system right now.</p>")
             + (f"<p class='mln'>No games: {', '.join(none)}</p>" if none else "")
             + f"<details class='tgrp'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
-              "<p class='mln'>Backtest = our games before the system was added (price range not applied); forward = games after. Flipped = 100 minus the source's number for the opposite side, before ties. More detail is in the Results report. A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
+              "<p class='mln'>Backtest = our games before the system was added (price range not applied); forward = games after. Flipped = 100 minus the source's number for the opposite side, before ties. More detail is in the Results report. src = win % the source reports (* = flipped); fwd = our win % on games after the system was added (number of games). A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
