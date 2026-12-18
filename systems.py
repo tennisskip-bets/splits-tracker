@@ -25,7 +25,8 @@ SYSTEMS = [
      "src": "Source reports 56.6% hit rate, 7.8% ROI, +67.3u from last season to now; 2026 season so far 49.6%, -6.4u (not our data)."},
     {"id": "low_vig_road_dog", "short": "Low Vig Road Dog 7.5-12.5", "added": D11,
      "name": "Low Vig Point Spread Road Underdog by 7.5 to 12.5 pts (same conference)",
-     "side": "away", "lo": 7.5, "hi": 12.5, "conf": "same", "cost": (-130, -101), "last": False, "src": ""},
+     "side": "away", "lo": 7.5, "hi": 12.5, "conf": "same", "cost": (-130, -101), "last": False,
+     "src": "Source reports 57.34% (375-279-2, 656 bets), 9.18% ROI, +60.01u (not our data; time period not shown)."},
     {"id": "fade_home_fav_after_loss", "short": "Road Dog +2.5-8.5 vs Home Fav after loss", "added": D11,
      "name": "Road Underdog +2.5 to +8.5 at a home favorite (same conference) that lost and did not cover its last game",
      "side": "away", "lo": 2.5, "hi": 8.5, "conf": "same", "cost": None, "last": True, "last_of": "home",
@@ -44,12 +45,25 @@ SYSTEMS = [
     {"id": "ats_road_dog_7_155", "short": "ATS Road Dog 7-15.5 (same conf)", "added": D17,
      "name": "Against the Spread Road Underdog by 7 to 15.5 pts (same conference)",
      "side": "away", "lo": 7.0, "hi": 15.5, "conf": "same", "cost": (-130, -101), "last": False,
-     "src": "Source's screenshot shows no hit rate or record for this system (not our data)."},
+     "src": "Source reports 55.83% (517-409-5, 931 bets), 6.63% ROI, +61.35u (not our data; time period not shown)."},
     {"id": "low_vig_road_dog_125_13", "short": "Low Vig Road Dog 12.5-13", "added": D17,
      "name": "Low Vig Favorites Point Spread: road underdog by 12.5 to 13 pts",
      "side": "away", "lo": 12.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
-     "src": "Source's AI summary says profitable over the last year with positive ROI in every month that had picks; no hit rate or record shown (not our data). Only two line values, so few games."},
+     "src": "Source reports 61.9% (91-56-1, 148 bets), 18.1% ROI, +26.61u (not our data; time period not shown in the screenshot). Only two line values, so few games."},
 ]
+
+
+# What the source reports (win %), for the key. S3 and S4 track the opposite side of the source's system, so those
+# percentages are flipped (100 minus the source's number, before ties) and marked as such.
+SRC_WIN = {
+    "ats_dog_9_15": "56.6% last year · 49.6% this season",
+    "low_vig_road_dog": "57.34% (375-279-2, 656 bets, 9.18% ROI, +60.01u; period not shown)",
+    "fade_home_fav_after_loss": "flipped: 53.2% last year · 66.7% this season (source's home-favorite side: 46.8%, 33.3%)",
+    "low_vig_road_fav": "flipped: 52.0% last year · 48.3% this season (source's road-favorite side: 47.96%, 51.72%)",
+    "low_vig_road_dog_95_13": "56.3% last year · 55.0% this season",
+    "ats_road_dog_7_155": "55.83% (517-409-5, 931 bets, 6.63% ROI, +61.35u; period not shown)",
+    "low_vig_road_dog_125_13": "61.9% (91-56-1, 148 bets, 18.1% ROI, +26.61u; period not shown)",
+}
 
 
 def tag(s):
@@ -267,9 +281,13 @@ def today_box(stats, games):
             parts.append(f"{html.escape(wh)} · {tx}" + (f" <i>({html.escape(', '.join(miss))} unconfirmed)</i>" if miss else ""))
         rows.append(f"<li>{_link(name)} <small>{tip.strftime('%a %-I:%M %p')} ET · {' | '.join(parts)}</small></li>")
     none = [tag(s) for s in SYSTEMS if s["id"] not in used]
-    key = "".join(f"<li><b>{tag(s)}</b> {html.escape(s['name'])}</li>" for s in SYSTEMS)
+    def _line(s):
+        r = stats["records"][s["id"]]
+        return (f"<li><b>{tag(s)}</b> {html.escape(s['name'])}<br><small>Source: {html.escape(SRC_WIN.get(s['id'], 'none given'))}"
+                f"<br>Our backtest: {_rec(r['back'])} · Forward: {_rec(r['fwd'])}</small></li>")
+    key = "".join(_line(s) for s in SYSTEMS)
     return (f"<details class='top' open><summary>Systems today and tomorrow <small>{len(rows)} game{'s' if len(rows) != 1 else ''}</small></summary>"
             + (f"<ul>{''.join(rows)}</ul>" if rows else "<p class='mln'>No games fit a system right now.</p>")
             + (f"<p class='mln'>No games: {', '.join(none)}</p>" if none else "")
             + f"<details class='tgrp'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
-              "<p class='mln'>Records and the source's numbers are in the Results report. A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
+              "<p class='mln'>Backtest = our games before the system was added (price range not applied); forward = games after. Flipped = 100 minus the source's number for the opposite side, before ties. More detail is in the Results report. A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
