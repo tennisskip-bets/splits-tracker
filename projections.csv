@@ -1281,12 +1281,12 @@ st-bonaventure-vs-university-at-albany,haslam,2026-12-16,University at Albany,St
 st-bonaventure-vs-university-at-albany,warren,2026-12-16,University at Albany,St. Bonaventure,63.0,85.0,148.0,22.0,5.0,,,2026-12-16 18:46:13
 stetson-vs-wright-state,haslam,2026-12-16,Stetson,Wright State,64.8,88.3,153.0,23.5,,,,2026-12-16 18:46:13
 stetson-vs-wright-state,warren,2026-12-16,Stetson,Wright State,66.0,85.0,151.0,19.0,7.0,,,2026-12-16 18:46:13
-bethune-cookman-vs-iowa,haslam,2026-12-17,Bethune-Cookman,Iowa,62.6,81.6,144.2,19.0,,,,2026-12-17 20:31:14
-bethune-cookman-vs-iowa,warren,2026-12-17,Bethune-Cookman,Iowa,60.0,86.0,146.0,26.0,3.0,,,2026-12-17 20:31:14
-cleveland-state-vs-oregon-state,haslam,2026-12-17,Cleveland State,Oregon State,67.7,91.7,159.4,24.0,,,,2026-12-17 20:31:14
-cleveland-state-vs-oregon-state,warren,2026-12-17,Cleveland State,Oregon State,65.0,87.0,152.0,22.0,5.0,,,2026-12-17 20:31:14
-cleveland-state-vs-youngstown-state,haslam,2026-12-17,Youngstown State,Cleveland State,91.7,67.7,159.4,-24.0,,,,2026-12-17 20:31:14
-cleveland-state-vs-youngstown-state,warren,2026-12-17,Youngstown State,Cleveland State,87.0,65.0,152.0,-22.0,95.0,,,2026-12-17 20:31:14
+bethune-cookman-vs-iowa,haslam,2026-12-17,Bethune-Cookman,Iowa,62.6,81.6,144.2,19.0,,,,2026-12-17 20:45:56
+bethune-cookman-vs-iowa,warren,2026-12-17,Bethune-Cookman,Iowa,60.0,86.0,146.0,26.0,3.0,,,2026-12-17 20:45:56
+cleveland-state-vs-oregon-state,haslam,2026-12-17,Cleveland State,Oregon State,67.7,91.7,159.4,24.0,,,,2026-12-17 20:45:56
+cleveland-state-vs-oregon-state,warren,2026-12-17,Cleveland State,Oregon State,65.0,87.0,152.0,22.0,5.0,,,2026-12-17 20:45:56
+cleveland-state-vs-youngstown-state,haslam,2026-12-17,Youngstown State,Cleveland State,91.7,67.7,159.4,-24.0,,,,2026-12-17 20:45:56
+cleveland-state-vs-youngstown-state,warren,2026-12-17,Youngstown State,Cleveland State,87.0,65.0,152.0,-22.0,95.0,,,2026-12-17 20:45:56
 coppin-state-vs-liberty,haslam,2026-12-17,Coppin State,Liberty,57.8,75.7,133.6,17.9,,,,2026-12-17 18:56:59
 coppin-state-vs-liberty,warren,2026-12-17,Coppin State,Liberty,60.0,82.0,142.0,22.0,5.0,,,2026-12-17 18:56:59
 duke-vs-grambling-state,haslam,2026-12-17,Grambling State,Duke,55.6,85.1,140.7,29.5,,,,2026-12-17 19:45:54
@@ -1299,79 +1299,79 @@ houston-christian-vs-nicholls-state,haslam,2026-12-17,Nicholls State,Houston Chr
 houston-christian-vs-nicholls-state,warren,2026-12-17,Nicholls State,Houston Christian,67.0,74.0,141.0,7.0,27.0,,,2026-12-17 20:16:04
 howard-vs-north-carolina-at,haslam,2026-12-17,North Carolina A&T,Howard,67.8,71.1,138.9,3.3,,,,2026-12-17 19:45:54
 howard-vs-north-carolina-at,warren,2026-12-17,North Carolina A&T,Howard,69.0,76.0,145.0,7.0,27.0,,,2026-12-17 19:45:54
-idaho-state-vs-uc-davis,haslam,2026-12-17,Idaho State,UC Davis,72.8,72.9,145.7,0.1,,,,2026-12-17 20:31:14
-idaho-state-vs-uc-davis,warren,2026-12-17,Idaho State,UC Davis,68.0,78.0,146.0,10.0,20.0,,,2026-12-17 20:31:14
+idaho-state-vs-uc-davis,haslam,2026-12-17,Idaho State,UC Davis,72.8,72.9,145.7,0.1,,,,2026-12-17 20:45:56
+idaho-state-vs-uc-davis,warren,2026-12-17,Idaho State,UC Davis,68.0,78.0,146.0,10.0,20.0,,,2026-12-17 20:45:56
 illinois-state-vs-murray-state,haslam,2026-12-17,Illinois State,Murray State,69.6,77.1,146.7,7.5,,,,2026-12-17 17:46:03
 illinois-state-vs-murray-state,warren,2026-12-17,Illinois State,Murray State,71.0,78.0,149.0,7.0,27.0,,,2026-12-17 17:46:03
-jackson-state-vs-oklahoma,haslam,2026-12-17,Jackson State,Oklahoma,56.2,77.2,133.4,21.1,,,,2026-12-17 20:31:14
-jackson-state-vs-oklahoma,warren,2026-12-17,Jackson State,Oklahoma,61.0,85.0,146.0,24.0,4.0,,,2026-12-17 20:31:14
+jackson-state-vs-oklahoma,haslam,2026-12-17,Jackson State,Oklahoma,56.2,77.2,133.4,21.1,,,,2026-12-17 20:45:56
+jackson-state-vs-oklahoma,warren,2026-12-17,Jackson State,Oklahoma,61.0,85.0,146.0,24.0,4.0,,,2026-12-17 20:45:56
 manhattan-vs-wagner,haslam,2026-12-17,Manhattan,Wagner,63.2,67.1,130.3,3.8,,,,2026-12-17 18:56:59
 manhattan-vs-wagner,warren,2026-12-17,Manhattan,Wagner,67.0,70.0,137.0,3.0,39.0,,,2026-12-17 18:56:59
 middle-tennessee-vs-uab,haslam,2026-12-17,Middle Tennessee,UAB,74.0,75.4,149.4,1.5,,,,2026-12-17 19:29:00
 middle-tennessee-vs-uab,warren,2026-12-17,Middle Tennessee,UAB,72.0,77.0,149.0,5.0,33.0,,,2026-12-17 19:29:00
 mount-st-marys-vs-nebraska,haslam,2026-12-17,Mount St. Mary's,Nebraska,51.3,89.5,140.8,38.2,,,,2026-12-17 18:56:59
 mount-st-marys-vs-nebraska,warren,2026-12-17,Mount St. Mary's,Nebraska,56.0,87.0,143.0,31.0,1.0,,,2026-12-17 18:56:59
-air-force-vs-alabama-state,haslam,2026-12-18,Alabama State,Air Force,74.7,80.3,155.0,5.6,,,,2026-12-17 20:31:14
-air-force-vs-alabama-state,warren,2026-12-18,Alabama State,Air Force,71.0,76.0,147.0,5.0,33.0,,,2026-12-17 20:31:14
-belmont-vs-bradley,haslam,2026-12-18,Belmont,Bradley,64.3,56.8,121.2,-7.5,,,,2026-12-17 20:31:14
-belmont-vs-bradley,warren,2026-12-18,Belmont,Bradley,72.0,71.0,143.0,-1.0,54.0,,,2026-12-17 20:31:14
-binghamton-vs-niagara,haslam,2026-12-18,Binghamton,Niagara,71.2,72.4,143.5,1.2,,,,2026-12-17 20:31:14
-binghamton-vs-niagara,warren,2026-12-18,Binghamton,Niagara,67.0,71.0,138.0,4.0,36.0,,,2026-12-17 20:31:14
-campbell-vs-east-carolina,haslam,2026-12-18,Campbell,East Carolina,74.9,73.5,148.4,-1.4,,,,2026-12-17 20:31:14
-campbell-vs-east-carolina,warren,2026-12-18,Campbell,East Carolina,72.0,74.0,146.0,2.0,42.0,,,2026-12-17 20:31:14
-charleston-vs-northern-colorado,haslam,2026-12-18,Northern Colorado,Charleston,75.6,85.8,161.5,10.2,,,,2026-12-17 20:31:14
-charleston-vs-northern-colorado,warren,2026-12-18,Northern Colorado,Charleston,71.0,80.0,151.0,9.0,22.0,,,2026-12-17 20:31:14
-charlotte-vs-uic,haslam,2026-12-18,Charlotte,UIC,71.4,68.6,140.1,-2.8,,,,2026-12-17 20:31:14
-charlotte-vs-uic,warren,2026-12-18,Charlotte,UIC,70.0,74.0,144.0,4.0,36.0,,,2026-12-17 20:31:14
-colorado-state-vs-nevada,haslam,2026-12-18,Colorado State,Nevada,69.9,77.9,147.8,7.9,,,,2026-12-17 20:31:14
-colorado-state-vs-nevada,warren,2026-12-18,Colorado State,Nevada,71.0,74.0,145.0,3.0,39.0,,,2026-12-17 20:31:14
-davidson-vs-drake,haslam,2026-12-18,Davidson,Drake,69.2,65.9,135.1,-3.3,,,,2026-12-17 20:31:14
-davidson-vs-drake,warren,2026-12-18,Davidson,Drake,72.0,67.0,139.0,-5.0,67.0,,,2026-12-17 20:31:14
-eastern-kentucky-vs-south-dakota-state,haslam,2026-12-18,South Dakota State,Eastern Kentucky,76.8,72.0,148.8,-4.9,,,,2026-12-17 20:31:14
-eastern-kentucky-vs-south-dakota-state,warren,2026-12-18,South Dakota State,Eastern Kentucky,76.0,75.0,151.0,-1.0,54.0,,,2026-12-17 20:31:14
-fdu-vs-loyola-maryland,haslam,2026-12-18,FDU,Loyola Maryland,70.9,63.5,134.4,-7.3,,,,2026-12-17 20:31:14
-fdu-vs-loyola-maryland,warren,2026-12-18,FDU,Loyola Maryland,70.0,71.0,141.0,1.0,46.0,,,2026-12-17 20:31:14
-florida-atlantic-vs-loyola-chicago,haslam,2026-12-18,Loyola Chicago,Florida Atlantic,75.4,72.6,148.0,-2.8,,,,2026-12-17 20:31:14
-florida-atlantic-vs-loyola-chicago,warren,2026-12-18,Loyola Chicago,Florida Atlantic,72.0,75.0,147.0,3.0,39.0,,,2026-12-17 20:31:14
-florida-vs-grand-canyon,haslam,2026-12-18,Grand Canyon,Florida,69.2,80.1,149.4,10.9,,,,2026-12-17 20:31:14
-florida-vs-grand-canyon,warren,2026-12-18,Grand Canyon,Florida,69.0,79.0,148.0,10.0,20.0,,,2026-12-17 20:31:14
-georgia-state-vs-pittsburgh,haslam,2026-12-18,Georgia State,Pittsburgh,64.1,83.8,147.9,19.7,,,,2026-12-17 20:31:14
-georgia-state-vs-pittsburgh,warren,2026-12-18,Georgia State,Pittsburgh,62.0,87.0,149.0,25.0,3.0,,,2026-12-17 20:31:14
-high-point-vs-lsu,haslam,2026-12-18,High Point,LSU,69.3,82.7,152.0,13.4,,,,2026-12-17 20:31:14
-high-point-vs-lsu,warren,2026-12-18,High Point,LSU,75.0,76.0,151.0,1.0,46.0,,,2026-12-17 20:31:14
-indiana-vs-missouri,haslam,2026-12-18,Missouri,Indiana,69.6,80.0,149.6,10.4,,,,2026-12-17 20:31:14
-indiana-vs-missouri,warren,2026-12-18,Missouri,Indiana,70.0,80.0,150.0,10.0,20.0,,,2026-12-17 20:31:14
-iona-vs-saint-marys,haslam,2026-12-18,Iona,Saint Mary's,58.8,82.8,141.6,24.0,,,,2026-12-17 20:31:14
-iona-vs-saint-marys,warren,2026-12-18,Iona,Saint Mary's,62.0,83.0,145.0,21.0,5.0,,,2026-12-17 20:31:14
-iowa-state-vs-missouri-state,haslam,2026-12-18,Iowa State,Missouri State,79.2,49.0,128.2,-30.2,,,,2026-12-17 20:31:14
-iowa-state-vs-missouri-state,warren,2026-12-18,Iowa State,Missouri State,82.0,61.0,143.0,-21.0,95.0,,,2026-12-17 20:31:14
-kansas-state-vs-little-rock,haslam,2026-12-18,Little Rock,Kansas State,71.7,82.2,154.0,10.5,,,,2026-12-17 20:31:14
-kansas-state-vs-little-rock,warren,2026-12-18,Little Rock,Kansas State,66.0,84.0,150.0,18.0,8.0,,,2026-12-17 20:31:14
-le-moyne-vs-saint-peters,haslam,2026-12-18,Le Moyne,Saint Peter's,59.7,62.3,122.0,2.5,,,,2026-12-17 20:31:14
-le-moyne-vs-saint-peters,warren,2026-12-18,Le Moyne,Saint Peter's,64.0,73.0,137.0,9.0,22.0,,,2026-12-17 20:31:14
-mississippi-valley-state-vs-tulane,haslam,2026-12-18,Mississippi Valley State,Tulane,68.4,78.2,146.6,9.8,,,,2026-12-17 20:31:14
-mississippi-valley-state-vs-tulane,warren,2026-12-18,Mississippi Valley State,Tulane,61.0,84.0,145.0,23.0,4.0,,,2026-12-17 20:31:14
-montana-vs-pepperdine,haslam,2026-12-18,Pepperdine,Montana,68.5,67.0,135.5,-1.5,,,,2026-12-17 20:31:14
-montana-vs-pepperdine,warren,2026-12-18,Pepperdine,Montana,72.0,75.0,147.0,3.0,39.0,,,2026-12-17 20:31:14
-new-haven-vs-stony-brook,haslam,2026-12-18,New Haven,Stony Brook,53.6,67.6,121.2,13.9,,,,2026-12-17 20:31:14
-new-haven-vs-stony-brook,warren,2026-12-18,New Haven,Stony Brook,58.0,71.0,129.0,13.0,14.0,,,2026-12-17 20:31:14
-new-mexico-vs-uc-irvine,haslam,2026-12-18,New Mexico,UC Irvine,78.5,73.8,152.3,-4.7,,,,2026-12-17 20:31:14
-new-mexico-vs-uc-irvine,warren,2026-12-18,New Mexico,UC Irvine,73.0,72.0,145.0,-1.0,54.0,,,2026-12-17 20:31:14
-northern-iowa-vs-southern-illinois,haslam,2026-12-18,Northern Iowa,Southern Illinois,76.4,87.3,163.7,11.0,,,,2026-12-17 20:31:14
-northern-iowa-vs-southern-illinois,warren,2026-12-18,Northern Iowa,Southern Illinois,71.0,74.0,145.0,3.0,39.0,,,2026-12-17 20:31:14
-pacific-vs-southern-university,haslam,2026-12-18,Southern University,Pacific,65.3,77.5,142.8,12.1,,,,2026-12-17 20:31:14
-pacific-vs-southern-university,warren,2026-12-18,Southern University,Pacific,65.0,78.0,143.0,13.0,14.0,,,2026-12-17 20:31:14
-richmond-vs-william--mary,haslam,2026-12-18,William & Mary,Richmond,79.0,86.3,165.3,7.3,,,,2026-12-17 20:31:14
-richmond-vs-william--mary,warren,2026-12-18,William & Mary,Richmond,74.0,81.0,155.0,7.0,27.0,,,2026-12-17 20:31:14
-san-jose-state-vs-stanford,haslam,2026-12-18,San Jose State,Stanford,65.7,76.6,142.3,10.9,,,,2026-12-17 20:31:14
-san-jose-state-vs-stanford,warren,2026-12-18,San Jose State,Stanford,67.0,79.0,146.0,12.0,16.0,,,2026-12-17 20:31:14
-siu-edwardsville-vs-valparaiso,haslam,2026-12-18,SIU Edwardsville,Valparaiso,61.5,71.8,133.3,10.4,,,,2026-12-17 20:31:14
-siu-edwardsville-vs-valparaiso,warren,2026-12-18,SIU Edwardsville,Valparaiso,64.0,75.0,139.0,11.0,18.0,,,2026-12-17 20:31:14
-south-carolina-state-vs-wichita-state,haslam,2026-12-18,South Carolina State,Wichita State,55.5,85.7,141.2,30.2,,,,2026-12-17 20:31:14
-south-carolina-state-vs-wichita-state,warren,2026-12-18,South Carolina State,Wichita State,61.0,87.0,148.0,26.0,3.0,,,2026-12-17 20:31:14
-southern-indiana-vs-vanderbilt,haslam,2026-12-18,Southern Indiana,Vanderbilt,51.4,91.3,142.7,39.9,,,,2026-12-17 20:31:14
-southern-indiana-vs-vanderbilt,warren,2026-12-18,Southern Indiana,Vanderbilt,56.0,92.0,148.0,36.0,0.0,,,2026-12-17 20:31:14
-uc-riverside-vs-utah-tech,haslam,2026-12-18,Utah Tech,UC Riverside,74.8,72.7,147.6,-2.1,,,,2026-12-17 20:31:14
-uc-riverside-vs-utah-tech,warren,2026-12-18,Utah Tech,UC Riverside,72.0,74.0,146.0,2.0,42.0,,,2026-12-17 20:31:14
-uc-santa-barbara-vs-weber-state,haslam,2026-12-18,Weber State,UC Santa Barbara,62.8,85.6,148.4,22.8,,,,2026-12-17 20:31:14
-uc-santa-barbara-vs-weber-state,warren,2026-12-18,Weber State,UC Santa Barbara,67.0,83.0,150.0,16.0,10.0,,,2026-12-17 20:31:14
+air-force-vs-alabama-state,haslam,2026-12-18,Alabama State,Air Force,74.7,80.3,155.0,5.6,,,,2026-12-17 20:45:56
+air-force-vs-alabama-state,warren,2026-12-18,Alabama State,Air Force,71.0,76.0,147.0,5.0,33.0,,,2026-12-17 20:45:56
+belmont-vs-bradley,haslam,2026-12-18,Belmont,Bradley,64.3,56.8,121.2,-7.5,,,,2026-12-17 20:45:56
+belmont-vs-bradley,warren,2026-12-18,Belmont,Bradley,72.0,71.0,143.0,-1.0,54.0,,,2026-12-17 20:45:56
+binghamton-vs-niagara,haslam,2026-12-18,Binghamton,Niagara,71.2,72.4,143.5,1.2,,,,2026-12-17 20:45:56
+binghamton-vs-niagara,warren,2026-12-18,Binghamton,Niagara,67.0,71.0,138.0,4.0,36.0,,,2026-12-17 20:45:56
+campbell-vs-east-carolina,haslam,2026-12-18,Campbell,East Carolina,74.9,73.5,148.4,-1.4,,,,2026-12-17 20:45:56
+campbell-vs-east-carolina,warren,2026-12-18,Campbell,East Carolina,72.0,74.0,146.0,2.0,42.0,,,2026-12-17 20:45:56
+charleston-vs-northern-colorado,haslam,2026-12-18,Northern Colorado,Charleston,75.6,85.8,161.5,10.2,,,,2026-12-17 20:45:56
+charleston-vs-northern-colorado,warren,2026-12-18,Northern Colorado,Charleston,71.0,80.0,151.0,9.0,22.0,,,2026-12-17 20:45:56
+charlotte-vs-uic,haslam,2026-12-18,Charlotte,UIC,71.4,68.6,140.1,-2.8,,,,2026-12-17 20:45:56
+charlotte-vs-uic,warren,2026-12-18,Charlotte,UIC,70.0,74.0,144.0,4.0,36.0,,,2026-12-17 20:45:56
+colorado-state-vs-nevada,haslam,2026-12-18,Colorado State,Nevada,69.9,77.9,147.8,7.9,,,,2026-12-17 20:45:56
+colorado-state-vs-nevada,warren,2026-12-18,Colorado State,Nevada,71.0,74.0,145.0,3.0,39.0,,,2026-12-17 20:45:56
+davidson-vs-drake,haslam,2026-12-18,Davidson,Drake,69.2,65.9,135.1,-3.3,,,,2026-12-17 20:45:56
+davidson-vs-drake,warren,2026-12-18,Davidson,Drake,72.0,67.0,139.0,-5.0,67.0,,,2026-12-17 20:45:56
+eastern-kentucky-vs-south-dakota-state,haslam,2026-12-18,South Dakota State,Eastern Kentucky,76.8,72.0,148.8,-4.9,,,,2026-12-17 20:45:56
+eastern-kentucky-vs-south-dakota-state,warren,2026-12-18,South Dakota State,Eastern Kentucky,76.0,75.0,151.0,-1.0,54.0,,,2026-12-17 20:45:56
+fdu-vs-loyola-maryland,haslam,2026-12-18,FDU,Loyola Maryland,70.9,63.5,134.4,-7.3,,,,2026-12-17 20:45:56
+fdu-vs-loyola-maryland,warren,2026-12-18,FDU,Loyola Maryland,70.0,71.0,141.0,1.0,46.0,,,2026-12-17 20:45:56
+florida-atlantic-vs-loyola-chicago,haslam,2026-12-18,Loyola Chicago,Florida Atlantic,75.4,72.6,148.0,-2.8,,,,2026-12-17 20:45:56
+florida-atlantic-vs-loyola-chicago,warren,2026-12-18,Loyola Chicago,Florida Atlantic,72.0,75.0,147.0,3.0,39.0,,,2026-12-17 20:45:56
+florida-vs-grand-canyon,haslam,2026-12-18,Grand Canyon,Florida,69.2,80.1,149.4,10.9,,,,2026-12-17 20:45:56
+florida-vs-grand-canyon,warren,2026-12-18,Grand Canyon,Florida,69.0,79.0,148.0,10.0,20.0,,,2026-12-17 20:45:56
+georgia-state-vs-pittsburgh,haslam,2026-12-18,Georgia State,Pittsburgh,64.1,83.8,147.9,19.7,,,,2026-12-17 20:45:56
+georgia-state-vs-pittsburgh,warren,2026-12-18,Georgia State,Pittsburgh,62.0,87.0,149.0,25.0,3.0,,,2026-12-17 20:45:56
+high-point-vs-lsu,haslam,2026-12-18,High Point,LSU,69.3,82.7,152.0,13.4,,,,2026-12-17 20:45:56
+high-point-vs-lsu,warren,2026-12-18,High Point,LSU,75.0,76.0,151.0,1.0,46.0,,,2026-12-17 20:45:56
+indiana-vs-missouri,haslam,2026-12-18,Missouri,Indiana,69.6,80.0,149.6,10.4,,,,2026-12-17 20:45:56
+indiana-vs-missouri,warren,2026-12-18,Missouri,Indiana,70.0,80.0,150.0,10.0,20.0,,,2026-12-17 20:45:56
+iona-vs-saint-marys,haslam,2026-12-18,Iona,Saint Mary's,58.8,82.8,141.6,24.0,,,,2026-12-17 20:45:56
+iona-vs-saint-marys,warren,2026-12-18,Iona,Saint Mary's,62.0,83.0,145.0,21.0,5.0,,,2026-12-17 20:45:56
+iowa-state-vs-missouri-state,haslam,2026-12-18,Iowa State,Missouri State,79.2,49.0,128.2,-30.2,,,,2026-12-17 20:45:56
+iowa-state-vs-missouri-state,warren,2026-12-18,Iowa State,Missouri State,82.0,61.0,143.0,-21.0,95.0,,,2026-12-17 20:45:56
+kansas-state-vs-little-rock,haslam,2026-12-18,Little Rock,Kansas State,71.7,82.2,154.0,10.5,,,,2026-12-17 20:45:56
+kansas-state-vs-little-rock,warren,2026-12-18,Little Rock,Kansas State,66.0,84.0,150.0,18.0,8.0,,,2026-12-17 20:45:56
+le-moyne-vs-saint-peters,haslam,2026-12-18,Le Moyne,Saint Peter's,59.7,62.3,122.0,2.5,,,,2026-12-17 20:45:56
+le-moyne-vs-saint-peters,warren,2026-12-18,Le Moyne,Saint Peter's,64.0,73.0,137.0,9.0,22.0,,,2026-12-17 20:45:56
+mississippi-valley-state-vs-tulane,haslam,2026-12-18,Mississippi Valley State,Tulane,68.4,78.2,146.6,9.8,,,,2026-12-17 20:45:56
+mississippi-valley-state-vs-tulane,warren,2026-12-18,Mississippi Valley State,Tulane,61.0,84.0,145.0,23.0,4.0,,,2026-12-17 20:45:56
+montana-vs-pepperdine,haslam,2026-12-18,Pepperdine,Montana,68.5,67.0,135.5,-1.5,,,,2026-12-17 20:45:56
+montana-vs-pepperdine,warren,2026-12-18,Pepperdine,Montana,72.0,75.0,147.0,3.0,39.0,,,2026-12-17 20:45:56
+new-haven-vs-stony-brook,haslam,2026-12-18,New Haven,Stony Brook,53.6,67.6,121.2,13.9,,,,2026-12-17 20:45:56
+new-haven-vs-stony-brook,warren,2026-12-18,New Haven,Stony Brook,58.0,71.0,129.0,13.0,14.0,,,2026-12-17 20:45:56
+new-mexico-vs-uc-irvine,haslam,2026-12-18,New Mexico,UC Irvine,78.5,73.8,152.3,-4.7,,,,2026-12-17 20:45:56
+new-mexico-vs-uc-irvine,warren,2026-12-18,New Mexico,UC Irvine,73.0,72.0,145.0,-1.0,54.0,,,2026-12-17 20:45:56
+northern-iowa-vs-southern-illinois,haslam,2026-12-18,Northern Iowa,Southern Illinois,76.4,87.3,163.7,11.0,,,,2026-12-17 20:45:56
+northern-iowa-vs-southern-illinois,warren,2026-12-18,Northern Iowa,Southern Illinois,71.0,74.0,145.0,3.0,39.0,,,2026-12-17 20:45:56
+pacific-vs-southern-university,haslam,2026-12-18,Southern University,Pacific,65.3,77.5,142.8,12.1,,,,2026-12-17 20:45:56
+pacific-vs-southern-university,warren,2026-12-18,Southern University,Pacific,65.0,78.0,143.0,13.0,14.0,,,2026-12-17 20:45:56
+richmond-vs-william--mary,haslam,2026-12-18,William & Mary,Richmond,79.0,86.3,165.3,7.3,,,,2026-12-17 20:45:56
+richmond-vs-william--mary,warren,2026-12-18,William & Mary,Richmond,74.0,81.0,155.0,7.0,27.0,,,2026-12-17 20:45:56
+san-jose-state-vs-stanford,haslam,2026-12-18,San Jose State,Stanford,65.7,76.6,142.3,10.9,,,,2026-12-17 20:45:56
+san-jose-state-vs-stanford,warren,2026-12-18,San Jose State,Stanford,67.0,79.0,146.0,12.0,16.0,,,2026-12-17 20:45:56
+siu-edwardsville-vs-valparaiso,haslam,2026-12-18,SIU Edwardsville,Valparaiso,61.5,71.8,133.3,10.4,,,,2026-12-17 20:45:56
+siu-edwardsville-vs-valparaiso,warren,2026-12-18,SIU Edwardsville,Valparaiso,64.0,75.0,139.0,11.0,18.0,,,2026-12-17 20:45:56
+south-carolina-state-vs-wichita-state,haslam,2026-12-18,South Carolina State,Wichita State,55.5,85.7,141.2,30.2,,,,2026-12-17 20:45:56
+south-carolina-state-vs-wichita-state,warren,2026-12-18,South Carolina State,Wichita State,61.0,87.0,148.0,26.0,3.0,,,2026-12-17 20:45:56
+southern-indiana-vs-vanderbilt,haslam,2026-12-18,Southern Indiana,Vanderbilt,51.4,91.3,142.7,39.9,,,,2026-12-17 20:45:56
+southern-indiana-vs-vanderbilt,warren,2026-12-18,Southern Indiana,Vanderbilt,56.0,92.0,148.0,36.0,0.0,,,2026-12-17 20:45:56
+uc-riverside-vs-utah-tech,haslam,2026-12-18,Utah Tech,UC Riverside,74.8,72.7,147.6,-2.1,,,,2026-12-17 20:45:56
+uc-riverside-vs-utah-tech,warren,2026-12-18,Utah Tech,UC Riverside,72.0,74.0,146.0,2.0,42.0,,,2026-12-17 20:45:56
+uc-santa-barbara-vs-weber-state,haslam,2026-12-18,Weber State,UC Santa Barbara,62.8,85.6,148.4,22.8,,,,2026-12-17 20:45:56
+uc-santa-barbara-vs-weber-state,warren,2026-12-18,Weber State,UC Santa Barbara,67.0,83.0,150.0,16.0,10.0,,,2026-12-17 20:45:56
