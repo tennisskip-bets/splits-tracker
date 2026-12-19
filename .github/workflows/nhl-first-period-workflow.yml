@@ -1,0 +1,45 @@
+name: NHL first period
+on:
+  schedule:
+    # every 30 minutes from about 10am to midnight Eastern (UTC times), so prices update as goalies get confirmed
+    # and each game's numbers freeze close to puck drop
+    - cron: "12,42 15-23 * * *"
+    - cron: "12,42 0-5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nhl1p
+  cancel-in-progress: false
+jobs:
+  nhl1p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Update model and page
+        run: |
+          python nhl_1p.py update
+          python nhl_1p_page.py
+          mkdir -p /tmp/keep
+          for f in nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json docs/nhl1p.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+      - name: Save results
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
+            [ -f /tmp/keep/nhl1p.html ] && cp /tmp/keep/nhl1p.html docs/nhl1p.html
+            git add nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json docs/nhl1p.html 2>/dev/null || true
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "nhl 1p $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
