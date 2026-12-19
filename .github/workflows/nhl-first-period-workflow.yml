@@ -1,10 +1,7 @@
 name: NHL first period
 on:
-  schedule:
-    # every 30 minutes from about 10am to midnight Eastern (UTC times), so prices update as goalies get confirmed
-    # and each game's numbers freeze close to puck drop
-    - cron: "12,42 15-23 * * *"
-    - cron: "12,42 0-5 * * *"
+  # schedule removed: the NHL update now runs inside collect.yml every 15 minutes.
+  # This file stays so you can still run it by hand from the Actions tab.
   workflow_dispatch:
 permissions:
   contents: write
