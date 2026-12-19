@@ -786,6 +786,25 @@ def live_state(games, today, season):
     return T, L, prior_from_season(prev), last_day
 
 
+def rolling_share(games, season, fallback):
+    """First-period share of all goals for the current season, leaning on last season as LEAGUE_PRIOR_GAMES games."""
+    rows = finals(games)
+    cur = [r for r in rows if int(r["season"]) == season]
+    prev = [r for r in rows if int(r["season"]) == season - 1]
+
+    def sums(rs):
+        return (sum(int(r["away_1p"]) + int(r["home_1p"]) for r in rs),
+                sum(int(r["away_final"]) + int(r["home_final"]) for r in rs))
+    c1, cf = sums(cur)
+    p1, pf = sums(prev)
+    if prev and pf:
+        m = LEAGUE_PRIOR_GAMES
+        num_, den = c1 + m * p1 / len(prev), cf + m * pf / len(prev)
+    else:
+        num_, den = c1, cf
+    return (num_ / den if den else fallback), len(cur)
+
+
 def played_on(games, team, day):
     return any(r["date_et"] == day and team in (r["home"], r["away"]) for r in games.values())
 
@@ -810,6 +829,9 @@ def update():
     params, share = P["params"], P["share"]
     season = current_season(today)
     T, L, prior, _ = live_state(games, today, season)
+    share, n_share = rolling_share(games, season, share)
+    status["share"] = round(share, 4)
+    status["share_games"] = n_share
 
     preds = {r["game_id"]: r for r in read_csv(PREDS)}
     days = [today, today + timedelta(days=1)]

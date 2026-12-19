@@ -174,7 +174,7 @@ def backtest_tab(P):
           f"<tr><td class='l'>Carry-over of last season's team ratings</td><td>{p['c']}</td></tr>"
           f"<tr><td class='l'>Back-to-back: own scoring ×</td><td>{p['b2b_score']}</td></tr>"
           f"<tr><td class='l'>Back-to-back: opponent scoring ×</td><td>{p['b2b_concede']}</td></tr>"
-          f"<tr><td class='l'>First-period share of all goals</td><td>{100 * P['share']:.1f}%</td></tr></table>")
+          f"<tr><td class='l'>First-period share of all goals (backtest; live cards use this season's rolling rate)</td><td>{100 * P['share']:.1f}%</td></tr></table>")
     h += "<h3>First period by season</h3><table><tr><th class='l'>Season</th><th>Games</th><th>Avg 1P</th><th>Avg full</th><th>Share</th></tr>"
     for y, s in sorted(P.get("share_by_season", {}).items()):
         h += (f"<tr><td class='l'>{y}-{str(int(y) + 1)[2:]}</td><td>{s['games']}</td><td>{s['avg_1p']:.2f}</td>"
@@ -199,7 +199,8 @@ def main():
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL 1st period</title><style>{CSS}</style></head><body><main>"
             f"<h1>NHL first period: over 1.5</h1><p class='sub'>Updated {e(st.get('run_et', ''))} ET · "
-            "<a href='index.html'>Splits tracker</a></p>" + warn +
+            + (f"1P share this season {100 * st['share']:.1f}% ({st.get('share_games', 0)} games) · " if st.get('share') else "")
+            + "<a href='index.html'>Splits tracker</a></p>" + warn +
             "<div class='seg'><button class='on' data-t='t1'>Today</button><button data-t='t2'>Results</button>"
             "<button data-t='t3'>Backtest</button></div>"
             f"<div class='tab on' id='t1'>{cards}<p class='note'>Fair prices are decimal with no margin. "
