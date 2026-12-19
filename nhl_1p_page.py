@@ -5,6 +5,7 @@ needed beyond the tab switcher.
 """
 import html
 import json
+import math
 import os
 from datetime import datetime
 
@@ -123,6 +124,94 @@ def calib_table(cal):
     return h + "</table>"
 
 
+def _ll(lam, k):
+    p = min(max(m.pois_over(max(lam, 0.05))[1], 1e-6), 1 - 1e-6)
+    y = 1 if k >= 2 else 0
+    return -(y * math.log(p) + (1 - y) * math.log(1 - p))
+
+
+def _compare(rows, key_a, key_b, base=None):
+    """Mean log-loss difference (a minus b) over the same games and how many standard errors it is."""
+    d = []
+    for r in rows:
+        la = m.num(r.get(key_a))
+        lb = base if base is not None else m.num(r.get(key_b))
+        if la is None or lb is None:
+            continue
+        k = int(r["total_1p"])
+        d.append(_ll(la, k) - _ll(lb, k))
+    if len(d) < 2:
+        return None, 0.0, len(d)
+    mean = sum(d) / len(d)
+    sd = math.sqrt(sum((x - mean) ** 2 for x in d) / (len(d) - 1))
+    z = (mean / (sd / math.sqrt(len(d)))) if sd > 0 else 0.0
+    return mean, z, len(d)
+
+
+def summary_box(graded, with_mkt, base):
+    n = len(graded)
+    if n < 100:
+        stage = f"Too early to read: {n} graded games. Treat everything below as noise until about 300."
+    elif n < 300:
+        stage = f"Early read: {n} graded games. Patterns can still flip; about 300 is where they start to mean something."
+    else:
+        stage = f"{n} graded games: enough for the answers below to mean something."
+    lines = []
+    # 1. does the model beat the league average?
+    if base:
+        mean, z, _ = _compare(graded, "lam_final", None, base)
+        if mean is None:
+            a = "Not enough games yet."
+        elif n < 100:
+            a = f"Too few games to tell. So far it's {'ahead' if mean < 0 else 'behind'}, which means nothing yet."
+        elif mean < 0 and z <= -2:
+            a = "Yes, clearly. The model beats guessing the league average every game."
+        elif mean < 0:
+            a = "Slightly ahead, but not by enough to rule out luck yet."
+        else:
+            a = "No, not so far. Guessing the league average every game has done as well or better."
+        lines.append(("Is the model better than a league-average guess?", a))
+    # 2. which version is best?
+    if with_mkt:
+        names = {"lam_final": "the blend shown on the cards", "lam_mkt": "the market-only number",
+                 "lam_team_xg": "the team-stats number"}
+        scores = {k: sum(_ll(m.num(r[k]), int(r["total_1p"])) for r in with_mkt if m.num(r.get(k)) is not None)
+                  / max(1, sum(1 for r in with_mkt if m.num(r.get(k)) is not None)) for k in names}
+        best = min(scores, key=scores.get)
+        a = f"So far, {names[best]} grades best."
+        mm, zm, _ = _compare(with_mkt, "lam_mkt", "lam_final")
+        mt, zt, _ = _compare(with_mkt, "lam_team_xg", "lam_final")
+        if len(with_mkt) < 100:
+            a += " Too few games to act on that yet; keep the 50/50 blend."
+        elif mm is not None and zm <= -2:
+            a += " The market-only number is clearly beating the blend, so the blend should lean more on the market."
+        elif mt is not None and zt <= -2:
+            a += " The team-stats number is clearly beating the blend, so the blend should lean more on team stats."
+        else:
+            a += " The gaps are small enough to be luck, so keep the 50/50 blend for now."
+        lines.append(("Which version should I trust most?", a))
+    # 3. calibration
+    pred = sum(m.num(r["p_o15"]) for r in graded) / n
+    act = sum(1 for r in graded if int(r["total_1p"]) >= 2) / n
+    se = math.sqrt(max(pred * (1 - pred), 1e-9) / n)
+    gap = act - pred
+    if n < 50:
+        a = (f"Too few games to tell. So far it expected overs {100 * pred:.0f}% of the time "
+             f"and they hit {100 * act:.0f}%.")
+    elif abs(gap) <= 2 * se:
+        a = (f"Yes. It expected overs {100 * pred:.0f}% of the time and they hit {100 * act:.0f}%, "
+             "within normal luck.")
+    elif gap > 0:
+        a = (f"It's running low: it expected overs {100 * pred:.0f}% of the time but they hit {100 * act:.0f}%. "
+             "Its over prices may be too long and its under prices too short.")
+    else:
+        a = (f"It's running high: it expected overs {100 * pred:.0f}% of the time but they hit only {100 * act:.0f}%. "
+             "Its over prices may be too short and its under prices too long.")
+    lines.append(("When it says 55%, does it hit about 55%?", a))
+    body = "".join(f"<p class='row'><b>{e(q)}</b><br>{e(a)}</p>" for q, a in lines)
+    return f"<div class='card'><h2>Summary</h2><p class='note'>{e(stage)}</p>{body}</div>"
+
+
 def results_tab(preds, P):
     graded = [r for r in preds if r.get("total_1p", "") != "" and m.num(r.get("lam_final")) is not None]
     if not graded:
@@ -141,7 +230,7 @@ def results_tab(preds, P):
             ("Team + xG + goalies", m.metrics(pairs("lam_team_xg")))]
     if base:
         rows.append(("League average (baseline)", m.metrics([(base, int(r["total_1p"])) for r in graded])))
-    h = "<h3>All graded games</h3>" + metric_table(rows)
+    h = summary_box(graded, with_mkt, base) + "<h3>All graded games</h3>" + metric_table(rows)
     if with_mkt:
         h += "<h3>Games with a market total</h3>" + metric_table([
             ("Final (blend)", m.metrics(pairs("lam_final", with_mkt))),
