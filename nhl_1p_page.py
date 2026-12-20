@@ -56,7 +56,7 @@ def pct(x, nd=1):
 
 def time12(s):
     try:
-        return datetime.strptime(s, "%Y-%m-%d %H:%M").strftime("%a %-I:%M %p")
+        return datetime.strptime(s, "%Y-%m-%d %H:%M").strftime("%a %-I:%M %p") + " EST"
     except ValueError:
         return s
 
@@ -316,7 +316,7 @@ def main():
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL 1st period</title><style>{CSS}</style></head><body><main>"
-            f"<h1>NHL first period: over 1.5</h1><p class='sub'>Updated {e(st.get('run_et', ''))} ET · "
+            f"<h1>NHL first period: over 1.5</h1><p class='sub'>Updated {e(time12(st.get('run_et', '')))} · "
             + (f"Model {e(st['model'].split(' ')[0])} · " if st.get('model') else "")
             + (f"1P share this season {100 * st['share']:.1f}% ({st.get('share_games', 0)} games) · " if st.get('share') else "")
             + "<a href='index.html'>Splits tracker</a></p>" + warn +
