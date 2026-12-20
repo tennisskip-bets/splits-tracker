@@ -1,9 +1,11 @@
 {
- "run_et": "2026-12-20 01:45",
- "notes": [],
+ "run_et": "2026-12-20 10:00",
+ "notes": [
+  "Starting goalies unavailable this run."
+ ],
  "share": 0.2926,
  "share_games": 567,
  "model": "v1",
  "slate": 14,
- "priced": 14
+ "priced": 13
 }
