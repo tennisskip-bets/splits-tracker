@@ -58,7 +58,7 @@ jobs:
     # NHL first-period model rides on this schedule because GitHub kept skipping the separate NHL schedule.
     # Runs 10am-2am Eastern; skipped overnight.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check time window
         id: win
@@ -75,10 +75,11 @@ jobs:
         if: steps.win.outputs.go == 'yes'
         run: |
           pip install -r requirements.txt
+          python nhl_1p_shots.py || echo "shot data skipped"
           python nhl_1p.py update
           python nhl_1p_page.py
           mkdir -p /tmp/keep
-          for f in nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json docs/nhl1p.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for f in nhl_1p_*.csv nhl_1p_*.json docs/nhl1p.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
       - name: Save NHL results
         if: steps.win.outputs.go == 'yes'
         run: |
@@ -87,9 +88,9 @@ jobs:
           for i in 1 2 3 4 5 6; do
             git fetch origin main -q
             git reset --hard origin/main -q
-            for f in nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
+            for f in /tmp/keep/nhl_1p_*; do cp $f $(basename $f); done
             [ -f /tmp/keep/nhl1p.html ] && cp /tmp/keep/nhl1p.html docs/nhl1p.html
-            git add nhl_1p_games.csv nhl_1p_preds.csv nhl_1p_params.json nhl_1p_status.json docs/nhl1p.html 2>/dev/null || true
+            git add nhl_1p_*.csv nhl_1p_*.json docs/nhl1p.html 2>/dev/null || true
             if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
             git commit -qm "nhl 1p $(date -u +%FT%TZ)"
             if git push; then exit 0; fi
