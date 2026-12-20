@@ -769,10 +769,11 @@ def price_game(g, f, P, share, mp_teams, goalies, dfo, mkt, v2=None):
         fac[side] = gd["fac"] if gd else 1.0
         row[f"{side}_goalie"] = name
         row[f"{side}_goalie_status"] = status if name else ""
-        row[f"{side}_gfac"] = f"{fac[side]:.3f}" if gd else ""
+        row[f"{side}_gfac"] = ""
     lhx, lax = team_lambda(f, P, xg if len(xg) == 2 else None)
-    lhx *= fac["away"]                       # away goalie affects home scoring
-    lax *= fac["home"]
+    # Goalie adjustment switched off (2026-12-19): four seasons of backtests showed goalie ratings, goalie
+    # history, backup-vs-starter and recent goalie form did not improve first-period predictions.
+    # Starters and their status are still shown on the cards.
     lam_xg = lhx + lax
     if v2:
         lv, P2 = v2

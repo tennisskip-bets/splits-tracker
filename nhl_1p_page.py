@@ -68,7 +68,7 @@ def goalie_line(r, side):
     st = r.get(f"{side}_goalie_status") or ""
     cls = "badge ok" if st.lower().startswith("confirm") else "badge"
     fac = m.num(r.get(f"{side}_gfac"))
-    fac_s = f" ×{fac:.2f}" if fac is not None else " (no xG data)"
+    fac_s = f" ×{fac:.2f}" if fac is not None else ""
     return f"{e(r[side])}: {e(name)}<span class='{cls}'>{e(st)}</span><small>{fac_s}</small>"
 
 
@@ -227,7 +227,7 @@ def results_tab(preds, P):
     with_mkt = [r for r in graded if m.num(r.get("lam_mkt")) is not None]
     rows = [("Final (blend)", m.metrics(pairs("lam_final"))),
             ("Team, goals only", m.metrics(pairs("lam_team_goals"))),
-            ("Team + xG + goalies", m.metrics(pairs("lam_team_xg")))]
+            ("Team + xG", m.metrics(pairs("lam_team_xg")))]
     if base:
         rows.append(("League average (baseline)", m.metrics([(base, int(r["total_1p"])) for r in graded])))
     h = summary_box(graded, with_mkt, base) + "<h3>All graded games</h3>" + metric_table(rows)
@@ -235,7 +235,7 @@ def results_tab(preds, P):
         h += "<h3>Games with a market total</h3>" + metric_table([
             ("Final (blend)", m.metrics(pairs("lam_final", with_mkt))),
             ("Market only", m.metrics(pairs("lam_mkt", with_mkt))),
-            ("Team + xG + goalies", m.metrics(pairs("lam_team_xg", with_mkt)))])
+            ("Team + xG", m.metrics(pairs("lam_team_xg", with_mkt)))])
     h += ("<p class='note'>Lower log loss and Brier are better. A version only beats the baseline for real once the gap "
           "holds over a few hundred games.</p>")
     h += "<h3>Calibration (final)</h3>" + calib_table(m.calibration(
@@ -323,7 +323,8 @@ def main():
             "<div class='seg'><button class='on' data-t='t1'>Today</button><button data-t='t2'>Results</button>"
             "<button data-t='t3'>Backtest</button></div>"
             f"<div class='tab on' id='t1'>{cards}<p class='note'>Fair prices are decimal with no margin. "
-            "×0.95 next to a goalie means he has allowed fewer goals than expected (it lowers the other team's λ).</p></div>"
+            "Starting goalies are shown for reference; backtests found they don't improve first-period prices, "
+            "so they don't change the numbers.</p></div>"
             f"<div class='tab' id='t2'>{results_tab(preds, P)}</div>"
             f"<div class='tab' id='t3'>{backtest_tab(P)}</div>"
             f"</main><script>{JS}</script></body></html>")
