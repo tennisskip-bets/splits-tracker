@@ -480,6 +480,13 @@ def baseline_lam(f):
     return f["Lh"] + f["La"]
 
 
+def shots_stamp():
+    try:
+        return json.load(open("nhl_1p_shots_state.json")).get("updated_et", "")
+    except (OSError, ValueError):
+        return ""
+
+
 def fit(rows=None, verbose=True):
     rows = rows if rows is not None else finals(load_games())
     snaps = build_snapshots(rows)
@@ -536,6 +543,15 @@ def fit(rows=None, verbose=True):
     pooled = [shares[s] for s in shares if int(s) in (FIT_SEASON, TEST_SEASON)] or list(shares.values())
     res["share_by_season"] = shares
     res["share"] = sum(s["share"] * s["games"] for s in pooled) / sum(s["games"] for s in pooled)
+    res["v2_shots_stamp"] = shots_stamp()
+    try:
+        import nhl_1p_v2
+        v2 = nhl_1p_v2.fit(rows, P)
+        if v2:
+            res["v2"] = v2
+            res["live"] = v2.get("live", "v1")
+    except Exception as e:
+        print(f"v2 fit skipped ({str(e)[:160]})")
     with open(PARAMS, "w") as fh:
         json.dump(res, fh, indent=1)
     if verbose:
@@ -733,7 +749,7 @@ def slate(days):
 
 
 # ----------------------------------------------------------------------------------------------- update
-def price_game(g, f, P, share, mp_teams, goalies, dfo, mkt):
+def price_game(g, f, P, share, mp_teams, goalies, dfo, mkt, v2=None):
     """Full prediction row for one upcoming game."""
     home, away = g["home"], g["away"]
     lh, la = team_lambda(f, P)
@@ -758,6 +774,12 @@ def price_game(g, f, P, share, mp_teams, goalies, dfo, mkt):
     lhx *= fac["away"]                       # away goalie affects home scoring
     lax *= fac["home"]
     lam_xg = lhx + lax
+    if v2:
+        lv, P2 = v2
+        lam_xg, facs, known = lv.price(home, away, f["b2b_h"], f["b2b_a"], gi["home"][0], gi["away"][0], P2)
+        for side in ("away", "home"):
+            if row[f"{side}_goalie"]:
+                row[f"{side}_gfac"] = f"{facs[side]:.3f}" if known[side] and P2.get("gK") is not None else ""
     row["lam_team_goals"] = f"{lam_goals:.3f}"
     row["lam_team_xg"] = f"{lam_xg:.3f}"
     m = mkt.get((away, home))
@@ -822,6 +844,10 @@ def update():
         P = json.load(open(PARAMS))
     if not P or "params" not in P:
         P = fit()
+    elif (os.path.exists("nhl_1p_shots.csv") and P.get("v2", {}).get("status") != "fitted"
+          and P.get("v2_shots_stamp") != shots_stamp()):
+        print("shot data available: fitting v2")
+        P = fit() or P
     if not P:
         status["notes"].append("Model not fitted yet (history still loading).")
         json.dump(status, open(STATUS, "w"), indent=1)
@@ -833,6 +859,18 @@ def update():
     status["share"] = round(share, 4)
     status["share_games"] = n_share
 
+    v2 = None
+    if P.get("live") == "v2":
+        try:
+            import nhl_1p_v2
+            lv = nhl_1p_v2.Live(games, today, season)
+            if lv.ok:
+                v2 = (lv, P["v2"]["params"])
+                status["model"] = f"v2 (1P xG + goalie history; shot data for {lv.shot_games} of {lv.cur_games} games)"
+        except Exception as e:
+            status["notes"].append(f"v2 unavailable this run, using v1 ({str(e)[:80]})")
+    if not v2:
+        status["model"] = "v1"
     preds = {r["game_id"]: r for r in read_csv(PREDS)}
     days = [today, today + timedelta(days=1)]
     sl = slate(days)
@@ -858,7 +896,7 @@ def update():
             dprev = (gday - timedelta(days=1)).isoformat()
             f = snapshot(T, L, prior, g["home"], g["away"],
                          played_on(games, g["home"], dprev), played_on(games, g["away"], dprev))
-            row = price_game(g, f, params, share, mp_teams, goalies, dfo, mkt)
+            row = price_game(g, f, params, share, mp_teams, goalies, dfo, mkt, v2)
             old = preds.get(gid, {})
             row["first_seen_et"] = old.get("first_seen_et") or fmt_et(now)
             row["updated_et"] = fmt_et(now)

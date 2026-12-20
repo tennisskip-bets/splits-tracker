@@ -248,11 +248,40 @@ def results_tab(preds, P):
     return h + "</table>"
 
 
+def v2_section(P):
+    v2 = P.get("v2")
+    title = "<div class='card'><h2>Upgrade: first-period xG + goalie history</h2>"
+    if not v2:
+        return (title + "<p class='note'>Waiting for MoneyPuck shot data. It loads automatically; once it's in, "
+                "the upgrade is tested here.</p></div>")
+    if v2.get("status") != "fitted":
+        return title + f"<p class='note'>Not tested yet: {e(v2.get('status', ''))}.</p></div>"
+    t = v2["test"]
+    live = P.get("live", "v1")
+    verdict = ("Live: the upgrade beat the original on the test season, so the cards use it."
+               if live == "v2" else
+               "Not live: the upgrade did not beat the original on the test season, so the cards keep the original.")
+    p2 = v2["params"]
+    if v2.get("goalies_dropped"):
+        verdict += " Goalie history made it worse on the test season, so that part is switched off."
+    gk = "off" if p2.get("gK") is None else f"{p2['gK']:g} xG, earlier seasons weighted {p2['gc']:g}"
+    return (title + f"<p class='row'><b>{e(verdict)}</b></p>"
+            + metric_table([("Upgrade (team + goalies)", t["v2"]), ("Upgrade, team only", t["v2_team_only"]),
+                            ("Original", t["v1"]), ("League average", t["baseline"])])
+            + "<p class='note'>Test season, games the fit never saw. Lower log loss and Brier are better.</p><table>"
+            + f"<tr><td class='l'>Weight on xG vs goals, first period</td><td>{p2['wx1']:g}</td></tr>"
+            + f"<tr><td class='l'>Weight on xG vs goals, full game</td><td>{p2['wxf']:g}</td></tr>"
+            + f"<tr><td class='l'>Weight on full game vs first period</td><td>{p2['wf']:g}</td></tr>"
+            + f"<tr><td class='l'>Team shrinkage (games)</td><td>{p2['k']:g}</td></tr>"
+            + f"<tr><td class='l'>Goalie shrinkage</td><td>{e(gk)}</td></tr></table>"
+            + "<h3>Upgrade calibration (test season)</h3>" + calib_table(v2.get("test_calibration")) + "</div>")
+
+
 def backtest_tab(P):
     if not P or "params" not in P:
         return "<p class='note'>The model fits itself after the first run finishes loading past seasons.</p>"
     p = P["params"]
-    h = (f"<p class='note'>Fitted on {e(P['fitted_on'])}, tested on {e(P['tested_on'])} (games the fit never saw). "
+    h = v2_section(P) + (f"<p class='note'>Fitted on {e(P['fitted_on'])}, tested on {e(P['tested_on'])} (games the fit never saw). "
          f"Each game only used results from earlier dates. Frozen {e(P['fitted_at'])}.</p>"
          "<h3>Test season</h3>" + metric_table([("Model", P["test"]["model"]), ("League average", P["test"]["baseline"])])
          + "<h3>Fit season</h3>" + metric_table([("Model", P["fit"]["model"]), ("League average", P["fit"]["baseline"])])
@@ -288,6 +317,7 @@ def main():
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL 1st period</title><style>{CSS}</style></head><body><main>"
             f"<h1>NHL first period: over 1.5</h1><p class='sub'>Updated {e(st.get('run_et', ''))} ET · "
+            + (f"Model {e(st['model'].split(' ')[0])} · " if st.get('model') else "")
             + (f"1P share this season {100 * st['share']:.1f}% ({st.get('share_games', 0)} games) · " if st.get('share') else "")
             + "<a href='index.html'>Splits tracker</a></p>" + warn +
             "<div class='seg'><button class='on' data-t='t1'>Today</button><button data-t='t2'>Results</button>"
