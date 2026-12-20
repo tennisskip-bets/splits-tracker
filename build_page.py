@@ -1197,7 +1197,7 @@ def main():
         f'<title>Splits tracker</title><style>{CSS}</style></head><body><main>'
         f'<h1>Splits tracker</h1><p class="sub">Last snapshot {stamp(latest)} ET · '
         f'{len(games)} games · {len({r["ts_et"] for r in rows})} snapshots · '
-        f'<a href="report.html">Results report</a></p>{warn}{no_tips}'
+        f'<a href="report.html">Results report</a> \u00b7 <a href="nhl1p.html">NHL 1st period</a></p>{warn}{no_tips}'
         f'{systems_today_html(teams, tips, booklines)}'
         '<div class="ctl"><input id="q" type="search" placeholder="Search a team"><label>'
         '<input id="f" type="checkbox"> Flagged</label><label>'
