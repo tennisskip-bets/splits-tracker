@@ -800,6 +800,48 @@ def system_badges(slug, mk, tip, proj, teams, booklines):
         return ""
 
 
+def system_line(slug, mk, tip, proj, teams, booklines):
+    """One line under the game header: the systems this game fits, each with the source win % and our forward record."""
+    try:
+        import systems, prices
+        tm = teams.get(slug)
+        if not tm:
+            return ""
+        close = None
+        if "spread" in mk:
+            c = tg.classify("spread", prep(mk["spread"]), tip, proj)
+            close = c["close"] if c else None
+        bl = booklines.get(slug) or {}
+        if close is None and bl.get("line_away") not in (None, ""):
+            close = float(bl["line_away"])
+        stats = systems.read_stats()
+        bd = systems.badges(stats, close, tm[0], tm[1], bl.get("conf"), prices.read_prices().get(slug))
+        if not bd:
+            return ""
+        parts = [f"<b>{s}</b>{'' if st == 'fit' else '?'} <small>{systems.pc_text(stats, s)}</small>" for s, st, _ in bd]
+        nfit = sum(1 for _, st, _ in bd if st == "fit")
+        return ('<p class="sysl">\U0001F4CB ' + " ".join(parts)
+                + (f' \u00b7 fits {nfit} systems' if nfit > 1 else "") + "</p>")
+    except Exception:
+        return ""
+
+
+def signal_strip(glance_html):
+    """Chips built from the 'at a glance' tables: each view that fired for this game, with its past win %."""
+    try:
+        out = ""
+        for gm in re.finditer(r"<p class='gm'><b>(Spread|Total|Moneyline)[^<]*</b>.*?(?=<p class='gm'>|<p class=\"mln\">|$)", glance_html, re.S):
+            mkt = gm.group(1)
+            for r in re.finditer(r"<tr><td class='l'>(.*?)</td><td class='l'>(.*?)</td><td>(.*?)</td><td><b>(.*?)</b></td></tr>", gm.group(0), re.S):
+                label, side, rec, pc = (re.sub(r"<[^>]+>", "", x).strip() for x in r.groups())
+                n = re.search(r"\((\d+) games", rec)
+                nn = f" ({n.group(1)})" if n else ""
+                out += f'<span class="tg" title="{html.escape(rec)}">{mkt[:3]} \u00b7 {label} \u2192 {side} <b>{pc}</b>{nn}</span>'
+        return f'<div class="tgs sig">{out}</div>' if out else ""
+    except Exception:
+        return ""
+
+
 def system_notes(slug, snaps, tip, proj, teams, booklines):
     try:
         import systems
@@ -904,6 +946,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
 .mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}.top{background:var(--nd);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:var(--text2)}.top summary{font-size:13px;font-weight:600;color:var(--text);cursor:pointer}.top .tgrp{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.top .tn{margin:2px 0}#up{position:fixed;right:14px;bottom:18px;z-index:50;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--text);color:var(--card);font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}#up.show{opacity:.92;pointer-events:auto}.top .tgrp>summary{font-size:12px;font-weight:400;color:var(--text2);cursor:pointer}.top a.gl{color:inherit;text-decoration:underline dotted}.card.hl{outline:2px solid var(--text2);outline-offset:2px}.card{scroll-margin-top:8px}.top ul{margin:2px 0 2px 16px;padding:0}.top li{margin:2px 0}.top small{color:var(--muted);font-size:10px}.top b{color:var(--text)}.glance{background:var(--nd);border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:12px;color:var(--text2)}.glance .gh{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}.glance .gm{margin:8px 0 2px}.glance small{color:var(--muted);font-size:10px}.glance .gt{width:100%;border-collapse:collapse;font-size:11px}.glance .gt th,.glance .gt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line);vertical-align:top}.glance .gt th.l,.glance .gt td.l{text-align:left}.glance .gt th{font-weight:500;color:var(--muted);font-size:10px}.glance b{color:var(--text)}
+.sysl{font-size:12px;color:var(--text2);margin:2px 0 4px}.sysl small{color:var(--muted)}.sig{margin:2px 0 2px}.sig .tg{font-size:11px;padding:2px 7px}.dt>summary{font-size:13px;color:var(--text2);padding:8px 0 2px;margin-top:8px;border-top:1px solid var(--line)}.skey{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.skey>summary{font-size:12px;color:var(--text2)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
@@ -966,8 +1009,7 @@ def systems_today_html(teams, tips, booklines):
             if raw in (None, ""):
                 continue
             games.append((tp, f"{tm[0]} @ {tm[1]}", tm[0], tm[1], float(raw), bl.get("conf"), p))
-        box = systems.today_box(stats, games)
-        return box
+        return systems.tabs_html(stats, games)
     except Exception:
         return ""
 
@@ -997,7 +1039,7 @@ def top_reads_html(top_hits):
                     f'{hh["label"] if hh["be"] is not None else ""}{" " if hh["be"] is not None else ""}side: {hh["side"]}</small></li>')
         items += (f'<details class="tgrp"{" open" if len(v["games"]) <= 4 else ""}><summary>{kind} \u00b7 {lab}: <b>{w}-{l} ({h["pct"]:.0f}%)</b> '
                   f'<small>{len(v["games"])} game{"s" if len(v["games"]) != 1 else ""} today \u00b7 {w + l} past games \u00b7 95% range {h["lo"]:.0f}-{h["hi"]:.0f}% \u00b7 {vs}</small></summary><ul>{lis}</ul></details>')
-    return ('<details class="top" open><summary>Top reads: past records that stand out</summary>'
+    return ('<details class="top"><summary>Top reads: past records that stand out</summary>'
             + items +
             f'<p class="mln">A group shows here when it has at least {_g.MIN_GAMES} past games and a win % of {_g.MIN_WIN:.0f}% or more '
             f'on a spread or total (break-even at -110 is 52.4%), or {_g.ML_EDGE:.0f}+ points above what the price implies on a moneyline. '
@@ -1126,7 +1168,9 @@ def main():
             f'<div class="card" id="{systems.gid(name)}" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
-            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{glance_html}{align_html}{"".join(blocks)}</div>')
+            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}'
+            f'{signal_strip(glance_html)}'
+            f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})
     for slug, bl in booklines.items():
         if slug in data or slug not in teams:
@@ -1153,7 +1197,8 @@ def main():
         f'<title>Splits tracker</title><style>{CSS}</style></head><body><main>'
         f'<h1>Splits tracker</h1><p class="sub">Last snapshot {stamp(latest)} ET · '
         f'{len(games)} games · {len({r["ts_et"] for r in rows})} snapshots · '
-        f'<a href="report.html">Results report</a> · <a href="nhl1p.html">NHL 1st period</a></p>{warn}{no_tips}'
+        f'<a href="report.html">Results report</a></p>{warn}{no_tips}'
+        f'{systems_today_html(teams, tips, booklines)}'
         '<div class="ctl"><input id="q" type="search" placeholder="Search a team"><label>'
         '<input id="f" type="checkbox"> Flagged</label><label>'
         '<input id="r" type="checkbox"> Reverse moves</label><label>'
@@ -1163,7 +1208,6 @@ def main():
         '<div class="seg days"><span>Day</span><button data-d="all" class="on">All</button>'
         '<button data-d="-1">Yesterday</button><button data-d="0">Today</button>'
         '<button data-d="1">Tomorrow</button></div>'
-        f'{systems_today_html(teams, tips, booklines)}'
         f'{top_reads_html(top_hits)}'
         f'<div id="list">{"".join(g["html"] for g in games)}</div>'
         '<p class="note">Chart key: blue line is money % minus bets % for the first listed side (above 0 means '

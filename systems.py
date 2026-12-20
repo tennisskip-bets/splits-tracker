@@ -219,7 +219,8 @@ def records(games, teams, conf):
                     cv = cvA if e["side"] == "away" else (not cvA)
                     out[s["id"]]["fwd" if g["tip"] >= s["added"] else "back"][0 if cv else 1] += 1
                     log[s["id"]].append([g["tip"].isoformat(), 1 if cv else 0, e["team"],
-                                         c["close"] if e["side"] == "away" else -c["close"], 1 if g["tip"] >= s["added"] else 0])
+                                         c["close"] if e["side"] == "away" else -c["close"], 1 if g["tip"] >= s["added"] else 0,
+                                         f"{tm[0]} @ {tm[1]}"])
         for team, is_away in ((tm[0], True), (tm[1], False)):             # update each team's last game after grading this one
             won = (res["a"] > res["h"]) if is_away else (res["h"] > res["a"])
             cov = cvA if is_away else (None if cvA is None else (not cvA))
@@ -314,6 +315,138 @@ def stat_cards(data):
             "(prices only exist from Dec 11). Small samples move a lot: a few results can swing a chart.</p>" + out + "</details>")
 
 
+
+OVERLAP_FROM = D20            # the bucket rule (1, 2, 3+ systems) was fixed on this date; later games are the forward test
+
+
+def overlap(stats):
+    """{'back': {bucket: [w, l]}, 'fwd': {...}} by how many of the systems a graded game fit (1, 2, 3+)."""
+    g = {}
+    for sid, rows in (stats.get("log") or {}).items():
+        for r in rows:
+            k = (r[0], r[2])
+            e = g.setdefault(k, [r[1], set()])
+            e[1].add(sid)
+    out = {"back": {"1": [0, 0], "2": [0, 0], "3+": [0, 0]}, "fwd": {"1": [0, 0], "2": [0, 0], "3+": [0, 0]}}
+    for (tip, _), (win, ss) in g.items():
+        b = "1" if len(ss) == 1 else "2" if len(ss) == 2 else "3+"
+        part = "fwd" if tip >= OVERLAP_FROM.isoformat() else "back"
+        out[part][b][0 if win else 1] += 1
+    return out
+
+
+def fits_now(stats, games):
+    """{system id: [(tip, 'Away @ Home', team, line text, price text, state, missing)]} for games still to tip."""
+    last = _last(stats)
+    out = {s["id"]: [] for s in SYSTEMS}
+    for tip, name, away, home, close, conf_raw, pr in sorted(games, key=lambda g: g[0]):
+        for s in SYSTEMS:
+            e = evaluate(s, close, away, home, _conf(conf_raw), last, pr)
+            if e["state"] not in ("fit", "partial"):
+                continue
+            d = _dec((pr or {}).get("spread_away_price" if e["side"] == "away" else "spread_home_price"))
+            out[s["id"]].append((tip, name, e["team"], f"{(close if e['side'] == 'away' else -close):+g}",
+                                 f"{d:.2f}" if d else "-", e["state"], e["missing"]))
+    return out
+
+
+_TABS_CSS = """<style>
+.stw{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.stp{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}
+.stp button{flex:0 0 auto;font:inherit;font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--text2)}
+.stp button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.stn{margin:0;font-size:15px;font-weight:500}.sts{margin:2px 0 8px;font-size:12px;color:var(--muted)}
+.stl{font-size:11px;color:var(--muted);letter-spacing:.02em;margin:8px 0 0}
+.sc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0 8px}
+.sc-grid i{display:block;font-style:normal;font-size:11px;color:var(--muted)}.sc-grid b{font-size:14px;font-weight:500}
+.stsrc{background:var(--nd);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--text2);margin:6px 0 8px}
+.str{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.str small{display:block;color:var(--muted);font-size:11px}.stw .w{color:#2d6a4f;font-weight:600}.stw .l{color:#b03a2e;font-weight:600}
+.stw .mln{font-size:10px;color:var(--muted);margin:4px 0 0}.stw .skey{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.stw table{width:100%;border-collapse:collapse;font-size:12px}.stw th,.stw td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right}.stw th:first-child,.stw td:first-child{text-align:left}
+</style>"""
+
+
+def _panel(s, stats, fits):
+    r = stats["records"][s["id"]]
+    rows = sorted(stats.get("log", {}).get(s["id"], []))
+    w, l = r["fwd"]
+    lo, hi = wilson(w, l) if w + l else (0, 0)
+    h = (f"<p class='stn'>{tag(s)} · {html.escape(s['name'])}</p>"
+         f"<p class='sts'>{html.escape(s['short'])} · added {s['added'].strftime('%b %-d')} · {status(r['fwd'])}</p>"
+         f"<div class='stl'>FORWARD (counts toward the {MIN_FWD}-game bar)</div>{_stat_block(w, l)}"
+         f"<div class='stl'>BACKTEST (before the system was added)</div>{_stat_block(*r['back'])}"
+         f"{_chart(rows)}"
+         f"<p class='sts'>Fwd 95% range {('%.0f-%.0f%%' % (lo, hi)) if w + l else '-'} · flat 1u at 1.91 · grey = backtest, colour = forward</p>"
+         f"<div class='stsrc'><b>Source (BettingPros):</b> {html.escape(SRC_CARD.get(s['id'], 'not provided'))}</div>"
+         f"<div class='stl'>GAMES THAT FIT NOW</div>")
+    f = fits.get(s["id"], [])
+    if f:
+        for tip, name, team, line, price, st, miss in f:
+            note = "" if st == "fit" else f" · may fit ({html.escape(', '.join(miss))} unconfirmed)"
+            h += (f"<div class='str'><div>{_link(name)}<small>{tip.strftime('%a %-I:%M %p')} ET · {html.escape(team)} {line}{note}</small></div>"
+                  f"<div>{price}</div></div>")
+    else:
+        h += "<div class='str' style='color:var(--muted)'>No games fit right now</div>"
+    h += "<div class='stl' style='margin-top:10px'>RECENT RESULTS (graded against the closing line)</div>"
+    rec = rows[-10:][::-1]
+    if rec:
+        for tip, win, team, line, fwd, name in rec:
+            h += (f"<div class='str'><div>{_link(name)}<small>{tip[5:10]} · {html.escape(team)} {line:+g}{' · forward' if fwd else ' · backtest'}</small></div>"
+                  f"<div class='{'w' if win else 'l'}'>{'W' if win else 'L'}</div></div>")
+    else:
+        h += "<div class='str' style='color:var(--muted)'>No graded games yet</div>"
+    return h
+
+
+def _overlap_panel(stats):
+    o = overlap(stats)
+    def row(lbl, key):
+        cells = ""
+        for part in ("fwd", "back"):
+            w, l = o[part][key]
+            n = w + l
+            cells += f"<td>{w}-{l}</td><td>{(str(round(100 * w / n)) + '%') if n else '-'}</td><td>{n}</td>"
+        return f"<tr><td>{lbl}</td>{cells}</tr>"
+    return ("<p class='stn'>Overlap · how many systems a game fits</p>"
+            f"<p class='sts'>Buckets (1, 2, 3 or more) were fixed on {OVERLAP_FROM.strftime('%b %-d')}. Forward = games from that date. "
+            "Backtest = earlier games, with all eight systems applied after the fact.</p>"
+            "<table><tr><th rowspan=2>Systems a game fits</th><th colspan=3>Forward</th><th colspan=3>Backtest</th></tr>"
+            "<tr><th>W-L</th><th>%</th><th>Games</th><th>W-L</th><th>%</th><th>Games</th></tr>"
+            + row("1", "1") + row("2", "2") + row("3 or more", "3+") + "</table>"
+            "<p class='mln'>Systems overlap heavily: S1, S5, S7 and S8 share many of the same 12 to 13 point road underdogs, so a game fitting four of them is "
+            "one bucket seen four times, not four separate confirmations. Win % is against the closing line; break-even at -110 is 52.4%. "
+            "The backtest groups were looked at after the fact, so read them as questions.</p>")
+
+
+def pc_text(stats, tag_name):
+    """'(src 57% · fwd 56%, 60 games)' for a tag like 'S1'."""
+    s_ = next((x for x in SYSTEMS if tag(x) == tag_name), None)
+    if not s_:
+        return ""
+    w_, l_ = stats["records"][s_["id"]]["fwd"]
+    fw = f"{100 * w_ / (w_ + l_):.0f}%, {w_ + l_} games" if w_ + l_ else "no forward games"
+    return f"(src {SRC_PCT.get(s_['id'], '-')} · fwd {fw})"
+
+
+def tabs_html(stats, games):
+    """Pill tabs: All, S1..S8, Overlap. Counts and records only."""
+    if not stats:
+        return ""
+    fits = fits_now(stats, games)
+    pills = ["All"] + [tag(s) for s in SYSTEMS] + ["Overlap"]
+    panels = ["<div class='stpn' data-p='0'><p class='stn'>All systems · games that fit now</p>" + today_box(stats, games, bare=True) + "</div>"]
+    for i, s in enumerate(SYSTEMS, 1):
+        n = len(fits[s["id"]])
+        pills[i] = f"{tag(s)}" + (f" ({n})" if n else "")
+        panels.append(f"<div class='stpn' data-p='{i}' hidden>{_panel(s, stats, fits)}</div>")
+    panels.append(f"<div class='stpn' data-p='{len(SYSTEMS) + 1}' hidden>{_overlap_panel(stats)}</div>")
+    btns = "".join(f"<button type='button' data-p='{i}'{' class=\"on\"' if i == 0 else ''}>{p}</button>" for i, p in enumerate(pills))
+    js = ("<script>(function(){var w=document.currentScript.parentNode;w.querySelectorAll('.stp button').forEach(function(b){b.addEventListener('click',function(){"
+          "w.querySelectorAll('.stp button').forEach(function(x){x.classList.toggle('on',x===b)});"
+          "w.querySelectorAll('.stpn').forEach(function(p){p.hidden=p.dataset.p!==b.dataset.p})})})})();</script>")
+    return (_TABS_CSS + f"<div class='stw'><div class='stp' role='group' aria-label='Systems'>{btns}</div>{''.join(panels)}{js}</div>")
+
 def section(games, teams, conf, prices=None):
     data = records(games, teams, conf)
     os.makedirs(os.path.dirname(STATS_OUT), exist_ok=True)
@@ -381,7 +514,7 @@ def badges(stats, close, away, home, conf_raw, price_row=None):
     return out
 
 
-def today_box(stats, games):
+def today_box(stats, games, bare=False):
     """games: [(tip datetime, 'Away @ Home', away, home, close, conf_raw, price_row)] for games still to tip.
     One line per game, with the systems it fits as short tags (S1, S2 ...). 'S2?' = nothing fails but a fact is missing.
     Counts and conditions only."""
@@ -411,7 +544,9 @@ def today_box(stats, games):
                 return f" <small>(src {SRC_PCT.get(s_['id'], '-')} · fwd {fw})</small>"
             tx = " ".join((f"<b>{t_}</b>" if st == "fit" else f"{t_}?") + _pc(t_) for t_, st, _ in tgs)
             miss = sorted({m for _, st, ms in tgs if st != "fit" for m in ms})
-            parts.append(f"{html.escape(wh)} · {tx}" + (f" <i>({html.escape(', '.join(miss))} unconfirmed)</i>" if miss else ""))
+            nfit = sum(1 for _, st, _ in tgs if st == "fit")
+            parts.append(f"{html.escape(wh)} · {tx}" + (f" · fits {nfit} system{'s' if nfit != 1 else ''}" if nfit > 1 else "")
+                         + (f" <i>({html.escape(', '.join(miss))} unconfirmed)</i>" if miss else ""))
         rows.append(f"<li>{_link(name)} <small>{tip.strftime('%a %-I:%M %p')} ET · {' | '.join(parts)}</small></li>")
     none = [tag(s) for s in SYSTEMS if s["id"] not in used]
     def _line(s):
@@ -419,8 +554,13 @@ def today_box(stats, games):
         return (f"<li><b>{tag(s)}</b> {html.escape(s['name'])}<br><small>Source: {html.escape(SRC_WIN.get(s['id'], 'none given'))}"
                 f"<br>Our backtest: {_rec(r['back'])} · Forward: {_rec(r['fwd'])}</small></li>")
     key = "".join(_line(s) for s in SYSTEMS)
+    if bare:
+        return ((f"<ul>{''.join(rows)}</ul>" if rows else "<p class='mln'>No games fit a system right now.</p>")
+                + (f"<p class='mln'>No games: {', '.join(none)}</p>" if none else "")
+                + f"<details class='skey'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
+                  "<p class='mln'>Backtest = our games before the system was added (price range not applied); forward = games after. Flipped = 100 minus the source's number for the opposite side, before ties. src = win % the source reports (* = flipped); fwd = our win % on games after the system was added (number of games). A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details>")
     return (f"<details class='top' open><summary>Systems today and tomorrow <small>{len(rows)} game{'s' if len(rows) != 1 else ''}</small></summary>"
             + (f"<ul>{''.join(rows)}</ul>" if rows else "<p class='mln'>No games fit a system right now.</p>")
             + (f"<p class='mln'>No games: {', '.join(none)}</p>" if none else "")
-            + f"<details class='tgrp'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
+            + f"<details class='skey'><summary>Key to S1-S{len(SYSTEMS)}</summary><ul>{key}</ul>"
               "<p class='mln'>Backtest = our games before the system was added (price range not applied); forward = games after. Flipped = 100 minus the source's number for the opposite side, before ties. More detail is in the Results report. src = win % the source reports (* = flipped); fwd = our win % on games after the system was added (number of games). A bold tag means every condition is met; a tag with ? means nothing fails but a fact is missing.</p></details></details>")
