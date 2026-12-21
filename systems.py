@@ -363,6 +363,8 @@ _TABS_CSS = """<style>
 .str{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
 .str small{display:block;color:var(--muted);font-size:11px}.stw .w{color:#2d6a4f;font-weight:600}.stw .l{color:#b03a2e;font-weight:600}
 .stw .mln{font-size:10px;color:var(--muted);margin:4px 0 0}.stw .skey{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.stw a.gl,.stw a.gl:visited,.sub a,.sub a:visited{color:var(--accent);text-decoration:underline dotted;-webkit-tap-highlight-color:transparent}
+.stw li{font-size:13px;line-height:1.55;color:var(--text)}.stw li small,.stw .sts,.stw .stl,.stw .mln{color:var(--text2)}
 .stw table{width:100%;border-collapse:collapse;font-size:12px}.stw th,.stw td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right}.stw th:first-child,.stw td:first-child{text-align:left}
 </style>"""
 
