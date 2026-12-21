@@ -226,6 +226,29 @@ def _segments(market, out, ls, pp, tip, fast, delta, close):
     out.pop("swing", None)
 
 
+_BOOK = None
+
+
+def _book_open():
+    """slug -> (first, latest) away-side spread from DraftKings, only when that book's line crossed zero."""
+    global _BOOK
+    if _BOOK is None:
+        _BOOK = {}
+        try:
+            import csv, os
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "booklines.csv"), newline="") as fh:
+                for r in csv.DictReader(fh):
+                    try:
+                        a, b = float(r["first_line_away"]), float(r["line_away"])
+                    except (TypeError, ValueError, KeyError):
+                        continue
+                    if (a > 0 and b <= 0) or (a < 0 and b >= 0):
+                        _BOOK[r["slug"]] = (a, b)
+        except Exception:
+            pass
+    return _BOOK
+
+
 def classify(market, snaps, tip, proj=None):
     """Tags for one game-market from pregame snapshots (all of them when tip is unknown).
 
@@ -329,12 +352,16 @@ def classify(market, snaps, tip, proj=None):
     if fast:
         d = fast[1]["line"] - fast[0]["line"]
         add("fast", (d < 0) if market == "spread" else (d > 0), f"{abs(d):g} pts")
-    # favorite flip: the away-side spread crossed zero
+    # favorite flip: the away-side spread crossed zero (splits history, or the DraftKings opening line when it saw it first)
     if market == "spread":
-        if first > 0 and close <= 0:
-            add("flip", True, f"{first:+g} to {close:+g}")
-        elif first < 0 and close >= 0:
-            add("flip", False, f"{-first:+g} to {-close:+g}")
+        f0, c0 = first, close
+        bk = _book_open().get(snaps[-1].get("slug"))
+        if not ((f0 > 0 and c0 <= 0) or (f0 < 0 and c0 >= 0)) and bk is not None:
+            f0, c0 = bk
+        if f0 > 0 and c0 <= 0:
+            add("flip", True, f"{f0:+g} to {c0:+g}")
+        elif f0 < 0 and c0 >= 0:
+            add("flip", False, f"{-f0:+g} to {-c0:+g}")
     # model gaps against the closing line
     for src, code in MODELS.items():
         r = (proj or {}).get(src)

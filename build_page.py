@@ -333,7 +333,7 @@ def prep(rows):
     for r in sorted(rows, key=lambda r: r["t"]):
         b, m = r["bets_a"], r["money_a"]
         out.append({
-            "t": r["t"], "a": r["side_a"], "b": r["side_b"], "line": num(r["line_a"]), "line_b": num(r.get("line_b")),
+            "t": r["t"], "a": r["side_a"], "b": r["side_b"], "line": num(r["line_a"]), "line_b": num(r.get("line_b")), "slug": r.get("slug"),
             "bets": b, "money": m,
             "gap": (m - b) if b is not None and m is not None else None,
         })
