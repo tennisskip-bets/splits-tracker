@@ -127,7 +127,7 @@ def book_block(bl, away, proj, home="", tip=None, tstats=None):
     except Exception:
         pass
     return ('<div class="mk"><p class="h">Spread<span class="lnx">' + now_txt + '</span></p>'
-            f'<p class="now">Book line from ESPN ({who}): {now_txt}{first_txt}.</p>'
+            f'<p class="now">Book line from {('ESPN (' + who + ')') if who != 'ScoresAndOdds' else who}: {now_txt}{first_txt}.</p>'
             '<p class="sides">ScoresAndOdds has not posted this spread yet, so there is no bets or money split and '
             'no line-move tracking. This is the book\'s number, shown so you can compare it with the models.</p>'
             + models_line("spread", [la], a, proj) + chips + '</div>')
@@ -166,7 +166,7 @@ def total_book_block(bl, away, home, proj, tip, tstats, pstats):
     except Exception:
         chips = ""
     return ('<div class="mk"><p class="h">Total<span class="lnx">' + f"{nt:g}" + '</span></p>'
-            f'<p class="now">Book line from ESPN ({who}): {nt:g}{first_txt}.</p>'
+            f'<p class="now">Book line from {('ESPN (' + who + ')') if who != 'ScoresAndOdds' else who}: {nt:g}{first_txt}.</p>'
             + models_line("total", [nt], html.escape(away), proj) + chips + '</div>')
 
 
@@ -1174,7 +1174,23 @@ def main():
             f'{signal_strip(glance_html)}'
             f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})
-    for slug, bl in booklines.items():
+    _early = dict(booklines)
+    try:
+        import prices as _pr
+        for _s, _p in _pr.read_prices().items():          # games on the ScoresAndOdds main page with no splits and no ESPN line yet
+            if _s in _early or _s in data or _s not in teams:
+                continue
+            _la = _p.get("spread_away")
+            if _la in (None, ""):
+                continue
+            _early[_s] = {"slug": _s, "away": teams[_s][0], "home": teams[_s][1], "provider": "ScoresAndOdds",
+                          "first_line_away": _p.get("first_spread_away") or _la, "line_away": _la,
+                          "first_total": _p.get("first_total") or _p.get("total") or "", "total": _p.get("total") or "",
+                          "first_seen_et": _p.get("first_seen_et") or "", "last_seen_et": _p.get("last_seen_et") or "",
+                          "conf": "", "neutral": ""}
+    except Exception:
+        pass
+    for slug, bl in _early.items():
         if slug in data or slug not in teams:
             continue
         tip = tips.get(slug)
