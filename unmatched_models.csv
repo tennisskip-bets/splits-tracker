@@ -1,7 +1,7 @@
 slug,source,our_name,closest_names
 huston-tillotson-vs-utsa,haslam,Huston-Tillotson,Houston Christian (0.61) | Stonehill (0.56) | Seton Hall (0.54)
-huston-tillotson-vs-utsa,haslam,UTSA,Utah (0.75) | Tulsa (0.67) | Utah State (0.57)
+huston-tillotson-vs-utsa,haslam,UTSA,Utah (0.75) | UCLA (0.50) | Louisiana (0.46)
 north-texas-vs-university-of-the-southwest,haslam,University of the Southwest,Southern Utah (0.64) | Southern Miss (0.64) | Northeastern (0.57)
-north-texas-vs-university-of-the-southwest,haslam,North Texas,North Dakota (0.70) | Texas (0.62) | Northeastern (0.61)
-marshall-vs-west-virginia-tech,haslam,West Virginia Tech,West Virginia (0.84) | Virginia Tech (0.84) | Georgia Tech (0.67)
-marshall-vs-west-virginia-tech,haslam,Marshall,La Salle (0.62) | Omaha (0.62) | Marist (0.57)
+north-texas-vs-university-of-the-southwest,haslam,North Texas,North Dakota (0.70) | Northeastern (0.61) | North Dakota St. (0.55)
+marshall-vs-west-virginia-tech,haslam,West Virginia Tech,Georgia Tech (0.67) | LA Tech (0.56) | W. Carolina (0.53)
+marshall-vs-west-virginia-tech,haslam,Marshall,La Salle (0.62) | Marist (0.57) | Seton Hall (0.56)
