@@ -1,0 +1,8 @@
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261110&gro -> 200 1367110 bytes
+20261110 events 69 completed 69 completed with odds 0
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&gro -> 200 1286507 bytes
+20261201 events 66 completed 65 completed with odds 0
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261215&gro -> 200 906457 bytes
+20261215 events 45 completed 45 completed with odds 0
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261221&gro -> 200 1229538 bytes
+20261221 events 65 completed 64 completed with odds 0
