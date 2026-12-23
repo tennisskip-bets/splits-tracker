@@ -219,7 +219,7 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         f'data-rev="0" data-sys="{1 if _sb else 0}" data-day="{(tip.date() - NOW.date()).days}">'
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
-        'so this is the sportsbook\'s early line only</p>' + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
+        'so this is the sportsbook\'s early line only</p>' + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
 
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
@@ -845,6 +845,55 @@ def _trend_ctx():
     return _TR["v"]
 
 
+_HL = {}
+
+
+def _halflines():
+    if "v" not in _HL:
+        _HL["v"] = {}
+        try:
+            for r in csv.DictReader(open("halflines.csv", encoding="utf-8-sig")):
+                _HL["v"][r["slug"]] = r
+        except Exception:
+            pass
+    return _HL["v"]
+
+
+def tt_block(slug, mk, tip, proj, teams, booklines):
+    """One line: implied team totals for the game and the first half, worked out from the spread and total (not posted prices)."""
+    try:
+        tm = teams.get(slug)
+        if not tm:
+            return ""
+        bl = booklines.get(slug) or {}
+        sp = tot = None
+        if mk and "spread" in mk:
+            c = tg.classify("spread", prep(mk["spread"]), tip, proj)
+            sp = c["close"] if c else None
+        if mk and "total" in mk:
+            c = tg.classify("total", prep(mk["total"]), tip, proj)
+            tot = c["close"] if c else None
+        if sp is None and bl.get("line_away") not in (None, ""):
+            sp = float(bl["line_away"])
+        if tot is None and bl.get("total") not in (None, ""):
+            tot = float(bl["total"])
+        if sp is None or tot is None:
+            return ""
+        a, h = (tot - sp) / 2, (tot + sp) / 2
+        txt = f'{html.escape(tm[0])} {a:.1f} \u00b7 {html.escape(tm[1])} {h:.1f}'
+        hl = _halflines().get(slug) or {}
+        h1s, h1t = num(hl.get("h1_spread_away")), num(hl.get("h1_total"))
+        if h1s is not None and h1t is not None:
+            h1 = (f'1st half (posted 1H line, spread {h1s:+g}, total {h1t:g}): '
+                  f'{html.escape(tm[0])} {(h1t - h1s) / 2:.1f} \u00b7 {html.escape(tm[1])} {(h1t + h1s) / 2:.1f}')
+        else:
+            h1 = f'1st half (estimated, 47% of the game): {html.escape(tm[0])} {a * 0.4696:.1f} \u00b7 {html.escape(tm[1])} {h * 0.4696:.1f}'
+        return (f'<p class="ttr"><b>Implied team totals</b> <small>(worked out from the spread and total, not a posted price)</small><br>'
+                f'Game (spread {sp:+g}, total {tot:g}): {txt}<br>{h1}</p>')
+    except Exception:
+        return ""
+
+
 def trend_block(slug, mk, tip, proj, teams, booklines):
     """Collapsed 'Trends' list for a game: each team's streaks (80%+ over 5+ games) with what such streaks did next, historically."""
     try:
@@ -875,7 +924,7 @@ def trend_block(slug, mk, tip, proj, teams, booklines):
                 + "".join(parts)
                 + '<p class="mln">Streaks of 80%+ (or 20% or less for wins and covers) over 5+ games, 3+ against this opponent. '
                   'History = over every past game, how a team did in that same market in its next game when that kind of streak was on. '
-                  'Records only. Many streak types are checked every day, so some will show by chance.</p></details>')
+                  'Team-total streaks use implied totals (1H is an estimate). Records only. Many streak types are checked every day, so some will show by chance.</p></details>')
     except Exception:
         return ""
 
@@ -1001,7 +1050,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .h{font-size:13px;font-weight:500;margin:0;display:flex;justify-content:space-between;gap:8px}.lnx{font-weight:400;color:var(--text2)}
 .tgd{margin:0}.tgd summary{list-style:none;cursor:pointer}.tgd summary::-webkit-details-marker{display:none}.tgx{font-size:11px;color:var(--text2);margin:3px 4px 0}.tgx .sg{display:block;margin-top:3px}.tgx .sg i{font-style:normal;color:var(--text3,var(--text2));text-decoration:underline dotted}
 .mlt{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.mlt th,.mlt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line)}.mlt th.l,.mlt td.l{text-align:left}.mln{font-size:10px;color:var(--muted);margin:4px 0 0}.tpr{background:var(--nd);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:12px;color:var(--text2)}.tpr summary{font-size:13px;font-weight:600;color:var(--text);cursor:pointer}.tpr .tgrp{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.tpr .tn{margin:2px 0}#up{position:fixed;right:14px;bottom:18px;z-index:50;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--text);color:var(--card);font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}#up.show{opacity:.92;pointer-events:auto}.tpr .tgrp>summary{font-size:12px;font-weight:400;color:var(--text2);cursor:pointer}.tpr a.gl{color:inherit;text-decoration:underline dotted}.card.hl{outline:2px solid var(--text2);outline-offset:2px}.card{scroll-margin-top:8px}.tpr ul{margin:2px 0 2px 16px;padding:0}.tpr li{margin:2px 0}.tpr small{color:var(--muted);font-size:10px}.tpr b{color:var(--text)}.glance{background:var(--nd);border-radius:8px;padding:8px 10px;margin:6px 0 8px;font-size:12px;color:var(--text2)}.glance .gh{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--text)}.glance .gm{margin:8px 0 2px}.glance small{color:var(--muted);font-size:10px}.glance .gt{width:100%;border-collapse:collapse;font-size:11px}.glance .gt th,.glance .gt td{padding:2px 4px;text-align:right;border-top:1px solid var(--line);vertical-align:top}.glance .gt th.l,.glance .gt td.l{text-align:left}.glance .gt th{font-weight:500;color:var(--muted);font-size:10px}.glance b{color:var(--text)}
-.trd{margin:4px 0}.trd>summary{cursor:pointer;font-size:13px;color:var(--text2)}.trd ul{margin:2px 0 6px;padding-left:18px}.trd li{font-size:13px;margin:2px 0}.trd small{color:var(--muted)}.trh{font-weight:600;margin:6px 0 0;font-size:13px}
+.trd{margin:4px 0}.trd>summary{cursor:pointer;font-size:13px;color:var(--text2)}.trd ul{margin:2px 0 6px;padding-left:18px}.trd li{font-size:13px;margin:2px 0}.trd small{color:var(--muted)}.ttr{margin:4px 0;font-size:13px;color:var(--text2)}.ttr small{color:var(--muted)}.trh{font-weight:600;margin:6px 0 0;font-size:13px}
 .sysl{font-size:12px;color:var(--text2);margin:2px 0 4px}.sysl small{color:var(--muted)}.sig{margin:2px 0 2px}.sig .tg{font-size:11px;padding:2px 7px}.dt>summary{font-size:13px;color:var(--text2);padding:8px 0 2px;margin-top:8px;border-top:1px solid var(--line)}.skey{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.skey>summary{font-size:12px;color:var(--text2)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
@@ -1227,7 +1276,7 @@ def main():
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}'
-            f'{signal_strip(glance_html)}{trend_block(slug, mk, tip, projs.get(slug), teams, booklines)}'
+            f'{signal_strip(glance_html)}{tt_block(slug, mk, tip, projs.get(slug), teams, booklines)}{trend_block(slug, mk, tip, projs.get(slug), teams, booklines)}'
             f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})
     _early = dict(booklines)

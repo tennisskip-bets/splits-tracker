@@ -4,8 +4,9 @@ Rules, fixed in advance (change them here only before looking at results):
   markets   win, half (led at halftime), cover (beat the spread), over, under
   contexts  all games (last 5 / 10 / 20), same venue as tonight (home or away; last 5 / 10),
             same role as tonight (favorite or underdog; last 5 / 10), this opponent (every game on file)
+  team totals  implied from the closing spread and total: (total - team spread) / 2. 1H = 0.4696 x that (estimated; posted 1H lines are not in the history).
   shown     at least MIN_N games in the window (MIN_N_OPP against one opponent) and a hit rate of 80%+ ("hot"),
-            or 20% or less for win and cover ("cold"). Over and under mirror each other, so only 80%+ shows.
+            or 20% or less for win and cover ("cold"). Over and under (game totals and team totals) mirror each other, so only 80%+ shows.
             For one market and context only the longest window that qualifies is shown.
 Pushes and games with no line are left out of cover / over / under windows.
 Each trend type also gets a history: over every past game, how the team did in that same market in its NEXT game
@@ -17,7 +18,8 @@ import os
 
 MIN_N, MIN_N_OPP = 5, 3
 HOT, COLD = 0.8, 0.2
-MARKETS = ("win", "half", "cover", "over", "under")
+MARKETS = ("win", "half", "cover", "over", "under", "ttover", "ttunder", "h1over", "h1under")
+H1_SHARE = 0.4696   # estimated 1H share of a full-game total (measured on 3,976 games); history has no posted 1H team lines
 CONTEXTS = (("all", (5, 10, 20)), ("venue", (5, 10)), ("role", (5, 10)), ("opp", (None,)))
 STATS_PATH = os.path.join("docs", "trendstats.json")
 
@@ -63,9 +65,18 @@ def load(games_path="season_games.csv", teams_path="season_teams.csv"):
             if tot is not None and sa + sh != tot:
                 over, under = (1, 0) if sa + sh > tot else (0, 1)
             role = None if spread in (None, 0) else ("fav" if spread < 0 else "dog")
+            ttover = ttunder = h1over = h1under = None
+            if spread is not None and tot is not None:
+                imp = (tot - spread) / 2                      # this team's implied total from the spread and total
+                if mine != imp:
+                    ttover, ttunder = (1, 0) if mine > imp else (0, 1)
+                h1mine = h1a if me == r["away_id"] else h1h
+                if h1mine is not None and h1mine != imp * H1_SHARE:
+                    h1over, h1under = (1, 0) if h1mine > imp * H1_SHARE else (0, 1)
             hist.setdefault(me, []).append({
                 "date": r["date_et"], "season": r["season"], "opp": opp, "home": home, "role": role,
-                "win": 1 if mine > theirs else 0, "half": half, "cover": cover, "over": over, "under": under})
+                "win": 1 if mine > theirs else 0, "half": half, "cover": cover, "over": over, "under": under,
+                "ttover": ttover, "ttunder": ttunder, "h1over": h1over, "h1under": h1under})
     return hist, names
 
 
@@ -142,8 +153,12 @@ def load_stats(path=STATS_PATH):
 _NOUN = {"all": "games", "venue": None, "role": None, "opp": None}
 _VERB = {("win", "hot"): "Won", ("win", "cold"): "Lost", ("half", "hot"): "Led at the half in",
          ("half", "cold"): "Trailed at the half in", ("cover", "hot"): "Covered in",
-         ("cover", "cold"): "Failed to cover in", ("over", "hot"): "Went over in", ("under", "hot"): "Went under in"}
-_NEXT = {"win": "won", "half": "led at the half", "cover": "covered", "over": "went over", "under": "went under"}
+         ("cover", "cold"): "Failed to cover in", ("over", "hot"): "Went over in", ("under", "hot"): "Went under in",
+         ("ttover", "hot"): "Scored over their implied team total in", ("ttunder", "hot"): "Scored under their implied team total in",
+         ("h1over", "hot"): "Scored over their est. 1H team total in", ("h1under", "hot"): "Scored under their est. 1H team total in"}
+_NEXT = {"win": "won", "half": "led at the half", "cover": "covered", "over": "went over", "under": "went under",
+         "ttover": "scored over their implied team total", "ttunder": "scored under their implied team total",
+         "h1over": "scored over their est. 1H team total", "h1under": "scored under their est. 1H team total"}
 
 
 def text(t, tonight, opp_name):
