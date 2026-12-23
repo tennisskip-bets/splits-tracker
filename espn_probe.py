@@ -1,12 +1,13 @@
-"""One-off check: does ESPN keep closing lines and full team schedules for past college basketball games?
-Writes espn_probe.txt. Nothing else in the tracker uses this file."""
+"""One-off check #3: does ESPN carry first-half scores and team-total or first-half lines? Writes espn_probe.txt."""
 import json
 import requests
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-SB = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates={d}&groups=50&limit=400"
-SCH = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/{t}/schedule?season=2027"
-CORE = ("https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/{e}/competitions/{e}/odds")
+B = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
+SB = B + "/scoreboard?dates=20261201&groups=50&limit=400"
+SCH = B + "/teams/52/schedule?season=2027"
+SUM = B + "/summary?event={e}"
+CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/events/{e}/competitions/{e}/odds"
 out = []
 
 
@@ -19,43 +20,50 @@ def p(*a):
 def get(url):
     try:
         r = requests.get(url, headers=UA, timeout=30)
-        p("GET", url[:110], "->", r.status_code, len(r.content), "bytes")
+        p("GET", url[:100], "->", r.status_code, len(r.content), "bytes")
         return r.json() if r.status_code == 200 else None
     except Exception as e:
-        p("GET failed", url[:110], repr(e)[:150])
+        p("GET failed", url[:100], repr(e)[:120])
         return None
 
 
-first_ev = first_team = None
-for d in ("20261110", "20261201", "20261215", "20261221"):  # first completed game is used for the schedule and core-odds tests
-    j = get(SB.format(d=d))
-    if not j:
-        continue
-    evs = j.get("events", [])
-    done = [e for e in evs if e["competitions"][0]["status"]["type"].get("completed")]
-    with_odds = [e for e in done if e["competitions"][0].get("odds")]
-    p(d, "events", len(evs), "completed", len(done), "completed with odds", len(with_odds))
-    if done and first_ev is None:
-        e = done[0]
-        first_ev = e["id"]
-        comp = e["competitions"][0]
-        first_team = comp["competitors"][0]["team"]["id"]
-        p("sample", e.get("shortName"), e["id"], "odds key present:", "odds" in comp)
+def paths(o, pre="", depth=0, acc=None):
+    acc = [] if acc is None else acc
+    if depth > 4:
+        return acc
+    if isinstance(o, dict):
+        for k, v in o.items():
+            acc.append(pre + k)
+            paths(v, pre + k + ".", depth + 1, acc)
+    elif isinstance(o, list) and o:
+        paths(o[0], pre + "[].", depth + 1, acc)
+    return acc
 
-if first_team:
-    j = get(SCH.format(t=first_team))
-    if j:
-        evs = j.get("events", [])
-        p("schedule events", len(evs))
-        for e in evs[:3]:
-            comp = e["competitions"][0]
-            p(" ", e.get("shortName"), e.get("date"), comp["status"]["type"].get("completed"), "odds" in comp, json.dumps(comp.get("odds"))[:300])
 
-if first_ev:
-    j = get(CORE.format(e=first_ev))
-    if j:
-        p("core odds items", j.get("count"))
-        for it in (j.get("items") or [])[:3]:
-            p(" ", json.dumps(it)[:1800])
-
+j = get(SB)
+ev = None
+if j:
+    for e in j["events"]:
+        if e["competitions"][0]["status"]["type"].get("completed"):
+            ev = e
+            break
+if ev:
+    c = ev["competitions"][0]["competitors"][0]
+    p("scoreboard", ev["shortName"], ev["id"], "competitor keys:", sorted(c.keys()))
+    p("scoreboard linescores:", json.dumps(c.get("linescores"))[:300])
+    j2 = get(SCH)
+    if j2:
+        c2 = j2["events"][0]["competitions"][0]["competitors"][0]
+        p("schedule competitor keys:", sorted(c2.keys()), "linescores:", json.dumps(c2.get("linescores"))[:200])
+    j3 = get(SUM.format(e=ev["id"]))
+    if j3:
+        p("summary top keys:", sorted(j3.keys()))
+        for t in (j3.get("header", {}).get("competitions") or [{}])[0].get("competitors", [])[:2]:
+            p("summary linescores:", json.dumps(t.get("linescores"))[:200])
+        p("summary pickcenter:", json.dumps(j3.get("pickcenter"))[:900])
+    j4 = get(CORE.format(e=ev["id"]))
+    if j4:
+        p("core odds providers:", [(i.get("provider") or {}).get("name") for i in j4.get("items", [])])
+        for i in j4.get("items", [])[:2]:
+            p("odds item field paths:", sorted(set(paths(i)))[:140])
 open("espn_probe.txt", "w").write("\n".join(out) + "\n")
