@@ -19,12 +19,14 @@ ET = ZoneInfo("America/New_York")
 BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
 TEAMS_URL = BASE + "/teams?groups=50&limit=500"
 SCHED_URL = BASE + "/teams/{t}/schedule?season={s}"
+SB_URL = BASE + "/scoreboard?dates={ymd}&groups=50&limit=400"
 CORE = ("https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/"
         "events/{e}/competitions/{e}/odds")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 TEAM_FIELDS = ["id", "location", "abbr", "name"]
 GAME_FIELDS = ["event_id", "season", "date_et", "away_id", "home_id", "away", "home", "away_score", "home_score",
-               "neutral", "conf", "spread_away", "total", "ml_away", "ml_home", "provider", "odds_checked"]
+               "neutral", "conf", "spread_away", "total", "ml_away", "ml_home", "provider", "odds_checked",
+               "away_h1", "home_h1", "half_tried"]
 BUDGET_SECONDS = 420
 
 
@@ -145,6 +147,26 @@ def odds_for(event_id):
                   "ml_home": fmt(ml_h), "provider": (it.get("provider") or {}).get("name", "")}
 
 
+def half_scores(date_et):
+    """{event_id: (away_h1, home_h1)} for the finished games on one scoreboard day (the team schedule feed has no half scores)."""
+    j = get(SB_URL.format(ymd=date_et.replace("-", "")))
+    out = {}
+    for ev in (j or {}).get("events", []):
+        try:
+            comp = ev["competitions"][0]
+            cs = {c["homeAway"]: c for c in comp["competitors"]}
+            vals = {}
+            for side in ("away", "home"):
+                for ls in cs[side].get("linescores") or []:
+                    if ls.get("period") == 1:
+                        vals[side] = fnum(ls.get("value", ls.get("displayValue")))
+            if len(vals) == 2 and None not in vals.values():
+                out[str(ev["id"])] = (vals["away"], vals["home"])
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+    return out
+
+
 def write(path, fields, rows):
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -197,6 +219,28 @@ def main():
             with_lines += 1 if r[1].get("spread_away") not in (None, "") else 0
     print(f"season: odds checked for {done} games this run ({with_lines} had a spread); "
           f"{sum(1 for g in games.values() if g.get('odds_checked') != '1')} still to check")
+    # first-half scores: one scoreboard call per day that still has games without them (also tries the day before for late-night tips)
+    need = [g for g in games.values() if g.get("away_h1") in (None, "") and g.get("half_tried") != "1"]
+    days = sorted({g["date_et"] for g in need}, reverse=True)[:400]
+    got = 0
+    if time.time() - t0 < BUDGET_SECONDS:
+        with ThreadPoolExecutor(8) as ex:
+            by_day = dict(zip(days, ex.map(half_scores, days)))
+        for g in need:
+            hs = by_day.get(g["date_et"], {}).get(g["event_id"])
+            if hs is None:
+                prev = datetime.strptime(g["date_et"], "%Y-%m-%d").date().fromordinal(
+                    datetime.strptime(g["date_et"], "%Y-%m-%d").date().toordinal() - 1).isoformat()
+                if prev not in by_day:
+                    by_day[prev] = half_scores(prev)
+                hs = by_day[prev].get(g["event_id"])
+            if hs is not None:
+                g["away_h1"], g["home_h1"] = fmt(hs[0]), fmt(hs[1])
+                got += 1
+            else:
+                g["half_tried"] = "1"              # no half score on ESPN for this game: do not ask again
+    print(f"season: first-half scores added for {got} games; "
+          f"{sum(1 for g in games.values() if g.get('away_h1') in (None, ''))} still without")
     rows = sorted(games.values(), key=lambda g: (g["date_et"], g["event_id"]))
     write("season_games.csv", GAME_FIELDS, rows)
 

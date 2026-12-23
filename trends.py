@@ -1,7 +1,7 @@
 """Linemate-style trends from the full-season game log (season_games.csv, written by season.py).
 
 Rules, fixed in advance (change them here only before looking at results):
-  markets   win, cover (beat the spread), over, under
+  markets   win, half (led at halftime), cover (beat the spread), over, under
   contexts  all games (last 5 / 10 / 20), same venue as tonight (home or away; last 5 / 10),
             same role as tonight (favorite or underdog; last 5 / 10), this opponent (every game on file)
   shown     at least MIN_N games in the window (MIN_N_OPP against one opponent) and a hit rate of 80%+ ("hot"),
@@ -17,7 +17,7 @@ import os
 
 MIN_N, MIN_N_OPP = 5, 3
 HOT, COLD = 0.8, 0.2
-MARKETS = ("win", "cover", "over", "under")
+MARKETS = ("win", "half", "cover", "over", "under")
 CONTEXTS = (("all", (5, 10, 20)), ("venue", (5, 10)), ("role", (5, 10)), ("opp", (None,)))
 STATS_PATH = os.path.join("docs", "trendstats.json")
 
@@ -55,13 +55,17 @@ def load(games_path="season_games.csv", teams_path="season_teams.csv"):
             cover = None
             if spread is not None and mine - theirs + spread != 0:
                 cover = 1 if mine - theirs + spread > 0 else 0
+            h1a, h1h = fnum(r.get("away_h1")), fnum(r.get("home_h1"))
+            half = None
+            if h1a is not None and h1h is not None and h1a != h1h:
+                half = 1 if ((h1a > h1h) == (me == r["away_id"])) else 0
             over = under = None
             if tot is not None and sa + sh != tot:
                 over, under = (1, 0) if sa + sh > tot else (0, 1)
             role = None if spread in (None, 0) else ("fav" if spread < 0 else "dog")
             hist.setdefault(me, []).append({
                 "date": r["date_et"], "season": r["season"], "opp": opp, "home": home, "role": role,
-                "win": 1 if mine > theirs else 0, "cover": cover, "over": over, "under": under})
+                "win": 1 if mine > theirs else 0, "half": half, "cover": cover, "over": over, "under": under})
     return hist, names
 
 
@@ -95,7 +99,7 @@ def compute(past, tonight):
                     continue
                 h = sum(g[mk] for g in take)
                 rate = h / n
-                kind = "hot" if rate >= HOT else "cold" if (rate <= COLD and mk in ("win", "cover")) else None
+                kind = "hot" if rate >= HOT else "cold" if (rate <= COLD and mk in ("win", "half", "cover")) else None
                 if kind:
                     best[kind] = {"market": mk, "ctx": ctx, "window": w, "hits": h, "n": n, "kind": kind,
                                   "key": f"{mk}|{ctx}|{w or 'all'}|{kind}"}
@@ -136,9 +140,10 @@ def load_stats(path=STATS_PATH):
 
 # ------------------------------------------------------------------ live use
 _NOUN = {"all": "games", "venue": None, "role": None, "opp": None}
-_VERB = {("win", "hot"): "Won", ("win", "cold"): "Lost", ("cover", "hot"): "Covered in",
+_VERB = {("win", "hot"): "Won", ("win", "cold"): "Lost", ("half", "hot"): "Led at the half in",
+         ("half", "cold"): "Trailed at the half in", ("cover", "hot"): "Covered in",
          ("cover", "cold"): "Failed to cover in", ("over", "hot"): "Went over in", ("under", "hot"): "Went under in"}
-_NEXT = {"win": "won", "cover": "covered", "over": "went over", "under": "went under"}
+_NEXT = {"win": "won", "half": "led at the half", "cover": "covered", "over": "went over", "under": "went under"}
 
 
 def text(t, tonight, opp_name):
