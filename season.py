@@ -4,7 +4,7 @@ Writes season_teams.csv and season_games.csv. Resumable: each run fetches schedu
 MAX_ODDS finished games that have not been checked yet, so a big backfill takes a few runs and then only the new
 games each day. If ESPN is unreachable or changes its format, it prints why and keeps what it already has.
 
-Env: SEASONS (default "2027,2026": ESPN's season label is the year the season ends), MAX_ODDS (default 1500).
+Env: SEASONS (default "2027,2026,2025": ESPN's season label is the year the season ends), MAX_ODDS (default 1500).
 """
 import csv
 import os
@@ -176,7 +176,7 @@ def write(path, fields, rows):
 
 def main():
     t0 = time.time()
-    seasons = [s.strip() for s in os.environ.get("SEASONS", "2027,2026").split(",") if s.strip()]
+    seasons = [s.strip() for s in os.environ.get("SEASONS", "2027,2026,2025").split(",") if s.strip()]
     max_odds = int(os.environ.get("MAX_ODDS", "1500"))
     teams = team_list()
     if not teams:
