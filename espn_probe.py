@@ -27,7 +27,7 @@ def get(url):
 
 
 first_ev = first_team = None
-for d in ("20261110", "20261201", "20261215", "20261221"):
+for d in ("20261110", "20261201", "20261215", "20261221"):  # first completed game is used for the schedule and core-odds tests
     j = get(SB.format(d=d))
     if not j:
         continue
@@ -35,12 +35,12 @@ for d in ("20261110", "20261201", "20261215", "20261221"):
     done = [e for e in evs if e["competitions"][0]["status"]["type"].get("completed")]
     with_odds = [e for e in done if e["competitions"][0].get("odds")]
     p(d, "events", len(evs), "completed", len(done), "completed with odds", len(with_odds))
-    if with_odds and first_ev is None:
-        e = with_odds[0]
+    if done and first_ev is None:
+        e = done[0]
         first_ev = e["id"]
         comp = e["competitions"][0]
         first_team = comp["competitors"][0]["team"]["id"]
-        p("sample", e.get("shortName"), json.dumps(comp["odds"][0])[:1500])
+        p("sample", e.get("shortName"), e["id"], "odds key present:", "odds" in comp)
 
 if first_team:
     j = get(SCH.format(t=first_team))
