@@ -66,16 +66,19 @@ def load(games_path="season_games.csv", teams_path="season_teams.csv"):
                 over, under = (1, 0) if sa + sh > tot else (0, 1)
             role = None if spread in (None, 0) else ("fav" if spread < 0 else "dog")
             ttover = ttunder = h1over = h1under = None
+            h1mine = h1a if me == r["away_id"] else h1h
             if spread is not None and tot is not None:
                 imp = (tot - spread) / 2                      # this team's implied total from the spread and total
                 if mine != imp:
                     ttover, ttunder = (1, 0) if mine > imp else (0, 1)
-                h1mine = h1a if me == r["away_id"] else h1h
                 if h1mine is not None and h1mine != imp * H1_SHARE:
                     h1over, h1under = (1, 0) if h1mine > imp * H1_SHARE else (0, 1)
             hist.setdefault(me, []).append({
                 "date": r["date_et"], "season": r["season"], "opp": opp, "home": home, "role": role,
                 "win": 1 if mine > theirs else 0, "half": half, "cover": cover, "over": over, "under": under,
+                "h1f": h1mine,
+                "h1a": (h1h if me == r["away_id"] else h1a),
+                "h1imp": (imp * H1_SHARE if (spread is not None and tot is not None) else None),
                 "ttover": ttover, "ttunder": ttunder, "h1over": h1over, "h1under": h1under})
     return hist, names
 
@@ -229,3 +232,42 @@ if __name__ == "__main__":
     for k in sorted(stats, key=lambda k: -stats[k][1])[:12]:
         h, n = stats[k]
         print(f"  {k:32s} {h}-{n - h}  {100 * h / n:.0f}%  ({n})")
+
+
+def h1_context(hist, names, away, home, date_et, neutral=False, sim=None):
+    """First-half scoring profile for tonight's two teams, current season only.
+    -> {'league': avg team 1H points, 'league_n': games, 'away': {...}, 'home': {...}} or None when names don't match.
+    Each side: n, scored, allowed (all games), vn, vscored, vallowed (same venue as tonight), gn, gap (avg of 1H points minus the
+    estimated 1H line over games that had one), over (games above that line), form (last 5 1H points scored at that venue)."""
+    if sim is None:
+        import projections as pj
+        sim = pj.sim
+    ta, th = team_id(away, names, sim), team_id(home, names, sim)
+    if not ta or not th:
+        return None
+    season = None
+    for tid in (ta, th):
+        for g in reversed(hist.get(tid, [])):
+            season = g["season"]
+            break
+        if season:
+            break
+    tot = n = 0
+    for tid, games in hist.items():
+        for g in games:
+            if g["season"] == season and g["h1f"] is not None and g["h1a"] is not None and g["date"] < date_et:
+                tot += g["h1f"] + g["h1a"]
+                n += 1
+    league = tot / n if n else None          # every game is counted once per team, so tot/n is the points per team-game x 2
+    out = {"league": (tot / n / 2) if n else None, "league_n": n // 2}
+    for side, tid, flag in (("away", ta, 0), ("home", th, 1)):
+        past = [g for g in hist.get(tid, []) if g["season"] == season and g["date"] < date_et and g["h1f"] is not None and g["h1a"] is not None]
+        v = [g for g in past if (not neutral) and g["home"] == flag]
+        q = [g for g in past if g["h1imp"] is not None]
+        avg = lambda xs: sum(xs) / len(xs) if xs else None
+        out[side] = {"n": len(past), "scored": avg([g["h1f"] for g in past]), "allowed": avg([g["h1a"] for g in past]),
+                     "vn": len(v), "vscored": avg([g["h1f"] for g in v]), "vallowed": avg([g["h1a"] for g in v]),
+                     "gn": len(q), "gap": avg([g["h1f"] - g["h1imp"] for g in q]),
+                     "over": sum(1 for g in q if g["h1f"] > g["h1imp"]),
+                     "form": [g["h1f"] for g in v[-5:]]}
+    return out

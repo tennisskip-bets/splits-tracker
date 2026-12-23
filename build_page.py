@@ -219,7 +219,7 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         f'data-rev="0" data-sys="{1 if _sb else 0}" data-day="{(tip.date() - NOW.date()).days}">'
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
-        'so this is the sportsbook\'s early line only</p>' + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
+        'so this is the sportsbook\'s early line only</p>' + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
 
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
@@ -894,6 +894,43 @@ def tt_block(slug, mk, tip, proj, teams, booklines):
         return ""
 
 
+def h1_block(slug, tip, teams, booklines):
+    """First-half context: each team's 1H points scored and allowed, same-venue split, and the gap to its own estimated 1H lines."""
+    try:
+        ctx = _trend_ctx()
+        tm = teams.get(slug)
+        if not ctx or not tm or not tip:
+            return ""
+        trends, hist, names, stats = ctx
+        bl = booklines.get(slug) or {}
+        c = trends.h1_context(hist, names, tm[0], tm[1], tip.strftime("%Y-%m-%d"), neutral=bl.get("neutral") == "1")
+        if not c or not c["league"]:
+            return ""
+        rows = []
+        for side, team, venue in (("away", tm[0], "away"), ("home", tm[1], "home")):
+            d = c[side]
+            if d["n"] == 0:
+                continue
+            small = lambda k: " (small sample)" if k < 10 else ""
+            line = f'{html.escape(team)}: {d["scored"]:.1f} scored, {d["allowed"]:.1f} allowed in {d["n"]} games{small(d["n"])}'
+            if d["vn"]:
+                line += f'; {venue}: {d["vscored"]:.1f} scored, {d["vallowed"]:.1f} allowed in {d["vn"]}{small(d["vn"])}'
+                if d["form"]:
+                    line += f' (last {len(d["form"])}: ' + ", ".join(f"{x:g}" for x in d["form"]) + ")"
+            if d["gn"]:
+                line += f'; vs its own est. 1H lines: {d["gap"]:+.1f} on average, over in {d["over"]} of {d["gn"]}{small(d["gn"])}'
+            rows.append(f"<li>{line}</li>")
+        if not rows:
+            return ""
+        return (f'<details class="trd"><summary>\U0001F552 1st-half context (league average {c["league"]:.1f} per team)</summary><ul>'
+                + "".join(rows) + "</ul>"
+                + '<p class="mln">1H points this season, each team\'s games only, from final half scores. '
+                  'The estimated 1H line is 47% of each game\'s implied team total (the posted 1H lines were not saved for past games). '
+                  'Past 1H results against the line carried over only weakly from game to game (correlation about 0.17). Records only.</p></details>')
+    except Exception:
+        return ""
+
+
 def trend_block(slug, mk, tip, proj, teams, booklines):
     """Collapsed 'Trends' list for a game: each team's streaks (80%+ over 5+ games) with what such streaks did next, historically."""
     try:
@@ -1276,7 +1313,7 @@ def main():
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}'
-            f'{signal_strip(glance_html)}{tt_block(slug, mk, tip, projs.get(slug), teams, booklines)}{trend_block(slug, mk, tip, projs.get(slug), teams, booklines)}'
+            f'{signal_strip(glance_html)}{tt_block(slug, mk, tip, projs.get(slug), teams, booklines)}{h1_block(slug, tip, teams, booklines)}{trend_block(slug, mk, tip, projs.get(slug), teams, booklines)}'
             f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})
     _early = dict(booklines)
