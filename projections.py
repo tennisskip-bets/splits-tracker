@@ -269,11 +269,20 @@ def started(tip, now):
         return False
 
 
+def _late_night_of(tip, date):
+    """A tip from 12:00-3:59 AM ET (a West Coast or Hawai'i evening game) is also on the previous day's model page."""
+    try:
+        d = datetime.strptime(tip, "%Y-%m-%d %H:%M")
+        return d.hour < 4 and (d - timedelta(days=1)).strftime("%Y-%m-%d") == date
+    except (TypeError, ValueError):
+        return False
+
+
 def apply(source, games, teams, tips, now, old, date, orient):
     n = 0
     for slug, (away, home) in teams.items():
         tip = tips.get(slug)
-        if tip and not tip.startswith(date):
+        if tip and not (tip.startswith(date) or _late_night_of(tip, date)):
             continue  # game isn't on this page's day
         if started(tip, now):
             continue  # frozen: never overwrite after tip-off
