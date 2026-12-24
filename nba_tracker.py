@@ -26,6 +26,8 @@ SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/{e}/competitions/{e}/predictor"
 SEASON_START = "2026-10-20"
 GAMES, LOG, BACK, STATE, SEASON = "nba_games.csv", "nba_log.csv", "nba_ratings.csv", "nba_state.json", "nba_season_games.csv"
+INJ, INJLOG, PLAYERS = "nba_injuries.csv", "nba_injury_log.csv", "nba_players.csv"
+INJF = ["ts", "team", "player", "was", "now", "espn_date"]
 GF = ["game", "date", "slug", "away", "home", "event_id", "tip_et", "first_seen", "last_seen",
       "open_spread", "open_total", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
       "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "inj_a", "inj_h"]
@@ -35,6 +37,10 @@ MOVE = {"spread": 1.0, "total": 1.5}
 BIG = {"spread": 4.5, "total": 6.0}          # moves this large are usually news, so they are kept out of the other move tags
 FAST = {"spread": 1.5, "total": 2.0}         # within 60 minutes
 CROWD, GAP = 60, 10
+# Injury timing, also fixed 2026-12-24. Both sides are read about every 15 minutes, so changes in the same run count as "same time".
+KEY_PPG = 10                                 # a status change counts as news when the player averages 10+ points
+AFTER_MIN, BEFORE_MIN = 45, 120              # line moved up to 45 min after the change, or up to 2 hours before it
+NEWS = {"after": "after injury news", "same": "same time as injury news", "before": "before injury news", "none": "no injury news", "pre": "before tracking began"}
 TAGS = {"reverse": ("\U0001F500", "Reverse move", "the line moved toward this side while the other side held 60%+ of the money"),
         "gap": ("\U0001F4C8", "Money outweighs bets", "this side's money % is 10+ points above its bets %"),
         "crowd": ("\U0001F465", "Moved with the crowd", "the line moved toward this side and it held 60%+ of the money"),
@@ -136,18 +142,102 @@ def parse_bpi(j):
     return None
 
 
-def injuries():
-    """{team display name: 'Name (Out), ...'}"""
-    out = {}
+def fetch_injuries():
+    """[{team, player, status, espn_date}] for the whole league."""
+    out = []
     for t in get(f"{SITE}/injuries").json().get("injuries", []):
-        L = []
         for i in t.get("injuries", []):
-            st = str(i.get("status") or "")
-            nm = (i.get("athlete") or {}).get("displayName")
+            nm, st = (i.get("athlete") or {}).get("displayName"), str(i.get("status") or "")
             if nm and st:
-                L.append((0 if st.lower() == "out" else 1, f"{nm} ({st})"))
-        out[t.get("displayName", "")] = "; ".join(x for _, x in sorted(L))
+                out.append({"team": t.get("displayName", ""), "player": nm, "status": st, "espn_date": str(i.get("date") or "")})
     return out
+
+
+def track_injuries(now, injlog, state, note):
+    """Compare with the last run and log every status change. The first run only sets the starting point."""
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        cur = {(x["team"], x["player"]): x for x in fetch_injuries()}
+    except Exception as e:
+        note.append(f"Injuries: {str(e)[:100]}")
+        return None
+    old = {(x["team"], x["player"]): x for x in read(INJ)}
+    if len(cur) < 0.6 * len(old) or not cur:                                 # a half-empty answer would look like everyone got healthy
+        note.append(f"Injuries: only {len(cur)} players came back, kept the last list")
+        return old
+    n = 0
+    if old:
+        for k in sorted(set(old) | set(cur)):
+            was, is_ = old.get(k, {}).get("status", ""), cur.get(k, {}).get("status", "")
+            if was != is_:
+                injlog.append({"ts": stamp, "team": k[0], "player": k[1], "was": was or "Not listed", "now": is_ or "Not listed",
+                               "espn_date": cur.get(k, {}).get("espn_date", "")})
+                n += 1
+    else:
+        state["inj_since"] = stamp
+    write(INJ, ["team", "player", "status", "espn_date"], sorted(cur.values(), key=lambda x: (x["team"], x["player"])))
+    note.append(f"Injuries: {len(cur)} players listed, {n} status changes this run")
+    return cur
+
+
+def refresh_players(now, state, note):
+    """Points per game for every player, once a day."""
+    if state.get("players") == now.strftime("%Y-%m-%d") and os.path.exists(PLAYERS):
+        return
+    url = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete"
+    try:
+        out, page, pages = [], 1, 1
+        while page <= min(pages, 10):
+            j = get(url, region="us", lang="en", contentorigin="espn", isqualified="false", page=page, limit=100,
+                    sort="offensive.avgPoints:desc", season=2027, seasontype=2).json()
+            pages = int((j.get("pagination") or {}).get("pages") or 1)
+            for a in j.get("athletes", []):
+                off = next((c for c in a.get("categories", []) if c.get("name") == "offensive"), {})
+                v = off.get("values") or []
+                if v:
+                    out.append({"player": a["athlete"]["displayName"], "ppg": fmt(float(v[0]), 1)})
+            page += 1
+        p = [float(x["ppg"]) for x in out]
+        if len(out) < 200 or p[:50] != sorted(p[:50], reverse=True) or not 20 < p[0] < 45:     # sanity check: the field is unlabeled
+            raise ValueError(f"unexpected scoring list ({len(out)} players)")
+        write(PLAYERS, ["player", "ppg"], out)
+        state["players"] = now.strftime("%Y-%m-%d")
+        note.append(f"Scoring averages: {len(out)} players")
+    except Exception as e:
+        note.append(f"Scoring averages: {str(e)[:100]}")
+
+
+def ppg_map():
+    return {x["player"]: num(x["ppg"]) for x in read(PLAYERS)}
+
+
+def inj_text(cur, team, ppg):
+    L = [(-(ppg.get(x["player"]) or 0), 0 if x["status"].lower() == "out" else 1, x) for x in cur.values() if x["team"] == team]
+    return "; ".join(f"{x['player']} ({x['status']}{f', {-p:.1f} pts' if p else ''})" for p, _, x in sorted(L, key=lambda t: t[:2]))
+
+
+def test_official(now, state):
+    """Once a day until it works: can this script read the NBA's own injury report files, today's and an older one?"""
+    if state.get("official_day") == now.strftime("%Y-%m-%d"):
+        return
+    state["official_day"], out = now.strftime("%Y-%m-%d"), []
+    page = ""
+    for name, url in (("page", "https://official.nba.com/nba-injury-report"), ("old file", "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-19_11_30AM.pdf")):
+        try:
+            x = requests.get(url, headers=UA, timeout=20)
+            out.append(f"{name}: {x.status_code}, {len(x.content)} bytes, {x.headers.get('content-type', '')}, starts {x.content[:5]!r}")
+            page = x.text if name == "page" and x.ok else page
+        except Exception as e:
+            out.append(f"{name}: {type(e).__name__}")
+    links = re.findall(r"https://[^\"']+Injury-Report_[^\"']+\.pdf", page)
+    out.append(f"links on the page: {len(links)}" + (f", last {links[-1]}" if links else ""))
+    if links:
+        try:
+            x = requests.get(links[-1], headers=UA, timeout=20)
+            out.append(f"latest file: {x.status_code}, {len(x.content)} bytes, starts {x.content[:5]!r}")
+        except Exception as e:
+            out.append(f"latest file: {type(e).__name__}")
+    state["official"] = out
 
 
 def same_team(full, nick):
@@ -220,7 +310,7 @@ def collect(now, games, log, note):
     return seen
 
 
-def project(now, games, rat, note):
+def project(now, games, rat, inj, ppg, note):
     """ESPN ids, BPI, our ratings and injuries for games that have not tipped off."""
     up = [g for g in games.values() if g.get("tip_et") and parse_time(g["tip_et"]) and parse_time(g["tip_et"]) > now]
     if not up:
@@ -232,11 +322,6 @@ def project(now, games, rat, note):
             evs[d] = espn_events(d)
         except Exception as e:
             note.append(f"ESPN schedule {d}: {str(e)[:100]}")
-    try:
-        inj = injuries()
-    except Exception as e:
-        inj = None
-        note.append(f"Injuries: {str(e)[:100]}")
     ok, err = 0, ""
     for g in up:
         ev = next((x for x in evs.get(g["date"], []) if same_team(x["away"], g["away"]) and same_team(x["home"], g["home"])), None)
@@ -244,7 +329,7 @@ def project(now, games, rat, note):
             continue
         g["event_id"] = ev["id"]
         if inj is not None:
-            g["inj_a"], g["inj_h"] = inj.get(ev["away"], ""), inj.get(ev["home"], "")
+            g["inj_a"], g["inj_h"] = inj_text(inj, ev["away"], ppg), inj_text(inj, ev["home"], ppg)
         try:
             b = parse_bpi(get(CORE.format(e=ev["id"])).json())
             if b:
@@ -391,6 +476,45 @@ def tags_for(g, rows):
     return out
 
 
+def when(ts):
+    return datetime.strptime(ts, "%Y-%m-%d %H:%M:%S")
+
+
+def game_news(g, injlog, ppg, key_only=True):
+    """Status changes for either team between the first snapshot and tip-off."""
+    tip, t0 = parse_time(g.get("tip_et")), g.get("first_seen", "")
+    end = tip.strftime("%Y-%m-%d %H:%M:%S") if tip else "9"
+    return [x for x in injlog if t0 < x["ts"] < end and (same_team(x["team"], g["away"]) or same_team(x["team"], g["home"]))
+            and (not key_only or (ppg.get(x["player"]) or 0) >= KEY_PPG)]
+
+
+def timing(g, rows, mk, side, news):
+    """Which came first for the line's move toward this side: 'after', 'same', 'before', 'none', or 'pre' when most of it happened before tracking."""
+    L = [(r["ts"], num(r[mk])) for r in rows if num(r[mk]) is not None]
+    if not L:
+        return None
+    sign = (-1 if side == "a" else 1) if mk == "spread" else (1 if side == "a" else -1)
+    if mk == "spread":                                      # losing a player only explains a move against his team; getting one back, toward it
+        sev = lambda st: {"out": 2, "not listed": 0}.get(st.lower(), 1)
+        helps = lambda x: x["team"] if sev(x["now"]) < sev(x["was"]) else None
+        me, them = (g["away"], g["home"]) if side == "a" else (g["home"], g["away"])
+        news = [x for x in news if (same_team(x["team"], me) if helps(x) else same_team(x["team"], them))]
+    pts = dict.fromkeys(NEWS, 0.0)
+    ref = num(g.get("open_" + mk))
+    if ref is not None:
+        pts["pre"] += max(0.0, sign * (L[0][1] - ref))
+    for (_, x0), (t1, x1) in zip(L, L[1:]):
+        step = sign * (x1 - x0)
+        if step <= 0:
+            continue
+        d = [(when(t1) - when(x["ts"])).total_seconds() / 60 for x in news]
+        lab = ("same" if any(abs(v) < 5 for v in d) else "after" if any(5 <= v <= AFTER_MIN for v in d)
+               else "before" if any(-BEFORE_MIN <= v <= -5 for v in d) else "none")
+        pts[lab] += step
+    best = max(pts, key=pts.get)
+    return best if pts[best] > 0 else None
+
+
 def result(mk, side, s):
     """1 win, 0 loss, None push or no line: did this side beat the closing line?"""
     x = (s["as"] - s["hs"] + s["cs"]) if mk == "spread" and s["cs"] is not None else ((s["as"] + s["hs"] - s["ct"]) if mk == "total" and s["ct"] is not None else 0)
@@ -430,8 +554,8 @@ h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8
 .b{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;font-size:12px;color:var(--text2);margin:3px 0}.b i{font-style:normal;display:grid;grid-template-columns:36px 1fr 36px;gap:6px;align-items:center}
 .b u{display:block;height:7px;border-radius:4px;background:var(--nd);overflow:hidden}.b u s{display:block;height:100%;background:var(--accent)}.b em{font-style:normal;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}th.l,td.l{text-align:left}
-.t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:8px;margin:6px 6px 0 0;display:inline-block}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
-details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
+.t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
+.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
 E = html.escape
 
 
@@ -482,16 +606,55 @@ def tag_side(g, mk, side):
     return ("Over" if side == "a" else "Under") if mk == "total" else (g["away"] if side == "a" else g["home"])
 
 
-def card(g, rows, records):
+def tag_text(g, rows, mk, code, side, news):
+    """The tag in words, with the numbers from the card that set it off."""
+    ic, nm, _ = TAGS[code]
+    who, away = tag_side(g, mk, side), side == "a"
+    L = [num(r[mk]) for r in rows if num(r[mk]) is not None]
+    ref = num(g.get("open_" + mk))
+    ref = L[0] if ref is None else ref
+    b, m = ("sb", "sm") if mk == "spread" else ("tb", "tm")
+    last = next((r for r in reversed(rows) if num(r[m]) is not None and num(r[b]) is not None), None)
+    pc = lambda c, own=True: f"{num(last[c]) if away == own else 100 - num(last[c]):.0f}%"
+    line = f"{g['away']} {sgn(ref)} \u2192 {sgn(L[-1])}" if mk == "spread" else f"{ref:g} \u2192 {L[-1]:g}"
+    other = tag_side(g, mk, "b" if away else "a")
+    why = {"big": line, "crowd": f"{line}, {pc(m)} of money on {who}" if last else line,
+           "reverse": f"{line}, but {pc(m, False)} of money on {other}" if last else line,
+           "gap": f"{pc(b)} of bets, {pc(m)} of money" if last else "", "fast": "within an hour"}[code]
+    tm = timing(g, rows, mk, side, news) if code != "gap" else None
+    why += f" \u00b7 {'mostly ' if tm == 'pre' else ''}{NEWS[tm]}" if tm else ""
+    return f"{ic} <b>{mk.capitalize()}: {nm.lower()} {'on' if code == 'gap' else 'toward'} {E(who)}</b><br>{E(why)}".replace("moved with the crowd toward", "moved with the crowd to")
+
+
+def timeline(g, rows, injlog, ppg):
+    """Line moves and status changes in one list, newest first."""
+    ev, prev = [], {}
+    for x in rows:
+        for mk in ("spread", "total"):
+            v = num(x[mk])
+            if v is not None and prev.get(mk) is not None and v != prev[mk]:
+                ev.append((x["ts"], "\U0001F4C9" if mk == "spread" else "\U0001F3AF",
+                           f"Spread: {g['away']} {sgn(prev[mk])} \u2192 {sgn(v)}" if mk == "spread" else f"Total: {prev[mk]:g} \u2192 {v:g}", False))
+            prev[mk] = v if v is not None else prev.get(mk)
+    for x in game_news(g, injlog, ppg, key_only=False):
+        p = ppg.get(x["player"])
+        ev.append((x["ts"], "\U0001F3E5", f"{x['player']}{f' ({p:.1f} pts)' if p else ''}: {x['was']} \u2192 {x['now']}", (p or 0) >= KEY_PPG))
+    ev.sort(key=lambda t: t[0], reverse=True)
+    body = "".join(f"<p class='tl'><span>{t12(when(t))}</span><span>{ic} {'<b>' if key else ''}{E(tx)}{'</b>' if key else ''}</span></p>" for t, ic, tx, key in ev)
+    start = f"<p class='tl'><span>{t12(when(g['first_seen']))}</span><span>Tracking began</span></p>" if g.get("first_seen") else ""
+    return (f"<details><summary>Timeline: line moves and injuries ({len(ev)})</summary>{body}{start}"
+            f"<p class='note'>Checked about every 15 minutes. Bold means a player averaging {KEY_PPG}+ points.</p></details>")
+
+
+def card(g, rows, records, injlog, ppg):
     A, H = g["away"], g["home"]
     sp, to, tip = num(g.get("spread")), num(g.get("total")), parse_time(g.get("tip_et"))
     lastv = lambda c: next((r[c] for r in reversed(rows) if r.get(c) not in (None, "")), None)
     o = [f"<div class='card' id='{E(g['game'])}'><h3>{E(A)} @ {E(H)}<span>{t12(tip) + ' ET' if tip else ''}</span></h3>"]
-    chips = tags_for(g, rows)
+    chips, news = tags_for(g, rows), game_news(g, injlog, ppg)
     for mk, code, side in chips:
-        ic, nm, _ = TAGS[code]
         w = records.get((mk, code))
-        o.append(f"<span class='t'>{ic} {nm}: {E(tag_side(g, mk, side))}{' ' + w[0] if w and w[0] != '0-0' else ''}</span>")
+        o.append(f"<div class='t'>{tag_text(g, rows, mk, code, side, news)}{' · tag record ' + w[0] if w and w[0] != '0-0' else ''}</div>")
     os_, ot = num(g.get("open_spread")), num(g.get("open_total"))
     if sp is not None:
         o.append(f"<h4>Spread: {E(A)} {sgn(sp)}<span>{'opened ' + sgn(os_) + ' · ' if os_ is not None else ''}{dec(g.get('spread_apx'))} / {dec(g.get('spread_hpx'))}</span></h4>")
@@ -515,6 +678,7 @@ def card(g, rows, records):
     for nm, k in ((A, "inj_a"), (H, "inj_h")):
         if g.get(k):
             o.append(f"<p class='inj'><b>{E(nm)}:</b> {E(g[k])}</p>")
+    o.append(timeline(g, rows, injlog, ppg))
     o.append("<details><summary>Money minus bets over time</summary><h4>Spread</h4>" + gap_chart(rows, "sb", "sm", A, H, g.get("last_seen")) + "<h4>Total</h4>" + gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
     return "".join(o)
 
@@ -530,17 +694,21 @@ def model_table(nm, G, why):
             f"<table><tr><th class='l'>Gap from close</th><th>Spread</th><th>Win</th><th>Total</th><th>Win</th></tr>{b}</table></div>")
 
 
-def build(now, games, log, S, back, note):
+def build(now, games, log, S, back, note, injlog=(), ppg=None):
+    ppg = ppg or {}
     by = {}
     for r in log:
         by.setdefault(r["game"], []).append(r)
     done = {s["id"]: s for s in S}
-    R = {}
+    R, N = {}, {}
     for g in games.values():
         s = done.get(g.get("event_id"))
         if s:
-            for mk, code, side in tags_for(g, by.get(g["game"], [])):
+            rows, news = by.get(g["game"], []), game_news(g, injlog, ppg)
+            for mk, code, side in tags_for(g, rows):
                 R.setdefault((mk, code), []).append(result(mk, side, s))
+                if code != "gap":
+                    N.setdefault((mk, code, timing(g, rows, mk, side, news)), []).append(result(mk, side, s))
     records = {k: rec(v) for k, v in R.items()}
     ours = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None])
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
@@ -552,7 +720,7 @@ def build(now, games, log, S, back, note):
         if g["date"] != day:
             day = g["date"]
             o.append(f"<h2 class='day'>{datetime.strptime(day, '%Y-%m-%d'):%A, %B %-d}</h2>")
-        o.append(card(g, by.get(g["game"], []), records))
+        o.append(card(g, by.get(g["game"], []), records, injlog, ppg))
     if not up:
         o.append("<div class='card'>No games before tip-off right now.</div>")
     fin = sorted((g for g in games.values() if g.get("event_id") in done), key=lambda g: g["tip_et"], reverse=True)[:15]
@@ -573,6 +741,15 @@ def build(now, games, log, S, back, note):
         o.append(f"<tr><td class='l'>{ic} {nm}</td><td>{a[0]}</td><td>{a[1]}</td><td>{b[0]}</td><td>{b[1]}</td></tr>")
     o.append("</table>" + "".join(f"<p class='note'><b>{ic} {nm}:</b> {E(w)}.</p>" for ic, nm, w in TAGS.values()) +
              "<p class='note'>At a price of 1.91 you need 52.4% to break even. Treat any record under 100 games as noise. The rules were fixed on December 24, before any NBA splits were graded.</p></div>")
+    o.append("<h2 class='day' id='news'>Line moves by injury timing</h2><div class='card'><table><tr><th class='l'>Move</th><th>Spread</th><th>Win</th><th>Total</th><th>Win</th></tr>")
+    for c in ("reverse", "crowd", "fast", "big"):
+        o.append(f"<tr><td class='l' colspan='5'><b>{TAGS[c][0]} {TAGS[c][1]}</b></td></tr>")
+        for k, nm in NEWS.items():
+            a, b = rec(N.get(("spread", c, k), [])), rec(N.get(("total", c, k), []))
+            if a[0] != "0-0" or b[0] != "0-0" or k in ("none", "after"):
+                o.append(f"<tr><td class='l'>{nm.capitalize()}</td><td>{a[0]}</td><td>{a[1]}</td><td>{b[0]}</td><td>{b[1]}</td></tr>")
+    o.append(f"</table><p class='note'>Did the side the line moved toward beat the close? News means a status change for a player averaging {KEY_PPG}+ points. "
+             f"\"After\" is a move within {AFTER_MIN} minutes of the change; \"before\" is a move up to {BEFORE_MIN // 60} hours ahead of it. If a move has several parts, the largest part sets the label. For spreads, the news also has to point the same way as the move. ESPN can be slower than the news itself.</p></div>")
     o.append(f"<p class='note'>Last run: {E(' · '.join(note))}</p></main></body></html>")
     os.makedirs("docs", exist_ok=True)
     open("docs/nba.html", "w", encoding="utf-8").write("".join(o))
@@ -589,10 +766,15 @@ def main(now=None):
     rat = fit(S, now.strftime("%Y-%m-%d"))
     games, log = {g["game"]: g for g in read(GAMES)}, read(LOG)
     collect(now, games, log, note)
-    project(now, games, rat, note)
+    refresh_players(now, state, note)
+    injlog, ppg = read(INJLOG), ppg_map()
+    inj = track_injuries(now, injlog, state, note)
+    write(INJLOG, INJF, injlog)
+    project(now, games, rat, inj, ppg, note)
+    test_official(now, state)
     write(GAMES, GF, sorted(games.values(), key=lambda g: g["game"]))
     write(LOG, LF, log)
-    ours, bpi = build(now, games, log, S, back, note)
+    ours, bpi = build(now, games, log, S, back, note, injlog, ppg)
     state.update(run=now.strftime("%Y-%m-%d %H:%M"), note=note, finished=len(S), log_rows=len(log))
     json.dump(state, open(STATE, "w"), indent=1)
     print("\n".join(note))
