@@ -1,0 +1,218 @@
+name: NBA history
+# Season scores and lines, plus Forebet projections saved before tip-off.
+# Runs when this file is added, then once a day. Writes only nba_* files and forebet_nba.csv.
+on:
+  push:
+    paths: [".github/workflows/nba-history.yml"]
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nba-history
+  cancel-in-progress: false
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Update NBA history
+        run: |
+          python - <<'PYEOF'
+          """NBA season history: finals and lines from ESPN and ScoresAndOdds, plus Forebet projections saved before tip-off.
+          Reuses season.py and splits_tracker.py with the league swapped, and writes only nba_* and forebet_nba.csv files."""
+          import csv, os, re, sys, time, types, urllib.robotparser as rp
+          from datetime import date, datetime, timedelta
+          from zoneinfo import ZoneInfo
+          import requests
+          from bs4 import BeautifulSoup
+          sys.path.insert(0, ".")
+          ET = ZoneInfo("America/New_York")
+          UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
+          START = date(2026, 10, 20)
+          now = datetime.now(ET)
+          log, extra = [f"NBA history, run {now:%Y-%m-%d %I:%M %p} ET", ""], []
+
+          def say(*a):
+              s = " ".join(str(x) for x in a); print(s); log.append(s)
+
+          def module(path, swaps):
+              src = open(path, encoding="utf-8").read()
+              for a, b in swaps:
+                  src = src.replace(a, b)
+              m = types.ModuleType("nba_" + path[:-3]); exec(compile(src, path, "exec"), m.__dict__); return m
+
+          def read(path):
+              return list(csv.DictReader(open(path, encoding="utf-8-sig"))) if os.path.exists(path) else []
+
+          def write(path, fields, rows):
+              with open(path, "w", newline="", encoding="utf-8") as f:
+                  w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows({k: r.get(k, "") for k in fields} for r in rows)
+
+          def num(s):
+              m = re.search(r"[-+]?\d+(?:\.\d+)?", str(s or "")); return float(m.group()) if m else None
+
+          # 1) ESPN: every finished game with score, opening and closing line
+          def espn():
+              os.environ["SEASONS"] = "2027"
+              m = module("season.py", [("mens-college-basketball", "nba"), ("groups=50&", ""), ("season_games.csv", "nba_season_games.csv"),
+                                       ("season_teams.csv", "nba_season_teams.csv"), ("season_debug.txt", "nba_season_debug.txt")])
+              m.main()
+              g = [r for r in read("nba_season_games.csv") if r["date_et"] >= START.isoformat()]
+              lines = [r for r in g if r["spread_away"] and r["total"]]
+              opens = [r for r in g if r["open_spread_away"] and r["open_total"]]
+              say(f"ESPN: {len(g)} finished games since {START}, {len(lines)} with closing lines, {len(opens)} with opening lines")
+              if lines:
+                  em = [abs(num(r["away_score"]) - num(r["home_score"]) + num(r["spread_away"])) for r in lines]
+                  et = [abs(num(r["away_score"]) + num(r["home_score"]) - num(r["total"])) for r in lines]
+                  say(f"  closing line's average miss: {sum(em)/len(em):.1f} on margin, {sum(et)/len(et):.1f} on total")
+
+          # 2) ScoresAndOdds: finals and the lines still shown on past-date pages
+          SF = ["date_et", "slug", "away", "home", "away_score", "home_score", "spread_away", "spread_away_price", "spread_home_price",
+                "total", "ml_away", "ml_home", "field_used"]
+          def cells(card):
+              d = {}
+              for tr in card.select("tr.event-card-row"):
+                  side = tr.get("data-side")
+                  if side not in ("away", "home"): continue
+                  for mk in ("spread", "total", "moneyline"):
+                      for kind in ("current", "closing", "live"):
+                          td = tr.select_one(f'[data-field="{kind}-{mk}"]')
+                          if not td: continue
+                          v, o = td.select_one(".data-value"), td.select_one(".data-odds")
+                          val = num(v.get_text(strip=True) if v else td.get_text(" ", strip=True))
+                          if val is None: continue
+                          d.setdefault("field_used", kind)
+                          if mk == "spread":
+                              if side == "away": d["spread_away"] = val
+                              d.setdefault("spread_away", -val)
+                              d[f"spread_{side}_price"] = o.get_text(strip=True) if o else ""
+                          elif mk == "total": d["total"] = val
+                          else: d[f"ml_{side}"] = f"{val:+g}"
+                          break
+              return d
+
+          def sao():
+              st = module("splits_tracker.py", [("ncaab", "nba")])
+              old = {(r["date_et"], r["slug"]): r for r in read("nba_sao_games.csv")}
+              have = {k[0] for k in old}
+              days = [START + timedelta(days=i) for i in range((now.date() - START).days + 1)]
+              recent = now.date() - timedelta(days=3)
+              todo = [d for d in days if d >= recent or (not have) or d.isoformat() not in have]
+              sample = False; pages = miss = 0; t0 = time.time()
+              for d in todo:
+                  if time.time() - t0 > 420: say("  stopped early, the rest will load next run"); break
+                  ds = d.isoformat(); time.sleep(1.2)
+                  try:
+                      r = requests.get("https://www.scoresandodds.com/nba", params={"date": ds}, headers=UA, timeout=30)
+                  except requests.RequestException as e:
+                      miss += 1
+                      if miss >= 5: say("  stopped: ScoresAndOdds is not answering"); break
+                      continue
+                  if r.status_code != 200:
+                      say(f"  {ds}: status {r.status_code}"); continue
+                  pages += 1
+                  if st.page_date(r.text) not in (ds, None): continue
+                  res = st.parse_results(r.text)
+                  soup = BeautifulSoup(r.text, "html.parser")
+                  for card in soup.find_all("div", class_="event-card", id=re.compile(r"^nba\.\d+$")):
+                      a = card.find("a", href=st.SLUG_RE)
+                      slug = a["href"].split("?")[0].rstrip("/").split("/")[-1] if a else None
+                      if slug not in res: continue
+                      row = {"date_et": ds, **{k: res[slug][k] for k in ("slug", "away", "home", "away_score", "home_score")}, **cells(card)}
+                      old[(ds, slug)] = row
+                      if not sample:
+                          sample = True; extra.append("SAMPLE ScoresAndOdds final card:\n" + str(card)[:7000])
+              rows = sorted(old.values(), key=lambda r: (r["date_et"], r["slug"])); write("nba_sao_games.csv", SF, rows)
+              full = [r for r in rows if r.get("spread_away") not in (None, "") and r.get("total") not in (None, "")]
+              say(f"ScoresAndOdds: read {pages} pages, {len(rows)} finals on file, {len(full)} with spread and total")
+
+          # 3) Do the two line sources agree?
+          def compare():
+              names = {r["id"]: r["name"] for r in read("nba_season_teams.csv")}
+              e = {}
+              for r in read("nba_season_games.csv"):
+                  e[(r["date_et"], names.get(r["home_id"], "").lower())] = r
+              n = same = near = tn = 0; score_bad = 0
+              for r in read("nba_sao_games.csv"):
+                  g = next((v for (d, h), v in e.items() if d == r["date_et"] and h.endswith(r["home"].lower())), None)
+                  if not g: continue
+                  if num(g["home_score"]) != num(r["home_score"]) or num(g["away_score"]) != num(r["away_score"]): score_bad += 1
+                  a, b = num(g["spread_away"]), num(r["spread_away"])
+                  if a is None or b is None: continue
+                  n += 1; same += a == b; near += abs(a - b) <= 1
+                  if num(g["total"]) is not None and num(r["total"]) is not None: tn += abs(num(g["total"]) - num(r["total"])) <= 1.5
+              say(f"Cross-check: {n} games matched, same spread {same}, within 1 point {near}, totals within 1.5 {tn}, scores that differ {score_bad}")
+
+          # 4) Forebet: projections read by hand on 2026-12-24, then whatever the site lets this script read
+          FF = ["saved_et", "how", "tip_et", "home", "away", "p_home", "p_away", "pred_home", "pred_away", "avg_pts", "odds_home", "odds_away"]
+          HAND = """2026-12-25 12:00|New York Knicks|San Antonio Spurs|37|63|107|114|221.6|+133|-167
+          2026-12-25 14:30|Boston Celtics|Miami Heat|69|31|124|111|229.4|-263|+202
+          2026-12-25 17:00|Los Angeles Lakers|Philadelphia 76ers|64|36|121|116|230.6|-313|+236
+          2026-12-25 20:00|Minnesota Timberwolves|Oklahoma City Thunder|61|39|122|112|230.1||
+          2026-12-25 22:30|Golden State Warriors|Denver Nuggets|51|49|120|117|235.3||
+          2026-12-26 13:00|Washington Wizards|Portland Trail Blazers|34|66|108|114|225.2||
+          2026-12-26 15:30|Atlanta Hawks|Charlotte Hornets|55|45|113|112|224.9||
+          2026-12-26 17:00|Utah Jazz|Indiana Pacers|45|55|112|125|236.5||
+          2026-12-26 18:00|Brooklyn Nets|New Orleans Pelicans|66|34|118|109|227.2||
+          2026-12-26 19:00|Orlando Magic|Toronto Raptors|65|35|125|118|232.9||
+          2026-12-26 20:00|Chicago Bulls|Detroit Pistons|43|57|111|112|224.7||
+          2026-12-26 20:00|Dallas Mavericks|Phoenix Suns|53|47|119|112|230.2||
+          2026-12-26 22:30|Los Angeles Clippers|Memphis Grizzlies|43|57|109|112|222.9||"""
+          def forebet():
+              rows = read("forebet_nba.csv")
+              if not rows:
+                  rows = [dict(zip(FF, ["2026-12-24", "by hand"] + x.split("|"))) for x in HAND.splitlines()]
+                  write("forebet_nba.csv", FF, rows)
+              say(f"Forebet: {len(rows)} projections on file")
+              path = "/en/basketball/predictions/" + (now.date() + timedelta(days=1)).isoformat()
+              r = requests.get("https://www.forebet.com/robots.txt", headers=UA, timeout=30)
+              if r.status_code in (401, 403, 429) or r.status_code >= 500:
+                  say(f"  GitHub test: BLOCKED (status {r.status_code})"); return
+              if r.status_code == 200:
+                  q = rp.RobotFileParser(); q.parse(r.text.splitlines())
+                  extra.append("Forebet robots.txt:\n" + r.text[:1500])
+                  if not q.can_fetch("*", "https://www.forebet.com" + path):
+                      say("  GitHub test: its robots.txt asks scripts to stay out, so the page was not read"); return
+              time.sleep(2); r = requests.get("https://www.forebet.com" + path, headers=UA, timeout=30)
+              if r.status_code != 200:
+                  say(f"  GitHub test: BLOCKED (status {r.status_code})"); return
+              say(f"  GitHub test: page LOADED, {len(r.content)} bytes")
+              soup = BeautifulSoup(r.text, "html.parser")
+              hit = [t for t in soup.find_all(string=re.compile("Celtics|Hawks|Lakers|Magic|Knicks"))]
+              box = hit[0].parent if hit else None
+              for _ in range(8):
+                  if box is None or box.parent is None or len(str(box)) > 2500: break
+                  box = box.parent
+              extra.append("SAMPLE Forebet row:\n" + (str(box)[:5000] if box else "no NBA team name found"))
+
+          for name, fn in (("ESPN", espn), ("ScoresAndOdds", sao), ("Cross-check", compare), ("Forebet", forebet)):
+              try:
+                  fn()
+              except Exception as e:
+                  say(f"{name}: FAILED {repr(e)[:250]}")
+          open("nba_history_status.txt", "w", encoding="utf-8").write("\n".join(log + [""] + extra) + "\n")
+          PYEOF
+      - name: Save
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          mkdir -p /tmp/keep
+          for f in nba_season_games.csv nba_season_teams.csv nba_sao_games.csv forebet_nba.csv nba_history_status.txt; do [ -f $f ] && cp $f /tmp/keep/; done
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            cp /tmp/keep/* .
+            for f in nba_season_games.csv nba_season_teams.csv nba_sao_games.csv forebet_nba.csv nba_history_status.txt; do [ -f $f ] && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "nba history $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 5 + 2))
+          done
+          exit 1
