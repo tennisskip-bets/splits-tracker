@@ -116,16 +116,16 @@ jobs:
         run: |
           git config user.name "splits-bot"
           git config user.email "splits-bot@users.noreply.github.com"
-          git add -N nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv
-          if git diff --quiet -- nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv; then echo "Nothing new"; exit 0; fi
+          git add -N nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv
+          if git diff --quiet -- nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv; then echo "Nothing new"; exit 0; fi
           mkdir -p /tmp/keep
-          for f in nba_games.csv nba_log.csv nba_season_games.csv nba_season_teams.csv nba_ratings.csv nba_state.json docs/nba.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for f in nba_games.csv nba_log.csv nba_season_games.csv nba_season_teams.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv nba_players.csv nba_state.json docs/nba.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
           for i in 1 2 3 4 5 6; do
             git fetch origin main -q
             git reset --hard origin/main -q
             for f in /tmp/keep/nba_*; do cp $f $(basename $f); done
             cp /tmp/keep/nba.html docs/nba.html
-            git add nba_games.csv nba_log.csv nba_season_games.csv nba_season_teams.csv nba_ratings.csv nba_state.json docs/nba.html
+            git add nba_*.csv nba_state.json docs/nba.html
             git commit -qm "nba $(date -u +%FT%TZ)" || exit 0
             if git push; then exit 0; fi
             sleep $((RANDOM % 10 + 3))
