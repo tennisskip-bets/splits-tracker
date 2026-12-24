@@ -1,0 +1,31 @@
+id,location,abbr,name
+1,Atlanta,ATL,Atlanta Hawks
+2,Boston,BOS,Boston Celtics
+17,Brooklyn,BKN,Brooklyn Nets
+30,Charlotte,CHA,Charlotte Hornets
+4,Chicago,CHI,Chicago Bulls
+5,Cleveland,CLE,Cleveland Cavaliers
+6,Dallas,DAL,Dallas Mavericks
+7,Denver,DEN,Denver Nuggets
+8,Detroit,DET,Detroit Pistons
+9,Golden State,GS,Golden State Warriors
+10,Houston,HOU,Houston Rockets
+11,Indiana,IND,Indiana Pacers
+12,LA,LAC,LA Clippers
+13,Los Angeles,LAL,Los Angeles Lakers
+29,Memphis,MEM,Memphis Grizzlies
+14,Miami,MIA,Miami Heat
+15,Milwaukee,MIL,Milwaukee Bucks
+16,Minnesota,MIN,Minnesota Timberwolves
+3,New Orleans,NO,New Orleans Pelicans
+18,New York,NY,New York Knicks
+25,Oklahoma City,OKC,Oklahoma City Thunder
+19,Orlando,ORL,Orlando Magic
+20,Philadelphia,PHI,Philadelphia 76ers
+21,Phoenix,PHX,Phoenix Suns
+22,Portland,POR,Portland Trail Blazers
+23,Sacramento,SAC,Sacramento Kings
+24,San Antonio,SA,San Antonio Spurs
+28,Toronto,TOR,Toronto Raptors
+26,Utah,UTAH,Utah Jazz
+27,Washington,WSH,Washington Wizards
