@@ -1,15 +1,15 @@
 {
  "season": "2026-12-24 17:15",
- "run": "2026-12-24 17:15",
+ "run": "2026-12-24 17:30",
  "note": [
   "2026-12-24: 0 games before tip-off, splits for 0",
   "2026-12-25: 5 games before tip-off, splits for 5",
-  "NBA report Thu 5:00 PM: 5 of 10 teams filed",
-  "Injuries: 1 status changes this run",
+  "NBA report Thu 5:30 PM: 5 of 10 teams filed",
+  "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 5 of 5 games"
  ],
  "finished": 453,
- "log_rows": 18,
+ "log_rows": 20,
  "players": "2026-12-24",
  "espn_n": 107,
  "official_check": {
@@ -64,5 +64,5 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-24 17:00"
+ "official_last": "2026-12-24 17:30"
 }
