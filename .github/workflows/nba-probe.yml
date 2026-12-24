@@ -1,0 +1,159 @@
+name: NBA probe
+# One-off test. Runs by itself when this file is added; re-run any time from the Actions tab.
+# Writes nba_probe.txt and touches nothing else.
+on:
+  push:
+    paths: [".github/workflows/nba-probe.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test the NBA sources
+        run: |
+          python - <<'PYEOF'
+          """One-off check for an NBA version of the tracker. Writes nba_probe.txt only; no other file is touched.
+          Runs the existing NCAAB parsers with "ncaab" swapped for "nba", so it tests the real code, not a copy."""
+          import sys, time, types, urllib.robotparser as rp
+          from datetime import datetime, timedelta
+          import requests
+          from bs4 import BeautifulSoup
+          sys.path.insert(0, ".")
+          UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
+          out, summary = [], []
+
+          def p(*a):
+              s = " ".join(str(x) for x in a)
+              print(s); out.append(s)
+
+          def result(name, ok, note):
+              summary.append(f"{'PASS' if ok else 'CHECK'}  {name}: {note}")
+
+          def as_nba(path):
+              m = types.ModuleType("nba_" + path[:-3])
+              exec(compile(open(path, encoding="utf-8").read().replace("ncaab", "nba"), path, "exec"), m.__dict__)
+              return m
+
+          def get(url):
+              time.sleep(1)
+              r = requests.get(url, headers=UA, timeout=30)
+              p(f"GET {url} -> {r.status_code}, {len(r.content)} bytes")
+              return r
+
+          def allowed(site, path):
+              """Does the site's robots.txt let a script read this page?"""
+              try:
+                  r = get(f"https://www.{site}/robots.txt")
+              except Exception as e:
+                  p("  robots.txt not reachable:", repr(e)[:120]); return None
+              if r.status_code != 200:
+                  return None
+              q = rp.RobotFileParser(); q.parse(r.text.splitlines())
+              ok = q.can_fetch("*", f"https://www.{site}{path}")
+              p(f"  robots.txt allows {path}: {ok}")
+              return ok
+
+          def step(name, fn):
+              p(f"\n===== {name} =====")
+              try:
+                  fn()
+              except Exception as e:
+                  p("  FAILED:", repr(e)[:300]); result(name, False, "failed, " + repr(e)[:120])
+
+          now = datetime.now(__import__("zoneinfo").ZoneInfo("America/New_York"))
+          days = [(now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(2)]
+          SAO = "https://www.scoresandodds.com/nba"
+
+          def splits():
+              st = as_nba("splits_tracker.py"); best = 0
+              allowed("scoresandodds.com", "/nba/consensus-picks")
+              for d in [None] + days:
+                  r = get(SAO + "/consensus-picks" + (f"?date={d}" if d else ""))
+                  rows = st.parse(r.text) if r.ok else []
+                  full = [x for x in rows if x["bets_a"] is not None]
+                  best = max(best, len(full))
+                  p(f"  date={d}: {len(rows)} rows, {len(full)} with all four percentages, games:", sorted({x['slug'] for x in rows}))
+                  for x in rows[:6]:
+                      p("   ", {k: v for k, v in x.items() if k not in ("ts_et", "raw")}, "| raw:", x["raw"][:120])
+              result("Splits page", best > 0, f"{best} complete split rows on the best date")
+
+          def main_page():
+              st, pr = as_nba("splits_tracker.py"), as_nba("prices.py"); best = (0,)
+              for d in [None] + days:
+                  r = get(SAO + (f"?date={d}" if d else ""))
+                  if not r.ok: continue
+                  tips, n = st.parse_tips(r.text); teams = st.parse_teams(r.text); ml = st.parse_ml_odds(r.text)
+                  px = pr.parse_prices(r.text); res = st.parse_results(r.text); ev = st.parse_main_events(r.text)
+                  p(f"  date={d}: games {n}, tip times {len(tips)}, teams {len(teams)}, moneylines {len(ml)}, prices {len(px)}, finals {len(res)}, ids {len(ev)}")
+                  p("    teams:", dict(list(teams.items())[:6])); p("    tips:", dict(list(tips.items())[:3])); p("    prices:", dict(list(px.items())[:1]))
+                  best = max(best, (len(px), len(tips), len(teams)))
+                  if d == days[-1] and ev:
+                      eid, slug = next(iter(ev.items()))
+                      q = get(f"{SAO}/events/{eid}/details")
+                      rows = st.parse_details(q.text, slug) if q.ok else []
+                      p(f"    details page {slug}: {len(rows)} rows", [(x['market'], x['bets_a'], x['money_a']) for x in rows])
+              result("Lines, prices and tip times", best[0] > 0, f"prices/tips/teams on the best date: {best}")
+
+          def halves():
+              import halflines as hl
+              r = get(SAO + "/more-lines"); g = hl.parse(r.text) if r.ok else []
+              p(f"  games with half lines: {len(g)}")
+              for x in g[:2]: p("   ", x["away"], "@", x["home"], hl.extract(x))
+              result("1H/2H lines", len(g) > 0, f"{len(g)} games (often empty until game day)")
+
+          def espn():
+              import booklines as bl; best = 0
+              for d in days:
+                  r = get("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + d.replace("-", ""))
+                  evs = r.json().get("events", []) if r.ok else []
+                  got = [x for x in map(bl.parse_event, evs) if x]; best = max(best, len(got))
+                  p(f"  {d}: {len(evs)} games, {len(got)} with odds")
+                  for x in got[:5]: p("   ", x)
+              result("ESPN odds and schedule", best > 0, f"{best} games with odds on the best date")
+
+          def dratings():
+              path = "/predictor/nba-basketball-predictions/"
+              if allowed("dratings.com", path) is False:
+                  result("DRatings", False, "its robots.txt asks scripts to stay out, so it was not read"); return
+              r = get("https://www.dratings.com" + path)
+              if not r.ok:
+                  p("  first 300 chars:", r.text[:300]); result("DRatings", False, f"answered with status {r.status_code}"); return
+              tabs = BeautifulSoup(r.text, "html.parser").find_all("table"); n = 0
+              p(f"  tables on the page: {len(tabs)}")
+              for i, t in enumerate(tabs[:3]):
+                  rows = t.find_all("tr"); n += max(0, len(rows) - 1)
+                  p(f"  table {i}: {len(rows)} rows")
+                  for tr in rows[:4]: p("    ", [c.get_text(" ", strip=True)[:70] for c in tr.find_all(["th", "td"])])
+                  if i == 0 and len(rows) > 1: p("    first row html:", str(rows[1])[:2500])
+              result("DRatings", n > 0, f"loaded, {n} table rows")
+
+          for name, fn in (("Splits page", splits), ("Lines, prices and tip times", main_page), ("1H/2H lines", halves),
+                           ("ESPN odds and schedule", espn), ("DRatings", dratings)):
+              step(name, fn)
+          head = [f"NBA probe, run {now:%Y-%m-%d %I:%M %p} ET", ""] + summary
+          print("\n" + "\n".join(head))
+          open("nba_probe.txt", "w", encoding="utf-8").write("\n".join(head + out) + "\n")
+          PYEOF
+      - name: Save the result
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          cp nba_probe.txt /tmp/nba_probe.txt
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            cp /tmp/nba_probe.txt nba_probe.txt
+            git add nba_probe.txt
+            git commit -qm "nba probe"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 5 + 2))
+          done
+          exit 1
