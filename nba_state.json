@@ -1,21 +1,68 @@
 {
  "season": "2026-12-24 11:15",
- "run": "2026-12-24 13:15",
+ "run": "2026-12-24 13:23",
  "note": [
   "2026-12-24: 0 games before tip-off, splits for 0",
   "2026-12-25: 5 games before tip-off, splits for 5",
-  "Injuries: 108 players listed, 0 status changes this run",
+  "NBA report Thu 1:15 PM: 0 of 10 teams filed",
+  "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 5 of 5 games"
  ],
  "finished": 453,
  "log_rows": 9,
  "players": "2026-12-24",
- "inj_since": "2026-12-24 10:38:52",
- "official_day": "2026-12-24",
- "official": [
-  "page: 200, 225242 bytes, text/html; charset=utf-8, starts b'<!DOC'",
-  "old file: 200, 87320 bytes, application/pdf, starts b'%PDF-'",
-  "links on the page: 86, last https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-24_10_30AM.pdf",
-  "latest file: 200, 79087 bytes, starts b'%PDF-'"
- ]
+ "espn_n": 108,
+ "official_check": {
+  "2026-11-19 warriors": "not submitted",
+  "2026-11-19 grizzlies": "not submitted",
+  "2026-11-19 clippers": [
+   "Bradley Beal: Out",
+   "Brandon Ingram: Out",
+   "Jordan Miller: Out"
+  ],
+  "2026-11-19 spurs": [
+   "Dylan Harper: Out",
+   "Jayden Quaintance: Out",
+   "Tobias Harris: Out"
+  ],
+  "2026-11-19 timberwolves": [
+   "Anthony Edwards: Out",
+   "Donte Di Vincenzo: Out",
+   "Jaylen Clark: Out",
+   "Joan Beringer: Available",
+   "Jonathan Kuminga: Questionable",
+   "Zyon Pullin: Questionable"
+  ],
+  "2026-11-19 trail blazers": [
+   "Branden Carlson: Available",
+   "Chris Youngblood: Out",
+   "Deni Avdija: Questionable",
+   "Ja Morant: Out",
+   "Robert Williams III: Out",
+   "Shaedon Sharpe: Out",
+   "Toumani Camara: Questionable",
+   "Vit Krejci: Out"
+  ],
+  "2026-11-19 bucks": "not submitted",
+  "2026-11-20 hornets": "not submitted",
+  "2026-11-20 hawks": "not submitted",
+  "2026-11-20 pacers": "not submitted",
+  "2026-11-20 cavaliers": "not submitted",
+  "2026-11-20 magic": "not submitted",
+  "2026-11-20 nets": "not submitted",
+  "2026-11-20 raptors": "not submitted",
+  "2026-11-20 pistons": "not submitted",
+  "2026-11-20 pelicans": "not submitted",
+  "2026-11-20 thunder": "not submitted",
+  "2026-11-20 wizards": "not submitted",
+  "2026-11-20 bulls": "not submitted",
+  "2026-11-20 suns": "not submitted",
+  "2026-11-20 jazz": "not submitted",
+  "2026-11-20 rockets": "not submitted",
+  "2026-11-20 nuggets": "not submitted",
+  "2026-11-20 kings": "not submitted",
+  "2026-11-20 lakers": "not submitted"
+ },
+ "official_ok": "2026-12-24 13:23",
+ "official_last": "2026-12-24 13:15"
 }
