@@ -1101,6 +1101,7 @@ h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12p
 .sysl{font-size:12px;color:var(--text2);margin:2px 0 4px}.sysl small{color:var(--muted)}.sig{margin:2px 0 2px}.sig .tg{font-size:11px;padding:2px 7px}.dt>summary{font-size:13px;color:var(--text2);padding:8px 0 2px;margin-top:8px;border-top:1px solid var(--line)}.skey{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}.skey>summary{font-size:12px;color:var(--text2)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.tg{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:3px 9px;color:var(--text2);background:var(--bg)}.tg.rv{border-color:var(--accent)}.tg small{display:block;color:var(--muted);font-size:11px}
 .mdl{font-size:12px;color:var(--text2);margin:2px 0 4px} .mn{opacity:.6;font-size:.85em}.sides{font-size:11px;color:var(--muted);margin:0}.sides a{color:inherit;text-decoration:underline}.now{font-size:12px;color:var(--text2);margin:2px 0 4px}
+.sbs{margin:8px 0 2px}.sbh{font-size:13px;margin:12px 0 2px;display:flex;justify-content:space-between;gap:8px}.sbh b{font-weight:600}.sbh span{color:var(--text2);text-align:right;white-space:nowrap}.sb{display:grid;grid-template-columns:44px minmax(40px,auto) 1fr minmax(40px,auto);gap:7px;align-items:center;font-size:12px;color:var(--text2);margin:3px 0}.sb u{display:block;height:7px;border-radius:4px;background:color-mix(in srgb,var(--muted) 32%,transparent);overflow:hidden}.sb u.x{background:none}.sb u s{display:block;height:100%;background:var(--accent)}.sb em{font-style:normal;text-align:right}.sbn{font-size:12px;color:var(--muted);margin:6px 0 0}
 svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 3}.gl{fill:none;stroke:var(--accent);stroke-width:2}
 .ll{fill:none;stroke:var(--text);stroke-width:1.5}.mv{stroke:var(--warn);stroke-dasharray:2 3}.tipl{stroke:var(--muted);stroke-dasharray:2 3}
 .dot{fill:var(--warn)}.ring{fill:none;stroke:var(--accent);stroke-width:1.5}.tk{fill:var(--muted);font-size:11px}.tx{fill:var(--text2);font-size:11px}
@@ -1202,6 +1203,77 @@ def top_reads_html(top_hits):
             'Many groups are checked every day, so some will clear the bar by luck alone. A wide 95% range means the record could easily be chance.</p></details>')
 
 
+def bars_block(mk, tip, names, price):
+    """The simple view: line, opener, prices and a bets bar and money bar per market. Uses the last snapshot before tip-off."""
+    try:
+        def last(L, k):
+            return next((x[k] for x in reversed(L) if x[k] is not None), None)
+
+        def bar(lab, v):
+            return (f'<div class="sb"><span>{lab}</span><span>{v}%</span><u><s style="width:{v}%"></s></u><em>{100 - v}%</em></div>')
+
+        S = {}
+        for m in ("spread", "total", "moneyline"):
+            L = [x for x in prep(mk[m]) if tip is None or x["t"] < tip] if m in mk else []
+            if L:
+                S[m] = L
+        if not S:
+            return ""
+        out = []
+        dec = lambda *k: " / ".join(f"{d:.2f}" for d in (_prdec(price.get(x)) for x in k) if d)
+        sp_a = S["spread"][-1]["a"] if "spread" in S else None
+        for m in ("spread", "total", "moneyline"):
+            if m not in S:
+                continue
+            L = S[m]
+            a, b, ln = L[-1]["a"], L[-1]["b"], last(L, "line")
+            done = next((x for x in reversed(L) if x["gap"] is not None), None)
+            flip = m == "moneyline" and sp_a is not None and a != sp_a and b == sp_a      # keep the away team on the left
+            right = []
+            if m == "spread":
+                head = f"Spread: {html.escape(names[0] if names and len(names[0]) <= 15 else a)} {fmt_line(m, ln) if ln is not None else ''}"
+                op, px = num(price.get("open_spread_away")), dec("spread_away_price", "spread_home_price")
+                right = [f"opened {fmt_line(m, op)}" if op is not None else "", px]
+            elif m == "total":
+                head = f"Total: {f'{ln:g}' if ln is not None else ''}"
+                op, px = num(price.get("open_total")), dec("over_price", "under_price")
+                right = [f"opened {op:g}" if op is not None else "", px]
+                a, b = "Over", "Under"
+            else:
+                head = "Moneyline"
+                la, lb = last(L, "line"), last(L, "line_b")
+                if flip:
+                    a, b, la, lb = b, a, lb, la
+                d1, d2 = _prdec(la), _prdec(lb)
+                right = [f"{d1:.2f} / {d2:.2f}" if d1 and d2 else ""]
+            out.append(f'<p class="sbh"><b>{head}</b><span>{" \u00b7 ".join(x for x in right if x)}</span></p>')
+            if done is None:
+                out.append('<p class="sbn">Percentages not posted yet</p>')
+                continue
+            bt, mn = (100 - done["bets"], 100 - done["money"]) if flip else (done["bets"], done["money"])
+            out.append(f'<div class="sb"><span></span><span>{html.escape(a)}</span><u class="x"></u><em>{html.escape(b)}</em></div>' + bar("Bets", bt) + bar("Money", mn))
+        when = "At tip-off" if tip is not None and tip < NOW else f"As of {stamp(max(L[-1]['t'] for L in S.values()))}"
+        return f'<div class="sbs">{"".join(out)}<p class="sbn">{when}</p></div>'
+    except Exception:
+        return ""
+
+
+def _prdec(x):
+    v = x if isinstance(x, (int, float)) else num(x)
+    return None if v is None or abs(v) < 100 else (1 + v / 100 if v > 0 else 1 + 100 / abs(v))
+
+
+def fold_tags(strip):
+    """The tag chips and their records, behind one tap with a count."""
+    n = len(re.findall(r'class="tg[ "]', strip))
+    return f'<details class="dt"><summary>Tags and past records ({n})</summary>{strip}</details>' if n else strip
+
+
+def fold(inner):
+    """The wordier context, tucked behind one tap."""
+    return f'<details class="dt"><summary>Team totals, 1st half and trends</summary>{inner}</details>' if inner else ""
+
+
 def main():
     rows = read_rows()
     if not rows:
@@ -1223,6 +1295,11 @@ def main():
     tstats = read_tagstats()
     teams = read_teams()
     booklines = read_booklines()
+    try:
+        import prices as _ps
+        prices_ = _ps.read_prices()
+    except Exception:
+        prices_ = {}
     top_hits = []
     try:
         import ml_report
@@ -1323,7 +1400,7 @@ def main():
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
             f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}'
-            f'{signal_strip(glance_html)}{tt_block(slug, mk, tip, projs.get(slug), teams, booklines)}{h1_block(slug, tip, teams, booklines)}{trend_block(slug, mk, tip, projs.get(slug), teams, booklines)}'
+            f'{bars_block(mk, tip, teams.get(slug), prices_.get(slug) or {})}{fold_tags(signal_strip(glance_html))}{fold(tt_block(slug, mk, tip, projs.get(slug), teams, booklines) + h1_block(slug, tip, teams, booklines) + trend_block(slug, mk, tip, projs.get(slug), teams, booklines))}'
             f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})
     _early = dict(booklines)
