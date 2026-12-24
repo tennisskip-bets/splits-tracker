@@ -1,0 +1,79 @@
+NBA probe, run 2026-12-24 06:58 AM ET
+
+PASS  Splits page: 15 complete split rows on the best date
+PASS  Lines, prices and tip times: prices/tips/teams on the best date: (5, 5, 5)
+CHECK  1H/2H lines: 0 games (often empty until game day)
+PASS  ESPN odds and schedule: 5 games with odds on the best date
+PASS  DRatings: loaded, 24 table rows
+
+===== Splits page =====
+GET https://www.scoresandodds.com/robots.txt -> 200, 29 bytes
+  robots.txt allows /nba/consensus-picks: True
+GET https://www.scoresandodds.com/nba/consensus-picks -> 200, 129033 bytes
+  date=None: 0 rows, 0 with all four percentages, games: []
+GET https://www.scoresandodds.com/nba/consensus-picks?date=2026-12-24 -> 200, 128976 bytes
+  date=2026-12-24: 0 rows, 0 with all four percentages, games: []
+GET https://www.scoresandodds.com/nba/consensus-picks?date=2026-12-25 -> 200, 190377 bytes
+  date=2026-12-25: 15 rows, 15 with all four percentages, games: ['76ers-vs-lakers', 'celtics-vs-heat', 'knicks-vs-spurs', 'nuggets-vs-warriors', 'thunder-vs-timberwolves']
+    {'slug': 'knicks-vs-spurs', 'market': 'moneyline', 'side_a': 'SAS', 'side_b': 'NYK', 'line_a': '', 'line_b': '', 'bets_a': 44, 'bets_b': 56, 'money_a': 58, 'money_b': 42} | raw: 
+    {'slug': 'knicks-vs-spurs', 'market': 'spread', 'side_a': 'SAS', 'side_b': 'NYK', 'line_a': '-3.5', 'line_b': '+3.5', 'bets_a': 51, 'bets_b': 49, 'money_a': 87, 'money_b': 13} | raw: 
+    {'slug': 'knicks-vs-spurs', 'market': 'total', 'side_a': 'Over', 'side_b': 'Under', 'line_a': 'o214.5', 'line_b': 'u214.5', 'bets_a': 59, 'bets_b': 41, 'money_a': 59, 'money_b': 41} | raw: 
+    {'slug': 'celtics-vs-heat', 'market': 'moneyline', 'side_a': 'MIA', 'side_b': 'BOS', 'line_a': '', 'line_b': '', 'bets_a': 13, 'bets_b': 87, 'money_a': 31, 'money_b': 69} | raw: 
+    {'slug': 'celtics-vs-heat', 'market': 'spread', 'side_a': 'MIA', 'side_b': 'BOS', 'line_a': '+6.5', 'line_b': '-6.5', 'bets_a': 67, 'bets_b': 33, 'money_a': 70, 'money_b': 30} | raw: 
+    {'slug': 'celtics-vs-heat', 'market': 'total', 'side_a': 'Over', 'side_b': 'Under', 'line_a': 'o226.5', 'line_b': 'u226.5', 'bets_a': 64, 'bets_b': 36, 'money_a': 65, 'money_b': 35} | raw: 
+
+===== Lines, prices and tip times =====
+GET https://www.scoresandodds.com/nba -> 200, 174287 bytes
+  date=None: games 3, tip times 0, teams 0, moneylines 0, prices 0, finals 0, ids 0
+    teams: {}
+    tips: {}
+    prices: {}
+GET https://www.scoresandodds.com/nba?date=2026-12-24 -> 200, 174246 bytes
+  date=2026-12-24: games 3, tip times 0, teams 0, moneylines 0, prices 0, finals 0, ids 0
+    teams: {}
+    tips: {}
+    prices: {}
+GET https://www.scoresandodds.com/nba?date=2026-12-25 -> 200, 230904 bytes
+  date=2026-12-25: games 8, tip times 5, teams 5, moneylines 5, prices 5, finals 0, ids 5
+    teams: {'knicks-vs-spurs': ('Spurs', 'Knicks'), 'celtics-vs-heat': ('Heat', 'Celtics'), '76ers-vs-lakers': ('76ers', 'Lakers'), 'thunder-vs-timberwolves': ('Thunder', 'Timberwolves'), 'nuggets-vs-warriors': ('Nuggets', 'Warriors')}
+    tips: {'knicks-vs-spurs': '2026-12-25 12:00', 'celtics-vs-heat': '2026-12-25 14:30', '76ers-vs-lakers': '2026-12-25 17:00'}
+    prices: {'knicks-vs-spurs': {'open_total': 229.5, 'open_total_price': '-110', 'open_total_side': 'over', 'spread_away': -4.5, 'spread_away_price': '-107', 'total': 214.5, 'over_price': '-110', 'open_spread_away': 1.5, 'open_spread_price': '-105', 'open_spread_side': 'home', 'spread_home_price': '-113', 'under_price': '-110'}}
+GET https://www.scoresandodds.com/nba/events/236721010/details -> 200, 1673654 bytes
+    details page knicks-vs-spurs: 3 rows [('moneyline', 52, 73), ('spread', 55, 86), ('total', 60, 61)]
+
+===== 1H/2H lines =====
+GET https://www.scoresandodds.com/nba/more-lines -> 200, 143928 bytes
+  games with half lines: 0
+
+===== ESPN odds and schedule =====
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261224 -> 200, 4449 bytes
+  2026-12-24: 0 games, 0 with odds
+GET https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225 -> 200, 104152 bytes
+  2026-12-25: 5 games, 5 with odds
+    {'away': 'San Antonio', 'home': 'New York', 't1': 'San Antonio', 't2': 'New York', 'provider': 'DraftKings', 'line_away': -4.5, 'total': 214.5, 'ml_away': -177.0, 'ml_home': 148.0, 'conf': '0', 'neutral': '0'}
+    {'away': 'Miami', 'home': 'Boston', 't1': 'Miami', 't2': 'Boston', 'provider': 'DraftKings', 'line_away': 6.5, 'total': 227.5, 'ml_away': 191.0, 'ml_home': -231.0, 'conf': '0', 'neutral': '0'}
+    {'away': 'Philadelphia', 'home': 'Los Angeles', 't1': 'Philadelphia', 't2': 'Los Angeles', 'provider': 'DraftKings', 'line_away': 3.5, 'total': 223.5, 'ml_away': 125.0, 'ml_home': -148.0, 'conf': '0', 'neutral': '0'}
+    {'away': 'Oklahoma City', 'home': 'Minnesota', 't1': 'Oklahoma City', 't2': 'Minnesota', 'provider': 'DraftKings', 'line_away': 5.5, 'total': 225.5, 'ml_away': 172.0, 'ml_home': -206.0, 'conf': '0', 'neutral': '0'}
+    {'away': 'Denver', 'home': 'Golden State', 't1': 'Denver', 't2': 'Golden State', 'provider': 'DraftKings', 'line_away': -2.5, 'total': 235.5, 'ml_away': -137.0, 'ml_home': 115.0, 'conf': '0', 'neutral': '0'}
+
+===== DRatings =====
+GET https://www.dratings.com/robots.txt -> 200, 252 bytes
+  robots.txt allows /predictor/nba-basketball-predictions/: True
+GET https://www.dratings.com/predictor/nba-basketball-predictions/ -> 200, 48547 bytes
+  tables on the page: 3
+  table 0: 6 rows
+     ['Time', 'Teams', 'Win', 'Best ML', 'Best Spread', 'Points', 'Total Points', 'Best O/U', 'Bet Value Bet Value We use three different graphics to describe Bet Va', 'More Details']
+     ['12/25/2026 05:10 PM', 'San Antonio Spurs (25-6) New York Knicks (15-14)', '51.2% 48.8%', '-180 +165 -180 +165', '-4Â½-113 +4Â½-105 -4Â½-104 +5-110', '107.9 107.4', '215.3', 'o214Â½-110 u214Â½-110 o214Â½-110 u214Â½-110', '', '']
+     ['12/25/2026 07:40 PM', 'Miami Heat (20-9) Boston Celtics (21-8)', '34.2% 65.8%', '+189 -225 +200 -225', '+6Â½-110 -6-115 +6Â½-109 -6Â½-110', '110.1 115.1', '225.2', 'o227-110 u227Â½-110 o227-110 u227Â½-108', '', '']
+     ['12/25/2026 10:10 PM', 'Philadelphia 76ers (19-10) Los Angeles Lakers (23-6)', '35.6% 64.4%', '+132 -150 +130 -150', '+4-110 -3Â½-115 +3Â½-110 -3Â½-110', '109.9 114.6', '224.5', 'o223-110 u223Â½-110 o223-110 u223-110', '', '']
+    first row html: <tr><td class="ta--left"><a class="d--b" href="/predictor/nba-basketball-predictions/144208b4-fa66-547a-8800-c31480b4247d"><time class="time-long" datetime="2026-12-25T17:10:00Z"><span class="tc--blackT ts--down1">12/25/2026</span><br/>05:10 PM</time></a></td><td class="ta--left tf--body"><span class="table-cell--mw d--ib lh--12"><a href="/teams/nba-basketball-ratings/325-san-antonio-spurs">San Antonio Spurs</a> <span class="t--nowrap tc--blackT tf--mono ts--down1">(25-6)</span></span><br/><span class="table-cell--mw d--ib lh--12"><a href="/teams/nba-basketball-ratings/303-new-york-knicks">New York Knicks</a> <span class="t--nowrap tc--blackT tf--mono ts--down1">(15-14)</span></span></td><td class="table-division"><span class="tc--green">51.2%</span><br/><span class="tc--red">48.8%</span></td><td><div class="offshore-sportsbook">-180<br/>+165</div><div class="vegas-sportsbook">-180<br/>+165</div></td><td><div class="offshore-sportsbook">-4Â½-113<br/>+4Â½-105</div><div class="vegas-sportsbook">-4Â½-104<br/>+5-110</div></td><td class="table-division">107.9<br/>107.4</td><td>215.3</td><td><div class="offshore-sportsbook">o214Â½-110<br/>u214Â½-110</div><div class="vegas-sportsbook">o214Â½-110<br/>u214Â½-110</div></td><td class="table-division"><div class="offshore-sportsbook"></div><div class="vegas-sportsbook"></div></td><td><a class="d--b" href="/predictor/nba-basketball-predictions/144208b4-fa66-547a-8800-c31480b4247d"><svg class="icon"><use href="/assets/e590462d1e06584b5da0209a3cde52f1.svg#arrow-right" xlink:href="/assets/e590462d1e06584b5da0209a3cde52f1.svg#arrow-right"></use></svg></a></td></tr>
+  table 1: 17 rows
+     ['Time', 'Teams', 'Win', 'Best ML', 'Best Spread', 'Final Points', 'Sportsbook Log Loss', 'DRatings Log Loss']
+     ['12/24/2026 03:40 AM', 'Golden State Warriors Los Angeles Clippers', '57.7% 42.3%', '-215 +190 -220 +190', '-6-105 +6-105 -5Â½-110 +6-110', '109 114', '-1.09172 -1.09652', '-0.86008']
+     ['12/24/2026 03:10 AM', 'Denver Nuggets Los Angeles Lakers', '37.4% 62.6%', '+130 -145 +140 -145', '+3-110 -3-105 +3Â½-110 -3Â½-102', '132 110', '-0.85918 -0.88394', '-0.98246']
+     ['12/24/2026 03:10 AM', 'Dallas Mavericks Sacramento Kings', '60.6% 39.4%', '-260 +230 -260 +225', '-7-110 +7Â½-115 -7-110 +7-110', '117 111', '-0.35037 -0.35489', '-0.50091']
+  table 2: 4 rows
+     ['', 'Games', 'Record (Pct)', 'No Pick', 'Log Loss Log Loss Log loss is used to determine the accuracy of a mode', '+/-']
+     ['Sportsbooks', '15', '9-6 (0.600)', '0', '-0.63484', '']
+     ['Sportsbooks', '15', '9-6 (0.600)', '0', '-0.64107', '']
+     ['DRatings', '15', '9-6 (0.600)', '0', '-0.63714', '-0.00230 0.00393']
