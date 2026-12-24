@@ -4,7 +4,7 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
-    paths: [".github/workflows/collect.yml", "nba_tracker.py"]
+    paths: [".github/workflows/collect.yml", "nba_tracker.py", "home.py"]
 permissions:
   contents: write
 concurrency:
@@ -44,7 +44,7 @@ jobs:
             for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
             python build_report.py || echo "report skipped"
             python build_page.py
-            git add splits_log.csv docs/index.html
+            git add splits_log.csv docs/ncaab.html
             for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv; do [ -f $f ] && git add $f; done
             [ -f docs/report.html ] && git add docs/report.html
             [ -f docs/tagstats.json ] && git add docs/tagstats.json
@@ -127,6 +127,42 @@ jobs:
             cp /tmp/keep/nba.html docs/nba.html
             git add nba_*.csv nba_state.json docs/nba.html
             git commit -qm "nba $(date -u +%FT%TZ)" || exit 0
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
+  home:
+    # Landing page. Runs last, after the three trackers, even if one of them failed or had nothing new.
+    needs: [collect, nhl1p, nba]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Build home page
+        run: |
+          python home.py
+          mkdir -p /tmp/keep
+          for f in index.html ncaab.html report.html; do [ -f docs/$f ] && cp docs/$f /tmp/keep/; done
+          cp home_state.json /tmp/keep/
+      - name: Save home page
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            cp /tmp/keep/*.html docs/
+            cp /tmp/keep/home_state.json .
+            git add docs/index.html docs/ncaab.html docs/report.html home_state.json
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "home $(date -u +%FT%TZ)"
             if git push; then exit 0; fi
             sleep $((RANDOM % 10 + 3))
           done
