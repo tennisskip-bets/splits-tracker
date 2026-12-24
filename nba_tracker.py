@@ -8,12 +8,14 @@ Spread convention everywhere: the AWAY team's line. It equals the home margin th
 """
 import csv
 import html
+import io
 import json
 import os
 import re
 import sys
 import time
 import types
+import unicodedata
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -27,10 +29,11 @@ CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events
 SEASON_START = "2026-10-20"
 GAMES, LOG, BACK, STATE, SEASON = "nba_games.csv", "nba_log.csv", "nba_ratings.csv", "nba_state.json", "nba_season_games.csv"
 INJ, INJLOG, PLAYERS = "nba_injuries.csv", "nba_injury_log.csv", "nba_players.csv"
-INJF = ["ts", "team", "player", "was", "now", "espn_date"]
+INJF = ["ts", "team", "player", "was", "now", "espn_date", "game", "src"]
+INJC = ["game", "team", "player", "status", "src", "asof"]
 GF = ["game", "date", "slug", "away", "home", "event_id", "tip_et", "first_seen", "last_seen",
       "open_spread", "open_total", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
-      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "inj_a", "inj_h"]
+      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "inj_a", "inj_h", "inj_sa", "inj_sh"]
 LF = ["ts", "game", "spread", "total", "ml_a", "ml_h", "sb", "sm", "tb", "tm", "mb", "mm"]   # b/m = bets/money % on away or over
 # ---- tag rules, fixed 2026-12-24 before any NBA splits were graded ----
 MOVE = {"spread": 1.0, "total": 1.5}
@@ -153,31 +156,188 @@ def fetch_injuries():
     return out
 
 
-def track_injuries(now, injlog, state, note):
-    """Compare with the last run and log every status change. The first run only sets the starting point."""
-    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+SEV = {"out": 4, "doubtful": 3, "questionable": 2, "day-to-day": 2, "probable": 1, "available": 0, "not listed": 0}
+
+
+def sev(st):
+    return SEV.get(st.lower(), 2)
+
+
+def key_of(name):
+    """Same key for 'Jimmy Butler III', 'ButlerIII,Jimmy' and accented spellings."""
+    if "," in name:
+        last, first = name.split(",", 1)
+        name = first + " " + last
+    t = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    t = re.sub(r"(?<=[a-z.])\s*(Jr|Sr|II|III|IV)\.?$", "", t.strip())
+    return re.sub(r"[^a-z]", "", t.lower())
+
+
+def pretty(squeezed):
+    """'WilliamsIII,Robert' -> 'Robert Williams III', for players we have no other spelling for."""
+    last, _, first = squeezed.partition(",")
+    sp = lambda x: re.sub(r"(?<=[a-z.])(?=[A-Z])", " ", x).strip()
+    return f"{sp(first)} {sp(last)}".strip()
+
+
+PDF = "https://ak-static.cms.nba.com/referee/injury/Injury-Report_%s.pdf"
+STAT = "Out|Questionable|Doubtful|Probable|Available"
+
+
+def report_lines(data):
+    """Text lines of the PDF with all spaces removed, because the report's spacing is unreliable."""
+    import pdfplumber
+    out = []
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            rows = []
+            for w in sorted(page.extract_words(), key=lambda w: (w["top"], w["x0"])):
+                if rows and abs(rows[-1][0] - w["top"]) <= 3:
+                    rows[-1][1].append(w)
+                else:
+                    rows.append([w["top"], [w]])
+            out += [re.sub(r"\s", "", "".join(w["text"] for w in sorted(ws, key=lambda w: w["x0"]))) for _, ws in rows]
+    return out
+
+
+def parse_report(lines):
+    """{(game date, team nickname): {"in": submitted?, "players": {key: (name, status)}}}. G League players are left out."""
+    sq = lambda x: re.sub(r"\s", "", x)
+    names = {sq(t["name"]): t["name"] for t in read("nba_season_teams.csv")}
+    names.update({"LAClippers": "LA Clippers", "LosAngelesClippers": "LA Clippers"})
+    nick = {k: next((n for n in ABBR if same_team(v, n)), None) for k, v in names.items()}
+    team_re = "|".join(sorted((re.escape(k) for k in names), key=len, reverse=True))
+    head = re.compile(r"^(?P<d>\d\d/\d\d/\d{4})?(?P<t>\d\d:\d\d\(ET\))?(?P<m>[A-Z]{3}@[A-Z]{3})?(?P<team>" + team_re + r")?(?P<rest>.*)$")
+    row = re.compile(r"^(?P<n>[^,\d/;]{2,30},[^,\d/;]{1,25}?)(?P<s>" + STAT + r")(?P<why>$|[A-Z\-].*)")
+    out, day, team = {}, None, None
+    for ln in lines:
+        m = head.match(ln)
+        if m["d"]:
+            day = datetime.strptime(m["d"], "%m/%d/%Y").strftime("%Y-%m-%d")
+        if m["m"] and not m["team"]:
+            team = None
+        if m["team"]:
+            team = nick[m["team"]]
+        if not day or not team:
+            continue
+        rest = m["rest"]
+        if rest.upper().startswith("NOTYETSUBMITTED"):
+            out.setdefault((day, team), {"in": False, "players": {}})
+            continue
+        x = row.match(rest)
+        if x or m["team"]:
+            b = out.setdefault((day, team), {"in": True, "players": {}})
+            if x and not x["why"].upper().startswith("GLEAGUE"):
+                b["players"][key_of(x["n"])] = (pretty(x["n"]), x["s"])
+    return out
+
+
+def report_time(tag):
+    return datetime.strptime(tag, "%Y-%m-%d_%I_%M%p").replace(tzinfo=ET)
+
+
+def official_reports(now, state, note):
+    """New NBA reports since the last one read, oldest first: [(time, parsed)]. Empty when the site or the format lets us down."""
     try:
-        cur = {(x["team"], x["player"]): x for x in fetch_injuries()}
+        if not state.get("official_ok"):                      # one check against a report whose contents we know
+            got = parse_report(report_lines(get(PDF % "2026-11-19_11_30AM").content))
+            wolves, blazers = got.get(("2026-11-19", "timberwolves")), got.get(("2026-11-19", "trail blazers"))
+            ok = bool(wolves and wolves["players"].get("anthonyedwards", ("", ""))[1] == "Out" and blazers
+                      and blazers["players"].get("deniavdija", ("", ""))[1] == "Questionable" and not got.get(("2026-11-19", "bucks"), {"in": True})["in"])
+            state["official_check"] = {f"{d} {t}": (sorted(f"{a}: {b}" for a, b in v["players"].values()) if v["in"] else "not submitted") for (d, t), v in got.items()}
+            if not ok:
+                state["official_lines"] = report_lines(get(PDF % "2026-11-19_11_30AM").content)[:45]
+                note.append("NBA report: the format check failed, using ESPN")
+                return []
+            state["official_ok"] = now.strftime("%Y-%m-%d %H:%M")
+            state.pop("official_lines", None)
+        tags = re.findall(r"Injury-Report_(\d{4}-\d\d-\d\d_\d\d_\d\d[AP]M)\.pdf", get("https://official.nba.com/nba-injury-report").text)
+        if not tags:
+            raise ValueError("no reports on the page")
+        new = max(report_time(t) for t in tags)
+        last = parse_time(state.get("official_last"))
+        L, t = [], new
+        while len(L) < 12 and (t > last if last else not L):
+            L.append(t)
+            t -= timedelta(minutes=15)
+        out = []
+        for t in reversed(L):
+            time.sleep(1)
+            try:                                              # one bad file must not block the reports after it
+                x = requests.get(PDF % t.strftime("%Y-%m-%d_%I_%M%p"), headers=UA, timeout=30)
+                p = parse_report(report_lines(x.content)) if x.ok else None
+            except Exception:
+                p = None
+            if p:
+                out.append((t, p))
+        if out:
+            state["official_last"] = out[-1][0].strftime("%Y-%m-%d %H:%M")
+            v = out[-1][1].values()
+            note.append(f"NBA report {t12(out[-1][0])}: {sum(b['in'] for b in v)} of {len(v)} teams filed")
+        return out
     except Exception as e:
-        note.append(f"Injuries: {str(e)[:100]}")
-        return None
-    old = {(x["team"], x["player"]): x for x in read(INJ)}
-    if len(cur) < 0.6 * len(old) or not cur:                                 # a half-empty answer would look like everyone got healthy
-        note.append(f"Injuries: only {len(cur)} players came back, kept the last list")
-        return old
+        note.append(f"NBA report: {type(e).__name__} {str(e)[:90]}, using ESPN")
+        return []
+
+
+def track_injuries(now, games, injlog, state, ppg, note):
+    """Each upcoming game keeps its own list per team: the NBA's report once that team has filed, ESPN until then.
+    Status changes are logged; switching from ESPN to the NBA report is not a change unless the player's outlook really differs."""
+    up = [g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now]
+    cur, stamp = {}, now.strftime("%Y-%m-%d %H:%M:%S")
+    for x in read(INJ):
+        if x.get("game"):                                     # the first row of a team, with no player, says where the list came from
+            b = cur.setdefault((x["game"], x["team"]), {"src": x["src"], "asof": x["asof"], "p": {}})
+            if x["player"]:
+                b["p"][key_of(x["player"])] = (x["player"], x["status"])
+    known = {key_of(n): n for n in ppg}
+    espn = None
+    try:
+        espn = fetch_injuries()
+        if len(espn) < 0.6 * int(state.get("espn_n") or 0) or not espn:       # a half-empty answer would look like everyone got healthy
+            note.append(f"ESPN injuries: only {len(espn)} players came back, kept the last list")
+            espn = None
+        else:
+            state["espn_n"] = len(espn)
+            known.update({key_of(x["player"]): x["player"] for x in espn})
+    except Exception as e:
+        note.append(f"ESPN injuries: {str(e)[:100]}")
     n = 0
-    if old:
-        for k in sorted(set(old) | set(cur)):
-            was, is_ = old.get(k, {}).get("status", ""), cur.get(k, {}).get("status", "")
-            if was != is_:
-                injlog.append({"ts": stamp, "team": k[0], "player": k[1], "was": was or "Not listed", "now": is_ or "Not listed",
-                               "espn_date": cur.get(k, {}).get("espn_date", "")})
+
+    def put(g, nick, src, asof, players):
+        nonlocal n
+        old = cur.get((g["game"], nick))
+        if old:
+            for k in sorted(set(old["p"]) | set(players)):
+                a, b = old["p"].get(k, ("", "Not listed")), players.get(k, ("", "Not listed"))
+                x, y = sev(a[1]), sev(b[1])
+                if x == y or (old["src"] != src and 0 < x < 4 and 0 < y < 4):
+                    continue
+                injlog.append({"ts": asof, "team": nick, "player": b[0] or a[0], "was": a[1], "now": b[1], "game": g["game"], "src": src})
                 n += 1
-    else:
-        state["inj_since"] = stamp
-    write(INJ, ["team", "player", "status", "espn_date"], sorted(cur.values(), key=lambda x: (x["team"], x["player"])))
-    note.append(f"Injuries: {len(cur)} players listed, {n} status changes this run")
-    return cur
+        cur[(g["game"], nick)] = {"src": src, "asof": asof, "p": players}
+
+    for t, rep in official_reports(now, state, note):
+        for g in up:
+            for nick in (g["away"], g["home"]):
+                b = rep.get((g["date"], nick.lower()))
+                if b and b["in"]:
+                    put(g, nick, "NBA", t.strftime("%Y-%m-%d %H:%M:%S"), {k: (known.get(k, nm), st) for k, (nm, st) in b["players"].items()})
+    for g in up:
+        for nick, c, sc in ((g["away"], "inj_a", "inj_sa"), (g["home"], "inj_h", "inj_sh")):
+            if espn is not None and cur.get((g["game"], nick), {}).get("src") != "NBA":
+                put(g, nick, "ESPN", stamp, {key_of(x["player"]): (x["player"], x["status"]) for x in espn if same_team(x["team"], nick)})
+            b = cur.get((g["game"], nick))
+            if b:
+                g[c], g[sc] = inj_text(b["p"].values(), ppg), b["src"] + " " + b["asof"]
+    live = {g["game"] for g in up}
+    out = []
+    for (gm, nick), b in sorted(cur.items()):
+        if gm in live:
+            base = {"game": gm, "team": nick, "src": b["src"], "asof": b["asof"]}
+            out += [base] + [{**base, "player": p, "status": st} for p, st in sorted(b["p"].values())]
+    write(INJ, INJC, out)
+    note.append(f"Injuries: {n} status changes this run")
 
 
 def refresh_players(now, state, note):
@@ -211,33 +371,9 @@ def ppg_map():
     return {x["player"]: num(x["ppg"]) for x in read(PLAYERS)}
 
 
-def inj_text(cur, team, ppg):
-    L = [(-(ppg.get(x["player"]) or 0), 0 if x["status"].lower() == "out" else 1, x) for x in cur.values() if x["team"] == team]
-    return "; ".join(f"{x['player']} ({x['status']}{f', {-p:.1f} pts' if p else ''})" for p, _, x in sorted(L, key=lambda t: t[:2]))
-
-
-def test_official(now, state):
-    """Once a day until it works: can this script read the NBA's own injury report files, today's and an older one?"""
-    if state.get("official_day") == now.strftime("%Y-%m-%d"):
-        return
-    state["official_day"], out = now.strftime("%Y-%m-%d"), []
-    page = ""
-    for name, url in (("page", "https://official.nba.com/nba-injury-report"), ("old file", "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-19_11_30AM.pdf")):
-        try:
-            x = requests.get(url, headers=UA, timeout=20)
-            out.append(f"{name}: {x.status_code}, {len(x.content)} bytes, {x.headers.get('content-type', '')}, starts {x.content[:5]!r}")
-            page = x.text if name == "page" and x.ok else page
-        except Exception as e:
-            out.append(f"{name}: {type(e).__name__}")
-    links = re.findall(r"https://[^\"']+Injury-Report_[^\"']+\.pdf", page)
-    out.append(f"links on the page: {len(links)}" + (f", last {links[-1]}" if links else ""))
-    if links:
-        try:
-            x = requests.get(links[-1], headers=UA, timeout=20)
-            out.append(f"latest file: {x.status_code}, {len(x.content)} bytes, starts {x.content[:5]!r}")
-        except Exception as e:
-            out.append(f"latest file: {type(e).__name__}")
-    state["official"] = out
+def inj_text(players, ppg):
+    L = sorted((-(ppg.get(p) or 0), -sev(st), p, st) for p, st in players if st.lower() != "available")
+    return "; ".join(f"{p} ({st}{f', {-v:.1f} pts' if v else ''})" for v, _, p, st in L)
 
 
 def same_team(full, nick):
@@ -310,7 +446,7 @@ def collect(now, games, log, note):
     return seen
 
 
-def project(now, games, rat, inj, ppg, note):
+def project(now, games, rat, note):
     """ESPN ids, BPI, our ratings and injuries for games that have not tipped off."""
     up = [g for g in games.values() if g.get("tip_et") and parse_time(g["tip_et"]) and parse_time(g["tip_et"]) > now]
     if not up:
@@ -328,8 +464,6 @@ def project(now, games, rat, inj, ppg, note):
         if not ev:
             continue
         g["event_id"] = ev["id"]
-        if inj is not None:
-            g["inj_a"], g["inj_h"] = inj_text(inj, ev["away"], ppg), inj_text(inj, ev["home"], ppg)
         try:
             b = parse_bpi(get(CORE.format(e=ev["id"])).json())
             if b:
@@ -484,7 +618,7 @@ def game_news(g, injlog, ppg, key_only=True):
     """Status changes for either team between the first snapshot and tip-off."""
     tip, t0 = parse_time(g.get("tip_et")), g.get("first_seen", "")
     end = tip.strftime("%Y-%m-%d %H:%M:%S") if tip else "9"
-    return [x for x in injlog if t0 < x["ts"] < end and (same_team(x["team"], g["away"]) or same_team(x["team"], g["home"]))
+    return [x for x in injlog if t0 < x["ts"] < end and x.get("game") in (None, "", g["game"]) and (same_team(x["team"], g["away"]) or same_team(x["team"], g["home"]))
             and (not key_only or (ppg.get(x["player"]) or 0) >= KEY_PPG)]
 
 
@@ -495,7 +629,6 @@ def timing(g, rows, mk, side, news):
         return None
     sign = (-1 if side == "a" else 1) if mk == "spread" else (1 if side == "a" else -1)
     if mk == "spread":                                      # losing a player only explains a move against his team; getting one back, toward it
-        sev = lambda st: {"out": 2, "not listed": 0}.get(st.lower(), 1)
         helps = lambda x: x["team"] if sev(x["now"]) < sev(x["was"]) else None
         me, them = (g["away"], g["home"]) if side == "a" else (g["home"], g["away"])
         news = [x for x in news if (same_team(x["team"], me) if helps(x) else same_team(x["team"], them))]
@@ -554,8 +687,8 @@ h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8
 .b{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:center;font-size:12px;color:var(--text2);margin:3px 0}.b i{font-style:normal;display:grid;grid-template-columns:36px 1fr 36px;gap:6px;align-items:center}
 .b u{display:block;height:7px;border-radius:4px;background:var(--nd);overflow:hidden}.b u s{display:block;height:100%;background:var(--accent)}.b em{font-style:normal;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}th.l,td.l{text-align:left}
-.t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
-.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
+.t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj small{color:var(--muted);font-size:11px}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
+.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
 E = html.escape
 
 
@@ -646,7 +779,25 @@ def timeline(g, rows, injlog, ppg):
             f"<p class='note'>Checked about every 15 minutes. Bold means a player averaging {KEY_PPG}+ points.</p></details>")
 
 
-def card(g, rows, records, injlog, ppg):
+def band_record(G, gap, i):
+    """(record, win %) from the model table row that matches this gap. i = 1 for spreads, 2 for totals."""
+    gap = round(gap, 1)                                    # the same rounding the card shows
+    if not G or gap == 0:
+        return None
+    row = next((b for b, (_, lo, hi) in zip(G["bands"], BANDS) if lo <= gap < hi), None)
+    return row[i] if row and row[i][0] != "0-0" else None
+
+
+def proj_cell(val, gap, side, rc):
+    """One projection: the number, how far it is from the current line, and the model's past record at that distance."""
+    if gap is None:
+        return f"<td>{val}</td>"
+    if round(gap, 1) == 0:
+        return f"<td>{val}<small>same as the line</small></td>"
+    return f"<td>{val}<small>{gap:.1f} {side}</small><small class='w'>{f'<b>{rc[1]}</b> ({rc[0]})' if rc else 'no record yet'}</small></td>"
+
+
+def card(g, rows, records, injlog, ppg, grades=None):
     A, H = g["away"], g["home"]
     sp, to, tip = num(g.get("spread")), num(g.get("total")), parse_time(g.get("tip_et"))
     lastv = lambda c: next((r[c] for r in reversed(rows) if r.get(c) not in (None, "")), None)
@@ -671,13 +822,18 @@ def card(g, rows, records, injlog, ppg):
         if h is None:
             pr.append(f"<tr><td class='l'>{nm}</td><td colspan='2'>not available</td></tr>")
             continue
-        ds = "" if sp is None else (f" <small>({abs(h - sp):.1f} toward {E(H if h > sp else A)})</small>" if abs(h - sp) >= .05 else " <small>(same)</small>")
-        dt = "" if to is None or t is None else (f" <small>({abs(t - to):.1f} {'over' if t > to else 'under'})</small>" if abs(t - to) >= .05 else " <small>(same)</small>")
-        pr.append(f"<tr><td class='l'>{nm}</td><td>{E(A)} {sgn(round(h, 1))}{ds}</td><td>{f'{t:.1f}' if t is not None else ''}{dt}</td></tr>")
-    o.append(f"<table><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>")
-    for nm, k in ((A, "inj_a"), (H, "inj_h")):
-        if g.get(k):
-            o.append(f"<p class='inj'><b>{E(nm)}:</b> {E(g[k])}</p>")
+        G = (grades or {}).get(k)
+        gs, gt = None if sp is None else abs(h - sp), None if to is None or t is None else abs(t - to)
+        pr.append(f"<tr><td class='l'>{nm}</td>"
+                  + proj_cell(f"{E(A)} {sgn(round(h, 1))}", gs, f"toward {E(H if gs and h > sp else A)}", band_record(G, gs or 0, 1))
+                  + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2)) + "</tr>")
+    o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
+             "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+    for nm, k, c in ((A, "inj_a", "inj_sa"), (H, "inj_h", "inj_sh")):
+        src, _, ts = (g.get(c) or "").partition(" ")
+        if g.get(k) or src == "NBA":
+            lab = f"NBA report, {t12(when(ts))}" if src == "NBA" else "ESPN, NBA report not filed yet" if src else ""
+            o.append(f"<p class='inj'><b>{E(nm)}:</b> {E(g.get(k) or 'no one listed')}{f' <small>({lab})</small>' if lab else ''}</p>")
     o.append(timeline(g, rows, injlog, ppg))
     o.append("<details><summary>Money minus bets over time</summary><h4>Spread</h4>" + gap_chart(rows, "sb", "sm", A, H, g.get("last_seen")) + "<h4>Total</h4>" + gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
     return "".join(o)
@@ -720,7 +876,7 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
         if g["date"] != day:
             day = g["date"]
             o.append(f"<h2 class='day'>{datetime.strptime(day, '%Y-%m-%d'):%A, %B %-d}</h2>")
-        o.append(card(g, by.get(g["game"], []), records, injlog, ppg))
+        o.append(card(g, by.get(g["game"], []), records, injlog, ppg, {"our": ours, "bpi": bpi}))
     if not up:
         o.append("<div class='card'>No games before tip-off right now.</div>")
     fin = sorted((g for g in games.values() if g.get("event_id") in done), key=lambda g: g["tip_et"], reverse=True)[:15]
@@ -749,7 +905,7 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
             if a[0] != "0-0" or b[0] != "0-0" or k in ("none", "after"):
                 o.append(f"<tr><td class='l'>{nm.capitalize()}</td><td>{a[0]}</td><td>{a[1]}</td><td>{b[0]}</td><td>{b[1]}</td></tr>")
     o.append(f"</table><p class='note'>Did the side the line moved toward beat the close? News means a status change for a player averaging {KEY_PPG}+ points. "
-             f"\"After\" is a move within {AFTER_MIN} minutes of the change; \"before\" is a move up to {BEFORE_MIN // 60} hours ahead of it. If a move has several parts, the largest part sets the label. For spreads, the news also has to point the same way as the move. ESPN can be slower than the news itself.</p></div>")
+             f"\"After\" is a move within {AFTER_MIN} minutes of the change; \"before\" is a move up to {BEFORE_MIN // 60} hours ahead of it. If a move has several parts, the largest part sets the label. For spreads, the news also has to point the same way as the move. Status comes from the NBA's official report once a team files it, and from ESPN before that.</p></div>")
     o.append(f"<p class='note'>Last run: {E(' · '.join(note))}</p></main></body></html>")
     os.makedirs("docs", exist_ok=True)
     open("docs/nba.html", "w", encoding="utf-8").write("".join(o))
@@ -768,10 +924,11 @@ def main(now=None):
     collect(now, games, log, note)
     refresh_players(now, state, note)
     injlog, ppg = read(INJLOG), ppg_map()
-    inj = track_injuries(now, injlog, state, note)
+    track_injuries(now, games, injlog, state, ppg, note)
     write(INJLOG, INJF, injlog)
-    project(now, games, rat, inj, ppg, note)
-    test_official(now, state)
+    project(now, games, rat, note)
+    for k in ("official", "official_day", "inj_since"):
+        state.pop(k, None)
     write(GAMES, GF, sorted(games.values(), key=lambda g: g["game"]))
     write(LOG, LF, log)
     ours, bpi = build(now, games, log, S, back, note, injlog, ppg)
