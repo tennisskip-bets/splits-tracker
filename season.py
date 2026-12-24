@@ -7,6 +7,7 @@ games each day. If ESPN is unreachable or changes its format, it prints why and 
 Env: SEASONS (default "2027,2026,2025": ESPN's season label is the year the season ends), MAX_ODDS (default 1500).
 """
 import csv
+import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -26,8 +27,10 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 TEAM_FIELDS = ["id", "location", "abbr", "name"]
 GAME_FIELDS = ["event_id", "season", "date_et", "away_id", "home_id", "away", "home", "away_score", "home_score",
                "neutral", "conf", "spread_away", "total", "ml_away", "ml_home", "provider", "odds_checked",
-               "away_h1", "home_h1", "half_tried"]
+               "away_h1", "home_h1", "half_tried",
+               "open_checked", "open_spread_away", "open_total", "spread_px_away", "spread_px_home", "over_px", "under_px"]
 BUDGET_SECONDS = 420
+DEBUG_SAMPLE = None
 
 
 def read_csv(path):
@@ -143,8 +146,20 @@ def odds_for(event_id):
         ml_a = fnum(ao.get("moneyLine"))
     if ml_h is None:
         ml_h = fnum(ho.get("moneyLine"))
-    return True, {"spread_away": fmt(spread), "total": fmt(fnum(it.get("overUnder"))), "ml_away": fmt(ml_a),
-                  "ml_home": fmt(ml_h), "provider": (it.get("provider") or {}).get("name", "")}
+    # opening line and closing prices (American). Each is None when ESPN does not carry it for the game.
+    op_sp = american(ao, "open", "pointSpread")
+    op_tot = american(it, "open", "total")
+    px = {"spread_px_away": american(ao, "close", "spread"), "spread_px_home": american(ho, "close", "spread"),
+          "over_px": american(it, "close", "over"), "under_px": american(it, "close", "under")}
+    global DEBUG_SAMPLE
+    if DEBUG_SAMPLE is None:
+        DEBUG_SAMPLE = json.dumps({"event": event_id, "open": it.get("open"), "close": it.get("close"),
+                                   "away_open": ao.get("open"), "away_close": ao.get("close")}, default=str)[:3500]
+    out = {"spread_away": fmt(spread), "total": fmt(fnum(it.get("overUnder"))), "ml_away": fmt(ml_a),
+           "ml_home": fmt(ml_h), "provider": (it.get("provider") or {}).get("name", ""),
+           "open_spread_away": fmt(op_sp), "open_total": fmt(op_tot), "open_checked": "1"}
+    out.update({k: fmt(v) for k, v in px.items()})
+    return True, out
 
 
 def half_scores(date_et):
@@ -200,8 +215,10 @@ def main():
                 else:                                   # keep odds, refresh scores
                     games[g["event_id"]].update({k: g[k] for k in ("away_score", "home_score", "date_et")})
     print(f"season: {len(games)} finished games on file ({new} new)")
-    todo = [g for g in games.values() if g.get("odds_checked") != "1"]
-    todo = sorted(todo, key=lambda g: g["date_et"], reverse=True)[:max_odds]       # newest first
+    # games still without lines first (newest first), then games checked before opening lines and prices were saved
+    todo = [g for g in games.values() if g.get("odds_checked") != "1" or g.get("open_checked") != "1"]
+    todo = sorted(todo, key=lambda g: g["date_et"], reverse=True)               # newest first
+    todo = sorted(todo, key=lambda g: g.get("odds_checked") == "1")[:max_odds]   # games with no lines yet come before re-checks
     done = with_lines = 0
 
     def look(g):
@@ -214,11 +231,15 @@ def main():
             if r is None or not r[0]:
                 continue
             g["odds_checked"] = "1"
+            g["open_checked"] = "1"
             g.update(r[1])
             done += 1
             with_lines += 1 if r[1].get("spread_away") not in (None, "") else 0
+    if DEBUG_SAMPLE:
+        open("season_debug.txt", "w").write(DEBUG_SAMPLE + "\n")
     print(f"season: odds checked for {done} games this run ({with_lines} had a spread); "
-          f"{sum(1 for g in games.values() if g.get('odds_checked') != '1')} still to check")
+          f"{sum(1 for g in games.values() if g.get('odds_checked') != '1')} still to check; "
+          f"{sum(1 for g in games.values() if g.get('open_checked') != '1')} still without opening lines")
     # first-half scores: one scoreboard call per day that still has games without them (also tries the day before for late-night tips)
     need = [g for g in games.values() if g.get("away_h1") in (None, "") and g.get("half_tried") != "1"]
     days = sorted({g["date_et"] for g in need}, reverse=True)[:400]

@@ -18,6 +18,7 @@ from datetime import datetime
 
 import build_page as bp
 import combos_report
+import fullseason
 import ml_report
 import tags as tg
 
@@ -109,17 +110,19 @@ def row(text, items, basewin, first=False, base=False, cls=""):
     exp_td = f"<td>{e:.1f}%</td>" if e is not None else "<td></td>"
     diff_td = f"<td>{a - e:+.1f}</td>" if e is not None and a is not None else "<td></td>"
     fcells = cells([x[2] for x in items]) if first else ""
-    return f"<tr class='{cls}'><td class='l'>{text}</td>{cells(oc)}{exp_td}{diff_td}{fcells}</tr>"
+    w_, l_, _ = tally(oc)
+    be_td = f"<td>{a - 52.4:+.1f}</td><td>{w_ * 0.909 - l_:+.1f}</td>" if a is not None else "<td></td><td></td>"
+    return f"<tr class='{cls}'><td class='l'>{text}</td>{cells(oc)}{exp_td}{diff_td}{be_td}{fcells}</tr>"
 
 
 def head(first=False, first_col="Group"):
     h = (f"<tr><th class='l'>{first_col}</th><th>Games</th><th>Won</th><th>Lost</th><th>Push</th>"
-         "<th>Win %</th><th>95% range</th><th>Expected</th><th>vs exp</th>")
+         "<th>Win %</th><th>95% range</th><th>Expected</th><th>vs exp</th><th>vs 52.4%</th><th>Units @1.91</th>")
     if first:
         h += "<th>Games</th><th>Won</th><th>Lost</th><th>Push</th><th>Win %</th><th>95% range</th>"
     top = ""
     if first:
-        top = ("<tr><th class='l'></th><th colspan='8'>Vs closing line</th><th colspan='6'>Vs first line seen</th></tr>")
+        top = ("<tr><th class='l'></th><th colspan='10'>Vs closing line</th><th colspan='6'>Vs first line seen</th></tr>")
     return f"{top}{h}</tr>"
 
 
@@ -136,7 +139,7 @@ def dir_blocks(market, recs, base, codes, basewin, first=False):
             gi = [(r["dir"], r["oc"], r["of"]) for r in recs[market] if r["code"] == code and r["dir"] == d]
             if gi:
                 body += row("&nbsp;&nbsp;" + label(code), gi, basewin[market], first=first)
-    return body or "<tr><td class='l' colspan='9'>No graded games yet</td></tr>"
+    return body or "<tr><td class='l' colspan='11'>No graded games yet</td></tr>"
 
 
 def seg_section(m, title, recs, basewin):
@@ -281,13 +284,13 @@ def main():
                 part += row(f"{title} · {label(code)}", items, basewin[m]).replace(
                     "</tr>", f"<td>{sample(w + l)}</td></tr>")
         if part:
-            srows += f"<tr class='bh'><td class='l' colspan='10'><b>{group_title}</b></td></tr>" + part
+            srows += f"<tr class='bh'><td class='l' colspan='12'><b>{group_title}</b></td></tr>" + part
     summary_html = (
         "<h2>Summary</h2><p class='sub'>One row per tag, directions combined. <b>Expected</b> is the win % you would "
         "get by taking the same favorite/underdog or Over/Under sides at random games, so <b>vs exp</b> shows what the "
         "tag adds beyond that tilt. Sample: small is under 30 graded games, growing is 30-99, ok is 100+.</p>"
         "<div class='tw'><table>" + head().replace("</tr>", "<th>Sample</th></tr>", 1) +
-        (srows or "<tr><td class='l' colspan='10'>Nothing graded yet</td></tr>") + "</table></div>")
+        (srows or "<tr><td class='l' colspan='12'>Nothing graded yet</td></tr>") + "</table></div>")
 
     # ---- detail sections
     sections = ""
@@ -322,7 +325,7 @@ def main():
             f"<div class='tw'><table>{head()}{dir_blocks(m, recs, base, split_codes, basewin)}</table></div>"
             f"<h3>Majority side, by what the line did</h3><div class='tw'><table>{head()}"
             + row("<b>Every majority side</b>", allmaj, basewin[m], cls="bh")
-            + (rb or "<tr><td class='l' colspan='9'>No graded games yet</td></tr>") + "</table></div></details>")
+            + (rb or "<tr><td class='l' colspan='11'>No graded games yet</td></tr>") + "</table></div></details>")
 
     swing_html = ""
     for m, title in (("spread", "Spread"), ("total", "Total")):
@@ -369,13 +372,18 @@ def main():
             f"groups are well under {MIN_GAMES} games. Treat every percentage below as noise until the "
             "samples are much larger. The 95% range shows how wide the uncertainty still is.</div>"
             if small else "")
+    try:
+        fs_html = fullseason.section()
+    except Exception as e:
+        print("full-season section skipped:", repr(e)[:160])
+        fs_html = ""
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>Results report</title><style>{bp.CSS}{EXTRA}</style></head><body><main>"
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
-        '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + sections +
+        '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + fs_html + sections +
         swing_html + model_html + seg_html + combos_html + ml_html + recent_html +
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "
