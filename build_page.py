@@ -903,7 +903,7 @@ def h1_block(slug, tip, teams, booklines):
             return ""
         trends, hist, names, stats = ctx
         bl = booklines.get(slug) or {}
-        c = trends.h1_context(hist, names, tm[0], tm[1], tip.strftime("%Y-%m-%d"), neutral=bl.get("neutral") == "1")
+        c = trends.h1_context(hist, names, tm[0], tm[1], tip.strftime("%Y-%m-%d"), neutral=bl.get("neutral") == "1", stats=stats)
         if not c or not c["league"]:
             return ""
         rows = []
@@ -919,6 +919,16 @@ def h1_block(slug, tip, teams, booklines):
                     line += f' (last {len(d["form"])}: ' + ", ".join(f"{x:g}" for x in d["form"]) + ")"
             if d["gn"]:
                 line += f'; vs its own est. 1H lines: {d["gap"]:+.1f} on average, over in {d["over"]} of {d["gn"]}{small(d["gn"])}'
+            a = d.get("adj")
+            if a:
+                line += (f'<br><b>Matchup vs the 1H line:</b> {html.escape(team)} scoring {a[0]:+.1f} vs its own lines, '
+                         f'the opponent allowing {a[1]:+.1f} vs its lines, together <b>{a[2]:+.1f}</b>')
+                hh = d.get("adj_hist")
+                if hh and hh[1]:
+                    line += (f' \u00b7 history: when the combined gap was {d["adj_label"]}, the team went over its est. 1H line '
+                             f'{100 * hh[0] / hh[1]:.0f}% ({hh[1]} games)')
+            else:
+                line += "<br><b>Matchup vs the 1H line:</b> fewer than 6 games with lines for one of the teams"
             rows.append(f"<li>{line}</li>")
         if not rows:
             return ""
@@ -926,7 +936,7 @@ def h1_block(slug, tip, teams, booklines):
                 + "".join(rows) + "</ul>"
                 + '<p class="mln">1H points this season, each team\'s games only, from final half scores. '
                   'The estimated 1H line is 47% of each game\'s implied team total (the posted 1H lines were not saved for past games). '
-                  'Past 1H results against the line carried over only weakly from game to game (correlation about 0.17). Records only.</p></details>')
+                  'Matchup gap = the team\'s average 1H points above or below its own estimated 1H lines (last 10) plus how far above or below its lines the opponent\'s 1H defense has run (last 10); positive means more points than the lines expected. It is measured against each game\'s own line, so strong and weak schedules are already priced in. Records only.</p></details>')
     except Exception:
         return ""
 

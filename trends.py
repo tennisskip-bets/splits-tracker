@@ -79,6 +79,7 @@ def load(games_path="season_games.csv", teams_path="season_teams.csv"):
                 "h1f": h1mine,
                 "h1a": (h1h if me == r["away_id"] else h1a),
                 "h1imp": (imp * H1_SHARE if (spread is not None and tot is not None) else None),
+                "h1oimp": ((tot + spread) / 2 * H1_SHARE if (spread is not None and tot is not None) else None),
                 "ttover": ttover, "ttunder": ttunder, "h1over": h1over, "h1under": h1under})
     return hist, names
 
@@ -121,6 +122,49 @@ def compute(past, tonight):
     return out
 
 
+ADJ_N, ADJ_MIN = 10, 6
+ADJ_BUCKETS = (("le-3", "-3 or lower", -99, -3), ("-3..-1", "-3 to -1", -3, -1), ("-1..1", "-1 to +1", -1, 1),
+               ("1..3", "+1 to +3", 1, 3), ("ge3", "+3 or higher", 3, 99))
+
+
+def h1_adj(me_past, opp_past):
+    """Matchup gap for a team's 1H points: (its own 1H points minus its estimated 1H line, last 10 games)
+    + (the opponent's 1H points allowed minus what the lines expected it to allow, last 10 games).
+    -> (offense, defense, combined) or None with fewer than ADJ_MIN games on either side."""
+    off = [g["h1f"] - g["h1imp"] for g in me_past if g.get("h1imp") is not None and g["h1f"] is not None][-ADJ_N:]
+    de = [g["h1a"] - g["h1oimp"] for g in opp_past if g.get("h1oimp") is not None and g["h1a"] is not None][-ADJ_N:]
+    if len(off) < ADJ_MIN or len(de) < ADJ_MIN:
+        return None
+    o, d = sum(off) / len(off), sum(de) / len(de)
+    return o, d, o + d
+
+
+def adj_bucket(x):
+    for key, label, lo, hi in ADJ_BUCKETS:
+        if lo <= x < hi:
+            return key, label
+    return ADJ_BUCKETS[-1][0], ADJ_BUCKETS[-1][1]
+
+
+def backtest_h1_adj(hist):
+    """bucket key -> [games the team's 1H went over its estimated 1H line, games]. Walk-forward: only games played before each game are used."""
+    out = {}
+    for tid, games in hist.items():
+        for i, g in enumerate(games):
+            if g["h1f"] is None or g["h1imp"] is None or g["h1f"] == g["h1imp"]:
+                continue
+            me_past = [x for x in games[:i] if x["season"] == g["season"]]
+            opp_past = [x for x in hist.get(g["opp"], []) if x["season"] == g["season"] and x["date"] < g["date"]]
+            a = h1_adj(me_past, opp_past)
+            if not a:
+                continue
+            k = "h1adj|" + adj_bucket(a[2])[0]
+            s = out.setdefault(k, [0, 0])
+            s[0] += 1 if g["h1f"] > g["h1imp"] else 0
+            s[1] += 1
+    return out
+
+
 def backtest(hist):
     """key -> [next-game hits, next-game games]."""
     stats = {}
@@ -136,6 +180,7 @@ def backtest(hist):
                 s = stats.setdefault(t["key"], [0, 0])
                 s[0] += res
                 s[1] += 1
+    stats.update(backtest_h1_adj(hist))
     return stats
 
 
@@ -234,7 +279,7 @@ if __name__ == "__main__":
         print(f"  {k:32s} {h}-{n - h}  {100 * h / n:.0f}%  ({n})")
 
 
-def h1_context(hist, names, away, home, date_et, neutral=False, sim=None):
+def h1_context(hist, names, away, home, date_et, neutral=False, sim=None, stats=None):
     """First-half scoring profile for tonight's two teams, current season only.
     -> {'league': avg team 1H points, 'league_n': games, 'away': {...}, 'home': {...}} or None when names don't match.
     Each side: n, scored, allowed (all games), vn, vscored, vallowed (same venue as tonight), gn, gap (avg of 1H points minus the
@@ -270,4 +315,13 @@ def h1_context(hist, names, away, home, date_et, neutral=False, sim=None):
                      "gn": len(q), "gap": avg([g["h1f"] - g["h1imp"] for g in q]),
                      "over": sum(1 for g in q if g["h1f"] > g["h1imp"]),
                      "form": [g["h1f"] for g in v[-5:]]}
+    for side, me, opp in (("away", ta, th), ("home", th, ta)):
+        mp = [g for g in hist.get(me, []) if g["season"] == season and g["date"] < date_et]
+        op = [g for g in hist.get(opp, []) if g["season"] == season and g["date"] < date_et]
+        a = h1_adj(mp, op)
+        out[side]["adj"] = a
+        if a and stats:
+            key, label = adj_bucket(a[2])
+            out[side]["adj_label"] = label
+            out[side]["adj_hist"] = stats.get("h1adj|" + key)
     return out
