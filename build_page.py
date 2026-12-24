@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/index.html (a phone-friendly page) from splits_log.csv.
+"""Build docs/ncaab.html (a phone-friendly page) from splits_log.csv.
 
 One card per game from the latest snapshot. Each market (spread, total,
 moneyline) gets a chart of the gap between money % and bets % for the first
@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 
 LOG = "splits_log.csv"
 TIPS = "tip_times.csv"
-OUT = "docs/index.html"
+OUT = "docs/ncaab.html"
 ET = ZoneInfo("America/New_York")
 MARKETS = [("spread", "Spread"), ("total", "Total"), ("moneyline", "Moneyline")]
 MOVE_MIN = {"spread": 1.0, "total": 1.5}  # line move (points) needed for a reverse-move flag
@@ -1435,16 +1435,16 @@ def main():
 
     age = (NOW - latest).total_seconds() / 60
     warn = (f'<p class="warn">Last snapshot is {age / 60:.1f} hours old, so the collector may be behind.</p>'
-            if age > 45 else "")
+            if age > 45 and any(t > NOW for t in tips.values()) else '<p class="note">No upcoming college games are posted right now. Showing the last slate.</p>' if age > 45 else "")
     no_tips = ('<p class="warn">No tip times read yet, so cards are not sorted by start time.</p>'
                if not any(g["tip"] for g in games) else "")
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<title>Splits tracker</title><style>{CSS}</style></head><body><main>'
-        f'<h1>Splits tracker</h1><p class="sub">Last snapshot {stamp(latest)} ET · '
+        f'<title>NCAAB splits</title><style>{CSS}</style></head><body><main>{__import__("nav").tabs("ncaab")}'
+        f'<h1>NCAAB splits</h1><p class="sub">Last snapshot {stamp(latest)} ET · '
         f'{len(games)} games · {len({r["ts_et"] for r in rows})} snapshots · '
-        f'<a href="report.html">Results report</a> \u00b7 <a href="nba.html">NBA</a> \u00b7 <a href="nhl1p.html">NHL 1st period</a></p>{warn}{no_tips}'
+        f'<a href="report.html">Results report</a></p>{warn}{no_tips}'
         f'{systems_today_html(teams, tips, booklines)}'
         f'{top_reads_html(top_hits)}'
         '<div class="ctl"><input id="q" type="search" placeholder="Search a team"><label>'

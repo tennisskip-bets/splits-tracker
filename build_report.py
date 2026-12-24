@@ -380,10 +380,10 @@ def main():
     page = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>Results report</title><style>{bp.CSS}{EXTRA}</style></head><body><main>"
+        f"<title>Results report</title><style>{bp.CSS}{EXTRA}</style></head><body><main>{__import__('nav').tabs('ncaab')}"
         "<h1>Results report</h1>"
         f'<p class="sub">{n_games} finished games graded · updated {bp.stamp(bp.NOW)} ET · '
-        '<a href="index.html">Back to games</a></p>' + warn + summary_html + legend_html + fs_html + sections +
+        '<a href="ncaab.html">Back to games</a></p>' + warn + summary_html + legend_html + fs_html + sections +
         swing_html + model_html + seg_html + combos_html + ml_html + recent_html +
         '<p class="note">How to read this: only snapshots taken before tip-off are used. "Moved toward" is the '
         "side whose price got worse for bettors (the spread side getting fewer points, or the Over when the total "

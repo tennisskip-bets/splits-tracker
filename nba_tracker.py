@@ -21,6 +21,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+import nav
+
 ET = ZoneInfo("America/New_York")
 UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
 SAO = "https://www.scoresandodds.com/nba"
@@ -869,8 +871,8 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
     ours = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None])
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
     up = sorted((g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
-    o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body><main>",
-         f"<h1>NBA tracker</h1><p class='sub'>Updated {t12(now)} ET · <a href='index.html'>NCAAB</a> · <a href='nhl1p.html'>NHL 1st period</a> · <a href='#models'>Model records</a> · <a href='#tags'>Tag records</a></p>"]
+    o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body><main>" + nav.tabs("nba"),
+         f"<h1>NBA tracker</h1><p class='sub'>Updated {t12(now)} ET · <a href='#models'>Model records</a> · <a href='#tags'>Tag records</a></p>"]
     day = None
     for g in up:
         if g["date"] != day:
