@@ -26,26 +26,27 @@ jobs:
           python splits_tracker.py once
           python projections.py || echo "projections skipped"
           python booklines.py || echo "booklines skipped"
+          python ncaab_model.py || echo "our model skipped"
           python halflines.py || echo "halflines skipped"
           mkdir -p /tmp/keep
-          for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv; do cp $f /tmp/keep/ 2>/dev/null || true; done
+          for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv ncaab_model_log.csv; do cp $f /tmp/keep/ 2>/dev/null || true; done
       - name: Save results
         run: |
           git config user.name "splits-bot"
           git config user.email "splits-bot@users.noreply.github.com"
           before=$(cat /tmp/before); total=$(wc -l < splits_log.csv)
-          if [ "$total" -le "$before" ]; then echo "No new rows to save"; exit 0; fi
+          if [ "$total" -le "$before" ] && git ls-files --error-unmatch ncaab_model_log.csv >/dev/null 2>&1; then echo "No new rows to save"; exit 0; fi
           tail -n +$((before+1)) splits_log.csv > /tmp/new_rows.csv
           for i in 1 2 3 4 5; do
             git fetch origin main -q
             git reset --hard origin/main -q
             cat /tmp/new_rows.csv >> splits_log.csv
             python fix_ml_orientation.py || echo "orientation fix skipped"
-            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
+            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv ncaab_model_log.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
             python build_report.py || echo "report skipped"
             python build_page.py
             git add splits_log.csv docs/ncaab.html
-            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv; do [ -f $f ] && git add $f; done
+            for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv ncaab_model_log.csv; do [ -f $f ] && git add $f; done
             [ -f docs/report.html ] && git add docs/report.html
             [ -f docs/tagstats.json ] && git add docs/tagstats.json
             [ -f docs/mlstats.json ] && git add docs/mlstats.json
