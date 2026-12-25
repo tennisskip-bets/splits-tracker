@@ -1,0 +1,56 @@
+NHL model against Polymarket prices, run 2026-12-25 08:53 AM ET
+Games asked for: 1724. Prices found: 1396. Errors: 0. Left out: 0 with an old last price, 1 with prices too far apart.
+Games tested: 1395, 2025-12-06 to 2026-12-22. Average cost in the two prices: 1.1 cents.
+
+1. CHECK: is the price data read the right way round?
+  Market gave the away team 0-35%: 167 games, average 30.0%, actually won 31.1%
+  Market gave the away team 35-45%: 444 games, average 40.5%, actually won 39.6%
+  Market gave the away team 45-55%: 501 games, average 49.6%, actually won 50.5%
+  Market gave the away team 55-65%: 238 games, average 58.8%, actually won 63.4%
+  Market gave the away team 65-100%: 45 games, average 68.9%, actually won 66.7%
+
+2. WHO WAS CLOSER? (log loss, lower is better)
+  All games: market 0.6690, our model 0.6759 (1395 games)
+  2025-26 season: market 0.6794, our model 0.6820 (803 games)
+  2026-27 season: market 0.6549, our model 0.6676 (592 games)
+
+3. HOW MUCH OF OUR DISAGREEMENT TO BELIEVE (0% = trust the market, 100% = trust our model)
+  All games: -10% (likely range -60% to 40%)
+  2025-26 season: 24% (likely range -45% to 94%)
+  2026-27 season: -47% (likely range -119% to 26%)
+
+4. BETTING OUR EDGE (one unit on the side with the bigger edge, at the last price before puck drop, before fees)
+  Every edge: 547-720, won 43.2%, needed 43.9%, -27.0 units, return -2.1% (likely range -9% to +4%)
+  Edge 0-2.9%: 156-138, won 53.1%, needed 49.5%, +18.5 units, return +6.3% (likely range -5% to +18%)
+      2025-26: 99-87, won 53.2%, needed 49.6%, +13.7 units, return +7.4% (likely range -7% to +22%)
+      2026-27: 57-51, won 52.8%, needed 49.5%, +4.8 units, return +4.4% (likely range -15% to +23%)
+      price 2.00+: 77-96, won 44.5%, needed 45.0%, -1.8 units, return -1.1% (likely range -18% to +15%)
+      price under 2.00: 79-42, won 65.3%, needed 56.0%, +20.3 units, return +16.8% (likely range +2% to +32%)
+  Edge 3-5.9%: 94-128, won 42.3%, needed 47.4%, -23.3 units, return -10.5% (likely range -25% to +4%)
+      2025-26: 66-79, won 45.5%, needed 47.8%, -7.0 units, return -4.9% (likely range -22% to +13%)
+      2026-27: 28-49, won 36.4%, needed 46.5%, -16.2 units, return -21.1% (likely range -45% to +2%)
+      price 2.00+: 63-94, won 40.1%, needed 43.7%, -12.3 units, return -7.8% (likely range -26% to +10%)
+      price under 2.00: 31-34, won 47.7%, needed 56.3%, -11.0 units, return -16.9% (likely range -38% to +4%)
+  Edge 6-9.9%: 115-147, won 43.9%, needed 44.8%, -7.7 units, return -2.9% (likely range -17% to +11%)
+      2025-26: 70-78, won 47.3%, needed 45.0%, +5.9 units, return +4.0% (likely range -14% to +22%)
+      2026-27: 45-69, won 39.5%, needed 44.6%, -13.6 units, return -11.9% (likely range -33% to +9%)
+      price 2.00+: 87-123, won 41.4%, needed 42.5%, -6.7 units, return -3.2% (likely range -19% to +13%)
+      price under 2.00: 28-24, won 53.8%, needed 54.3%, -1.1 units, return -2.0% (likely range -27% to +23%)
+  Edge 10%+: 182-307, won 37.2%, needed 38.3%, -14.5 units, return -3.0% (likely range -14% to +9%)
+      2025-26: 89-144, won 38.2%, needed 39.3%, -0.3 units, return -0.1% (likely range -17% to +17%)
+      2026-27: 93-163, won 36.3%, needed 37.4%, -14.2 units, return -5.5% (likely range -21% to +10%)
+      price 2.00+: 172-297, won 36.7%, needed 37.6%, -12.6 units, return -2.7% (likely range -15% to +9%)
+      price under 2.00: 10-10, won 50.0%, needed 54.3%, -1.9 units, return -9.4% (likely range -49% to +30%) small sample
+
+5. DID THE PRICE MOVE TOWARD OUR NUMBER? (from 8+ hours before puck drop to the last price)
+  Any disagreement: toward us 554, away 515, flat 313; average +0.09 points (likely range -0.00 to +0.19)
+  Disagreed by 3+ points: toward us 275, away 283, flat 192; average +0.02 points (likely range -0.10 to +0.15)
+  Disagreed by 6+ points: toward us 105, away 125, flat 71; average -0.12 points (likely range -0.33 to +0.08)
+
+6. YOUR MONEYLINE SYSTEMS AT THESE PRICES (before fees)
+  S1 Carolina at 1.01-2.00, all games: 56-24, won 70.0%, needed 64.3%, +7.2 units, return +9.0% (likely range -7% to +25%)
+  S1 Carolina at 1.01-2.00, 2025-26 season: 29-16, won 64.4%, needed 62.0%, +1.9 units, return +4.3% (likely range -19% to +27%)
+  S1 Carolina at 1.01-2.00, 2026-27 season: 27-8, won 77.1%, needed 67.3%, +5.3 units, return +15.1% (likely range -6% to +37%)
+  S3 Montreal at 2.00+, all games: 23-8, won 74.2%, needed 44.7%, +22.7 units, return +73.1% (likely range +35% to +111%)
+  S3 Montreal at 2.00+, 2025-26 season: 17-3, won 85.0%, needed 45.4%, +17.8 units, return +89.2% (likely range +53% to +125%) small sample
+  S3 Montreal at 2.00+, 2026-27 season: 6-5, won 54.5%, needed 43.5%, +4.8 units, return +43.9% (likely range -39% to +126%) small sample
