@@ -56,7 +56,7 @@ def ensure_ncaab(state):
 
 
 # ---- leans: {sport, bet, pick, game, tip, link, size, note}
-def nba_leans(now, games, by, grades):
+def nba_leans(now, games, by, grades, injlog, ppg, inj):
     money, model = [], []
     for g in games:
         A, H = g["away"], g["home"]
@@ -69,7 +69,14 @@ def nba_leans(now, games, by, grades):
                 x, y, up = num(r[b]), num(r[m]), num(r[m]) >= num(r[b])
                 pick = pick_name(bet, up, A, H, sp, to, nba.dec(g.get("ml_a" if up else "ml_h")))
                 money.append({**base, "bet": bet, "pick": pick, "size": abs(y - x), "note": f"{x if up else 100 - x:.0f}% of bets, {y if up else 100 - y:.0f}% of money"})
+        blind, und = nba.rating_blind(g, injlog, ppg), nba.undecided(g, inj, ppg)
+        wait = f" · waiting on {nba.last_name(und[0][0])}" if und else ""
+        for x in money:
+            if x["link"] == base["link"] and wait not in x["note"]:
+                x["note"] += wait
         for nm, k in (("Our ratings", "our"), ("ESPN BPI", "bpi")):
+            if blind and k == "our":                       # a star's status changed, so our number is out of date
+                continue
             h, t = num(g.get(k + "_hm")), num(g.get(k + "_tot"))
             for bet, line, v, i in (("Spread", sp, h, 1), ("Total", to, t, 2)):
                 if line is None or v is None or round(abs(v - line), 1) == 0:
@@ -78,7 +85,7 @@ def nba_leans(now, games, by, grades):
                 rc = nba.band_record(grades.get(k), d, i)
                 a_side = (h < line) if bet == "Spread" else (t > line)
                 model.append({**base, "bet": bet, "pick": pick_name(bet, a_side, A, H, sp, to, ""), "size": d,
-                              "note": f"{nm} · " + (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet")})
+                              "note": f"{nm} · " + (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet") + (" · may not include " + " or ".join(map(nba.last_name, blind)) if blind else "") + wait})
     return money, model
 
 
@@ -209,7 +216,13 @@ def build(now):
               "bpi": nba.grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in allg if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])}
     up = sorted((g for g in allg if nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
     stats = load("docs/tagstats.json").get("stats", {})
-    m1, d1 = nba_leans(now, up, by, grades)
+    injlog, ppg, inj = nba.read(nba.INJLOG), nba.ppg_map(), nba.read(nba.INJ)
+    m1, d1 = nba_leans(now, up, by, grades, injlog, ppg, inj)
+    ev = nba.feed(up, by, injlog, ppg)
+    news = "".join(f"<a class='fd' href='nba.html#{E(g['game'])}'>{E(tx)}<small>{nba.t12(nba.when(ts))} · {E(g['away'])} @ {E(g['home'])}</small></a>" for ts, g, tx in ev)
+    news = f"<div class='card'><h3>Latest news and moves</h3>{news}</div>" if news else ""
+    hid = [f"{g['away']} @ {g['home']}" for g in up if nba.rating_blind(g, injlog, ppg)]
+    hid = f" Our ratings are left out for {E(', '.join(hid))} because a star's status changed." if hid else ""
     bad = ""
     try:
         m2, d2, cup = ncaab_leans(now, stats)
@@ -233,12 +246,12 @@ def build(now):
     hist = f" In NCAAB, sides with a gap of 10+ are {a[0]} on spreads and {b[0]} on totals, so a big bar isn't a proven edge." if a and b else ""
     upd = max([x for x in (nba.parse_time(load("nba_state.json").get("run")), nba.parse_time(load("nhl_1p_status.json").get("run_et", "")[:16])) if x] or [now])
     top = max([20] + [x["size"] for x in money])
-    page = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Trackers</title><style>{CSS}</style></head><body><main>"
-            + nav.tabs("home") + f"<h1>Today's board</h1><p class='sub'>Updated {nba.t12(upd)} ET</p>{bad}<div class='tiles'>{t1}{t2}{t3}</div><div class='card'>"
+    page = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Trackers</title><style>{CSS}</style></head><body data-ts='{int(upd.timestamp())}'><main>"
+            + nav.tabs("home") + f"<h1>Today's board</h1><p class='sub'>Updated {nba.t12(upd)} ET</p>{bad}<div class='tiles'>{t1}{t2}{t3}</div>{news}<div class='card'>"
             + seg("v", (("money", "Money leans"), ("model", "Model leans"), ("track", "Track record")))
             + seg("s", (("all", "All sports"), ("NBA", "NBA"), ("NCAAB", "NCAAB"))) + seg("b", (("all", "All bets"), ("Spread", "Spread"), ("Total", "Total"), ("Moneyline", "Moneyline")))
             + view("money", True, "How many points the money % is above the bets % on that side. Longer means bigger bets on fewer tickets." + hist, money, top, "p", "No gaps of 5+ points for this filter right now.")
-            + view("model", False, "How far each model's number is from the current line, and the side it favors. A longer bar isn't a better bet: our NBA ratings do worst at 6+ points.", model,
+            + view("model", False, "How far each model's number is from the current line, and the side it favors. A longer bar isn't a better bet: our NBA ratings do worst at 6+ points." + hid, model,
                    max([6] + [x["size"] for x in model]), "", "No projections for this filter right now.")
             + view("track", False, f"Win % against the closing line, on finished games. The dashed line is {BREAK_EVEN}%, what you need to break even at a price of 1.91. Under a few hundred games, treat these as rough.",
                    track, 100, "%", "Nothing graded for this filter yet.", BREAK_EVEN)

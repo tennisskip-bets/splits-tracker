@@ -43,6 +43,7 @@ BIG = {"spread": 4.5, "total": 6.0}          # moves this large are usually news
 FAST = {"spread": 1.5, "total": 2.0}         # within 60 minutes
 CROWD, GAP = 60, 10
 # Injury timing, also fixed 2026-12-24. Both sides are read about every 15 minutes, so changes in the same run count as "same time".
+STAR_PPG = 15                                # news on a player this big makes our ratings unreliable for that game
 KEY_PPG = 10                                 # a status change counts as news when the player averages 10+ points
 AFTER_MIN, BEFORE_MIN = 45, 120              # line moved up to 45 min after the change, or up to 2 hours before it
 NEWS = {"after": "after injury news", "same": "same time as injury news", "before": "before injury news", "none": "no injury news", "pre": "before tracking began"}
@@ -705,7 +706,7 @@ h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8
 .b u{display:block;height:7px;border-radius:4px;background:var(--nd);overflow:hidden}.b u s{display:block;height:100%;background:var(--accent)}.b em{font-style:normal;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}th.l,td.l{text-align:left}
 .t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj small{color:var(--muted);font-size:11px}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
-.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
+.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.rd{font-size:13px;margin:8px 0 0}.rd.w{color:var(--warn)}.nw{font-size:13px;margin:6px 0 0;padding-left:9px;border-left:3px solid var(--accent)}.nw span{color:var(--text2)}.pj s{color:var(--muted)}.fd{display:block;text-decoration:none;color:inherit;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.fd small{display:block;color:var(--muted);font-size:12px}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
 E = html.escape
 
 
@@ -756,6 +757,85 @@ def tag_side(g, mk, side):
     return ("Over" if side == "a" else "Under") if mk == "total" else (g["away"] if side == "a" else g["home"])
 
 
+def last_name(x):
+    return re.sub(r"\s+(Jr\.?|Sr\.?|II|III|IV)$", "", x).split(" ")[-1]
+
+
+def news_text(x, ppg):
+    p = ppg.get(x["player"])
+    return f"{x['player']}{f' ({p:.1f} pts)' if p else ''}: {x['was']} \u2192 {x['now']}"
+
+
+def rating_blind(g, injlog, ppg):
+    """Stars whose outlook really changed since tracking began: our ratings, built from past scores, don't know about it."""
+    seen = {}
+    for x in game_news(g, injlog, ppg):
+        if (ppg.get(x["player"]) or 0) >= STAR_PPG:
+            seen.setdefault(x["player"], [x["was"], x["now"]])[1] = x["now"]
+    return [p for p, (a, b) in seen.items() if abs(sev(a) - sev(b)) >= 2]
+
+
+def undecided(g, inj, ppg):
+    """[(player, status, points)] who are Questionable, Doubtful or Day-To-Day and average 10+ points."""
+    L = [(x["player"], x["status"], ppg.get(x["player"]) or 0) for x in inj if x.get("game") == g["game"] and x["player"] and sev(x["status"]) in (2, 3)]
+    return sorted((x for x in L if x[2] >= KEY_PPG), key=lambda x: -x[2])
+
+
+def since(g, rows, ts):
+    """How far the lines have moved since just before `ts`."""
+    out = []
+    for mk in ("spread", "total"):
+        L = [(r["ts"], num(r[mk])) for r in rows if num(r[mk]) is not None]
+        old = [v for t, v in L if t < ts]
+        if old and L[-1][1] != old[-1]:
+            out.append(f"{g['away']} {sgn(old[-1])} \u2192 {sgn(L[-1][1])}" if mk == "spread" else f"total {old[-1]:g} \u2192 {L[-1][1]:g}")
+    return "Line since: " + ", ".join(out) if out else "The line hasn't moved since"
+
+
+def news_block(g, rows, injlog, ppg, inj):
+    """The top of the card: who is still undecided, then the newest key injuries and what the line did after them."""
+    und = undecided(g, inj, ppg)
+    late = [n for n, c in ((g["away"], "inj_sa"), (g["home"], "inj_sh")) if not (g.get(c) or "").startswith("NBA")]
+    if und:
+        o = "<p class='rd w'>\u23F3 <b>Waiting on " + E(", ".join(f"{p} ({v:.1f} pts, {st})" for p, st, v in und[:3])) + "</b></p>"
+    elif late:
+        o = f"<p class='rd w'>\u23F3 <b>Waiting on the {E(' and '.join(late))} injury report</b></p>"
+    else:
+        o = "<p class='rd'>\u2705 No 10+ point scorers undecided</p>"
+    seen, cur = set(), {x["player"]: x["status"] for x in inj if x.get("game") == g["game"]}
+    for x in sorted(game_news(g, injlog, ppg), key=lambda x: x["ts"], reverse=True):
+        if x["player"] in seen or len(seen) == 2:
+            continue
+        seen.add(x["player"])
+        o += f"<p class='nw'><b>{t12(when(x['ts']))}</b> \u00b7 {E(news_text(x, ppg))}{E(f", now {cur[x['player']]}") if cur.get(x["player"], x["now"]) != x["now"] else ""}<br><span>{E(since(g, rows, x['ts']))}</span></p>"
+    return o
+
+
+def feed(games, by, injlog, ppg, limit=6):
+    """Newest events across upcoming games: key injuries, spread moves of 1+ and total moves of 1.5+. [(time, game, text)]"""
+    ev = []
+    for g in games:
+        ev += [(x["ts"], g, "\U0001F3E5 " + news_text(x, ppg)) for x in game_news(g, injlog, ppg)]
+        prev = {}
+        for r in by.get(g["game"], []):
+            t = []
+            for mk in ("spread", "total"):
+                v = num(r[mk])
+                if v is not None and prev.get(mk) is not None and abs(v - prev[mk]) >= MOVE[mk]:
+                    t.append(f"{g['away']} {sgn(prev[mk])} \u2192 {sgn(v)}" if mk == "spread" else f"Total {prev[mk]:g} \u2192 {v:g}")
+                prev[mk] = v if v is not None else prev.get(mk)
+            if t:
+                ev.append((r["ts"], g, "\U0001F4C9 " + " \u00b7 ".join(t)))
+    return sorted(ev, key=lambda x: x[0], reverse=True)[:limit]
+
+
+def fast_step(rows, mk):
+    """The biggest line change inside 60 minutes: (from, to, time it was seen)."""
+    T = [(when(r["ts"]), num(r[mk])) for r in rows if num(r[mk]) is not None]
+    best = max(((x1, x2, t2) for i, (t1, x1) in enumerate(T) for t2, x2 in T[i + 1:] if t2 - t1 <= timedelta(minutes=60)), key=lambda z: abs(z[1] - z[0]), default=None)
+    return best
+
+
 def tag_text(g, rows, mk, code, side, news):
     """The tag in words, with the numbers from the card that set it off."""
     ic, nm, _ = TAGS[code]
@@ -770,9 +850,16 @@ def tag_text(g, rows, mk, code, side, news):
     other = tag_side(g, mk, "b" if away else "a")
     why = {"big": line, "crowd": f"{line}, {pc(m)} of money on {who}" if last else line,
            "reverse": f"{line}, but {pc(m, False)} of money on {other}" if last else line,
-           "gap": f"{pc(b)} of bets, {pc(m)} of money" if last else "", "fast": "within an hour"}[code]
+           "gap": f"{pc(b)} of bets, {pc(m)} of money" if last else "", "fast": ""}[code]
+    if code == "fast":
+        x1, x2, t2 = fast_step(rows, mk)
+        why = (f"{g['away']} {sgn(x1)} \u2192 {sgn(x2)}" if mk == "spread" else f"{x1:g} \u2192 {x2:g}") + f" by {t12(t2)}"
     tm = timing(g, rows, mk, side, news) if code != "gap" else None
-    why += f" \u00b7 {'mostly ' if tm == 'pre' else ''}{NEWS[tm]}" if tm else ""
+    late = max(news, key=lambda x: x["ts"], default=None)
+    if tm == "none" and late:                             # outside the 45-minute grading window, but still worth knowing
+        why += f" \u00b7 latest news: {last_name(late['player'])} {late['now']}, {t12(when(late['ts']))}"
+    elif tm:
+        why += f" \u00b7 {'mostly ' if tm == 'pre' else ''}{NEWS[tm]}"
     return f"{ic} <b>{mk.capitalize()}: {nm.lower()} {'on' if code == 'gap' else 'toward'} {E(who)}</b><br>{E(why)}".replace("moved with the crowd toward", "moved with the crowd to")
 
 
@@ -805,21 +892,25 @@ def band_record(G, gap, i):
     return row[i] if row and row[i][0] != "0-0" else None
 
 
-def proj_cell(val, gap, side, rc):
+def proj_cell(val, gap, side, rc, stale=False):
     """One projection: the number, how far it is from the current line, and the model's past record at that distance."""
     if gap is None:
         return f"<td>{val}</td>"
+    if stale:
+        return f"<td><s>{val}</s><small class='w'>out of date</small></td>"
     if round(gap, 1) == 0:
         return f"<td>{val}<small>same as the line</small></td>"
     return f"<td>{val}<small>{gap:.1f} {side}</small><small class='w'>{f'<b>{rc[1]}</b> ({rc[0]})' if rc else 'no record yet'}</small></td>"
 
 
-def card(g, rows, records, injlog, ppg, grades=None):
+def card(g, rows, records, injlog, ppg, grades=None, inj=()):
     A, H = g["away"], g["home"]
     sp, to, tip = num(g.get("spread")), num(g.get("total")), parse_time(g.get("tip_et"))
     lastv = lambda c: next((r[c] for r in reversed(rows) if r.get(c) not in (None, "")), None)
     o = [f"<div class='card' id='{E(g['game'])}'><h3>{E(A)} @ {E(H)}<span>{t12(tip) + ' ET' if tip else ''}</span></h3>"]
     chips, news = tags_for(g, rows), game_news(g, injlog, ppg)
+    o.append(news_block(g, rows, injlog, ppg, inj))
+    blind = rating_blind(g, injlog, ppg)
     for mk, code, side in chips:
         w = records.get((mk, code))
         o.append(f"<div class='t'>{tag_text(g, rows, mk, code, side, news)}{' · tag record ' + w[0] if w and w[0] != '0-0' else ''}</div>")
@@ -842,10 +933,12 @@ def card(g, rows, records, injlog, ppg, grades=None):
         G = (grades or {}).get(k)
         gs, gt = None if sp is None else abs(h - sp), None if to is None or t is None else abs(t - to)
         pr.append(f"<tr><td class='l'>{nm}</td>"
-                  + proj_cell(f"{E(A)} {sgn(round(h, 1))}", gs, f"toward {E(H if gs and h > sp else A)}", band_record(G, gs or 0, 1))
-                  + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2)) + "</tr>")
+                  + proj_cell(f"{E(A)} {sgn(round(h, 1))}", gs, f"toward {E(H if gs and h > sp else A)}", band_record(G, gs or 0, 1), blind and k == "our")
+                  + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
              "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+    if blind:
+        o.append(f"<p class='note'>\u26A0\uFE0F Our ratings don't know about {E(' and '.join(blind))}, so skip them for this game. ESPN's number may not include it either.</p>")
     for nm, k, c in ((A, "inj_a", "inj_sa"), (H, "inj_h", "inj_sh")):
         src, _, ts = (g.get(c) or "").partition(" ")
         if g.get(k) or src == "NBA":
@@ -869,6 +962,7 @@ def model_table(nm, G, why):
 
 def build(now, games, log, S, back, note, injlog=(), ppg=None):
     ppg = ppg or {}
+    inj = read(INJ)
     by = {}
     for r in log:
         by.setdefault(r["game"], []).append(r)
@@ -886,14 +980,14 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
     ours = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None])
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
     up = sorted((g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
-    o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body><main>" + nav.tabs("nba"),
+    o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>" + nav.tabs("nba"),
          f"<h1>NBA tracker</h1><p class='sub'>Updated {t12(now)} ET · <a href='#models'>Model records</a> · <a href='#tags'>Tag records</a></p>"]
     day = None
     for g in up:
         if g["date"] != day:
             day = g["date"]
             o.append(f"<h2 class='day'>{datetime.strptime(day, '%Y-%m-%d'):%A, %B %-d}</h2>")
-        o.append(card(g, by.get(g["game"], []), records, injlog, ppg, {"our": ours, "bpi": bpi}))
+        o.append(card(g, by.get(g["game"], []), records, injlog, ppg, {"our": ours, "bpi": bpi}, inj))
     if not up:
         o.append("<div class='card'>No games before tip-off right now.</div>")
     fin = sorted((g for g in games.values() if g.get("event_id") in done), key=lambda g: g["tip_et"], reverse=True)[:15]

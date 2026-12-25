@@ -6,6 +6,13 @@ STYLE = ("<style>.nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;back
          "@media (prefers-color-scheme:dark){.nav a.on{color:#10131a}}</style>")
 
 
+# Pages that say when they were built (data-ts) fetch a fresh copy when opened or reopened more than 16 minutes later,
+# because GitHub can keep serving a saved copy for about 10 minutes. The time in the address stops it from looping.
+FRESH = ("<script>(function(){function f(){var b=document.body&&+document.body.dataset.ts,n=Date.now()/1000,t=+new URLSearchParams(location.search).get('t')||0;"
+         "if(b&&!document.hidden&&n-b>960&&n-t>300)location.replace(location.pathname+'?t='+Math.floor(n)+location.hash)}"
+         "addEventListener('DOMContentLoaded',f);addEventListener('pageshow',f);document.addEventListener('visibilitychange',f);setInterval(f,60000)})()</script>")
+
+
 def tabs(active):
-    return STYLE + '<nav class="nav" aria-label="Trackers">' + "".join(
+    return STYLE + FRESH + '<nav class="nav" aria-label="Trackers">' + "".join(
         f'<a href="{u}"{" class=on aria-current=page" if k == active else ""}>{n}</a>' for k, u, n in TABS) + "</nav>"
