@@ -25,7 +25,7 @@ CSS = nba.CSS + """
 .seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.seg button{font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text2)}.seg button.on{background:var(--text);color:var(--card);border-color:var(--text)}
 .view{display:none}.view.on{display:block}.ln{display:block;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid var(--line)}.ln .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}.ln .h em{font-style:normal;font-weight:600;white-space:nowrap}
 .ln .m{font-size:12px;color:var(--muted)}.track{position:relative;height:10px;margin:4px 0 3px}.track i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
-.track u{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed var(--text2)}.ln[hidden]{display:none}.sp{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px}"""
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);box-shadow:0 0 0 1.5px var(--card)}.ln[hidden]{display:none}.sp{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px}"""
 JS = """const S={v:'money',s:'all',b:'all'};function go(){document.querySelectorAll('.view').forEach(v=>{v.classList.toggle('on',v.dataset.v==S.v);let n=0;v.querySelectorAll('.ln').forEach(l=>{const ok=(S.s=='all'||l.dataset.s==S.s)&&(S.b=='all'||l.dataset.b==S.b);l.hidden=!ok;n+=ok});const e=v.querySelector('.none');if(e)e.hidden=n>0})}
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.x;g.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)});go()}));go()"""
 
@@ -253,7 +253,7 @@ def build(now):
             + view("money", True, "How many points the money % is above the bets % on that side. Longer means bigger bets on fewer tickets." + hist, money, top, "p", "No gaps of 5+ points for this filter right now.")
             + view("model", False, "How far each model's number is from the current line, and the side it favors. A longer bar isn't a better bet. Our NBA ratings are adjusted for who's out." + hid, model,
                    max([6] + [x["size"] for x in model]), "", "No projections for this filter right now.")
-            + view("track", False, f"Win % against the closing line, on finished games. The dashed line is {BREAK_EVEN}%, what you need to break even at a price of 1.91. Under a few hundred games, treat these as rough.",
+            + view("track", False, f"Win % against the closing line, on finished games. The vertical mark is {BREAK_EVEN}%, what you need to break even at a price of 1.91. Under a few hundred games, treat these as rough.",
                    track, 100, "%", "Nothing graded for this filter yet.", BREAK_EVEN)
             + f"</div><p class='note'>Leans are prompts to look closer, not picks. Tap a bar to open its game.</p></main><script>{JS}</script></body></html>")
     os.makedirs("docs", exist_ok=True)
