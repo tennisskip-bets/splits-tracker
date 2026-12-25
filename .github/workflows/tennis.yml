@@ -1,0 +1,43 @@
+name: Tennis aces
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/tennis.yml", "tennis_tracker.py", "tennis_model.py"]
+permissions:
+  contents: write
+concurrency:
+  group: tennis
+  cancel-in-progress: false
+jobs:
+  tennis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: tennis_cache
+          key: tennis-history-v1
+      - run: pip install requests tzdata
+      - name: Update
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: |
+          for f in tennis_tracker.py tennis_model.py nav.py; do [ -f $f ] || { echo "Waiting for $f"; exit 0; }; done
+          python tennis_tracker.py
+      - name: Save
+        run: |
+          [ -f tennis_status.txt ] || exit 0
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          for f in docs/tennis.html tennis_log.csv tennis_state.json tennis_status.txt; do [ -f $f ] && git add $f; done
+          git commit -qm "tennis $(date -u +%FT%TZ)" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push && exit 0; sleep $((RANDOM % 10 + 3)); done
+          exit 1
