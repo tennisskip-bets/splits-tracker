@@ -22,7 +22,7 @@ MIN_GAP, TOP = 5, 15                      # smallest money-minus-bets gap listed
 BREAK_EVEN = 52.4
 CHECK = "\u26A0\uFE0F Check first, big gap \u00b7 "
 CSS = nba.CSS + """
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit;display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit;display:block}
 .tile b{display:block;font-size:14px}.tile .n{color:var(--text);font-size:22px;font-weight:600;line-height:1.25}.tile span{display:block;font-size:12px;color:var(--text2);line-height:1.35}@media(max-width:360px){.tiles{grid-template-columns:1fr}}
 .seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.seg button{font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text2)}.seg button.on{background:var(--text);color:var(--card);border-color:var(--text)}
 .view{display:none}.view.on{display:block}.ln{display:block;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid var(--line)}.ln .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}.ln .h em{font-style:normal;font-weight:600;white-space:nowrap}
@@ -244,12 +244,15 @@ def build(now):
     nh = [g for g in nba.read("nhl_games.csv") if not g.get("away_final") and nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now]
     nn = nba.parse_time(min(g["tip_et"] for g in nh)) if nh else None
     t3 = tile("nhl.html", "NHL", len(nh), "games ahead" if nh else "None posted yet", f"Next {nba.t12(nn)}" if nn else "Records and 1st period")
+    tn = [r["start"] for r in nba.read("tennis_log.csv") if not r["result"] and datetime.fromisoformat(r["start"].replace("Z", "+00:00")) > now]
+    tx = datetime.fromisoformat(min(tn).replace("Z", "+00:00")).astimezone(nba.ET) if tn else None
+    t4 = tile("tennis.html", "Tennis aces", len(tn), "matches ahead" if tn else "None posted yet", f"Next {nba.t12(tx)}" if tx else "Projections and record")
     a, b = pooled(stats, "spread", "gap", "gap"), pooled(stats, "total", "gap", "gap")
     hist = f" In NCAAB, sides with a gap of 10+ are {a[0]} on spreads and {b[0]} on totals, so a big bar isn't a proven edge." if a and b else ""
     upd = max([x for x in (nba.parse_time(load("nba_state.json").get("run")), nba.parse_time(load("nhl_1p_status.json").get("run_et", "")[:16]), nba.parse_time(load("nhl_state.json").get("run"))) if x] or [now])
     top = max([20] + [x["size"] for x in money])
     page = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Trackers</title><style>{CSS}</style></head><body data-ts='{int(upd.timestamp())}'><main>"
-            + nav.tabs("home") + f"<h1>Today's board</h1><p class='sub'>Updated {nba.t12(upd)} ET</p>{bad}<div class='tiles'>{t1}{t2}{t3}</div>{news}<div class='card'>"
+            + nav.tabs("home") + f"<h1>Today's board</h1><p class='sub'>Updated {nba.t12(upd)} ET</p>{bad}<div class='tiles'>{t1}{t2}{t3}{t4}</div>{news}<div class='card'>"
             + seg("v", (("money", "Money leans"), ("model", "Model leans"), ("track", "Track record")))
             + seg("s", (("all", "All sports"), ("NBA", "NBA"), ("NCAAB", "NCAAB"))) + seg("b", (("all", "All bets"), ("Spread", "Spread"), ("Total", "Total"), ("Moneyline", "Moneyline")))
             + view("money", True, "How many points the money % is above the bets % on that side. Longer means bigger bets on fewer tickets." + hist, money, top, "p", "No gaps of 5+ points for this filter right now.")

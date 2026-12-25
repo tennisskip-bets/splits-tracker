@@ -1,0 +1,341 @@
+"""Tennis aces model, live version. Same method and settings as the version tested on 2024-2026 matches.
+
+Ace rate per serve point = tour and surface base x venue x how often this player serves aces x how often this opponent gets aced.
+Match length comes from playing the match out point by point 1,500 times with each player's serve-point win rate.
+Only ratings we work out ourselves are saved in this project (tennis_state.json). The raw match files are read and thrown
+away, because their owners allow personal use but not reposting.
+"""
+import csv
+import io
+import json
+import math
+import os
+import random
+import re
+import unicodedata
+from collections import defaultdict
+from datetime import date, datetime, timezone
+
+STATE = "tennis_state.json"
+CACHE = "tennis_cache"
+FIRST = 2016
+P = {"wta": dict(hl=250, K=2, Ks=60, Kr=10, Kv=150, hp=450, Kp=100, Kq=600, al=0.16, adj=1.0, scale={"3": 0.912}, bw=.56),
+     "atp": dict(hl=250, K=4, Ks=60, Kr=20, Kv=150, hp=300, Kp=200, Kq=300, al=0.08, adj=1.016, scale={"3": 0.931, "5": 0.903}, bw=.635)}
+BASE = {"wta": {"Hard": .040, "Clay": .026, "Grass": .050}, "atp": {"Hard": .095, "Clay": .065, "Grass": .115}}
+SITE = "https://stats.tennismylife.org/data/"
+WTA_OLD = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/main/wta/wta_matches_{}.csv"
+ATP_OLD = "https://raw.githubusercontent.com/Tennismylife/TML-Database/master/{}.csv"
+SURF = ("Hard", "Clay", "Grass")
+
+
+def plain(s):
+    return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+
+
+def nrm(s):
+    return re.sub("[^a-z]", "", plain(s))
+
+
+# ---------------------------------------------------------------- match files
+def grab(url, keep=None):
+    """Text of a file, or None. `keep` names a finished season's file, which is only downloaded once."""
+    path = os.path.join(CACHE, keep) if keep else None
+    if path and os.path.exists(path):
+        return open(path, encoding="utf-8").read()
+    import requests
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (personal research script)"}, timeout=60)
+    except requests.RequestException as e:
+        print("could not reach", url, type(e).__name__)
+        return None
+    if r.status_code != 200 or "winner_name" not in r.content[:3000].decode("utf-8", "ignore"):
+        print("not available:", url, r.status_code)
+        return None
+    t = r.content.decode("utf-8-sig", "replace")
+    if path:
+        os.makedirs(CACHE, exist_ok=True)
+        open(path, "w", encoding="utf-8").write(t)
+    return t
+
+
+def sources(tour, today):
+    """[(label, text)], oldest first."""
+    out, y1 = [], today.year
+    for y in range(FIRST, 2026):
+        u = (WTA_OLD if tour == "wta" else ATP_OLD).format(y)
+        out.append((str(y), grab(u, f"{tour}_{y}.csv")))
+    end = "_wta.csv" if tour == "wta" else ".csv"
+    for y in range(2026, y1 + 1):
+        t = grab(SITE + f"{y}{end}")
+        if t is None and y == 2026:
+            t = grab((WTA_OLD if tour == "wta" else ATP_OLD).format(y))
+        out.append((str(y), t))
+    out.append(("ongoing", grab(SITE + ("wta_ongoing_tourneys.csv" if tour == "wta" else "ongoing_tourneys.csv"))))
+    return [(a, b) for a, b in out if b]
+
+
+def parse(text):
+    R = []
+    for r in csv.DictReader(io.StringIO(text)):
+        try:
+            g = lambda k: float(r[k])
+            d = r["tourney_date"]
+            D = date(int(d[:4]), int(d[4:6]), int(d[6:8])).toordinal()
+            if not r["surface"] or g("w_svpt") < 20 or g("l_svpt") < 20:
+                continue
+            w = [g("w_ace"), g("w_svpt"), g("w_1stWon") + g("w_2ndWon")]
+            l = [g("l_ace"), g("l_svpt"), g("l_1stWon") + g("l_2ndWon")]
+        except (ValueError, KeyError, TypeError):
+            continue
+        s = r["surface"].strip().capitalize()
+        s = "Hard" if s == "Carpet" else s
+        if s not in SURF:
+            continue
+        a, b = r["winner_name"], r["loser_name"]
+        if nrm(a) > nrm(b):
+            a, b, w, l = b, a, l, w
+        big = r["tourney_level"] == "G" or int(float(r["draw_size"] or 32)) >= 96
+        R.append(dict(D=D, end=D + (14 if big else 7), surf=s, ven=nrm(re.sub(r"\d", "", r["tourney_name"])), tn=r["tourney_name"], a=nrm(a), b=nrm(b),
+                      an=a, bn=b, A=w, B=l, score=re.sub(r"\s", "", r["score"] or ""), bad=bool(re.search("RET|W/O|DEF|ABN|Def|ret", r["score"] or ""))))
+    return R
+
+
+def load(tour, today):
+    seen, R = set(), []
+    for _, t in sources(tour, today):
+        for r in parse(t):
+            k = (r["a"], r["b"], r["score"], r["ven"], r["D"] // 45)
+            if k not in seen:
+                seen.add(k)
+                R.append(r)
+    R.sort(key=lambda r: r["D"])
+    return R
+
+
+# ---------------------------------------------------------------- ratings
+class Dec:
+    __slots__ = ("n", "d", "t")
+
+    def __init__(self, n=0.0, d=0.0, t=0):
+        self.n, self.d, self.t = n, d, t
+
+    def get(self, t, hl):
+        f = .5 ** ((t - self.t) / hl) if self.t else 1
+        return self.n * f, self.d * f
+
+    def add(self, t, hl, n, d):
+        self.n, self.d = self.get(t, hl)
+        self.t = t
+        self.n += n
+        self.d += d
+
+
+class Ratings:
+    PARTS = ("S", "SS", "T", "V", "B", "W", "Q", "BW")
+
+    def __init__(self, tour):
+        self.tour, self.p = tour, P[tour]
+        for k in self.PARTS:
+            setattr(self, k, defaultdict(Dec))
+        self.N, self.names, self.vens, self.through, self.count = defaultdict(list), {}, {}, 0, 0
+
+    def base(self, s, t):
+        n, d = self.B[s].get(t, 1500)
+        return (n + BASE[self.tour][s] * 20000) / (d + 20000)
+
+    def bw(self, s, t):
+        n, d = self.BW[s].get(t, 1500)
+        return (n + self.p["bw"] * 20000) / (d + 20000)
+
+    def sv(self, x, s, t):
+        p = self.p
+        n, d = self.S[x].get(t, p["hl"])
+        o = (n + p["K"]) / (d + p["K"])
+        n, d = self.SS[x + "|" + s].get(t, p["hl"])
+        return (n + p["Ks"] * o) / (d + p["Ks"])
+
+    def rt(self, x, t):
+        n, d = self.T[x].get(t, self.p["hl"] * 1.5)
+        return (n + self.p["Kr"]) / (d + self.p["Kr"])
+
+    def vn(self, v, s, t):
+        n, d = self.V[v + "|" + s].get(t, 1100)
+        return (n + self.p["Kv"]) / (d + self.p["Kv"])
+
+    def pw(self, x, t):
+        n, d = self.W[x].get(t, self.p["hp"])
+        return n / (d + self.p["Kp"])
+
+    def pr(self, x, t):
+        n, d = self.Q[x].get(t, self.p["hp"])
+        return n / (d + self.p["Kq"])
+
+    def learn(self, r, u):
+        s, v, p = r["surf"], r["ven"], self.p
+        b0, w0, vv, up = self.base(s, u), self.bw(s, u), self.vn(v, s, u), []
+        for x, o, k in ((r["a"], r["b"], r["A"]), (r["b"], r["a"], r["B"])):
+            up.append((x, o, k, k[1] * b0 * vv, self.sv(x, s, u), self.rt(o, u), self.pw(x, u), self.pr(o, u)))
+        for x, o, k, ex, so, ro, wo, qo in up:
+            self.S[x].add(u, p["hl"], k[0], ex * ro)
+            self.SS[x + "|" + s].add(u, p["hl"], k[0], ex * ro)
+            self.T[o].add(u, p["hl"] * 1.5, k[0], ex * so)
+            self.V[v + "|" + s].add(u, 1100, k[0], k[1] * b0 * so * ro)
+            self.B[s].add(u, 1500, k[0], k[1])
+            self.BW[s].add(u, 1500, k[2], k[1])
+            e = k[2] - k[1] * w0
+            self.W[x].add(u, p["hp"], e + k[1] * qo, k[1])
+            self.Q[o].add(u, p["hp"], k[1] * wo - e, k[1])
+            if not r["bad"]:
+                self.N[x].append((r["D"], k[0]))
+        self.names[r["a"]], self.names[r["b"]] = r["an"], r["bn"]
+        self.vens[v] = [r["tn"], s, r["D"]]
+        self.through, self.count = max(self.through, r["D"]), self.count + 1
+
+    def build(self, R, today):
+        """Each match is learned about once its event is over (or today), as in the test."""
+        for r in sorted(R, key=lambda r: min(r["end"], today)):
+            self.learn(r, min(r["end"], today))
+        return self
+
+    # ---- saved form: our own ratings only, active players only
+    def dump(self, today):
+        live = {x for x, h in self.N.items() if h and h[-1][0] > today - 800}
+        f = lambda D, ok: {k: [round(v.n, 3), round(v.d, 3), v.t] for k, v in D.items() if ok(k)}
+        out = {k: f(getattr(self, k), (lambda _: True) if k in ("V", "B", "BW") else (lambda x: x.split("|")[0] in live)) for k in self.PARTS}
+        out["info"] = {x: [self.names[x], len(self.N[x]), sum(u > today - 365 for u, _ in self.N[x]),
+                           round(sum(a for u, a in self.N[x] if u > today - 365), 1), self.N[x][-1][0]] for x in live}
+        out.update(vens={k: v for k, v in self.vens.items() if v[2] > today - 1500}, through=self.through, count=self.count)
+        return out
+
+    @classmethod
+    def restore(cls, tour, j):
+        self = cls(tour)
+        for k in cls.PARTS:
+            getattr(self, k).update({a: Dec(*b) for a, b in j[k].items()})
+        self.info, self.vens, self.through, self.count = j["info"], j["vens"], j["through"], j["count"]
+        return self
+
+
+def refresh(today=None):
+    """Rebuild both tours from the match files. A tour that can't be read keeps its last saved ratings. -> (ratings, recent matches, notes)"""
+    today = today or datetime.now(timezone.utc).date()
+    t = today.toordinal()
+    old = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {}
+    new, recent, notes = {}, {}, []
+    for tour in ("wta", "atp"):
+        try:
+            R = load(tour, today)
+        except Exception as e:
+            print(tour, "load failed", repr(e)[:200])
+            R = []
+        was = old.get(tour)
+        last = max((r["D"] for r in R), default=0)
+        if len(R) > 15000 and last >= (was or {}).get("through", 0):
+            new[tour] = Ratings(tour).build(R, t).dump(t)
+            recent[tour] = [r for r in R if r["D"] > t - 60]
+        elif was:
+            new[tour], recent[tour] = was, [r for r in R if r["D"] > t - 60]
+            notes.append(f"{tour.upper()} results could not be refreshed, so its ratings are the last saved ones.")
+    json.dump(new, open(STATE, "w", encoding="utf-8"), separators=(",", ":"))
+    return {k: Ratings.restore(k, v) for k, v in new.items()}, recent, notes
+
+
+# ---------------------------------------------------------------- one match
+def play(pa, pb, bo, n=1500, seed=""):
+    """Serve points for each player in n played-out matches."""
+    rnd, need, out = random.Random(seed), bo // 2 + 1, []
+    R = rnd.random
+    p = (pa, pb)
+    for _ in range(n):
+        sp, sets, srv = [0, 0], [0, 0], R() < .5
+        srv = int(srv)
+        while max(sets) < need:
+            g = [0, 0]
+            while True:
+                if g == [6, 6]:
+                    a, k, first = [0, 0], 0, srv
+                    while not (max(a) >= 7 and abs(a[0] - a[1]) > 1):
+                        x = 1 - first if ((k + 1) // 2) % 2 else first
+                        sp[x] += 1
+                        a[x if R() < p[x] else 1 - x] += 1
+                        k += 1
+                    sets[0 if a[0] > a[1] else 1] += 1
+                    srv = 1 - first
+                    break
+                a = b = 0
+                q = p[srv]
+                while not ((a >= 4 or b >= 4) and abs(a - b) > 1):
+                    if R() < q:
+                        a += 1
+                    else:
+                        b += 1
+                sp[srv] += a + b
+                g[srv if a > b else 1 - srv] += 1
+                srv = 1 - srv
+                h = 0 if g[0] > g[1] else 1
+                if g[h] >= 6 and g[h] - g[1 - h] >= 2:
+                    sets[h] += 1
+                    break
+        out.append(sp)
+    return out
+
+
+KMAX = 70
+
+
+def nb(mu, al):
+    """Chance of 0, 1, 2... aces around an average of mu."""
+    r = 1 / al
+    q = mu / (r + mu)
+    out = [(r / (r + mu)) ** r]
+    for k in range(1, KMAX):
+        out.append(out[-1] * q * (k - 1 + r) / k)
+    return out
+
+
+def project(R, a, b, surf, ven, bo, t, seed=""):
+    """Ace distributions for players a and b (name keys): {'a','b','tot': chances of 0,1,2..., 'more': chance a hits more}."""
+    p, k = R.p, R.p["scale"].get(str(bo), R.p["scale"]["3"]) * R.p["adj"]
+    b0, w0, vv = R.base(surf, t), R.bw(surf, t), R.vn(ven, surf, t)
+    ra, rb = b0 * vv * R.sv(a, surf, t) * R.rt(b, t), b0 * vv * R.sv(b, surf, t) * R.rt(a, t)
+    clip = lambda x: min(.82, max(.38, x))
+    pa, pb = clip(w0 + R.pw(a, t) - R.pr(b, t)), clip(w0 + R.pw(b, t) - R.pr(a, t))
+    cells = defaultdict(lambda: [0, 0, 0])
+    S = play(pa, pb, bo, seed=seed)
+    for x, y in S:
+        c = cells[x // 10, y // 10]
+        c[0] += 1
+        c[1] += x
+        c[2] += y
+    A, B, T, more, tie = [0.0] * KMAX, [0.0] * KMAX, [0.0] * (2 * KMAX), 0.0, 0.0
+    for n, x, y in cells.values():
+        w = n / len(S)
+        fa, fb = nb(max(ra * k * x / n, 1e-6), p["al"]), nb(max(rb * k * y / n, 1e-6), p["al"])
+        ca = cb = 0.0
+        for i in range(KMAX):
+            A[i] += w * fa[i]
+            B[i] += w * fb[i]
+            more += w * fa[i] * cb
+            tie += w * fa[i] * fb[i]
+            cb += fb[i]
+            if fa[i] > 1e-7:
+                u = w * fa[i]
+                for j in range(KMAX):
+                    if fb[j] < 1e-8 and j > 5:
+                        break
+                    T[i + j] += u * fb[j]
+    mean = lambda f: sum(i * x for i, x in enumerate(f))
+    return {"a": A, "b": B, "tot": T, "ma": mean(A), "mb": mean(B), "mt": mean(T), "more": more, "tie": tie, "pa": pa, "pb": pb}
+
+
+def over(f, line):
+    return sum(f[int(math.floor(line)) + 1:]) / sum(f)
+
+
+def quant(f, q):
+    c, s = 0.0, sum(f)
+    for i, x in enumerate(f):
+        c += x / s
+        if c >= q:
+            return i
+    return len(f) - 1
