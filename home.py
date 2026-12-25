@@ -25,7 +25,7 @@ CSS = nba.CSS + """
 .seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.seg button{font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text2)}.seg button.on{background:var(--text);color:var(--card);border-color:var(--text)}
 .view{display:none}.view.on{display:block}.ln{display:block;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid var(--line)}.ln .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}.ln .h em{font-style:normal;font-weight:600;white-space:nowrap}
 .ln .m{font-size:12px;color:var(--muted)}.track{position:relative;height:10px;margin:4px 0 3px}.track i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
-.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);box-shadow:0 0 0 1.5px var(--card)}.ln[hidden]{display:none}.sp{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px}"""
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);box-shadow:0 0 0 1.5px var(--card)}.sp.md{color:var(--text);font-weight:600}.sp.us{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}.ln[hidden]{display:none}.sp{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:6px}"""
 JS = """const S={v:'money',s:'all',b:'all'};function go(){document.querySelectorAll('.view').forEach(v=>{v.classList.toggle('on',v.dataset.v==S.v);let n=0;v.querySelectorAll('.ln').forEach(l=>{const ok=(S.s=='all'||l.dataset.s==S.s)&&(S.b=='all'||l.dataset.b==S.b);l.hidden=!ok;n+=ok});const e=v.querySelector('.none');if(e)e.hidden=n>0})}
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.x;g.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-pressed',x==b)});go()}));go()"""
 
@@ -85,7 +85,7 @@ def nba_leans(now, games, by, grades, injlog, ppg, inj):
                 rc = nba.band_record(grades.get(k), d, i)
                 a_side = (h < line) if bet == "Spread" else (t > line)
                 model.append({**base, "bet": bet, "pick": pick_name(bet, a_side, A, H, sp, to, ""), "size": d,
-                              "note": f"{nm} · " + (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet") + (" · may not include " + " or ".join(map(nba.last_name, stars)) if stars and k == "bpi" else "") + wait})
+                              "src": nm, "stale": bool(stars and k == "bpi"), "note": (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet") + (" · may not include " + " or ".join(map(nba.last_name, stars)) if stars and k == "bpi" else "") + wait})
     return money, model
 
 
@@ -141,7 +141,7 @@ def ncaab_leans(now, stats):
                 d, rc = abs(v - ln[m]), pooled(stats, m, "model", code)
                 a_side = v < ln[m] if m == "spread" else v > ln[m]
                 model.append({**base, "bet": bet, "pick": pick_name(bet, a_side, A, H, ln["spread"], ln["total"], ""), "size": d,
-                              "note": f"{nm} · " + (f"{rc[1]} ({rc[0]}) at gaps of {lim}+" if rc and d >= lim else "no record at this gap")})
+                              "src": nm, "note": (f"{rc[1]} ({rc[0]}) at gaps of {lim}+" if rc and d >= lim else "no record at this gap")})
     return money, model, up
 
 
@@ -162,8 +162,9 @@ def bar(x, top, unit, ref=None):
     val = f"{x['size']:.0f}%" if unit == "%" else f"+{x['size']:.0f}" if unit == "p" else f"{x['size']:.1f} pts"
     r = f"<u style='left:{ref:.1f}%'></u>" if ref else ""
     tag = "a" if x.get("link") else "div"
+    src = f"<span class='sp{' us' if x['src'] == 'Our ratings' else ' md'}'>{E(x['src'])}</span>" if x.get("src") else ""
     href = f" href='{E(x['link'])}'" if x.get("link") else ""
-    return (f"<{tag} class='ln'{href} data-s='{x['sport']}' data-b='{x['bet']}'><span class='h'><span><span class='sp'>{x['sport']}</span>{E(x['pick'])}</span><em>{val}</em></span>"
+    return (f"<{tag} class='ln'{href} data-s='{x['sport']}' data-b='{x['bet']}'><span class='h'><span><span class='sp'>{x['sport']}</span>{src}{E(x['pick'])}</span><em>{val}</em></span>"
             f"<span class='track' style='display:block'><i style='width:{w:.1f}%'></i>{r}</span><span class='m'>{E(x['game'])}{' · ' if x['game'] else ''}{tip}{E(x['note'])}</span></{tag}>")
 
 
@@ -230,7 +231,7 @@ def build(now):
         print("NCAAB leans skipped:", repr(e)[:200])
         m2, d2, cup, bad = [], [], {}, "<p class='note'>College leans couldn't load this time.</p>"
     money = sorted((x for x in m1 + m2 if x["size"] >= MIN_GAP), key=lambda x: -x["size"])
-    model = sorted(d1 + d2, key=lambda x: -x["size"])
+    model = sorted(d1 + d2, key=lambda x: (bool(x.get("stale")), -x["size"]))        # numbers that may miss a star's news go last
     cut = lambda L: [x for i, x in enumerate(L) if i < TOP or sum(y["sport"] == x["sport"] and y["bet"] == x["bet"] for y in L[:i]) < 5]   # filters still have rows
     money, model, track = cut(money), cut(model), track_rows(grades, tagrec, stats)
     # tiles
@@ -251,7 +252,7 @@ def build(now):
             + seg("v", (("money", "Money leans"), ("model", "Model leans"), ("track", "Track record")))
             + seg("s", (("all", "All sports"), ("NBA", "NBA"), ("NCAAB", "NCAAB"))) + seg("b", (("all", "All bets"), ("Spread", "Spread"), ("Total", "Total"), ("Moneyline", "Moneyline")))
             + view("money", True, "How many points the money % is above the bets % on that side. Longer means bigger bets on fewer tickets." + hist, money, top, "p", "No gaps of 5+ points for this filter right now.")
-            + view("model", False, "How far each model's number is from the current line, and the side it favors. A longer bar isn't a better bet. Our NBA ratings are adjusted for who's out." + hid, model,
+            + view("model", False, "How far each model's number is from the current line, and the side it favors. The tag shows whose model it is. A longer bar isn't a better bet, and numbers that may miss a star's injury news are listed last. Our NBA ratings are adjusted for who's out." + hid, model,
                    max([6] + [x["size"] for x in model]), "", "No projections for this filter right now.")
             + view("track", False, f"Win % against the closing line, on finished games. The vertical mark is {BREAK_EVEN}%, what you need to break even at a price of 1.91. Under a few hundred games, treat these as rough.",
                    track, 100, "%", "Nothing graded for this filter yet.", BREAK_EVEN)
