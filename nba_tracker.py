@@ -382,7 +382,8 @@ def same_team(full, nick):
     return full.lower() == nick.lower() or full.lower().endswith(" " + nick.lower())
 
 
-def collect(now, games, log, note):
+def collect(now, games, log, note, state=None):
+    state = state if state is not None else {}
     st = module("splits_tracker.py", [("ncaab", "nba")])
     pr = module("prices.py", [("ncaab", "nba")])
     stamp = now.strftime("%Y-%m-%d %H:%M:%S")
@@ -408,9 +409,10 @@ def collect(now, games, log, note):
             if tip and now >= tip:
                 continue                                                     # frozen at tip-off
             todo[slug] = (away, home)
-        have = {(r["slug"], r["market"]) for r in rows if r["bets_a"] is not None}
+        # Each game's own page is the main source: the all-games splits page can sit unchanged for hours in the NBA.
+        # The all-games page only fills in what a game page doesn't have.
         try:
-            extra = [r for r in st.details_rows(main, have | {(s, m) for s in teams if s not in todo for m in st.MARKETS}, limit=16)]
+            extra = st.details_rows(main, {(s, m) for s in teams if s not in todo for m in st.MARKETS}, limit=16)
         except Exception:
             extra = []
         pc = {}
@@ -419,6 +421,19 @@ def collect(now, games, log, note):
                 v = side_pcts(r, *todo[r["slug"]])
                 if v:
                     pc[(r["slug"], r["market"])] = v
+        got = {r["slug"] for r in extra}
+        own = set(state.get("own_page", []))                                  # games already read from their own page
+        for slug in todo:
+            k = f"{day}_{slug}"
+            if slug in got:
+                own.add(k)
+            elif k in own and k in last:                                     # that page failed this time: keep its last numbers, don't mix sources
+                for m, (b, y) in (("spread", ("sb", "sm")), ("total", ("tb", "tm")), ("moneyline", ("mb", "mm"))):
+                    if last[k].get(b) and last[k].get(y):
+                        pc[(slug, m)] = (int(last[k][b]), int(last[k][y]))
+                    else:
+                        pc.pop((slug, m), None)
+        state["own_page"] = sorted(k for k in own if k[:10] >= now.strftime("%Y-%m-%d"))
         for slug, (away, home) in todo.items():
             k = f"{day}_{slug}"
             g = games.setdefault(k, {"game": k, "date": day, "slug": slug, "first_seen": stamp})
@@ -444,7 +459,7 @@ def collect(now, games, log, note):
                 log.append(row)
                 last[k] = row
             seen += 1
-        note.append(f"{day}: {len(todo)} games before tip-off, splits for {len({s for s, _ in pc})}")
+        note.append(f"{day}: {len(todo)} games before tip-off, splits for {len({s for s, _ in pc})} ({len(got & set(todo))} from their own pages)")
     return seen
 
 
@@ -923,7 +938,7 @@ def main(now=None):
     back = backfill_ratings(S)
     rat = fit(S, now.strftime("%Y-%m-%d"))
     games, log = {g["game"]: g for g in read(GAMES)}, read(LOG)
-    collect(now, games, log, note)
+    collect(now, games, log, note, state)
     refresh_players(now, state, note)
     injlog, ppg = read(INJLOG), ppg_map()
     track_injuries(now, games, injlog, state, ppg, note)
