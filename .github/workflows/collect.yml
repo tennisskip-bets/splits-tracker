@@ -163,6 +163,129 @@ jobs:
             sleep $((RANDOM % 10 + 3))
           done
           exit 1
+  wbb:
+    # Women's college basketball, about every 30 minutes, 8am-2am Eastern.
+    # Rides on this schedule because GitHub skips the separate timers.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Is it time?
+        id: due
+        run: python due.py wbb_status.txt 25 8 2 >> $GITHUB_OUTPUT
+      - name: Update
+        if: steps.due.outputs.go == 'yes'
+        run: |
+          pip install -q -r requirements.txt pandas pyarrow
+          python wbb_tracker.py
+      - name: Save
+        if: steps.due.outputs.go == 'yes'
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          files="docs/ncaaw.html wbb_games.csv wbb_status.txt wbb_state.json"
+          mkdir -p /tmp/keep
+          for f in $files; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in $files; do [ -f /tmp/keep/$(basename $f) ] && cp /tmp/keep/$(basename $f) $f && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "wbb $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
+  tennis:
+    # Tennis aces, about every 3 hours.
+    # Rides on this schedule because GitHub skips the separate timers.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Is it time?
+        id: due
+        run: python due.py tennis_status.txt 170 >> $GITHUB_OUTPUT
+      - uses: actions/cache@v4
+        if: steps.due.outputs.go == 'yes'
+        with:
+          path: tennis_cache
+          key: tennis-history-v2
+      - name: Update
+        if: steps.due.outputs.go == 'yes'
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: |
+          pip install -q requests tzdata
+          python tennis_tracker.py
+      - name: Save
+        if: steps.due.outputs.go == 'yes'
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          files="docs/tennis.html tennis_log.csv tennis_state.json tennis_status.txt"
+          mkdir -p /tmp/keep
+          for f in $files; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in $files; do [ -f /tmp/keep/$(basename $f) ] && cp /tmp/keep/$(basename $f) $f && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "tennis $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
+  propline:
+    # PropLine tennis prop check, about twice a day.
+    # Rides on this schedule because GitHub skips the separate timers.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Is it time?
+        id: due
+        run: python due.py propline_check.txt 660 >> $GITHUB_OUTPUT
+      - name: Update
+        if: steps.due.outputs.go == 'yes'
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: |
+          pip install -q requests
+          python propline_check.py
+      - name: Save
+        if: steps.due.outputs.go == 'yes'
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          files="propline_check.txt propline_check_log.csv"
+          mkdir -p /tmp/keep
+          for f in $files; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in $files; do [ -f /tmp/keep/$(basename $f) ] && cp /tmp/keep/$(basename $f) $f && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "propline $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
   home:
     # Landing page. Runs last, after the trackers, even if one of them failed or had nothing new.
     needs: [collect, nhl1p, nba, nhl]
