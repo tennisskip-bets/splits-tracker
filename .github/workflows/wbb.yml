@@ -1,0 +1,37 @@
+name: Women's college basketball
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/wbb.yml", "wbb_tracker.py", "wbb_model.py"]
+permissions:
+  contents: write
+concurrency:
+  group: wbb
+  cancel-in-progress: false
+jobs:
+  wbb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pandas pyarrow
+      - name: Update
+        run: |
+          for f in wbb_tracker.py wbb_model.py wbb_base.json wbb_history.csv; do [ -f $f ] || { echo "Waiting for $f"; exit 0; }; done
+          python wbb_tracker.py
+      - name: Save
+        run: |
+          [ -f wbb_status.txt ] || exit 0
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          for f in docs/ncaaw.html wbb_games.csv wbb_status.txt wbb_state.json; do [ -f $f ] && git add $f; done
+          git commit -qm "wbb $(date -u +%FT%TZ)" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push && exit 0; sleep $((RANDOM % 10 + 3)); done
+          exit 1
