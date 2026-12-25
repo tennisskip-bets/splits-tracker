@@ -1,0 +1,111 @@
+name: NBA box scores
+# One-time load for player-adjusted ratings. Runs when this file is added; run it again from the Actions tab if it says games are left.
+on:
+  push:
+    paths: [".github/workflows/nba-box.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Load games and box scores
+        run: |
+          python - <<'PYEOF'
+          """One-time load for player-adjusted NBA ratings: last season's games and lines, and box scores for both seasons.
+          Writes only nba_hist_games.csv, nba_box.csv and nba_box_status.txt. Safe to run again: it continues where it stopped."""
+          import csv, os, sys, time, types
+          from concurrent.futures import ThreadPoolExecutor
+          import requests
+          sys.path.insert(0, ".")
+          UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
+          URL = "https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary"
+          F = ["event_id", "team_id", "pid", "name", "start", "min", "pts", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "ast", "to", "stl", "blk", "pf", "pm"]
+          T0, BUDGET, log = time.time(), 1080, []
+
+          def say(s):
+              print(s); log.append(s)
+
+          def read(p):
+              return list(csv.DictReader(open(p, encoding="utf-8-sig"))) if os.path.exists(p) else []
+
+          def last_season():
+              os.environ.update(SEASONS="2026", MAX_ODDS="1500")
+              src = open("season.py", encoding="utf-8").read()
+              for a, b in (("mens-college-basketball", "nba"), ("groups=50&", ""), ("season_games.csv", "nba_hist_games.csv"),
+                           ("season_teams.csv", "/tmp/hist_teams.csv"), ("season_debug.txt", "/tmp/hist_debug.txt")):
+                  src = src.replace(a, b)
+              m = types.ModuleType("hist"); exec(compile(src, "season.py", "exec"), m.__dict__); m.main()
+              g = read("nba_hist_games.csv")
+              say(f"last season: {len(g)} games, {sum(1 for r in g if r['spread_away'])} with a closing spread, {min((r['date_et'] for r in g), default='-')} to {max((r['date_et'] for r in g), default='-')}")
+
+          def pair(x):
+              a, _, b = str(x).partition("-"); return a, b
+
+          def box(eid):
+              if time.time() - T0 > BUDGET: return eid, None
+              for i in range(3):
+                  try:
+                      r = requests.get(URL, params={"region": "us", "lang": "en", "contentorigin": "espn", "event": eid}, headers=UA, timeout=30)
+                      if r.status_code == 200:
+                          out = []
+                          for t in (r.json().get("boxscore") or {}).get("players") or []:
+                              tid = str(t["team"]["id"])
+                              for st in t.get("statistics") or []:
+                                  ix = {k: n for n, k in enumerate(st.get("labels") or st.get("names") or [])}
+                                  for a in st.get("athletes") or []:
+                                      v = a.get("stats") or []
+                                      if len(v) < len(ix) or not ix or str(v[ix["MIN"]]) in ("", "--", "0"): continue
+                                      c = lambda k: v[ix[k]]
+                                      (fm, fa), (tm, ta), (rm, ra) = pair(c("FG")), pair(c("3PT")), pair(c("FT"))
+                                      out.append(dict(zip(F, [eid, tid, a["athlete"]["id"], a["athlete"]["displayName"], int(bool(a.get("starter"))), str(c("MIN")).split(":")[0],
+                                                              c("PTS"), fm, fa, tm, ta, rm, ra, c("OREB"), c("DREB"), c("AST"), c("TO"), c("STL"), c("BLK"), c("PF"), str(c("+/-")).lstrip("+")])))
+                          return eid, out
+                  except Exception as e:
+                      err = repr(e)[:100]
+                  time.sleep(1 + i)
+              return eid, None
+
+          def boxes():
+              rows = read("nba_box.csv"); have = {r["event_id"] for r in rows}
+              ids = [r["event_id"] for f in ("nba_season_games.csv", "nba_hist_games.csv") for r in reversed(read(f)) if r["date_et"] >= "2025-10-01"]
+              ids = [i for i in dict.fromkeys(ids) if i not in have]; good = empty = fail = 0
+              with ThreadPoolExecutor(4) as ex:
+                  for eid, r in ex.map(box, ids):
+                      if r is None: fail += 1
+                      elif len({x["team_id"] for x in r}) < 2: empty += 1
+                      else: rows += r; good += 1
+              with open("nba_box.csv", "w", newline="", encoding="utf-8") as f:
+                  w = csv.DictWriter(f, fieldnames=F); w.writeheader(); w.writerows(rows)
+              say(f"box scores: {good} loaded this run, {empty} without players, {fail} not read, {len(have) + good} games on file, {len(rows)} player lines")
+
+          for fn in (last_season, boxes):
+              try: fn()
+              except Exception as e: say(f"{fn.__name__}: FAILED {repr(e)[:250]}")
+          say(f"took {time.time() - T0:.0f} seconds")
+          open("nba_box_status.txt", "w").write("\n".join(log) + "\n")
+          PYEOF
+      - name: Save
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          mkdir -p /tmp/keep
+          for f in nba_hist_games.csv nba_box.csv nba_box_status.txt; do [ -f $f ] && cp $f /tmp/keep/; done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            cp /tmp/keep/* .
+            for f in nba_hist_games.csv nba_box.csv nba_box_status.txt; do [ -f $f ] && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "nba box scores"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 8 + 2))
+          done
+          exit 1
