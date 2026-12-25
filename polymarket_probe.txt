@@ -1,0 +1,521 @@
+Polymarket US check, 2026-12-25 08:21 AM ET
+
+1. Leagues covered
+  470 leagues
+  testcr | Test Intl | operational: True
+  etpl | European T20 Premier League | operational: True
+  mlb | MLB | operational: True
+  f1 | Formula 1 | operational: True
+  boxing | Boxing | operational: True
+  poly-open | Polymarket Open | operational: True
+  itfm | ITF Men | operational: True
+  itfw | ITF Women | operational: True
+  fwc | World Cup | operational: True
+  masters | Golf | operational: True
+  cjcupbyr | THE CJ CUP Byron Nelson | operational: True
+  ucl | UCL | operational: True
+  epl | EPL | operational: True
+  nbasl | NBA Summer League | operational: True
+  cbb | CBB | operational: True
+  wnba | WNBA | operational: True
+  uefa | UEFA | operational: True
+  cham | TOUR Championship | operational: True
+  cycling | Cycling | operational: True
+  nhl | NHL | operational: True
+  nfl | NFL | operational: True
+  lal | La Liga | operational: True
+  cws | CWS | operational: True
+  bun | Bundesliga | operational: True
+  ufc | UFC | operational: True
+  wcbb | WCBB | operational: True
+  cadi | Cadillac Championship | operational: True
+  lol | League of Legends | operational: True
+  onefmyrtbeac | ONEflight Myrtle Beach Classic | operational: True
+  trui | Truist Championship | operational: True
+  atpcq | ATP Challenger Qualifiers | operational: True
+  ipl | IPL | operational: True
+  rbcheri | RBC Heritage | operational: True
+  flc | Chance Liga | operational: True
+  cs2 | CS2 | operational: True
+  charschw | Charles Schwab Challenge | operational: True
+  cod | Call of Duty | operational: True
+  twc | Worst Cup | operational: True
+  valetexa | Valero Texas Open | operational: True
+  test | Test International | operational: True
+  indy500 | Indy 500 | operational: True
+  pgacham | PGA Championship | operational: True
+  nb1 | Hungarian NB I | operational: True
+  memotour | the Memorial Tournament pres. by Workday | operational: True
+  t20blast | T20 Blast (M) | operational: True
+  mlsas | MLS All-Star Game | operational: True
+  sea | Serie A | operational: True
+  blw | Big League Wiffle Ball | operational: True
+  mlc | Major League Cricket | operational: True
+  valorant | Valorant | operational: True
+  dota2 | Dota 2 | operational: True
+  ncaams | NCAA Men's Soccer | operational: True
+  icaa | ICAA | operational: True
+  rbccana | RBC Canadian Open | operational: True
+  intf | Friendlies | operational: True
+  ittf | ITTF | operational: True
+  ttelite | TT Elite Series | operational: True
+  t20blastw | T20 Blast (W) | operational: True
+  itfme | ITF Mens | operational: True
+  itfwo | ITF Womens | operational: True
+  rockclas | Rocket Classic | operational: True
+  lmx | Liga MX | operational: True
+  us | U.S. Open | operational: True
+  mlp | Major League Pickleball | operational: True
+  t20i | T20 International (M) | operational: True
+  t20iw | T20 International (W) | operational: True
+  kbo | KBO | operational: True
+  3m | 3M Open | operational: True
+  pdcdarts | Professional Darts Corporation | operational: True
+  ligpor | Liga Portugal | operational: True
+  npb | NPB | operational: True
+  wtt | WTT | operational: True
+  travcham | Travelers Championship | operational: True
+  t20worldcupw | Women's T20 World Cup | operational: True
+  dodgeball | Dodgeball | operational: True
+  cfb | CFB | operational: True
+  cpl | Caribbean Premier League | operational: True
+  spl | Saudi Pro League | operational: True
+  motogp | MotoGP | operational: True
+  corapunt | Corales Puntacana Championship | operational: True
+  fibawcq | FIBA | operational: True
+  usc | UEFA Super Cup | operational: True
+  egpl | Egyptian Premier League | operational: True
+  czechligapro | Czech Liga Pro | operational: True
+  russialigapro | Russia Liga Pro | operational: True
+  genescot | Genesis Scottish Open | operational: True
+  ttcup | TT Cup | operational: True
+  setkacup | Setka Cup | operational: True
+  ttchallenger | Challenger Series | operational: True
+  wincup | Win Cup | operational: True
+  tsl | Süper Lig | operational: True
+  iscocham | ISCO Championship | operational: True
+  misc | Misc | operational: True
+  sclc | Scottish League Cup | operational: True
+  johndeer | John Deere Classic | operational: True
+  ekst | Ekstraklasa | operational: True
+  theopen | The Open | operational: True
+  svnp | PrvaLiga | operational: True
+  atbl | Austrian Bundesliga | operational: True
+  uslc | USL Championship | operational: True
+  alsv | Allsvenskan | operational: True
+  bra | Brasileirão | operational: True
+  brb | Série B | operational: True
+  kl1 | K League 1 | operational: True
+  cpbl | Chinese Professional Baseball League | operational: True
+  els | Eliteserien | operational: True
+  csl | CSL | operational: True
+  nor1 | OBOS-ligaen | operational: True
+  lpa | Liga Argentina | operational: True
+  pl1 | Liga 1 | operational: True
+  slr | SuperLiga | operational: True
+  lco | Liga Colombia | operational: True
+  rpl | RPL | operational: True
+  pdc | Primera Chile | operational: True
+  nls | Niké Liga | operational: True
+  sld | Superliga | operational: True
+  lng | Liga Nacional | operational: True
+  lpc | Liga Promérica | operational: True
+  ecu1 | LigaPro Ecuador | operational: True
+  den1 | Danish 1. Division | operational: True
+  irlp | LOI Premier Division | operational: True
+  irl1 | LOI First Division | operational: True
+  vkl | Veikkausliiga | operational: True
+  dfb | DFB-Pokal | operational: True
+  danigolf | Danish Golf Championship | operational: True
+  cshield | Community Shield | operational: True
+  wsl | WSL | operational: True
+  dflsc | DFL-Supercup | operational: True
+  scp | Scottish Prem | operational: True
+  uel | UEL | operational: True
+  uecl | UECL | operational: True
+  sud | Sudamericana | operational: True
+  auc | Australia Cup | operational: True
+  ofb | ÖFB Cup | operational: True
+  nwsl | NWSL | operational: True
+  uwcl | UWCL | operational: True
+  t20worldcupwcr | Women's T20 World Cup CR | operational: True
+  womessco | Women's Scottish Open | operational: True
+  portclas | Portland Classic | operational: True
+  espnocho | The Ocho | operational: True
+  polyclas | The Polymarket Classic | operational: False
+  t20iwcr | T20 Intl (W) | operational: True
+  swsl | Swiss Super League | operational: True
+  pvl | Parva Liga | operational: True
+  cfac | Chinese FA Cup | operational: True
+  clbf | Club Friendlies | operational: True
+  ykk | Ykkösliiga | operational: True
+  uzb1 | Uzbekistan Superliga | operational: True
+  swe2 | Superettan | operational: True
+  swcl | Challenge League | operational: True
+  uru1 | Primera Uruguay | operational: True
+  lexp | Liga de Expansión MX | operational: True
+  arg2 | Primera Nacional | operational: True
+  odiwcr | ODI Intl (W) | operational: True
+  t20gsl | T20 Global Super League | operational: True
+  setkameua | Setka Cup Ukraine Men | operational: True
+  setkamemd | Setka Cup Moldova Men | operational: True
+  setkamecz | Setka Cup Czechia Men | operational: True
+  setkawoua | Setka Cup Ukraine Women | operational: True
+  rl | Rocket League | operational: True
+  ow | Overwatch | operational: True
+  r6 | Rainbow Six Siege | operational: True
+  isl1 | Besta deild | operational: True
+  par2 | Paraguay Segunda | operational: True
+  btla | Botola Pro | operational: True
+  nascar | NASCAR | operational: True
+  acle | AFC Champions League Elite | operational: True
+  cop | Coppa Italia | operational: True
+  usoc | US Open Cup | operational: True
+  ere | Eredivisie | operational: True
+  lig2 | Ligue 2 | operational: True
+  womes | Women's Open | operational: True
+  cdb | Copa do Brasil | operational: True
+  eflc | EFL Cup | operational: True
+  lgscup | Leagues Cup | operational: True
+  wyndcham | Wyndham Championship | operational: True
+  ncaaws | NCAA Women's Soccer | operational: True
+  bmwcham | BMW Championship | operational: True
+  unitking | United Kingdom Individual | operational: True
+  lpb | Liga Boliviana | operational: True
+  newyorki | New York Individual | operational: True
+  tdc | Trophée des Champions | operational: True
+  lg1 | Ligue 1 | operational: True
+  lib | Copa Libertadores | operational: True
+  eflch | EFL Championship | operational: True
+  lal2 | LaLiga 2 | operational: True
+  srb | Serie B | operational: True
+  tdp | Taça de Portugal | operational: True
+  iplcr | IPL CR | operational: True
+  fedestju | FedEx St. Jude Championship | operational: True
+  odicr | ODI (M) | operational: True
+  prescup | Presidents Cup | operational: True
+  dubadese | Dubai Desert Classic | operational: True
+  bmwpgach | BMW PGA Championship | operational: True
+  uaepl | UAE Pro League | operational: True
+  euromast | European Masters | operational: True
+  wtadb | WTA Doubles | operational: True
+  fmcham | FM Championship | operational: True
+  atpdb | ATP Doubles | operational: True
+  iris | Irish Open | operational: True
+  britmast | British Masters | operational: True
+  utr | UTR | operational: True
+  bbl | Basketball Bundesliga | operational: True
+  dwcs | Dana White's Contender Series | operational: True
+  indiindi | Indianapolis Individual | operational: True
+  cpkcwome | CPKC Women's Open | operational: True
+  modus | MODUS Super Series | operational: True
+  fibawwc | FIBA Women's World Cup | operational: True
+  baycclas | Baycurrent Classic | operational: True
+  nexocham | Nexo Championship | operational: True
+  county | County Championship | operational: True
+  bankutah | Bank of Utah Championship | operational: True
+  cmpcup | Campeones Cup | operational: True
+  nbl | Australia NBL | operational: True
+  nwarkach | NW Arkansas Championship | operational: True
+  defran | Open de France | operational: True
+  polandmasters | Poland Masters | operational: True
+  liv | LIV Golf | operational: True
+  lpga | LPGA | operational: True
+  dpwt | DP World Tour | operational: True
+  natichil | Nationwide Children's Hospital Championship | operational: True
+  pureinsu | Pure Insurance Championship | operational: True
+  biltcham | Biltmore Championship Asheville | operational: True
+  acb | Spain Liga ACB | operational: True
+  wta | WTA | operational: True
+  atp | ATP | operational: True
+  alfrdunh | Alfred Dunhill Links Championship | operational: True
+  lnbp | LNBP | operational: True
+  bcl | Basketball Champions League | operational: True
+  ahl | AHL | operational: True
+  lnb | France LNB Elite | operational: True
+  eurolg | EuroLeague | operational: True
+  pll | Premier Lacrosse League | operational: True
+  ppa | The Pro Tour of Pickleball | operational: True
+  khl | KHL | operational: True
+  compsolu | Compliance Solutions Championship | operational: True
+  del | DEL | operational: True
+  buiclpga | Buick LPGA Shanghai | operational: True
+  indicham | India Championship | operational: True
+  sascham | SAS Championship | operational: True
+  t20icr | T20 Intl (M) | operational: True
+  deespa | Open de Espana | operational: True
+  kornferr | Korn Ferry Tour Championship | operational: True
+  consfury | Constellation Furyk & Friends | operational: True
+  ebattlesefia | eBattles: International A | operational: True
+  ebattlesefib | eBattles: International B | operational: True
+  ebattlesefcwc | eBattles: Club World Cup | operational: True
+  ebattlesefwca | eBattles: World Cup A | operational: True
+  ebattlesefwcb | eBattles: World Cup B | operational: True
+  ebattlesefpl | eBattles: Premier League | operational: True
+  ebattlesefsa | eBattles: Serie A | operational: True
+  vtb | VTB United League | operational: True
+  daviscup | Davis Cup | operational: True
+  lavercup | Laver Cup | operational: True
+  gbl | Greece GBL | operational: True
+  denbl | Denmark Basketligaen | operational: True
+  slnbl | Slovenia Liga OTP banka | operational: True
+  svkbl | Slovakia SBL | operational: True
+  hunbl | Hungary NB I/A | operational: True
+  fra2 | France Elite 2 | operational: True
+  unl | UEFA Nations League | operational: True
+  grcup | Greek Cup | operational: True
+  bsl | Turkey BSL | operational: True
+  lba | Italy LBA Serie A | operational: True
+  lkl | Lithuania LKL | operational: True
+  mitselec | Mitsubishi Electric Championship | operational: True
+  buttberm | Butterfield Bermuda Championship | operational: True
+  lottcham | LOTTE Championship | operational: True
+  lehivall | Lehigh Valley Classic | operational: True
+  cnl | CONCACAF Nations League | operational: True
+  shl | SHL | operational: True
+  snhl | National League | operational: True
+  cehl | Czech Extraliga | operational: True
+  j1 | J1 League | operational: True
+  j2 | J2 League | operational: True
+  par1 | Paraguay Primera División | operational: True
+  bun2 | 2. Bundesliga | operational: True
+  tff1 | TFF 1. Lig | operational: True
+  bel1 | Belgian Pro League | operational: True
+  fnl | Czech National Football League | operational: True
+  grsl | Super League Greece | operational: True
+  idnsl | Indonesia Super League | operational: True
+  hnl | Croatian HNL | operational: True
+  efl1 | EFL League One | operational: True
+  efl2 | EFL League Two | operational: True
+  engnl | English National League | operational: True
+  thai1 | Thai League 1 | operational: True
+  mysl | Malaysia Super League | operational: True
+  serca | Serie C Girone A | operational: True
+  sercb | Serie C Girone B | operational: True
+  sercc | Serie C Girone C | operational: True
+  brc | Brasileirão Série C | operational: True
+  ligaf | Liga F | operational: True
+  sapl | South African Premiership | operational: True
+  cyp1 | Cyprus First Division | operational: True
+  fbl | Frauen-Bundesliga | operational: True
+  cba | China CBA | operational: True
+  eurocup | EuroCup | operational: True
+  kbl | Korean Basketball League | operational: True
+  bjkcup | Billie Jean King Cup | operational: True
+  jpbl | Japan B.League Premier | operational: True
+  slb | British Super League Basketball | operational: True
+  ita2 | Italian Serie A2 | operational: True
+  autbl | Austrian Superliga | operational: True
+  fic | FIFA Intercontinental Cup | operational: True
+  sixkings | Six Kings Slam | operational: True
+  uslcp | USL Cup | operational: True
+  afcq | Africa Cup of Nations Qualification | operational: True
+  mls | MLS | operational: True
+  czcup | Czech Cup | operational: True
+  nrl | NRL | operational: True
+  nrlw | NRLW | operational: True
+  superleague | Super League | operational: True
+  urc | United Rugby Championship | operational: True
+  bolcup | Copa Bolivia | operational: True
+  bmwladic | BMW Ladies Championship | operational: True
+  svk2 | Slovak 2. Liga | operational: True
+  prem | PREM Rugby | operational: True
+  top14 | TOP 14 | operational: True
+  liiga | Liiga | operational: True
+  arfa | Torneo Regional Federal Amateur | operational: False
+  urupda | Uruguay Primera Divisional C | operational: False
+  nscup | North of Scotland Cup | operational: False
+  maybcham | Maybank Championship | operational: True
+  vidamexi | VidantaWorld Mexico Open | operational: True
+  asgames | Asian Games Men's Football | operational: True
+  aseanc | ASEAN Cup Challenge Division | operational: True
+  genecham | Genesis Championship | operational: True
+  stifchar | Stifel Charity Classic | operational: True
+  u19f | U19 International Friendlies | operational: True
+  ilaln | Israel Liga Alef North | operational: True
+  ilals | Israel Liga Alef South | operational: True
+  caru20 | Carioca U20 | operational: True
+  mne2 | Montenegro Second League | operational: True
+  nmcup | Norwegian Cup | operational: True
+  wecq | UEFA Women's Europa Cup Qualifying | operational: True
+  norw1 | Norway Women's First Division | operational: True
+  ngnpfl | Nigeria NPFL | operational: True
+  ghpl | Ghana Premier League | operational: True
+  cpreina | Copa de la Reina | operational: True
+  u21eq | UEFA U21 European Championship Qualifying | operational: True
+  svn3e | Slovenia Third League East | operational: True
+  cpafed | Copa Federación | operational: True
+  be1acff | Belgium Nationale 1 ACFF | operational: True
+  be1vv | Belgium Nationale 1 VV | operational: True
+  fawlc | FA Women's League Cup | operational: True
+  minw | Campeonato Mineiro Women | operational: True
+  peu20 | Pernambucano U20 | operational: True
+  gaub | Gaúcho Série B U23 | operational: True
+  ch1cl | Swiss 1. Liga Classic | operational: True
+  cpauy | Copa Uruguay | operational: True
+  slps | Southern League Premier South | operational: True
+  isthp | Isthmian League Premier | operational: True
+  ven2 | Venezuela Segunda División | operational: True
+  cpapy | Copa Paraguay | operational: True
+  gtasc | Guatemala Primera División de Ascenso | operational: True
+  cpach | Copa Chile | operational: True
+  one | ONE Championship | operational: True
+  pfl | Professional Fighters League | operational: True
+  bledisloe | Bledisloe Cup | operational: True
+  uwwcq | UEFA Women's World Cup Qualifying | operational: True
+  powerslap | Power Slap | operational: True
+  aba | Adriatic ABA League | operational: True
+  cznbl | Czech NBL | operational: True
+  koris | Korisliiga | operational: True
+  nba | NBA | operational: True
+  cmegrouc | CME Group Tour Championship | operational: True
+  bsktcua | BSKT Cup | operational: True
+  bsktcin | BSKT Cup International | operational: True
+  lfa | LFA | operational: True
+  rlwc | RLWC | operational: True
+  rsmclas | The RSM Classic | operational: True
+  bskt3x3 | BSKT Cup 3x3 | operational: True
+  golfchan | Optum Golf Channel Games | operational: True
+  acw | Astra Cup Women | operational: True
+  austcham | Austin Championship | operational: True
+  totojapa | Toto Japan Classic | operational: True
+  bkfc | BKFC | operational: True
+  ebattlesebb | eBattles: eBasketball | operational: True
+  worlwide | World Wide Technology Championship | operational: True
+  abudhabc | Abu Dhabi Championship | operational: True
+  ebattlesebbec | eBattles: eBasketball European Conference | operational: True
+  bahagrea | Bahamas Great Abaco Classic | operational: True
+  wbbl | WBBL | operational: True
+  bblcr | BBL | operational: True
+  simmbank | Simmons Bank Championship | operational: True
+  majorlo | Major Clubs Limited Over Tournament | operational: True
+  omand50 | Oman D50 | operational: True
+  kcct20 | KCC T20 Summer League | operational: True
+  anni | ANNIKA | operational: True
+  swt20 | Senior Women's T20 Trophy | operational: True
+  pga | PGA Tour | operational: True
+  maharani | Maharani Trophy Women | operational: True
+  rydecup | Ryder Cup | operational: True
+  telangana | TG20 | operational: True
+  nsk | NSK Trophy | operational: True
+  apl | Andhra Premier League | operational: True
+  ppl | Pondicherry Premier League | operational: True
+  dpl | Delhi Premier League | operational: True
+  dplw | Women's Delhi Premier League | operational: True
+  assampl | Assam Premier League | operational: True
+  kcl | Kerala Cricket League | operational: True
+  sherepunjab | Sher-e-Punjab T20 League | operational: True
+  mcat20 | MCA Super Premier T20 | operational: True
+  falcons | Kuwait Falcons T20 | operational: True
+  jpbl2 | Japan B.League One | operational: True
+  itsc | Supercoppa Italiana | operational: True
+  austpgac | Australian PGA Championship | operational: True
+  masttour | Masters Tournament | operational: True
+  sonycham | Sony Championship Hawaii | operational: True
+  heroworl | Hero World Challenge | operational: True
+  smat | SMAT | operational: True
+  maharaja | Maharaja Trophy | operational: True
+  adt10 | Abu Dhabi T10 | operational: True
+  tnpl | TNPL | operational: True
+  kkpl | Kuwait Kerala Premier League | operational: True
+  kplt20 | KPL Indo Nepal T20 | operational: True
+  jclt20 | Japan Cricket League T20 | operational: True
+  jclt10 | Japan Cricket League T10 | operational: True
+  kabulpl | Kabul Premier League | operational: True
+  majort20 | Major Clubs T20 Tournament | operational: True
+  upt20 | UP T20 | operational: True
+  ilt20 | ILT20 | operational: True
+  npl | NPL | operational: True
+  shpageeza | Shpageeza Cricket League | operational: True
+  thait20 | Thailand T20 Super League | operational: True
+  maur | Mauritius Open | operational: True
+  aust | Australian Open | operational: True
+  nedbgolf | Nedbank Golf Challenge | operational: True
+  ausodc | Australia One-Day Cup | operational: True
+  sheffield | Sheffield Shield | operational: True
+  plunket | Plunket Shield | operational: True
+  bahagolf | Bahamas Golf Classic | operational: True
+  fordtrophy | Ford Trophy | operational: True
+  hjs | Hallyburton Johnstone Shield Women | operational: True
+  odcupw | One-Day Cup Women | operational: True
+  odcupwl2 | One-Day Cup Women League 2 | operational: True
+  interprov | Inter-Provincial Cup | operational: True
+  t20max | T20 Max | operational: True
+  t20maxw | T20 Max Women | operational: True
+  ecs | European Cricket Series | operational: True
+  germansl | German Super League | operational: True
+  coppat10 | Coppa il Mondo T10 | operational: True
+  topklasse | Topklasse T20 | operational: True
+  grizzlyd1 | Liga Grizzly Division 1 | operational: True
+  grizzlyd2 | Liga Grizzly Division 2 | operational: True
+  csafc | CSA 1st Class Series | operational: True
+  csapro20 | CSA Pro20 Cup | operational: True
+  pro50 | Pro50 Championship | operational: True
+  eswt10 | Eswatini T10 | operational: True
+  mukono | Mukono Super Smash | operational: True
+  bkb | BKB | operational: True
+  dpworlch | DP World Tour Championship | operational: True
+  sa20 | SA20 | operational: True
+  cdr | Copa del Rey | operational: True
+  fac | FA Cup | operational: True
+  cdf | Coupe de France | operational: True
+  t20blastwcr | T20 Blast (W) CR | operational: True
+  hundredw | The Hundred Women | operational: True
+  mlccr | Major League Cricket CR | operational: True
+  cplcr | Caribbean Premier League CR | operational: True
+  t20blastcr | T20 Blast (M) CR | operational: True
+  hundred | The Hundred | operational: True
+  odcup | One-Day Cup | operational: True
+  raf | Real American Freestyle | operational: True
+  nll | National Lacrosse League | operational: True
+  chess | Chess | operational: True
+  glg | Global Lacrosse Games | operational: True
+  glgw | Global Lacrosse Games Women's | operational: True
+  tgl | TGL | operational: True
+
+2. NHL: games posted now
+  league 'nhl': 36 games posted, 0 already closed, from 2026-12-26T23:00 to 2026-12-30T03:00
+  market types: {'hockey_team_full_game_winner': 36}
+  slug starts: {'aec-nhl': 36}
+  team codes: ana bos buf car cbj cgy chi col dal det edm fla la min mon nas nj nyi nyr ott phi pit sea sj stl tb tor uta van veg was wpg
+  example game: TBL Lightning vs. FLA Panthers | nhl-tb-fla-2026-12-26 | start 2026-12-26T23:00:00Z
+    hockey_team_full_game_winner | aec-nhl-tb-fla-2026-12-26 | Lightning 0.4600 (yes side: True); Panthers 0.4800 (yes side: False)
+
+2. NBA: games posted now
+  league 'nba': 83 games posted, 0 already closed, from 2026-12-25T17:00 to 2027-01-05T03:00
+  market types: {'basketball_team_full_game_winner': 83}
+  slug starts: {}
+  example game: SA Spurs vs. NY Knicks | nba-sa-ny-2026-12-25 | start 2026-12-25T17:00:00Z
+    basketball_team_full_game_winner | aec-nba-sa-ny-2026-12-25-v2 | Spurs 0.6510 (yes side: True); Knicks 0.6520 (yes side: False)
+
+2. NCAAB: games posted now
+  league 'cbb': 504 games posted, 0 already closed, from 2026-12-28T22:00 to 2027-01-09T02:00
+  market types: {'basketball_team_full_game_winner': 504}
+  slug starts: {'aec-cbb': 504}
+  team codes: abchr airf akron ala alaam alast albny alcst amercn applst ark arkst arlr army arpb arz arzst aubrn ausp ballst bayl bcook bella belm bing boise boscol bostu bowlgr bradly brown bryant buck buf butl byu cabap cah calpol camp cans cark cencon char charlt chat chist chsou cin cita clmsn clvst cmich coast col colg colmb colst coppst cornel creigh csu csufl csunr dart david day del delst den depaul det drake drexel duke duq dxst ecar eill ekent elon emich etnst evans ewash fair fairdk fl flam flatl flgc flint flst fordm frest furman ga gardwb gas gast gb gcan george geows gmsn gnzg grmbst gtech hamp harvrd hawaii hofst holy hou houbap howrd hpnt idaho idhst ill illchi illst incar ind indst iona iowa iowast ipfw iupui jac jackst jax jaxst jmad kan kanst kenest kentst lafay lamar lamon lasal lbst lehi lemyn librty lipsc liub longwd lou loulaf loutch loych loymd loymry lsu maine manh marist mar
+  example game: Charleston Southern vs. Old Dominion | cbb-chsou-old-2026-12-28 | start 2026-12-28T22:00:00Z
+    basketball_team_full_game_winner | aec-cbb-chsou-old-2026-12-28 | Buccaneers 0.1200 (yes side: True); Monarchs 0.1400 (yes side: False)
+
+The past-price checks build each game's name the way the posted games are named (or 'aec-<league>' if none are posted).
+
+3. NHL past prices
+    aec-nhl-cbj-fla-2025-12-06: yes price 0.40 before puck drop, away team lost
+    aec-nhl-van-sea-2025-12-29: yes price 0.55 before puck drop, away team won
+    aec-nhl-nyi-wpg-2026-01-13: yes price 0.47 before puck drop, away team lost
+    aec-nhl-phi-uta-2026-01-21: yes price 0.38 before puck drop, away team lost
+  Last season (Nov 2025 to Apr 2026): prices found for 17 of 40 sampled games
+    reading 'yes' as the away team, the favorite won 12 of 17 (well under half would mean yes is the home team)
+    average cost built into the two prices: 1.4 cents
+    not found, e.g.: aec-nhl-car-bos-2025-11-01, aec-nhl-det-vgk-2025-11-04, aec-nhl-sea-stl-2025-11-08, aec-nhl-njd-chi-2025-11-12, aec-nhl-van-tbl-2025-11-16, aec-nhl-nyr-col-2025-11-20
+    aec-nhl-col-wpg-2026-10-07: yes price 0.65 before puck drop, away team lost
+    aec-nhl-ana-wpg-2026-10-09: yes price 0.48 before puck drop, away team won
+    aec-nhl-min-wpg-2026-10-13: yes price 0.51 before puck drop, away team lost
+    aec-nhl-dal-chi-2026-10-17: yes price 0.66 before puck drop, away team won
+  This season: prices found for 19 of 40 sampled games
+    reading 'yes' as the away team, the favorite won 13 of 19 (well under half would mean yes is the home team)
+    average cost built into the two prices: 1.0 cents
+    not found, e.g.: aec-nhl-phi-njd-2026-10-01, aec-nhl-wsh-tbl-2026-10-03, aec-nhl-vgk-van-2026-10-04, aec-nhl-sea-wsh-2026-10-11, aec-nhl-sjs-nsh-2026-10-15, aec-nhl-vgk-stl-2026-10-22
+
+4. NBA past prices
+  Last season: prices found for 26 of 30 sampled games; not found, e.g.: sac-mil-2025-11-01, gs-sac-2025-11-05, phx-okc-2025-11-28, phx-tor-2026-03-13
+  This season: prices found for 30 of 30 sampled games
