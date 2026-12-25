@@ -1,14 +1,15 @@
 {
- "season": "2026-12-25 14:15",
- "run": "2026-12-25 17:00",
+ "season": "2026-12-25 17:15",
+ "run": "2026-12-25 17:15",
  "note": [
+  "Box scores: 2 of 2 new games loaded",
   "2026-12-25: 2 games before tip-off, splits for 2 (2 from their own pages)",
   "2026-12-26: 8 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Fri 4:45 PM: 13 of 26 teams filed",
+  "NBA report Fri 5:00 PM: 17 of 26 teams filed",
   "Injuries: 2 status changes this run",
   "ESPN BPI: saved for 10 of 10 games"
  ],
- "finished": 453,
+ "finished": 455,
  "log_rows": 187,
  "players": "2026-12-25",
  "espn_n": 114,
@@ -64,7 +65,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-25 16:45",
+ "official_last": "2026-12-25 17:00",
  "own_page": [
   "2026-12-25_76ers-vs-lakers",
   "2026-12-25_celtics-vs-heat",
