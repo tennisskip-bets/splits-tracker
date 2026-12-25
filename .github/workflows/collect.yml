@@ -119,7 +119,7 @@ jobs:
           git add -N nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv
           if git diff --quiet -- nba_games.csv nba_log.csv nba_season_games.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv; then echo "Nothing new"; exit 0; fi
           mkdir -p /tmp/keep
-          for f in nba_games.csv nba_log.csv nba_season_games.csv nba_season_teams.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv nba_players.csv nba_state.json docs/nba.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for f in nba_games.csv nba_log.csv nba_season_games.csv nba_season_teams.csv nba_ratings.csv nba_injuries.csv nba_injury_log.csv nba_players.csv nba_box.csv nba_state.json docs/nba.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
           for i in 1 2 3 4 5 6; do
             git fetch origin main -q
             git reset --hard origin/main -q
