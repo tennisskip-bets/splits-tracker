@@ -1,0 +1,55 @@
+MLB data check, 2026-12-25 07:09 AM ET
+
+1. ScoresAndOdds: bets % and money % for past days
+  MLB 2026-07-10: YES, 15 games, with percentages: {'moneyline': 9, 'spread': 11, 'total': 11}; e.g. phillies-vs-tigers: PHI 38% bets, 53% money
+  MLB 2025-07-11: YES, 15 games, with percentages: {'moneyline': 11, 'spread': 9, 'total': 12}; e.g. guardians-vs-white-sox: CLE 81% bets, 78% money
+  MLB 2024-07-12: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2024-07-12
+  MLB 2023-07-14: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2023-07-14
+  MLB 2022-07-15: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2022-07-15
+  MLB 2021-07-16: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2021-07-16
+  MLB 2020-08-14: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2020-08-14
+  MLB 2019-07-12: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb/consensus-picks?date=2019-07-12
+
+   Same thing for the other sports (could backfill those trackers too)
+  NCAAB 2026-02-07: YES, 152 games, with percentages: {'moneyline': 50, 'spread': 147, 'total': 147}; e.g. georgetown-vs-villanova: VILL 87% bets, 86% money
+  NCAAB 2025-02-08: YES, 1 games, with percentages: {'moneyline': 0, 'spread': 1, 'total': 1}
+  NCAAB 2024-02-10: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/ncaab/consensus-picks?date=2024-02-10
+  NBA 2026-02-06: YES, 6 games, with percentages: {'moneyline': 5, 'spread': 6, 'total': 3}; e.g. celtics-vs-heat: MIA 11% bets, 15% money
+  NBA 2025-02-07: YES, 7 games, with percentages: {'moneyline': 4, 'spread': 7, 'total': 7}; e.g. hornets-vs-spurs: SAS 87% bets, 73% money
+  NBA 2024-02-09: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/nba/consensus-picks?date=2024-02-09
+  NHL 2026-01-10: YES, 14 games, with percentages: {'moneyline': 8, 'spread': 13, 'total': 9}; e.g. bruins-vs-rangers: NYR 24% bets, 34% money
+  NHL 2025-02-08: YES, 14 games, with percentages: {'moneyline': 9, 'spread': 10, 'total': 12}; e.g. canadiens-vs-devils: NJ 78% bets, 76% money
+  NHL 2024-02-10: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/nhl/consensus-picks?date=2024-02-10
+
+2. ScoresAndOdds: scores, odds and starters
+  2026-07-10: 15 games, dates on cards ['2026-07-10', '2099-12-31']
+    fields: balls, gameplay, hitter, last-play, live-moneyline, live-spread, live-total, outs, state, strikes
+    first card: FINAL Line Movements Moneyline Total Runline Notes 921 Phillies Nola (R) 2 u9 -110 u9 -110 u9 -110 -101 o9 -108 -1.5 +163 922 Tigers Flaherty (R) 10 -119 -119 -119 -120 u9 -111 +1.5 -199 Last play: Rafael Marchán pops out to shallow infield to Beau Brieske. At Bat: B: S: O: Game Details Matchup Parlay IQ
+  2025-09-12: 15 games, dates on cards ['2025-09-12']
+    fields: balls, gameplay, hitter, last-play, live-moneyline, live-spread, live-total, outs, state, strikes
+    first card: FINAL Line Movements Moneyline Total Runline Notes 967 Rays Baz (R) 4 u7 -113 o7 -114 o7 -120 +134 o7 -107 +1.5 -167 968 Cubs Boyd (L) 6 -169 -169 -169 -169 u7 -113 -1.5 +137 Last play: Josh Lowe strikes out swinging. At Bat: B: S: O: Game Details Matchup Parlay IQ
+  2022-07-15: FAILED HTTPError 404 Client Error: Not Found for url: https://www.scoresandodds.com/mlb?date=2022-07-15
+  One game's own page 2026-07-10: phillies-vs-tigers: 3 split rows, first-five mentions: ['20 DET +104 -126 o8.5 -120 DET Bet Type First 5 Innings First 5 Innings First 3 Innings › › › › › Phillies ', ' o8.5 -120 DET Bet Type First 5 Innings First 5 Innings First 3 Innings › › › › › Phillies Nola (R) even ev', '5 +109 + Bet Type Team Total Team Total First 5 Innings Team Total › › › › › › › › › › › Tigers 44-50 o4.5 ']
+
+3. Baseball Savant: every pitch, one day at a time
+  2026-07-10: YES, 4006 pitches, 14 games, dates ['2026-07-10'], 119 columns, expected wOBA on 1021, missing: none, 2.7 MB in 7s
+  2023-07-14: YES, 4243 pitches, 14 games, dates ['2023-07-14'], 119 columns, expected wOBA on 1056, missing: none, 2.9 MB in 8s
+  2021-07-16: YES, 4538 pitches, 15 games, dates ['2021-07-16'], 119 columns, expected wOBA on 1147, missing: none, 2.9 MB in 12s
+  Pitcher expected stats 2026: YES, 868 rows; columns: last_name, first_name, player_id, year, pa, bip, ba, est_ba, est_ba_minus_ba_diff, slg, est_slg, est_slg_minus_slg_diff, woba, est_woba, est_woba_minus_woba_diff
+  Batter expected stats 2026: YES, 662 rows; columns: last_name, first_name, player_id, year, pa, bip, ba, est_ba, est_ba_minus_ba_diff, slg, est_slg, est_slg_minus_slg_diff, woba, est_woba, est_woba_minus_woba_diff
+  Park factors 2026: NO, came back as a web page, not a table
+
+4. MLB's own feed: starters, lineups, bullpen pitch counts, weather
+  2026-07-10: 15 games, both starters 15, lineups 14, runs by inning 14
+    Detroit Tigers pitchers and pitch counts: [('Jack Flaherty', 86), ('Jacob Waguespack', 16), ('Drew Sommers', 3), ('Beau Brieske', 25)]
+    batting order saved: 9; ['Umpires: HP: Hunter Wendelstedt. 1B: Vic Carapazza. 2B: Edwin Moscoso', 'Weather: 82 degrees, Partly Cloudy.', 'Wind: 5 mph, In From LF.']
+  2023-07-14: 15 games, both starters 15, lineups 14, runs by inning 14
+    Philadelphia Phillies pitchers and pitch counts: [('Cristopher Sánchez', 79), ('Jeff Hoffman', 22), ('Andrew Vasquez', 28), ('Dylan Covey', 41), ('Andrew Bellatti', 4)]
+    batting order saved: 9; ['Umpires: HP: Dan Bellino. 1B: Phil Cuzzi. 2B: Shane Livensparger. 3B:', 'Weather: 87 degrees, Partly Cloudy.', 'Wind: 8 mph, Out To RF.']
+  2021-07-16: 17 games, both starters 16, lineups 15, runs by inning 15
+    Philadelphia Phillies pitchers and pitch counts: [('Matt Moore', 79), ('Archie Bradley', 19), ('Ranger Suarez', 19)]
+    batting order saved: 9; ['Umpires: HP: CB Bucknor. 1B: Roberto Ortiz. 2B: Kerwin Danley. 3B: Ph', 'Weather: 95 degrees, Partly Cloudy.', 'Wind: 10 mph, Out To CF.']
+
+5. ESPN: past odds (backup for games after Aug 2025)
+  2026-07-10: 15 games; MIL @ PIT: DraftKings, home moneyline -129, total 8.5, open True, close True
+  2025-09-12: 15 games; TB @ CHC: ESPN BET, home moneyline -165, total 7.5, open True, close True
