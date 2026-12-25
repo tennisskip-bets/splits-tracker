@@ -1,0 +1,21 @@
+{
+ "own_page": [
+  "2026-12-26_blue-jackets-vs-capitals",
+  "2026-12-26_bruins-vs-islanders",
+  "2026-12-26_canadiens-vs-maple-leafs",
+  "2026-12-26_canucks-vs-flames",
+  "2026-12-26_devils-vs-sabres",
+  "2026-12-26_golden-knights-vs-sharks",
+  "2026-12-26_hurricanes-vs-penguins",
+  "2026-12-26_jets-vs-wild",
+  "2026-12-26_kings-vs-mammoth",
+  "2026-12-26_lightning-vs-panthers",
+  "2026-12-26_predators-vs-red-wings"
+ ],
+ "run": "2026-12-25 05:28",
+ "note": [
+  "2026-12-25: 0 games before puck drop, splits for 0 (0 from their own pages)",
+  "2026-12-26: 11 games before puck drop, splits for 11 (11 from their own pages)",
+  "Game model not fitted yet (waiting for regulation scores in the NHL history)."
+ ]
+}

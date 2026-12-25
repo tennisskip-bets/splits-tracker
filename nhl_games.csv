@@ -1,0 +1,12 @@
+game,date,slug,away,home,away_code,home_code,game_id,tip_et,first_seen,last_seen,open_spread,spread,spread_apx,spread_hpx,open_total,total,over_px,under_px,ml_a,ml_h,m_lh,m_la,m_pa,m_ph,m_pa15,m_ph15,m_tot,m_at,away_final,home_final,last_period
+2026-12-26_lightning-vs-panthers,2026-12-26,lightning-vs-panthers,Lightning,Panthers,TBL,FLA,2026020601,2026-12-26 18:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-245,+200,5.5,5.5,-125,+105,+105,-125,,,,,,,,,,,
+2026-12-26_bruins-vs-islanders,2026-12-26,bruins-vs-islanders,Islanders,Bruins,NYI,BOS,2026020602,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-225,+185,6.5,6.5,+110,-130,+105,-125,,,,,,,,,,,
+2026-12-26_canadiens-vs-maple-leafs,2026-12-26,canadiens-vs-maple-leafs,Maple Leafs,Canadiens,TOR,MTL,2026020604,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-162,+136,6.5,6.5,+110,-130,+160,-192,,,,,,,,,,,
+2026-12-26_devils-vs-sabres,2026-12-26,devils-vs-sabres,Devils,Sabres,NJD,BUF,2026020603,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,-1.5,+180,-218,6.5,6.5,-112,-108,-142,+120,,,,,,,,,,,
+2026-12-26_hurricanes-vs-penguins,2026-12-26,hurricanes-vs-penguins,Penguins,Hurricanes,PIT,CAR,2026020606,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,+110,-130,6.5,6.5,-115,-105,+260,-325,,,,,,,,,,,
+2026-12-26_jets-vs-wild,2026-12-26,jets-vs-wild,Jets,Wild,WPG,MIN,2026020608,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-155,+130,6.5,6.5,+110,-130,+164,-198,,,,,,,,,,,
+2026-12-26_predators-vs-red-wings,2026-12-26,predators-vs-red-wings,Red Wings,Predators,DET,NSH,2026020607,2026-12-26 19:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-198,+164,6.5,5.5,-130,+110,+124,-148,,,,,,,,,,,
+2026-12-26_blue-jackets-vs-capitals,2026-12-26,blue-jackets-vs-capitals,Blue Jackets,Capitals,CBJ,WSH,2026020605,2026-12-26 20:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-155,+130,6.5,6.5,+105,-125,+160,-192,,,,,,,,,,,
+2026-12-26_canucks-vs-flames,2026-12-26,canucks-vs-flames,Canucks,Flames,VAN,CGY,2026020609,2026-12-26 22:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,1.5,-162,+136,6.5,6.5,-105,-115,+150,-180,,,,,,,,,,,
+2026-12-26_golden-knights-vs-sharks,2026-12-26,golden-knights-vs-sharks,Golden Knights,Sharks,VGK,SJS,2026020611,2026-12-26 22:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,-1.5,+142,-170,6.5,6.5,-105,-115,-166,+140,,,,,,,,,,,
+2026-12-26_kings-vs-mammoth,2026-12-26,kings-vs-mammoth,Mammoth,Kings,UTA,LAK,2026020610,2026-12-26 22:00,2026-12-25 05:28:54,2026-12-25 05:28:54,,-1.5,+205,-250,6.5,6.5,+105,-125,-118,-102,,,,,,,,,,,
