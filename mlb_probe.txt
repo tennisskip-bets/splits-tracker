@@ -1,4 +1,4 @@
-MLB data check, 2026-12-25 07:09 AM ET
+MLB data check, 2026-12-25 07:12 AM ET
 
 1. ScoresAndOdds: bets % and money % for past days
   MLB 2026-07-10: YES, 15 games, with percentages: {'moneyline': 9, 'spread': 11, 'total': 11}; e.g. phillies-vs-tigers: PHI 38% bets, 53% money
@@ -32,9 +32,9 @@ MLB data check, 2026-12-25 07:09 AM ET
   One game's own page 2026-07-10: phillies-vs-tigers: 3 split rows, first-five mentions: ['20 DET +104 -126 o8.5 -120 DET Bet Type First 5 Innings First 5 Innings First 3 Innings › › › › › Phillies ', ' o8.5 -120 DET Bet Type First 5 Innings First 5 Innings First 3 Innings › › › › › Phillies Nola (R) even ev', '5 +109 + Bet Type Team Total Team Total First 5 Innings Team Total › › › › › › › › › › › Tigers 44-50 o4.5 ']
 
 3. Baseball Savant: every pitch, one day at a time
-  2026-07-10: YES, 4006 pitches, 14 games, dates ['2026-07-10'], 119 columns, expected wOBA on 1021, missing: none, 2.7 MB in 7s
-  2023-07-14: YES, 4243 pitches, 14 games, dates ['2023-07-14'], 119 columns, expected wOBA on 1056, missing: none, 2.9 MB in 8s
-  2021-07-16: YES, 4538 pitches, 15 games, dates ['2021-07-16'], 119 columns, expected wOBA on 1147, missing: none, 2.9 MB in 12s
+  2026-07-10: YES, 4006 pitches, 14 games, dates ['2026-07-10'], 119 columns, expected wOBA on 1021, missing: none, 2.7 MB in 11s
+  2023-07-14: YES, 4243 pitches, 14 games, dates ['2023-07-14'], 119 columns, expected wOBA on 1056, missing: none, 2.9 MB in 10s
+  2021-07-16: YES, 4538 pitches, 15 games, dates ['2021-07-16'], 119 columns, expected wOBA on 1147, missing: none, 2.9 MB in 11s
   Pitcher expected stats 2026: YES, 868 rows; columns: last_name, first_name, player_id, year, pa, bip, ba, est_ba, est_ba_minus_ba_diff, slg, est_slg, est_slg_minus_slg_diff, woba, est_woba, est_woba_minus_woba_diff
   Batter expected stats 2026: YES, 662 rows; columns: last_name, first_name, player_id, year, pa, bip, ba, est_ba, est_ba_minus_ba_diff, slg, est_slg, est_slg_minus_slg_diff, woba, est_woba, est_woba_minus_woba_diff
   Park factors 2026: NO, came back as a web page, not a table
