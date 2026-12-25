@@ -202,6 +202,38 @@ def ml_book_block(bl, away, home, tip, mlstats):
             'Prices are decimal. No bets or money split yet.</p>' + chips + '</div>')
 
 
+def check_first(sp, to, sp0, to0, proj, away, home, stats):
+    """Warning box when our own model is far from the line (spread 5+, total 6+): what it may be missing."""
+    try:
+        import gapcheck as gc
+        p = (proj or {}).get("ours") or {}
+        heads, checks = [], []
+        for mk, col, line, op, bands in (("spread", "spread_away", sp, sp0, ("5-7.9", "8+")), ("total", "proj_total", to, to0, ("6-9.9", "10+"))):
+            mine = num(p.get(col))
+            if mine is None or line is None or not gc.far(abs(mine - line), gc.NCAAB_MIN[mk]):
+                continue
+            side = (home if mine > line else away) if mk == "spread" else ("the over" if mine > line else "the under")
+            R = [(stats or {}).get(f"{mk}|ours|{b}", [0, 0]) for b in bands]
+            heads.append(f"{mk.capitalize()}: our model is {abs(mine - line):.1f} points toward {side}. "
+                         + gc.record(sum(r[0] for r in R), sum(r[1] for r in R), f"at {gc.NCAAB_MIN[mk]}+ points"))
+            checks.append(gc.moved(mine, line, op, f"{away} spread" if mk == "spread" else "total"))
+        if not heads:
+            return ""
+        checks.append("New injury or lineup news. Our model only knows who sat out each team's last game.")
+        others = [nm for k, nm in (("warren", "WarrenNolan"), ("haslam", "Haslametrics")) if not (proj or {}).get(k)]
+        if others:
+            checks.append(f"No {' or '.join(others)} number to compare with.")
+        return gc.box(heads, [c for c in checks if c])
+    except Exception:
+        return ""
+
+
+def ends(snaps):
+    """(first line, latest line) for a market's snapshots."""
+    L = [s["line"] for s in snaps if s.get("line") is not None]
+    return (L[0], L[-1]) if L else (None, None)
+
+
 def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pairstats):
     away, home = teams
     blocks = []
@@ -219,7 +251,9 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         f'data-rev="0" data-sys="{1 if _sb else 0}" data-day="{(tip.date() - NOW.date()).days}">'
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
-        'so this is the sportsbook\'s early line only</p>' + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
+        'so this is the sportsbook\'s early line only</p>'
+        + (check_first(num(bl.get("line_away")), num(bl.get("total")), num(bl.get("first_line_away")), num(bl.get("first_total")), projs.get(slug), away, home, _calib_stats()) if bl else "")
+        + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
 
 SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics", "ours": "Ours"}
@@ -698,6 +732,14 @@ def tag_chips(market, snaps, tip, tstats, proj=None):
 
 def _pc(w, l):
     return f" \u00b7 {100 * w / (w + l):.0f}%" if w + l else ""
+
+
+def _calib_stats():
+    try:
+        import model_calib
+        return model_calib.read_stats()
+    except Exception:
+        return {}
 
 
 def add_note(blk, note):
@@ -1397,11 +1439,21 @@ def main():
         if nflags:
             badge += f'<span class="badge">{nflags} flag{"s" if nflags != 1 else ""}</span>'
         name = game_title(slug, teams)
+        chk = ""
+        if (tip is None or tip >= NOW) and slug in teams:
+            _bl = booklines.get(slug) or {}
+            s0, s1 = ends(prep(mk["spread"])) if "spread" in mk else (None, None)
+            t0, t1 = ends(prep(mk["total"])) if "total" in mk else (None, None)
+            if s1 is None:
+                s0, s1 = num(_bl.get("first_line_away")), num(_bl.get("line_away"))
+            if t1 is None:
+                t0, t1 = num(_bl.get("first_total")), num(_bl.get("total"))
+            chk = check_first(s1, t1, s0, t0, projs.get(slug), *teams[slug], calibstats)
         card = (
             f'<div class="card" id="{systems.gid(name)}" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'
             f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{badge}</div></div>'
-            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}'
+            f'<p class="sub">{status} · tracking since {stamp(first_ts)}</p>{system_line(slug, mk, tip, projs.get(slug), teams, booklines)}{chk}'
             f'{bars_block(mk, tip, teams.get(slug), prices_.get(slug) or {})}{fold_tags(signal_strip(glance_html))}{fold(tt_block(slug, mk, tip, projs.get(slug), teams, booklines) + h1_block(slug, tip, teams, booklines) + trend_block(slug, mk, tip, projs.get(slug), teams, booklines))}'
             f'<details class="dt"><summary>Details: tables, charts and history</summary>{glance_html}{align_html}{"".join(blocks)}</details></div>')
         games.append({"tip": tip, "name": name, "html": card})

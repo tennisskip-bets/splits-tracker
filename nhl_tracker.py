@@ -7,12 +7,14 @@ nhl_state.json, nhl_model_params.json (via nhl_model) and docs/nhl.html.
 Puck line convention: the AWAY team's line (+1.5 or -1.5). Prices are kept as ScoresAndOdds shows them (American) and
 shown in decimal. Every bet is graded at the closing price (the last price seen before puck drop).
 """
+import difflib
 import json
 import math
 import os
 import sys
 from datetime import date, datetime, timedelta
 
+import gapcheck
 import nav
 import nba_tracker as nb
 import nhl_1p as m1
@@ -43,7 +45,7 @@ LABELS = {"ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ CL
           "VAN": "VAN", "VGK": "VGK VEG LV", "WPG": "WPG WIN", "WSH": "WSH WAS"}
 SYSTEMS = (("S1", "CAR moneyline at 1.01-2.00"), ("S2", "CAR road puck line favorite (-1.5)"),
            ("S3", "MTL moneyline at 2.00+"), ("S4", "BUF road puck line (±1.5)"), ("S5", "EDM road puck line"))
-EDGE_BANDS = (("0-2.9%", 0, .03), ("3-5.9%", .03, .06), ("6%+", .06, 9))
+EDGE_BANDS = (("0-2.9%", 0, .03), ("3-5.9%", .03, .06), ("6-9.9%", .06, .10), ("10%+", .10, 9))
 CROWD = 60
 
 
@@ -496,7 +498,42 @@ def t12(t):
 def ecell(e):
     if e is None:
         return "<td class='e'>–</td>"
+    if gapcheck.far(100 * e, 100 * gapcheck.NHL_EDGE):
+        return f"<td style='color:var(--warn);font-weight:600'>\u26A0\uFE0F {100 * e:+.1f}%</td>"
     return f"<td class='{'pos' if e > 0 else 'e'}'>{100 * e:+.1f}%</td>"
+
+
+def check_first(g, A, H, ed, inj, pl, G):
+    """Warning box when a price gap is 10%+: what our price leaves out for this game."""
+    names = {"ml": (f"{A} moneyline", f"{H} moneyline"), "to": ("Over", "Under")}
+    sp, to = num(g.get("spread")), num(g.get("total"))
+    if sp is not None:
+        names["pl"] = (f"{A} {nb.sgn(sp)}", f"{H} {nb.sgn(-sp)}")
+    if to is not None:
+        names["to"] = (f"Over {to:g}", f"Under {to:g}")
+    heads = []
+    for mk, pair in ed.items():
+        for i, e in enumerate(pair):
+            if gapcheck.far(100 * e, 100 * gapcheck.NHL_EDGE):
+                note = band_note(G, mk, e)
+                heads.append(f"{names[mk][i]} shows {100 * e:+.1f}%" + (f" ({note})" if note else ""))
+    if not heads:
+        return ""
+    checks = []
+    for t in (A, H):
+        out = [r for r in inj if r["team"] == t]
+        key = [f"{r['player']} ({'injured list' if is_ir(r['status']) else r['status']})" for r in out if pinfo(pl, r["player"])[1]]
+        if out:
+            checks.append(f"{t} injuries aren't in our price: {len(out)} listed" + (f", key players {', '.join(key)}." if key else ", none of them key players."))
+    wait = [t for s, t in (("away", A), ("home", H)) if not (g.get(f"g_{s}_st") or "").lower().startswith("confirm")]
+    if wait:
+        checks.append(f"Starting goalie not confirmed: {' and '.join(wait)}.")
+    for s, t in (("away", A), ("home", H)):
+        n, u = g.get(f"g_{s}"), g.get(f"g_{s}_usual")
+        if n and u and difflib.SequenceMatcher(None, m1.norm_name(n), m1.norm_name(u)).ratio() < 0.9:   # same man, accents dropped
+            verb = "is starting" if (g.get(f"g_{s}_st") or "").lower().startswith("confirm") else "may start"
+            checks.append(f"{t} {verb} {n} instead of the usual {u}. Our price doesn't adjust for goalies.")
+    return gapcheck.box(heads, checks or ["Nothing obvious. Our price still leaves out goalies and injuries."])
 
 
 def band_note(G, mk, e):
@@ -597,6 +634,7 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
                           f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}</tr>"
                           + (f"<tr><td class='l e' colspan='4' style='font-size:12px;color:var(--muted)'>Model's record: {E(note)}</td></tr>" if note else ""))
         o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th></tr>" + "".join(rows_t) + "</table>")
+        o.append(check_first(g, A, H, ed, inj, pl, G))
     else:
         o.append("<p class='note'>Our model has no number for this game yet.</p>")
     o.append(goalie_line(g, A, H))

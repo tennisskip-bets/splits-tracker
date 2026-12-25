@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+import gapcheck
 import nav
 import splitchart
 
@@ -1038,6 +1039,33 @@ def proj_cell(val, gap, side, rc, stale=False):
     return f"<td>{val}<small>{gap:.1f} {side}</small><small class='w'>{f'<b>{rc[1]}</b> ({rc[0]})' if rc else 'no record yet'}</small></td>"
 
 
+def check_first(g, G, injlog, ppg, inj):
+    """Warning box when our own rating is 6+ points from the line: what it may be missing for this game."""
+    if rating_blind(g, injlog, ppg):                       # the card already says to skip our number
+        return ""
+    A, H = g["away"], g["home"]
+    sp, to, h, t = (num(g.get(k)) for k in ("spread", "total", "our_hm", "our_tot"))
+    heads, checks = [], []
+    for mk, mine, line, op, i in (("spread", h, sp, num(g.get("open_spread")), 1), ("total", t, to, num(g.get("open_total")), 2)):
+        gap = None if mine is None or line is None else abs(mine - line)
+        if not gapcheck.far(gap, gapcheck.NBA_MIN[mk]):
+            continue
+        side = (H if mine > line else A) if mk == "spread" else ("the over" if mine > line else "the under")
+        rc = band_record(G, gap, i)
+        w, l = (int(x) for x in rc[0].split("-")) if rc else (0, 0)
+        heads.append(f"{mk.capitalize()}: {gap:.1f} points toward {side}. " + gapcheck.record(w, l, "at 6+ points"))
+        checks.append(gapcheck.moved(mine, line, op, f"{A} spread" if mk == "spread" else "total"))
+    if not heads:
+        return ""
+    und = undecided(g, inj, ppg)
+    if und:
+        checks.append("Still undecided, so we count half: " + ", ".join(f"{p} ({v:.1f} pts, {st})" for p, st, v in und[:4]) + ".")
+    late = [n for n, c in ((A, "inj_sa"), (H, "inj_sh")) if not (g.get(c) or "").startswith("NBA")]
+    if late:
+        checks.append(f"No official NBA injury report yet: {' and '.join(late)}.")
+    return gapcheck.box(heads, [c for c in checks if c] or ["Nothing obvious. Known injuries are already counted, so look for lineup or rest news."])
+
+
 def card(g, rows, records, injlog, ppg, grades=None, inj=()):
     A, H = g["away"], g["home"]
     sp, to, tip = num(g.get("spread")), num(g.get("total")), parse_time(g.get("tip_et"))
@@ -1072,6 +1100,7 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
                   + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
              "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+    o.append(check_first(g, (grades or {}).get("our"), injlog, ppg, inj))
     adj = json.loads(g.get("our_adj") or "{}")
     tired = [A if t == "away" else H for t in adj.pop("b2b", [])]
     L = sorted((x for t in adj.values() for x in t), key=lambda x: -x[1])

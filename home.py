@@ -12,6 +12,7 @@ import subprocess
 import sys
 from datetime import datetime
 
+import gapcheck
 import nav
 import nba_tracker as nba
 
@@ -19,6 +20,7 @@ E, num, ET = html.escape, nba.num, nba.ET
 OUT, STATE = "docs/index.html", "home_state.json"
 MIN_GAP, TOP = 5, 15                      # smallest money-minus-bets gap listed, and how many bars at most
 BREAK_EVEN = 52.4
+CHECK = "\u26A0\uFE0F Check first, big gap \u00b7 "
 CSS = nba.CSS + """
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:inherit;display:block}
 .tile b{display:block;font-size:14px}.tile .n{color:var(--text);font-size:22px;font-weight:600;line-height:1.25}.tile span{display:block;font-size:12px;color:var(--text2);line-height:1.35}@media(max-width:360px){.tiles{grid-template-columns:1fr}}
@@ -39,7 +41,7 @@ def load(path):
 
 def fingerprint():
     h = hashlib.sha1()
-    for f in ("build_page.py", "build_report.py", "nav.py"):
+    for f in ("build_page.py", "build_report.py", "nav.py", "gapcheck.py"):
         h.update(open(f, "rb").read())
     return h.hexdigest()[:12]
 
@@ -85,7 +87,7 @@ def nba_leans(now, games, by, grades, injlog, ppg, inj):
                 rc = nba.band_record(grades.get(k), d, i)
                 a_side = (h < line) if bet == "Spread" else (t > line)
                 model.append({**base, "bet": bet, "pick": pick_name(bet, a_side, A, H, sp, to, ""), "size": d,
-                              "src": nm, "stale": bool(stars and k == "bpi"), "note": (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet") + (" · may not include " + " or ".join(map(nba.last_name, stars)) if stars and k == "bpi" else "") + wait})
+                              "src": nm, "stale": bool(stars and k == "bpi"), "note": (CHECK if k == "our" and gapcheck.far(d, gapcheck.NBA_MIN[bet.lower()]) else "") + (f"{rc[1]} ({rc[0]}) at this gap" if rc else "no record yet") + (" · may not include " + " or ".join(map(nba.last_name, stars)) if stars and k == "bpi" else "") + wait})
     return money, model
 
 
@@ -141,7 +143,7 @@ def ncaab_leans(now, stats):
                 d, rc = abs(v - ln[m]), pooled(stats, m, "model", code)
                 a_side = v < ln[m] if m == "spread" else v > ln[m]
                 model.append({**base, "bet": bet, "pick": pick_name(bet, a_side, A, H, ln["spread"], ln["total"], ""), "size": d,
-                              "src": nm, "note": (f"{rc[1]} ({rc[0]}) at gaps of {lim}+" if rc and d >= lim else "no record at this gap")})
+                              "src": nm, "note": (CHECK if src == "ours" and gapcheck.far(d, gapcheck.NCAAB_MIN[m]) else "") + (f"{rc[1]} ({rc[0]}) at gaps of {lim}+" if rc and d >= lim else "no record at this gap")})
     return money, model, up
 
 
