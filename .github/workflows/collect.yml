@@ -4,7 +4,7 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
-    paths: [".github/workflows/collect.yml", "nba_tracker.py", "home.py"]
+    paths: [".github/workflows/collect.yml", "nba_tracker.py", "home.py", "nhl_tracker.py", "nhl_model.py"]
 permissions:
   contents: write
 concurrency:
@@ -132,9 +132,40 @@ jobs:
             sleep $((RANDOM % 10 + 3))
           done
           exit 1
+  nhl:
+    # NHL tracker (ScoresAndOdds splits, our game model, systems). Its own job, so a problem here cannot stop the others.
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Update NHL
+        run: python nhl_tracker.py
+      - name: Save NHL
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          mkdir -p /tmp/keep
+          for f in nhl_games.csv nhl_log.csv nhl_state.json nhl_model_params.json docs/nhl.html; do [ -f $f ] && cp $f /tmp/keep/$(basename $f); done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in nhl_games.csv nhl_log.csv nhl_state.json nhl_model_params.json; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
+            cp /tmp/keep/nhl.html docs/nhl.html
+            git add nhl_games.csv nhl_log.csv nhl_state.json docs/nhl.html
+            [ -f nhl_model_params.json ] && git add nhl_model_params.json
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "nhl $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
   home:
-    # Landing page. Runs last, after the three trackers, even if one of them failed or had nothing new.
-    needs: [collect, nhl1p, nba]
+    # Landing page. Runs last, after the trackers, even if one of them failed or had nothing new.
+    needs: [collect, nhl1p, nba, nhl]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
