@@ -849,7 +849,7 @@ def grade_model(pairs):
 
 # ---------------------------------------------------------------- page
 CSS = """:root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--text2:#5d5d58;--muted:#72726d;--line:#e3e3df;--accent:#2f6fd6;--warn:#8a5a00;--warnbg:#fbf0d9;--nd:#d9d9d5}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#ececea;--text2:#b5b5b0;--muted:#9a9a95;--line:#343432;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#454542}}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#f5f5f2;--text2:#d8d8d3;--muted:#bcbcb7;--line:#4a4a47;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#454542}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}main{max-width:680px;margin:0 auto;padding:14px}
 h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8px;color:var(--text2)}.sub,.note{color:var(--muted);font-size:12px;margin:2px 0 10px}a{color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}.card h3{font-size:16px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:8px}

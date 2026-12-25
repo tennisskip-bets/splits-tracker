@@ -15,7 +15,7 @@ OUT = "docs/nhl1p.html"
 
 CSS = """
 :root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--text2:#5d5d58;--muted:#8a8a85;--line:#e3e3df;--accent:#2f6fd6;--warn:#8a5a00;--warnbg:#fbf0d9;--nd:#ececea;--good:#2d6a4f}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#ececea;--text2:#b5b5b0;--muted:#8d8d88;--line:#343432;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#292928;--good:#74c69d}}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#f5f5f2;--text2:#d8d8d3;--muted:#bcbcb7;--line:#4a4a47;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#292928;--good:#74c69d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:14px}h1{font-size:18px;font-weight:500;margin:0}
 .sub{color:var(--muted);font-size:12px;margin:2px 0 10px}.sub a{color:var(--accent)}

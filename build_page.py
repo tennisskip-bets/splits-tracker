@@ -1079,7 +1079,7 @@ def market_block(market, label, snaps, tip, proj=None, tstats=None):
 
 CSS = """
 :root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--text2:#5d5d58;--muted:#8a8a85;--line:#e3e3df;--accent:#2f6fd6;--warn:#8a5a00;--warnbg:#fbf0d9;--nd:#ececea}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#ececea;--text2:#b5b5b0;--muted:#8d8d88;--line:#343432;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#292928}}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--text:#f5f5f2;--text2:#d8d8d3;--muted:#bcbcb7;--line:#4a4a47;--accent:#6aa0f0;--warn:#f0c56a;--warnbg:#3a2f14;--nd:#292928}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:18px;font-weight:500;margin:0}.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
@@ -1110,6 +1110,8 @@ svg{display:block}.nd{fill:var(--nd)}.zl{stroke:var(--muted);stroke-dasharray:3 
 details{margin-top:6px}summary{font-size:12px;color:var(--muted);cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}th,td{text-align:left;padding:2px 4px;border-bottom:1px solid var(--line)}
 .note{font-size:12px;color:var(--muted);margin:16px 0 0}
+/* readability: slightly larger small print; the chart axis text follows the brighter dark palette */
+.tgx,.tg small,.sides,.sbn,.sbh span,.sb{font-size:12px}.mln,.tpr small,.glance small,.glance .gt th{font-size:11px}.glance .gt,.glance .gt td,.mlt{font-size:12px}.tk,.tx{font-size:12px}.mn{opacity:.85}.sub{font-size:13px}summary{font-size:13px}.chip{font-size:13px}.tg{font-size:13px}.now,.mdl,.sysl{font-size:13px}
 """
 
 JS = """
