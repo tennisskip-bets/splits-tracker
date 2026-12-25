@@ -12,6 +12,7 @@ import math
 import os
 import random
 import re
+import time
 import unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timezone
@@ -43,10 +44,17 @@ def grab(url, keep=None):
     if path and os.path.exists(path):
         return open(path, encoding="utf-8").read()
     import requests
-    try:
-        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (personal research script)"}, timeout=60)
-    except requests.RequestException as e:
-        print("could not reach", url, type(e).__name__)
+    r = None
+    for wait in (0.5, 5, 15, 40) if keep else (0.5, 5):          # finished seasons matter most: keep trying
+        time.sleep(wait)
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (personal research script)"}, timeout=60)
+            if r.status_code in (200, 404):
+                break
+            print("try again:", url, r.status_code)
+        except requests.RequestException as e:
+            print("could not reach", url, type(e).__name__)
+    if r is None:
         return None
     if r.status_code != 200 or "winner_name" not in r.content[:3000].decode("utf-8", "ignore"):
         print("not available:", url, r.status_code)
@@ -64,6 +72,9 @@ def sources(tour, today):
     for y in range(FIRST, 2026):
         u = (WTA_OLD if tour == "wta" else ATP_OLD).format(y)
         out.append((str(y), grab(u, f"{tour}_{y}.csv")))
+    lost = [y for y, x in out if not x]
+    if lost:
+        raise RuntimeError(f"seasons missing: {', '.join(lost)}")
     end = "_wta.csv" if tour == "wta" else ".csv"
     for y in range(2026, y1 + 1):
         t = grab(SITE + f"{y}{end}")
