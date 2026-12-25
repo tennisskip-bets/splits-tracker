@@ -464,7 +464,7 @@ def collect(now, games, log, note, state=None):
     return seen
 
 
-def project(now, games, rat, note, squads=None):
+def project(now, games, rat, note, squads=None, S=()):
     """ESPN ids, BPI, our ratings and injuries for games that have not tipped off."""
     up = [g for g in games.values() if g.get("tip_et") and parse_time(g["tip_et"]) and parse_time(g["tip_et"]) > now]
     if not up:
@@ -490,7 +490,11 @@ def project(now, games, rat, note, squads=None):
         except Exception as e:
             err = str(e)[:120]
         if rat:
-            p = rate_game(rat, squads, ev, [x for x in lists if x.get("game") == g["game"]])
+            y = (datetime.strptime(g["date"], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+            ids = {t for x in S if x["date"] == y for t in (x["a"], x["h"])}                        # finished yesterday, or still on that day's slate
+            nick = {t.lower() for x in games.values() if x["date"] == y for t in (x["away"], x["home"])}
+            ba, bh = (int(ev[k + "_id"] in ids or g[k].lower() in nick) for k in ("away", "home"))
+            p = rate_game(rat, squads, ev, [x for x in lists if x.get("game") == g["game"]], ba, bh)
             if p:
                 g.update(p, our_saved=stamp)
     note.append(f"ESPN BPI: saved for {ok} of {len(up)} games" + (f" ({err})" if err else ""))
@@ -524,7 +528,8 @@ def solve(A, y):
 REPLACE, HL_GAMES, K_GAMES = 0.30, 25, 8     # replacement production per minute, half-life in games, pull toward zero
 B_OWN, B_OPP = 0.30, 0.20                    # points a team loses, and its opponent gains, per point of missing player value
 OUT_SHARE = {4: 1.0, 3: 0.75, 2: 0.5}        # Out, Doubtful, Questionable / Day-To-Day
-RATING_V = "p1"
+B2B = 1.5                                    # points a team on the second night of a back-to-back gives up (sized on last season, checked on this one)
+RATING_V = "p2"
 BOX, HIST = "nba_box.csv", "nba_hist_games.csv"
 BOXF = ["event_id", "team_id", "pid", "name", "start", "min", "pts", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "ast", "to", "stl", "blk", "pf", "pm"]
 
@@ -557,12 +562,12 @@ def fit(train, day):
     return {"off": {t: b[ix[t]] for t in teams}, "alw": {t: b[n + ix[t]] for t in teams}, "home": b[N - 2], "base": b[N - 1]}
 
 
-def predict(r, away, home, neutral, ma=0.0, mh=0.0):
-    """(home margin, total); ma / mh = value missing from the away / home team."""
+def predict(r, away, home, neutral, ma=0.0, mh=0.0, ba=0, bh=0):
+    """(home margin, total); ma / mh = value missing from the away / home team, ba / bh = 1 if it played yesterday."""
     if away not in r["off"] or home not in r["off"]:
         return None
     o, d = r["off"], r["alw"]
-    return (o[home] + d[away] - o[away] - d[home] + (0 if neutral else r["home"]) - (B_OWN + B_OPP) * (mh - ma),
+    return (o[home] + d[away] - o[away] - d[home] + (0 if neutral else r["home"]) - (B_OWN + B_OPP) * (mh - ma) + B2B * (ba - bh),
             2 * r["base"] + o[home] + d[away] + o[away] + d[home] - (B_OWN - B_OPP) * (mh + ma))
 
 
@@ -579,6 +584,14 @@ def season_rows(path=SEASON, start=SEASON_START, sn=2027):
 def all_rows():
     """Last season and this one, oldest first. Without box scores only this season is used, as before."""
     return (season_rows(HIST, "2025-10-01", 2026) if os.path.exists(BOX) else []) + season_rows()
+
+
+def mark_b2b(S):
+    """bh / ba = 1 when the home / away team also played the day before."""
+    played = {(g["date"], t) for g in S for t in (g["h"], g["a"])}
+    for g in S:
+        y = (g["d"] - timedelta(days=1)).strftime("%Y-%m-%d")
+        g["bh"], g["ba"] = int((y, g["h"]) in played), int((y, g["a"]) in played)
 
 
 def update_boxes(S, note, limit=40):
@@ -674,15 +687,15 @@ def missing(squad, statuses, force=None):
     return tot, sorted(L, key=lambda t: -t[1])
 
 
-def rate_game(rat, squads, ev, inj):
+def rate_game(rat, squads, ev, inj, ba=0, bh=0):
     """Our number for one upcoming game with tonight's injuries: fields for nba_games.csv."""
     st = {t: {key_of(x["player"]): x["status"] for x in inj if x["player"] and same_team(ev[t], x["team"])} for t in ("away", "home")}
     ids = {"away": ev["away_id"], "home": ev["home_id"]}
     if squads is None:
-        p = predict(rat, ids["away"], ids["home"], ev["neutral"])
+        p = predict(rat, ids["away"], ids["home"], ev["neutral"], 0, 0, ba, bh)
         return {"our_hm": fmt(p[0], 2), "our_tot": fmt(p[1], 1), "our_adj": "", "our_if": ""} if p else {}
     M = {t: missing(squads.get(ids[t], {}), st[t]) for t in ids}
-    p = predict(rat, ids["away"], ids["home"], ev["neutral"], M["away"][0], M["home"][0])
+    p = predict(rat, ids["away"], ids["home"], ev["neutral"], M["away"][0], M["home"][0], ba, bh)
     if not p:
         return {}
     un = [(squads.get(ids[t], {})[k]["value"], t, k) for t in ids for k, s in st[t].items() if sev(s) in (2, 3) and k in squads.get(ids[t], {})]
@@ -692,10 +705,10 @@ def rate_game(rat, squads, ev, inj):
         both = []
         for share in (0.0, 1.0):
             m = {**{x: M[x][0] for x in ids}, t: missing(squads[ids[t]], st[t], {k: share})[0]}
-            both += [fmt(z, 1) for z in predict(rat, ids["away"], ids["home"], ev["neutral"], m["away"], m["home"])]
+            both += [fmt(z, 1) for z in predict(rat, ids["away"], ids["home"], ev["neutral"], m["away"], m["home"], ba, bh)]
         iff = json.dumps([squads[ids[t]][k]["name"]] + both)
     return {"our_hm": fmt(p[0], 2), "our_tot": fmt(p[1], 1), "our_if": iff,
-            "our_adj": json.dumps({t: [[n, round(v, 1)] for n, v in M[t][1] if v >= 0.5] for t in ids}, ensure_ascii=False)}
+            "our_adj": json.dumps({**{t: [[n, round(v, 1)] for n, v in M[t][1] if v >= 0.5] for t in ids}, "b2b": [t for t, x in (("away", ba), ("home", bh)) if x]}, ensure_ascii=False)}
 
 
 def backfill_ratings(S):
@@ -710,7 +723,7 @@ def backfill_ratings(S):
             m = fit([g for g in T if g["date"] < day], day)
             for g in T:
                 if g["date"] == day and ready(g):
-                    p = predict(m, g["a"], g["h"], g["n"], g.get("ma", 0.0), g.get("mh", 0.0)) if m else None
+                    p = predict(m, g["a"], g["h"], g["n"], g.get("ma", 0.0), g.get("mh", 0.0), g["ba"], g["bh"]) if m else None
                     old[g["id"]] = {"event_id": g["id"], "date": day, "hm": fmt(p[0], 2) if p else "", "tot": fmt(p[1], 1) if p else "", "v": v}
     write(BACK, ["event_id", "date", "hm", "tot", "v"], sorted(old.values(), key=lambda r: (r["date"], r["event_id"])))
     return old
@@ -1082,9 +1095,12 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
              "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
     adj = json.loads(g.get("our_adj") or "{}")
+    tired = [A if t == "away" else H for t in adj.pop("b2b", [])]
     L = sorted((x for t in adj.values() for x in t), key=lambda x: -x[1])
     if L:
         o.append(f"<p class='note'><b>Our number counts:</b> {E(', '.join(f'{n} (-{v:g})' if v >= 1 else n for n, v in L if v >= 1)) or 'only small absences'}. Points each absence costs his team; Questionable counts half.</p>")
+    if tired:
+        o.append(f"<p class='note'><b>Back-to-back:</b> {E(' and '.join(tired))} played the night before (-{B2B:g} each){', so it cancels out' if len(tired) == 2 else ''}.</p>")
     if g.get("our_if"):
         nm, h1, t1, h0, t0 = json.loads(g["our_if"])
         o.append(f"<p class='nw'><b>If {E(nm)} plays:</b> {E(A)} {sgn(float(h1))}, total {float(t1):g}<br><b>If he sits:</b> {E(A)} {sgn(float(h0))}, total {float(t0):g}</p>")
@@ -1133,7 +1149,7 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
     ours = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None])
     now_ = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and done[i]["sn"] == 2027 and num(b["hm"]) is not None])
     add = lambda G, i: "-".join(str(sum(int(r[i][0].split("-")[j]) for r in G["bands"])) for j in (0, 1))
-    ours_note = "Adjusted for who was out. Each game is projected from earlier results only, over last season and this one." + (
+    ours_note = "Adjusted for who was out and for back-to-backs. Each game is projected from earlier results only, over last season and this one." + (
         f" This season alone: {add(now_, 1)} on spreads, {add(now_, 2)} on totals." if now_ else "")
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
     up = sorted((g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
@@ -1187,6 +1203,7 @@ def main(now=None):
     refresh_season(now, state, note)
     update_boxes(season_rows(), note)
     S = all_rows()
+    mark_b2b(S)
     squads = replay(S)
     back = backfill_ratings(S)
     rat = fit([g for g in S if g["sn"] == 2027], now.strftime("%Y-%m-%d"))
@@ -1196,7 +1213,7 @@ def main(now=None):
     injlog, ppg = read(INJLOG), ppg_map()
     track_injuries(now, games, injlog, state, ppg, note)
     write(INJLOG, INJF, injlog)
-    project(now, games, rat, note, squads)
+    project(now, games, rat, note, squads, S)
     for k in ("official", "official_day", "inj_since"):
         state.pop(k, None)
     write(GAMES, GF, sorted(games.values(), key=lambda g: g["game"]))
