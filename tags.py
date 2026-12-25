@@ -14,7 +14,8 @@ GAP_BIG = 20
 FAST_MIN = 60                              # minutes
 FAST_PTS = {"spread": 1.5, "total": 2.0}   # points inside FAST_MIN
 MODEL_GAP = {"spread": 3.0, "total": 4.0}  # model vs market, points
-MODELS = {"warren": "mwarren", "haslam": "mhaslam"}
+MODELS = {"warren": "mwarren", "haslam": "mhaslam", "ours": "mours"}
+MODEL_CODES = tuple(MODELS.values())
 SWING_MIN = 20                             # money-share points between two pregame snapshots
 SWING_LINE = 0.5                           # the line must stay within this of the first line seen
 
@@ -32,6 +33,8 @@ TAGS = {
                 "WarrenNolan's projection is 3+ points (spread) or 4+ (total) from the closing line; points to the side it prefers", True),
     "mhaslam": ("model", "\U0001F4CA", "Haslametrics gap",
                 "Haslametrics' projection is 3+ points (spread) or 4+ (total) from the closing line; points to the side it prefers", True),
+    "mours": ("model", "\U0001F4CA", "Our model gap",
+              "Our own model's projection is 3+ points (spread) or 4+ (total) from the closing line; points to the side it prefers", True),
     "swing": ("swing", "\U0001F30A", "Money swing, line flat",
               "A side's share of the money moved 20+ points between two snapshots while the line stayed within 0.5 of the first line; points to the side the money moved toward", True),
     "crowd": ("move", "\U0001F465", "Moved with the crowd",
@@ -115,7 +118,7 @@ def _seg_dims(code, market):
         return [("Jump size", [x[0] for x in jp]), ("Timing", list(TIMING))]
     if code == "flip":
         return [("Landed", ["At pick'em", "Crossed to a real favorite"])]
-    if code in ("mwarren", "mhaslam"):
+    if code in MODEL_CODES:
         return [("Gap size", [x[0] for x in md]), ("Other model", list(AGREE)),
                 ("Money on the model's side", ["50%+", "Under 50%"])]
     return []
@@ -159,7 +162,7 @@ def _band(x, bands):
 def _segments(market, out, ls, pp, tip, fast, delta, close):
     """Attach t['seg'] = {dimension: label} to every card tag."""
     lp = pp[-1] if pp else None
-    models = {t["code"]: t for t in out["tags"] if t["code"] in ("mwarren", "mhaslam")}
+    models = {t["code"]: t for t in out["tags"] if t["code"] in MODEL_CODES}
     last_change = None
     for p, c in zip(ls, ls[1:]):
         if c["line"] != p["line"]:
@@ -212,12 +215,16 @@ def _segments(market, out, ls, pp, tip, fast, delta, close):
                 seg["Timing"] = tm_
         elif code == "flip":
             seg["Landed"] = "At pick'em" if close == 0 else "Crossed to a real favorite"
-        elif code in ("mwarren", "mhaslam"):
+        elif code in MODEL_CODES:
             g = _num(t["detail"])
             if g is not None:
                 seg["Gap size"] = _band(abs(g), MODEL_BANDS[market])
-            other = models.get("mhaslam" if code == "mwarren" else "mwarren")
-            seg["Other model"] = AGREE[2] if not other else (AGREE[0] if other["side_a"] == sa else AGREE[1])
+            if code == "mours":                     # ours is compared with both outside models; opposite if either one is opposite
+                sides = [models[c]["side_a"] == sa for c in ("mwarren", "mhaslam") if c in models]
+                seg["Other model"] = AGREE[2] if not sides else (AGREE[0] if all(sides) else AGREE[1])
+            else:
+                other = models.get("mhaslam" if code == "mwarren" else "mwarren")
+                seg["Other model"] = AGREE[2] if not other else (AGREE[0] if other["side_a"] == sa else AGREE[1])
             if lp:
                 seg["Money on the model's side"] = "50%+" if mine(lp["money"]) >= 50 else "Under 50%"
         if market == "spread" and seg:

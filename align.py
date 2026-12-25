@@ -1,7 +1,7 @@
 """How many separate views point at each side of a game's spread.
 
 Views on a side: the spread card tags (reverse move, moved with the crowd, money outweighs bets, fast move,
-favorite flip, WarrenNolan gap, Haslametrics gap) plus two moneyline views (price moved toward the side,
+favorite flip, WarrenNolan gap, Haslametrics gap, our model gap) plus two moneyline views (price moved toward the side,
 60%+ of the moneyline money on the side). This is a count, not a recommendation. Several views use the same
 money data, so they overlap and are not independent signals. Graded: the leading side vs the closing spread.
 """
@@ -11,18 +11,18 @@ import os
 
 STATS_OUT = "docs/alignstats.json"
 NAMES = {"reverse": "reverse move", "crowd": "moved with the crowd", "gap": "money over bets", "fast": "fast move",
-         "flip": "favorite flip", "mwarren": "WarrenNolan", "mhaslam": "Haslametrics"}
+         "flip": "favorite flip", "mwarren": "WarrenNolan", "mhaslam": "Haslametrics", "mours": "our model"}
 CARD = tuple(NAMES)
 MONEY_LEAD = 60
 
 
-def views(cs, mlrecs):
-    """{'a': [names], 'h': [names]} for the away and home side of the spread."""
+def views(cs, mlrecs, skip=()):
+    """{'a': [names], 'h': [names]} for the away and home side of the spread. skip = tag codes to leave out."""
     out = {"a": [], "h": []}
     if not cs:
         return out
     for t in cs["tags"]:
-        if t["code"] in CARD and t["card"]:
+        if t["code"] in CARD and t["card"] and t["code"] not in skip:
             out["a" if t["side_a"] else "h"].append(NAMES[t["code"]])
     for r in mlrecs or []:
         k = "a" if r["away"] else "h"

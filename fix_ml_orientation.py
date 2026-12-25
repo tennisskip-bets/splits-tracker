@@ -34,6 +34,10 @@ def main(path=LOG):
     if any(k not in ix for k in need):
         print("fix_ml_orientation: unexpected columns, skipped")
         return
+    import gamekey
+    renamed = gamekey.repair_rows(rows[1:], ix["slug"], ix["ts_et"])     # first meetings of teams that already met twice
+    if renamed:
+        print(f"rematches: {renamed} splits rows moved to the first meeting")
     spreads = {}
     for r in rows[1:]:
         if len(r) > ix["line_b"] and r[ix["market"]] == "spread":
@@ -59,13 +63,13 @@ def main(path=LOG):
             r[ix["line_a"]], r[ix["line_b"]] = r[ix["line_b"]], r[ix["line_a"]]
             fixed += 1
             games.add(r[ix["slug"]])
-    if fixed:
+    if fixed or renamed:
         buf = io.StringIO()
         csv.writer(buf, lineterminator=eol).writerows(rows)
         out = buf.getvalue()
         if not text.endswith(eol):
             out = out[:-len(eol)]
-        # safety: only the price columns may differ, and the line count must be unchanged
+        # safety: only the price columns and repaired names may differ, and the line count must be unchanged
         if out.count("\n") != text.count("\n"):
             print("fix_ml_orientation: line count would change, file left alone")
             return

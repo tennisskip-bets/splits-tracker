@@ -1,4 +1,5 @@
 requests
+numpy
 beautifulsoup4
 brotli
 pdfplumber

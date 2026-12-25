@@ -222,7 +222,7 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         'so this is the sportsbook\'s early line only</p>' + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
 
-SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics"}
+SRC_NAMES = {"torvik": "Torvik", "warren": "WarrenNolan", "haslam": "Haslametrics", "ours": "Ours"}
 
 
 def read_projections():
@@ -240,7 +240,7 @@ def models_line(market, ls, a, proj):
     if not proj or not ls or market == "moneyline":
         return ""
     now, parts = ls[-1], []
-    for src in ("torvik", "warren", "haslam"):
+    for src in ("torvik", "warren", "haslam", "ours"):
         r = proj.get(src)
         if not r:
             continue
@@ -294,7 +294,7 @@ ACRONYMS = {"lsu", "smu", "tcu", "usc", "ucf", "ucla", "unlv", "byu", "vcu", "ut
 def pretty(slug):
     def team(p):
         return " ".join(w.upper() if w in ACRONYMS else w.title() for w in p.split("-"))
-    return " vs ".join(team(p) for p in slug.split("-vs-"))
+    return " vs ".join(team(p) for p in re.sub(r"--\d{4}-\d{2}-\d{2}$", "", slug).split("-vs-"))
 
 
 def read_teams():

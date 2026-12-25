@@ -82,12 +82,12 @@ def _market(market, label, snaps, tip, proj, teams, tstats, pairstats, calibstat
     thr = "3" if market == "spread" else "4"
     tagd = {t["code"]: t for t in c["tags"] if t["card"]}
     for t in c["tags"]:                                   # money / line-move tags: the same record the chip shows
-        if not t["card"] or t["code"] in ("mwarren", "mhaslam"):
+        if not t["card"] or t["code"] in tg.MODEL_CODES:
             continue
         _, icon, short = tg.TAGS[t["code"]][:3]
         w, l, _ = tstats.get(t["key"], [0, 0, 0])
         rows += _tr(f"{icon} {short}", html.escape(str(t.get("team") or t.get("dir") or "")), w, l)
-    for code, tcode, name in (("warren", "mwarren", "WarrenNolan"), ("haslam", "mhaslam", "Haslametrics")):
+    for code, tcode, name in (("warren", "mwarren", "WarrenNolan"), ("haslam", "mhaslam", "Haslametrics"), ("ours", "mours", "Our model")):
         ms = model_pair.model_side(market, c["close"], (proj or {}).get(code))
         if not ms:
             continue
@@ -110,12 +110,17 @@ def _market(market, label, snaps, tip, proj, teams, tstats, pairstats, calibstat
         gb = model_pair._band(p["small"], model_pair.GAP_BANDS[market])
         w, l = (pairstats.get(f"{market}|{lab}|gap|{gb}") or [0, 0])[:2]
         if w + l:
-            rows += _tr(f"\U0001F91D Both models, closer one {gb} off", who, w, l)
+            rows += _tr(f"\U0001F91D WarrenNolan + Haslametrics, closer one {gb} off", who, w, l)
         else:
             w, l = (pairstats.get(f"{market}|{lab}|all") or [0, 0])[:2]
-            rows += _tr("\U0001F91D Both models", who, w, l)
+            rows += _tr("\U0001F91D WarrenNolan + Haslametrics", who, w, l)
     elif all(model_pair.model_side(market, c["close"], (proj or {}).get(k)) for k in ("warren", "haslam")):
-        rows += _plain_tr("\U0001F91D Both models", "-", "on different sides")
+        rows += _plain_tr("\U0001F91D WarrenNolan + Haslametrics", "-", "on different sides")
+    q = model_pair.trio(market, c, proj)
+    if q:
+        lab, who = q["label"], q["label"] if market == "total" else html.escape(away if q["side_a"] else home)
+        w, l = (pairstats.get(f"{market}|{lab}|all3") or [0, 0])[:2]
+        rows += _tr("\U0001F3AF All three models", who, w, l)
     if not rows:
         return head
     return head + ("<table class='gt'><tr><th class='l'>View</th><th class='l'>Side</th><th>Past games</th><th>Win %</th></tr>"

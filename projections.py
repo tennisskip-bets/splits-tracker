@@ -24,6 +24,8 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
+import gamekey
+
 ET = ZoneInfo("America/New_York")
 UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
 OUT = "projections.csv"
@@ -368,7 +370,8 @@ def main():
     ap.add_argument("--date", help="YYYY-MM-DD for saved pages")
     a = ap.parse_args()
     now = datetime.fromisoformat(os.environ["PROJ_NOW"]).replace(tzinfo=ET) if os.environ.get("PROJ_NOW") else datetime.now(ET)
-    teams = {x["slug"]: (x["away"], x["home"]) for x in read_csv("teams.csv")}
+    done = gamekey.finished()                                  # a rematch must never touch the first meeting
+    teams = {x["slug"]: (x["away"], x["home"]) for x in read_csv("teams.csv") if x["slug"] not in done}
     tips = {x["slug"]: x["tip_et"] for x in read_csv("tip_times.csv")}
     old = {(x["slug"], x["source"]): x for x in read_csv(OUT)}
     if not teams:

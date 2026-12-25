@@ -14,7 +14,7 @@ STATS_OUT = "docs/modelcalib.json"
 SMALL = 30
 BANDS = {"spread": (("0-0.9", 1), ("1-1.9", 2), ("2-2.9", 3), ("3-4.9", 5), ("5-7.9", 8), ("8+", None)),
          "total": (("0-1.9", 2), ("2-3.9", 4), ("4-5.9", 6), ("6-9.9", 10), ("10+", None))}
-MODELS = (("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
+MODELS = (("warren", "WarrenNolan"), ("haslam", "Haslametrics"), ("ours", "Our model"))
 
 
 def _stype(market, close, side_a):
@@ -114,7 +114,7 @@ def chip(market, c, proj, stats, names=None):
     if market == "spread":
         _w, _h = model_side("spread", c["close"], proj.get("warren")), model_side("spread", c["close"], proj.get("haslam"))
         if _w and _h and 1 <= _w[0] < 3 and 1 <= _h[0] < 3:
-            rows += ("<tr><td class='l' colspan='4'><i>Both models 1-2.9 from the line (this game)</i></td></tr>"
+            rows += ("<tr><td class='l' colspan='4'><i>WarrenNolan and Haslametrics both 1-2.9 from the line (this game)</i></td></tr>"
                      + _trow("&nbsp;&nbsp;Underdog covered, either model side", stats.get("spread|both12|dog", [0, 0]), True))
     return (f'<details class="tgd"><summary class="tg">\U0001F4CF Model distance from the {unit}'
             f'<small> {" · ".join(heads)} from the line</small></summary><div class="tgx">'

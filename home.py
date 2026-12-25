@@ -132,7 +132,7 @@ def ncaab_leans(now, stats):
             up_ = y >= x
             money.append({**base, "bet": bet, "pick": pick_name(bet, up_, A, H, ln["spread"], ln["total"], ""), "size": abs(y - x),
                           "note": f"{x if up_ else 100 - x:.0f}% of bets, {y if up_ else 100 - y:.0f}% of money"})
-        for src, nm, code in (("warren", "WarrenNolan", "mwarren"), ("haslam", "Haslametrics", "mhaslam")):
+        for src, nm, code in (("warren", "WarrenNolan", "mwarren"), ("haslam", "Haslametrics", "mhaslam"), ("ours", "Our model", "mours")):
             p = (projs.get(slug) or {}).get(src)
             for m, bet, col, lim in (("spread", "Spread", "spread_away", 3), ("total", "Total", "proj_total", 4)):
                 v = num(p.get(col)) if p else None
@@ -162,7 +162,7 @@ def bar(x, top, unit, ref=None):
     val = f"{x['size']:.0f}%" if unit == "%" else f"+{x['size']:.0f}" if unit == "p" else f"{x['size']:.1f} pts"
     r = f"<u style='left:{ref:.1f}%'></u>" if ref else ""
     tag = "a" if x.get("link") else "div"
-    src = f"<span class='sp{' us' if x['src'] == 'Our ratings' else ' md'}'>{E(x['src'])}</span>" if x.get("src") else ""
+    src = f"<span class='sp{' us' if x['src'] in ('Our ratings', 'Our model') else ' md'}'>{E(x['src'])}</span>" if x.get("src") else ""
     href = f" href='{E(x['link'])}'" if x.get("link") else ""
     return (f"<{tag} class='ln'{href} data-s='{x['sport']}' data-b='{x['bet']}'><span class='h'><span><span class='sp'>{x['sport']}</span>{src}{E(x['pick'])}</span><em>{val}</em></span>"
             f"<span class='track' style='display:block'><i style='width:{w:.1f}%'></i>{r}</span><span class='m'>{E(x['game'])}{' · ' if x['game'] else ''}{tip}{E(x['note'])}</span></{tag}>")
@@ -186,7 +186,7 @@ def track_rows(grades, tagrec, stats):
     for bet, m in (("Spread", "spread"), ("Total", "total")):
         v = [x for x in tagrec.get((m, "gap"), []) if x is not None]
         add("NBA", bet, "Money outweighs bets (10+)", sum(v), len(v) - sum(v), "")
-        for nm, grp, code in (("Money outweighs bets (10+)", "gap", "gap"), ("WarrenNolan", "model", "mwarren"), ("Haslametrics", "model", "mhaslam")):
+        for nm, grp, code in (("Money outweighs bets (10+)", "gap", "gap"), ("WarrenNolan", "model", "mwarren"), ("Haslametrics", "model", "mhaslam"), ("Our model", "model", "mours")):
             r = pooled(stats, m, grp, code)
             if r:
                 add("NCAAB", bet, nm, r[2], r[3], ", tagged gaps only" if grp == "model" else "")

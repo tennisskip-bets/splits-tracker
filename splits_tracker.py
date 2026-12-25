@@ -25,6 +25,8 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
+import gamekey
+
 URL = "https://www.scoresandodds.com/ncaab/consensus-picks"
 LOG = "splits_log.csv"
 ET = ZoneInfo("America/New_York")
@@ -142,28 +144,51 @@ def parse_tips(html_text, now=None):
     return tips, len(games)
 
 
+_REG = None
+
+
+def main_page(date=None):
+    """The main page for a day, with rematches already carrying their own name (see gamekey.py)."""
+    global _REG
+    r = requests.get(MAIN_URL, params={"date": date} if date else None, timeout=30, headers=UA)
+    r.raise_for_status()
+    if _REG is None:
+        _REG = gamekey.Registry()
+    return _REG.tag_main(r.text, date or datetime.now(ET).strftime("%Y-%m-%d"))
+
+
+def rename(rows, date):
+    """Give splits rows the same names as the main page of that day."""
+    global _REG
+    if _REG is None:
+        _REG = gamekey.Registry()
+    for r in rows:
+        r["slug"] = _REG.name(r["slug"], date)
+    return rows
+
+
+def save_tips(old):
+    """Every game's tip time is kept for good: the report cannot grade a game without it."""
+    with open(TIPS, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=gamekey.TIP_FIELDS)
+        w.writeheader()
+        w.writerows({k: v.get(k) or "" for k in gamekey.TIP_FIELDS} for v in sorted(old.values(), key=lambda v: (v["tip_et"], v["slug"])))
+
+
 def update_tips(date=None):
     """Save tip times to tip_times.csv. Never raises: collecting splits comes first."""
     try:
-        r = requests.get(MAIN_URL, params={"date": date} if date else None,
-                         timeout=30, headers=UA)
-        r.raise_for_status()
-        tips, n = parse_tips(r.text)
-        old = {}
-        if os.path.exists(TIPS):
-            old = {x["slug"]: x for x in csv.DictReader(open(TIPS, encoding="utf-8-sig"))}
+        text = main_page(date)
+        tips, n = parse_tips(text)
+        ids = {slug: eid for eid, slug in parse_main_events(text).items()}
+        old = gamekey.read_tips()
         stamp = datetime.now(ET).strftime("%Y-%m-%d %H:%M:%S")
         for slug, tip in tips.items():
-            old[slug] = {"slug": slug, "tip_et": tip, "seen_et": stamp}
-        cutoff = (datetime.now(ET) - timedelta(days=14)).strftime("%Y-%m-%d %H:%M")
-        keep = sorted((v for v in old.values() if v["tip_et"] >= cutoff),
-                      key=lambda v: v["tip_et"])
-        with open(TIPS, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["slug", "tip_et", "seen_et"])
-            w.writeheader()
-            w.writerows(keep)
+            old[slug] = {"slug": slug, "tip_et": tip, "seen_et": stamp,
+                         "event_id": ids.get(slug) or (old.get(slug) or {}).get("event_id") or ""}
+        save_tips(old)
         print(f"tip times: read {len(tips)} of {n} games on the main page -> {TIPS}")
-        update_teams(r.text)
+        update_teams(text)
     except Exception as e:
         print("tip times skipped:", e, file=sys.stderr)
 
@@ -377,9 +402,7 @@ def parse_results(html_text):
 def update_results(date=None):
     """Save final scores to results.csv. Never raises: collecting splits comes first."""
     try:
-        r = requests.get(MAIN_URL, params={"date": date} if date else None, timeout=30, headers=UA)
-        r.raise_for_status()
-        found = parse_results(r.text)
+        found = parse_results(main_page(date))
         old = {}
         if os.path.exists(RESULTS):
             old = {x["slug"]: x for x in csv.DictReader(open(RESULTS, encoding="utf-8-sig"))}
@@ -416,6 +439,9 @@ def snapshot(date=None, debug=False, markets=("spread", "total", "moneyline"), g
     date the site ignores is skipped (and said so) instead of saving a duplicate.
     """
     now = datetime.now(ET)
+    if os.path.exists(gamekey.HISTORY):               # put back tip times that an older version deleted
+        save_tips(gamekey.read_tips())
+    gamekey.repair_tables()
     if date:
         todo = [(date, False)]
     else:
@@ -440,7 +466,14 @@ def snapshot(date=None, debug=False, markets=("spread", "total", "moneyline"), g
             continue
         update_tips(d)
         try:
-            main = requests.get(MAIN_URL, params={"date": d}, timeout=30, headers=UA).text
+            main = main_page(d)
+        except Exception as e:
+            main = None
+            print(f"{d}: main page skipped ({e})", file=sys.stderr)
+        rename(rows, d)
+        try:
+            if main is None:
+                raise RuntimeError("no main page")
             have = {(r["slug"], r["market"]) for r in rows if r["bets_a"] is not None}
             have |= {(x, m) for x in seen for m in MARKETS}
             extra = details_rows(main, have)

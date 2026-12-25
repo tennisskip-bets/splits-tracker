@@ -54,6 +54,15 @@ def pair(market, c, proj):
             "w": mw, "h": mh}
 
 
+def trio(market, c, proj):
+    """None unless WarrenNolan, Haslametrics and our model all like the same side. Else pair() plus ours and the closest gap."""
+    p = pair(market, c, proj)
+    mo = model_side(market, c["close"], proj.get("ours")) if p else None
+    if not mo or mo[1] != p["side_a"]:
+        return None
+    return {**p, "o": mo, "small": min(p["small"], mo[0])}
+
+
 def _graded(market, res, c, side_a):
     if market == "spread":
         margin = (res["a"] - res["h"]) if side_a else (res["h"] - res["a"])
@@ -78,7 +87,11 @@ def records(games, projs):
             if market == "spread" and 1 <= p["w"][0] < 3 and 1 <= p["h"][0] < 3:
                 r = out.setdefault(f"spread|{p['label']}|both12", [0, 0])
                 r[0 if cv else 1] += 1
-            for k in (f"{market}|{p['label']}|all",
+            q = trio(market, c, projs.get(g["slug"]))
+            mo = model_side(market, c["close"], (projs.get(g["slug"]) or {}).get("ours"))
+            extra = ([f"{market}|{p['label']}|all3", f"{market}|{p['label']}|gap3|{_band(q['small'], GAP_BANDS[market])}"] if q
+                     else [f"{market}|{p['label']}|oursopp"] if mo else [])
+            for k in (*extra, f"{market}|{p['label']}|all",
                       f"{market}|{p['label']}|gap|{_band(p['small'], GAP_BANDS[market])}",
                       f"{market}|{p['label']}|dist|{_band(p['dist'], DIST_BANDS)}"):
                 r = out.setdefault(k, [0, 0])
@@ -193,11 +206,34 @@ def chip(market, c, proj, stats, names=None):
         rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|dist|{b}", [0, 0]), b == db)
     nums = (explain(market, c["close"], "WarrenNolan", p["w"], names) + " " + explain(market, c["close"], "Haslametrics", p["h"], names)
             + f" The two models are {p['dist']:.1f} points apart")
-    return (f'<details class="tgd"><summary class="tg">\U0001F91D Both models on the {html.escape(side_txt)}'
+    mo = model_side(market, c["close"], proj.get("ours"))
+    if mo and mo[1] != p["side_a"]:
+        rows += _trow("Our model on the opposite side (this game); record of the shared side", stats.get(f"{market}|{lab}|oursopp", [0, 0]), True)
+    return trio_chip(market, c, proj, stats, names) + (f'<details class="tgd"><summary class="tg">\U0001F91D WarrenNolan + Haslametrics on the {html.escape(side_txt)}'
             f'<small> {head}</small></summary><div class="tgx"><p class="mln" style="margin:0 0 4px">{nums}.</p><table class="mlt"><tr><th class="l">Past games in this group</th><th>Games</th>'
             f'<th>Won</th><th>Win %</th></tr>{rows}</table><p class="mln">Won = the shared side beat the closing {unit}. '
             'Your game\'s group is in bold. Groups with fewer than 30 games are small samples.</p></div></details>')
 
+
+
+def trio_chip(market, c, proj, stats, names=None):
+    """Tap-to-open chip when all three models like the same side, or ''."""
+    q = trio(market, c, proj)
+    if not q:
+        return ""
+    lab, unit = q["label"], "total" if market == "total" else "spread"
+    side_txt = lab if market == "total" else lab.lower() + " side"
+    gb = _band(q["small"], GAP_BANDS[market])
+    allr = stats.get(f"{market}|{lab}|all3", [0, 0])
+    rows = _trow(f"All games with all three on the {html.escape(side_txt)}", allr)
+    rows += f"<tr><td class='l' colspan='4'><i>How far the closest of the three ({q['small']:.1f}) is from the line</i></td></tr>"
+    for b, _ in GAP_BANDS[market]:
+        rows += _trow("&nbsp;&nbsp;" + b, stats.get(f"{market}|{lab}|gap3|{b}", [0, 0]), b == gb)
+    nums = " ".join(explain(market, c["close"], nm, q[k], names) for nm, k in (("WarrenNolan", "w"), ("Haslametrics", "h"), ("Our model", "o")))
+    return (f'<details class="tgd"><summary class="tg">\U0001F3AF All three models on the {html.escape(side_txt)}<small> {_rec(allr)}</small></summary>'
+            f'<div class="tgx"><p class="mln" style="margin:0 0 4px">{nums}</p><table class="mlt"><tr><th class="l">Past games in this group</th><th>Games</th>'
+            f'<th>Won</th><th>Win %</th></tr>{rows}</table><p class="mln">Won = the shared side beat the closing {unit}. Break-even at 1.91 is 52.4%. '
+            'Our model\'s numbers for games through Dec 23 were filled in afterward, using only earlier results.</p></div></details>')
 
 
 def section(games, projs):
@@ -208,12 +244,17 @@ def section(games, projs):
         rows = ""
         for side in SIDES[market]:
             r = stats.get(f"{market}|{side}|all", [0, 0])
-            rows += f"<tr class='bh'><td class='l'>Both models on the {side}</td>{_cells(r)}</tr>"
+            rows += f"<tr class='bh'><td class='l'>WarrenNolan + Haslametrics on the {side}</td>{_cells(r)}</tr>"
             for lab, _ in GAP_BANDS[market]:
                 rows += f"<tr><td class='l'>&nbsp;&nbsp;smaller gap {lab}</td>{_cells(stats.get(f'{market}|{side}|gap|{lab}', [0, 0]))}</tr>"
             for lab, _ in DIST_BANDS:
                 rows += f"<tr><td class='l'>&nbsp;&nbsp;models {lab} points apart</td>{_cells(stats.get(f'{market}|{side}|dist|{lab}', [0, 0]))}</tr>"
-        out += (f"<details class='sec'><summary class='big'>{title}: both models on the same side, by side and gap</summary>"
+        for side in SIDES[market]:
+            rows += f"<tr class='bh'><td class='l'>All three models on the {side}</td>{_cells(stats.get(f'{market}|{side}|all3', [0, 0]))}</tr>"
+            for lab, _ in GAP_BANDS[market]:
+                rows += f"<tr><td class='l'>&nbsp;&nbsp;closest of the three {lab} off</td>{_cells(stats.get(f'{market}|{side}|gap3|{lab}', [0, 0]))}</tr>"
+            rows += f"<tr><td class='l'>WarrenNolan + Haslametrics on the {side}, our model opposite</td>{_cells(stats.get(f'{market}|{side}|oursopp', [0, 0]))}</tr>"
+        out += (f"<details class='sec'><summary class='big'>{title}: models on the same side, by side and gap</summary>"
                 f"<p class='sub'>Graded: the shared side against the closing {market}. The two cut-ups are the smaller of the two "
                 "gaps from the line, and how far apart the models' own numbers are. Bands were fixed in advance.</p>"
                 "<div class='tw'><table><tr><th class='l'>Group</th><th>Games</th><th>Won</th><th>Win %</th><th>Sample</th></tr>"

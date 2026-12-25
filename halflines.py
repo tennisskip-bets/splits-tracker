@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
+import gamekey
 import projections as pj
 
 ET = ZoneInfo("America/New_York")
@@ -127,7 +128,8 @@ def read_csv(path):
 
 def main(now=None, html=None):
     now = now or datetime.now(ET)
-    teams = {r["slug"]: (r["away"], r["home"]) for r in read_csv("teams.csv")}
+    done = gamekey.finished()                                      # a rematch must never touch the first meeting
+    teams = {r["slug"]: (r["away"], r["home"]) for r in read_csv("teams.csv") if r["slug"] not in done}
     tips = {r["slug"]: r["tip_et"] for r in read_csv("tip_times.csv")}
     old = {r["slug"]: r for r in read_csv(OUT)}
     if not teams:
