@@ -239,13 +239,12 @@ def build(now):
     t1 = tile("nba.html", "NBA", len(up), "games ahead" if up else "No games posted", f"Next {nba.t12(nx)}" if nx else "")
     c = min(cup.values()) if cup else None
     t2 = tile("ncaab.html", "NCAAB", len(cup), "games ahead" if cup else "None posted yet", f"Next {nba.t12(c)}" if c else "Last slate and records")
-    nh = [r for r in nba.read("nhl_1p_preds.csv") if not r.get("total_1p") and (nba.parse_time(r.get("start_et")) or now) > now]
-    best = max(nh, key=lambda r: num(r.get("p_o15")) or 0) if nh else None
-    t3 = tile("nhl1p.html", "NHL 1st period", len(nh), "games ahead" if nh else "None posted yet",
-              f"Top over 1.5: {best['away']} @ {best['home']} {100 * num(best['p_o15']):.0f}%" if best and num(best.get("p_o15")) else "Results and backtest")
+    nh = [g for g in nba.read("nhl_games.csv") if not g.get("away_final") and nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now]
+    nn = nba.parse_time(min(g["tip_et"] for g in nh)) if nh else None
+    t3 = tile("nhl.html", "NHL", len(nh), "games ahead" if nh else "None posted yet", f"Next {nba.t12(nn)}" if nn else "Records and 1st period")
     a, b = pooled(stats, "spread", "gap", "gap"), pooled(stats, "total", "gap", "gap")
     hist = f" In NCAAB, sides with a gap of 10+ are {a[0]} on spreads and {b[0]} on totals, so a big bar isn't a proven edge." if a and b else ""
-    upd = max([x for x in (nba.parse_time(load("nba_state.json").get("run")), nba.parse_time(load("nhl_1p_status.json").get("run_et", "")[:16])) if x] or [now])
+    upd = max([x for x in (nba.parse_time(load("nba_state.json").get("run")), nba.parse_time(load("nhl_1p_status.json").get("run_et", "")[:16]), nba.parse_time(load("nhl_state.json").get("run"))) if x] or [now])
     top = max([20] + [x["size"] for x in money])
     page = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Trackers</title><style>{CSS}</style></head><body data-ts='{int(upd.timestamp())}'><main>"
             + nav.tabs("home") + f"<h1>Today's board</h1><p class='sub'>Updated {nba.t12(upd)} ET</p>{bad}<div class='tiles'>{t1}{t2}{t3}</div>{news}<div class='card'>"

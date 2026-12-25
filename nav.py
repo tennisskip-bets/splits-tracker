@@ -1,5 +1,5 @@
 """The tab bar shared by every page."""
-TABS = (("home", "index.html", "Home"), ("nba", "nba.html", "NBA"), ("ncaab", "ncaab.html", "NCAAB"), ("nhl", "nhl1p.html", "NHL"))
+TABS = (("home", "index.html", "Home"), ("nba", "nba.html", "NBA"), ("ncaab", "ncaab.html", "NCAAB"), ("nhl", "nhl.html", "NHL"))
 STYLE = ("<style>.nav{position:sticky;top:0;z-index:20;display:flex;gap:4px;background:var(--bg,Canvas);padding:8px 0;margin:-6px 0 10px;"
          "border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}.nav a{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-size:14px;"
          "text-decoration:none!important;color:inherit;border:0}.nav a.on{background:var(--accent,#2f6fd6);color:#fff;font-weight:600}[id]{scroll-margin-top:64px}"

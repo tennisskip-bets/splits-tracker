@@ -33,6 +33,8 @@ table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 2px}th,td{
 th{font-weight:500;color:var(--muted);font-size:11px}th.l,td.l{text-align:left}
 h3{font-size:14px;font-weight:600;margin:4px 0}p.note{font-size:12px;color:var(--muted);margin:4px 0}
 .tab{display:none}.tab.on{display:block}
+.sub2{display:flex;gap:8px;margin:0 0 12px}.sub2 a{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text2)}
+.sub2 a.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 """
 
 JS = """
@@ -316,6 +318,7 @@ def main():
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL 1st period</title><style>{CSS}</style></head><body><main>{__import__('nav').tabs('nhl')}"
+            "<div class='sub2'><a href='nhl.html'>Games</a><a class='on' href='nhl1p.html'>1st period</a></div>"
             f"<h1>NHL first period: over 1.5</h1><p class='sub'>Updated {e(time12(st.get('run_et', '')))} · "
             + (f"Model {e(st['model'].split(' ')[0])} · " if st.get('model') else "")
             + (f"1P share this season {100 * st['share']:.1f}% ({st.get('share_games', 0)} games)" if st.get('share') else "")

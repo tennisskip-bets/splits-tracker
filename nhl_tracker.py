@@ -1,0 +1,557 @@
+"""NHL tracker: ScoresAndOdds splits, lines and prices saved until puck drop, our game model's prices, systems, grading.
+
+Reads ScoresAndOdds with the same parsers as the NCAAB and NBA trackers (league name swapped). Results and our model come
+from the NHL API data the first-period job keeps (nhl_1p_games.csv, nhl_1p_shots.csv). Writes nhl_games.csv, nhl_log.csv,
+nhl_state.json, nhl_model_params.json (via nhl_model) and docs/nhl.html.
+
+Puck line convention: the AWAY team's line (+1.5 or -1.5). Prices are kept as ScoresAndOdds shows them (American) and
+shown in decimal. Every bet is graded at the closing price (the last price seen before puck drop).
+"""
+import json
+import math
+import os
+import sys
+from datetime import date, datetime, timedelta
+
+import nav
+import nba_tracker as nb
+import nhl_1p as m1
+import nhl_model as nm
+
+ET = nb.ET
+SAO = "https://www.scoresandodds.com/nhl"
+GAMES, LOG, STATE = "nhl_games.csv", "nhl_log.csv", "nhl_state.json"
+OUT = "docs/nhl.html"
+GF = ["game", "date", "slug", "away", "home", "away_code", "home_code", "game_id", "tip_et", "first_seen", "last_seen",
+      "open_spread", "spread", "spread_apx", "spread_hpx", "open_total", "total", "over_px", "under_px", "ml_a", "ml_h",
+      "m_lh", "m_la", "m_pa", "m_ph", "m_pa15", "m_ph15", "m_tot", "m_at",
+      "away_final", "home_final", "last_period"]
+LF = ["ts", "game", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
+      "sb", "sm", "tb", "tm", "mb", "mm"]                 # b/m = bets/money % on the away team, or on the over
+NICK = {"ducks": "ANA", "bruins": "BOS", "sabres": "BUF", "hurricanes": "CAR", "blue jackets": "CBJ", "flames": "CGY",
+        "blackhawks": "CHI", "avalanche": "COL", "stars": "DAL", "red wings": "DET", "oilers": "EDM", "panthers": "FLA",
+        "kings": "LAK", "wild": "MIN", "canadiens": "MTL", "devils": "NJD", "predators": "NSH", "islanders": "NYI",
+        "rangers": "NYR", "senators": "OTT", "flyers": "PHI", "penguins": "PIT", "kraken": "SEA", "sharks": "SJS",
+        "blues": "STL", "lightning": "TBL", "maple leafs": "TOR", "mammoth": "UTA", "utah": "UTA", "canucks": "VAN",
+        "golden knights": "VGK", "jets": "WPG", "capitals": "WSH"}
+# labels ScoresAndOdds may use on the splits page, per team code
+LABELS = {"ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ CLB", "CGY": "CGY CAL", "CHI": "CHI",
+          "COL": "COL", "DAL": "DAL", "DET": "DET", "EDM": "EDM", "FLA": "FLA", "LAK": "LA LAK", "MIN": "MIN",
+          "MTL": "MTL MON", "NJD": "NJ NJD", "NSH": "NSH NAS", "NYI": "NYI", "NYR": "NYR", "OTT": "OTT", "PHI": "PHI",
+          "PIT": "PIT", "SEA": "SEA", "SJS": "SJ SJS", "STL": "STL", "TBL": "TB TBL", "TOR": "TOR", "UTA": "UTA UTAH",
+          "VAN": "VAN", "VGK": "VGK VEG LV", "WPG": "WPG WIN", "WSH": "WSH WAS"}
+SYSTEMS = (("S1", "CAR moneyline at 1.01-2.00"), ("S2", "CAR road puck line favorite (-1.5)"),
+           ("S3", "MTL moneyline at 2.00+"), ("S4", "BUF road puck line (±1.5)"), ("S5", "EDM road puck line"))
+EDGE_BANDS = (("0-2.9%", 0, .03), ("3-5.9%", .03, .06), ("6%+", .06, 9))
+CROWD = 60
+
+
+def num(x):
+    return nb.num(x)
+
+
+def code(name):
+    n = (name or "").lower().strip()
+    if n in NICK:
+        return NICK[n]
+    for k, v in NICK.items():
+        if n.endswith(k):
+            return v
+    return m1.code_from_name(name) or ""
+
+
+def dec(a):
+    """American price -> decimal (float) or None."""
+    a = num(a)
+    if not a or abs(a) < 100:
+        return None
+    return 1 + a / 100 if a > 0 else 1 + 100 / abs(a)
+
+
+def dtxt(a):
+    d = dec(a)
+    return f"{d:.2f}" if d else "–"
+
+
+def side_pcts(row, A, H):
+    """(bets %, money %) on the away team or the over, or None if the labels can't be matched."""
+    if row["bets_a"] is None:
+        return None
+    if row["market"] == "total":
+        first = row["side_a"].lower().startswith("over")
+    else:
+        lab = row["side_a"].upper().split()[0] if row["side_a"] else ""
+        if lab in LABELS.get(A, "").split():
+            first = True
+        elif lab in LABELS.get(H, "").split():
+            first = False
+        else:
+            return None
+    return (row["bets_a"], row["money_a"]) if first else (row["bets_b"], row["money_b"])
+
+
+# ---------------------------------------------------------------- collecting
+def collect(now, games, log, note, state):
+    st = nb.module("splits_tracker.py", [("ncaab", "nhl")])
+    pr = nb.module("prices.py", [("ncaab", "nhl")])
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    last = {}
+    for r in log:
+        last[r["game"]] = r
+    for i in range(2):
+        day = (now + timedelta(days=i)).strftime("%Y-%m-%d")
+        try:
+            main = nb.get(SAO, date=day).text
+            if st.page_date(main) not in (day, None):
+                continue
+            cons = nb.get(SAO + "/consensus-picks", date=day).text
+            rows = st.parse(cons) if st.page_date(cons) == day else []
+        except Exception as e:
+            note.append(f"ScoresAndOdds {day}: {str(e)[:100]}")
+            continue
+        teams, tips, px, ml = st.parse_teams(main), st.parse_tips(main)[0], pr.parse_prices(main), st.parse_ml_odds(main)
+        todo = {}
+        for slug, (away, home) in teams.items():
+            tip = nb.parse_time(tips.get(slug))
+            if tip and now >= tip:
+                continue                                                   # frozen at puck drop
+            todo[slug] = (away, home, code(away), code(home))
+        try:
+            extra = st.details_rows(main, {(s, mk) for s in teams if s not in todo for mk in st.MARKETS}, limit=16)
+        except Exception:
+            extra = []
+        pc, unmatched = {}, set()
+        for r in [x for x in rows if x["bets_a"] is not None] + extra:
+            if r["slug"] in todo:
+                v = side_pcts(r, todo[r["slug"]][2], todo[r["slug"]][3])
+                if v:
+                    pc[(r["slug"], r["market"])] = v
+                elif r["market"] != "total":
+                    unmatched.add(f"{r['slug']}:{r['side_a']}")
+        got = {r["slug"] for r in extra}
+        own = set(state.get("own_page", []))
+        for slug in todo:
+            k = f"{day}_{slug}"
+            if slug in got:
+                own.add(k)
+            elif k in own and k in last:                                   # its own page failed this time: keep the last numbers
+                for mk, (b, y) in (("spread", ("sb", "sm")), ("total", ("tb", "tm")), ("moneyline", ("mb", "mm"))):
+                    if last[k].get(b) and last[k].get(y):
+                        pc[(slug, mk)] = (int(last[k][b]), int(last[k][y]))
+                    else:
+                        pc.pop((slug, mk), None)
+        state["own_page"] = sorted(k for k in own if k[:10] >= now.strftime("%Y-%m-%d"))
+        for slug, (away, home, ca, ch) in todo.items():
+            k = f"{day}_{slug}"
+            g = games.setdefault(k, {"game": k, "date": day, "slug": slug, "first_seen": stamp})
+            g.update(away=away, home=home, away_code=ca, home_code=ch, last_seen=stamp)
+            if tips.get(slug):
+                g["tip_et"] = tips[slug]
+            p = px.get(slug, {})
+            for src, dst in (("open_spread_away", "open_spread"), ("open_total", "open_total"), ("spread_away", "spread"),
+                             ("spread_away_price", "spread_apx"), ("spread_home_price", "spread_hpx"), ("total", "total"),
+                             ("over_price", "over_px"), ("under_price", "under_px")):
+                if p.get(src) not in (None, ""):
+                    g[dst] = nb.fmt(p[src]) if isinstance(p[src], float) else str(p[src])
+            if slug in ml:
+                g["ml_a"], g["ml_h"] = ml[slug]
+            row = {c: str(g.get(c, "")) for c in ("spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h")}
+            row["game"] = k
+            for mk, (b, y) in (("spread", ("sb", "sm")), ("total", ("tb", "tm")), ("moneyline", ("mb", "mm"))):
+                v = pc.get((slug, mk))
+                row[b], row[y] = (str(v[0]), str(v[1])) if v else ("", "")
+            prev = last.get(k)
+            if any(row[c] for c in LF[2:]) and (prev is None or any(str(prev.get(c, "")) != row[c] for c in LF[2:])):
+                row["ts"] = stamp                                          # only changes are logged
+                log.append(row)
+                last[k] = row
+        bad = [s for s, v in todo.items() if not v[2] or not v[3]]
+        note.append(f"{day}: {len(todo)} games before puck drop, splits for {len({s for s, _ in pc})} "
+                    f"({len(got & set(todo))} from their own pages)" + (f"; unknown teams: {', '.join(bad)}" if bad else "")
+                    + (f"; unmatched labels: {', '.join(sorted(unmatched)[:6])}" if unmatched else ""))
+
+
+def link_results(games):
+    """Attach NHL game ids and final scores from nhl_1p_games.csv (matched on teams and start time)."""
+    nhl = m1.load_games()
+    idx = {}
+    for r in nhl.values():
+        idx.setdefault((r["away"], r["home"]), []).append(r)
+    for g in games.values():
+        if not g.get("away_code") or not g.get("home_code"):
+            continue
+        r = None
+        if g.get("game_id") and g["game_id"] in nhl:
+            r = nhl[g["game_id"]]
+        else:
+            tip = nb.parse_time(g.get("tip_et"))
+            best = None
+            for c in idx.get((g["away_code"], g["home_code"]), []):
+                st = m1.utc_to_et(c["start_utc"])
+                d = abs((st - tip).total_seconds()) if st and tip else (0 if c["date_et"] == g["date"] else 9e9)
+                if d < 6 * 3600 and (best is None or d < best[0]):
+                    best = (d, c)
+            if best:
+                r = best[1]
+                g["game_id"] = r["game_id"]
+        if r and r["state"] in ("FINAL", "OFF") and r.get("ok") == "1" and r.get("away_final") not in (None, ""):
+            g["away_final"], g["home_final"], g["last_period"] = r["away_final"], r["home_final"], r.get("last_period", "")
+
+
+def project(now, games, note):
+    P = nm.params()
+    if not P:
+        note.append("Game model not fitted yet (waiting for regulation scores in the NHL history).")
+        return None
+    up = [g for g in games.values() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now
+          and g.get("away_code") and g.get("home_code")]
+    if not up:
+        return P
+    L = nm.Live(now.date())
+    hist = m1.load_games()
+    for g in up:
+        dprev = (date.fromisoformat(g["date"]) - timedelta(days=1)).isoformat()
+        b2b = lambda t: m1.played_on(hist, t, dprev)
+        pr = L.price(g["home_code"], g["away_code"], b2b(g["home_code"]), b2b(g["away_code"]), P["params"])
+        g.update(m_lh=f"{pr['lh']:.3f}", m_la=f"{pr['la']:.3f}", m_pa=f"{pr['p_away']:.4f}", m_ph=f"{pr['p_home']:.4f}",
+                 m_pa15=f"{pr['p_away_m15']:.4f}", m_ph15=f"{pr['p_home_m15']:.4f}", m_tot=f"{pr['exp_total']:.2f}",
+                 m_at=now.strftime("%Y-%m-%d %H:%M"))
+    note.append(f"Our model priced {len(up)} games ({L.games} games played this season)")
+    return P
+
+
+# ---------------------------------------------------------------- model prices for a game
+def model_view(g, P):
+    """Fair probabilities for each side of the three markets at the game's current (or closing) lines."""
+    lh, la = num(g.get("m_lh")), num(g.get("m_la"))
+    if lh is None or la is None or not P:
+        return None
+    pr = nm.probs(lh, la, P["params"]["rho"], P["params"]["e"])
+    v = {"ml": (pr["p_away"], pr["p_home"]), "lh": lh, "la": la, "tot": pr["exp_total"]}
+    sp = num(g.get("spread"))
+    if sp is not None and abs(abs(sp) - 1.5) < 1e-9:
+        v["pl"] = (1 - pr["p_home_m15"], pr["p_home_m15"]) if sp > 0 else (pr["p_away_m15"], 1 - pr["p_away_m15"])
+    to = num(g.get("total"))
+    if to is not None:
+        v["to"] = nm.p_over(pr, to)
+    return v
+
+
+def edges(g, v):
+    """{market: (edge away/over, edge home/under)} at the game's saved prices."""
+    out = {}
+    for mk, (pa, pb) in (("ml", ("ml_a", "ml_h")), ("pl", ("spread_apx", "spread_hpx")), ("to", ("over_px", "under_px"))):
+        if v and mk in v:
+            da, db = dec(g.get(pa)), dec(g.get(pb))
+            if da and db:
+                out[mk] = (v[mk][0] * da - 1, v[mk][1] * db - 1)
+    return out
+
+
+# ---------------------------------------------------------------- grading
+def outcome(g, mk, side):
+    """1 win, 0 loss, None push / no result, for a side ('a' away/over, 'b' home/under)."""
+    af, hf = num(g.get("away_final")), num(g.get("home_final"))
+    if af is None or hf is None:
+        return None
+    if mk == "ml":
+        return int((af > hf) == (side == "a"))
+    if mk == "pl":
+        sp = num(g.get("spread"))
+        if sp is None:
+            return None
+        x = af - hf + sp
+        return None if x == 0 else int((x > 0) == (side == "a"))
+    to = num(g.get("total"))
+    if to is None:
+        return None
+    x = af + hf - to
+    return None if x == 0 else int((x > 0) == (side == "a"))
+
+
+def price_of(g, mk, side):
+    cols = {"ml": ("ml_a", "ml_h"), "pl": ("spread_apx", "spread_hpx"), "to": ("over_px", "under_px")}[mk]
+    return dec(g.get(cols[0] if side == "a" else cols[1]))
+
+
+class Rec:
+    def __init__(self):
+        self.w = self.l = 0
+        self.units = 0.0
+        self.brk = []
+
+    def add(self, res, d):
+        if res is None or not d:
+            return
+        self.brk.append(1 / d)
+        if res:
+            self.w += 1
+            self.units += d - 1
+        else:
+            self.l += 1
+            self.units -= 1
+
+    def n(self):
+        return self.w + self.l
+
+    def cells(self):
+        n = self.n()
+        if not n:
+            return "<td>0-0</td><td>–</td><td>–</td><td>–</td>"
+        be = sum(self.brk) / len(self.brk)
+        return (f"<td>{self.w}-{self.l}</td><td>{100 * self.w / n:.0f}%</td><td>{100 * be:.0f}%</td>"
+                f"<td>{self.units:+.1f}</td>")
+
+
+def last_pcts(rows):
+    out = {}
+    for c in ("sb", "sm", "tb", "tm", "mb", "mm"):
+        out[c] = next((num(r[c]) for r in reversed(rows) if r.get(c) not in (None, "")), None)
+    return out
+
+
+def systems_for(g):
+    """[(code, market, side)] for the five NHL systems, at the game's saved prices."""
+    out = []
+    A, H = g.get("away_code"), g.get("home_code")
+    da, dh, sp = dec(g.get("ml_a")), dec(g.get("ml_h")), num(g.get("spread"))
+    for t, side, d in ((A, "a", da), (H, "b", dh)):
+        if t == "CAR" and d and 1.01 <= d <= 2.0 + 1e-9:
+            out.append(("S1", "ml", side))
+        if t == "MTL" and d and d >= 2.0 - 1e-9:
+            out.append(("S3", "ml", side))
+    if sp is not None and abs(abs(sp) - 1.5) < 1e-9:
+        if A == "CAR" and sp < 0:
+            out.append(("S2", "pl", "a"))
+        if A == "BUF":
+            out.append(("S4", "pl", "a"))
+        if A == "EDM":
+            out.append(("S5", "pl", "a"))
+    return out
+
+
+def grade(games, by, P):
+    model = {(mk, b): Rec() for mk in ("ml", "pl", "to") for b, _, _ in EDGE_BANDS}
+    model_all = {mk: Rec() for mk in ("ml", "pl", "to")}
+    money = {(mk, who): Rec() for mk in ("ml", "pl", "to") for who in ("money", "bets", "gap")}
+    systems = {c: Rec() for c, _ in SYSTEMS}
+    n = 0
+    for g in games.values():
+        if g.get("away_final") in (None, ""):
+            continue
+        n += 1
+        v = model_view(g, P)
+        for mk, (ea, eb) in edges(g, v).items():
+            side, e = ("a", ea) if ea >= eb else ("b", eb)
+            if e > 0:
+                res, d = outcome(g, mk, side), price_of(g, mk, side)
+                model_all[mk].add(res, d)
+                for b, lo, hi in EDGE_BANDS:
+                    if lo <= e < hi:
+                        model[(mk, b)].add(res, d)
+        lp = last_pcts(by.get(g["game"], []))
+        for mk, (b, y) in (("ml", ("mb", "mm")), ("pl", ("sb", "sm")), ("to", ("tb", "tm"))):
+            bets, mon = lp[b], lp[y]
+            if mon is not None and max(mon, 100 - mon) >= CROWD:
+                s = "a" if mon >= CROWD else "b"
+                money[(mk, "money")].add(outcome(g, mk, s), price_of(g, mk, s))
+            if bets is not None and max(bets, 100 - bets) >= CROWD:
+                s = "a" if bets >= CROWD else "b"
+                money[(mk, "bets")].add(outcome(g, mk, s), price_of(g, mk, s))
+            if bets is not None and mon is not None and abs(mon - bets) >= 10:
+                s = "a" if mon > bets else "b"
+                money[(mk, "gap")].add(outcome(g, mk, s), price_of(g, mk, s))
+        for c, mk, side in systems_for(g):
+            systems[c].add(outcome(g, mk, side), price_of(g, mk, side))
+    return {"model": model, "model_all": model_all, "money": money, "systems": systems, "n": n}
+
+
+# ---------------------------------------------------------------- page
+CSS = nb.CSS + """.sys{font-size:11px;font-weight:600;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px}
+.mt td,.mt th{font-size:13px}.mt .e{color:var(--muted)}.mt .pos{color:#2d6a4f;font-weight:600}@media (prefers-color-scheme:dark){.mt .pos{color:#74c69d}}
+.sub2{display:flex;gap:8px;margin:0 0 12px}.sub2 a{font-size:13px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text2)}
+.sub2 a.on{background:var(--text);color:var(--bg);border-color:var(--text)}.sl{font-size:13px;margin:4px 0}.sl a{text-decoration:none}"""
+E = nb.E
+
+
+def t12(t):
+    return t.strftime("%a %-I:%M %p") + " EST" if t else ""
+
+
+def ecell(e):
+    if e is None:
+        return "<td class='e'>–</td>"
+    return f"<td class='{'pos' if e > 0 else 'e'}'>{100 * e:+.1f}%</td>"
+
+
+def band_note(G, mk, e):
+    if e is None or e <= 0:
+        return ""
+    for b, lo, hi in EDGE_BANDS:
+        if lo <= e < hi:
+            r = G["model"][(mk, b)]
+            return f"{r.w}-{r.l}, {r.units:+.1f}u at this edge" if r.n() else "no record yet at this edge"
+    return ""
+
+
+def card(g, rows, P, G):
+    A, H = g.get("away_code") or g["away"], g.get("home_code") or g["home"]
+    tip = nb.parse_time(g.get("tip_et"))
+    sysb = "".join(f"<span class='sys'>{c}</span>" for c, _, _ in systems_for(g))
+    o = [f"<div class='card' id='{E(g['game'])}'><h3><span style='color:var(--text);font-size:16px;font-weight:600'>{E(A)} @ {E(H)}{sysb}</span><span>{t12(tip)}</span></h3>"]
+    v = model_view(g, P)
+    ed = edges(g, v)
+    if v:
+        o.append(f"<p class='rd'>Our projection: <b>{E(A)} {v['la']:.1f} – {v['lh']:.1f} {E(H)}</b> · total {v['tot']:.1f}</p>")
+        rows_t = []
+        sp, to = num(g.get("spread")), num(g.get("total"))
+        for mk, lab, l_a, l_b, pa, pb in (("ml", "Moneyline", A, H, "ml_a", "ml_h"),
+                                          ("pl", f"Puck line", f"{A} {nb.sgn(sp)}" if sp is not None else A,
+                                           f"{H} {nb.sgn(-sp)}" if sp is not None else H, "spread_apx", "spread_hpx"),
+                                          ("to", f"Total {to:g}" if to is not None else "Total", "Over", "Under", "over_px", "under_px")):
+            if mk not in v:
+                continue
+            fa, fb = v[mk]
+            ea, eb = ed.get(mk, (None, None))
+            best = max([x for x in (ea, eb) if x is not None], default=None)
+            note = band_note(G, mk, best) if best is not None else ""
+            rows_t.append(f"<tr><td class='l'><b>{E(lab)}</b></td><td></td><td></td><td></td></tr>"
+                          f"<tr><td class='l'>{E(l_a)}</td><td>{1 / fa:.2f}</td><td>{dtxt(g.get(pa))}</td>{ecell(ea)}</tr>"
+                          f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}</tr>"
+                          + (f"<tr><td class='l e' colspan='4' style='font-size:12px;color:var(--muted)'>Model's record: {E(note)}</td></tr>" if note else ""))
+        o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th></tr>" + "".join(rows_t) + "</table>")
+    else:
+        o.append("<p class='note'>Our model has no number for this game yet.</p>")
+    lp = last_pcts(rows)
+    if g.get("ml_a"):
+        o.append(f"<h4>Moneyline<span>{E(A)} {dtxt(g['ml_a'])} / {E(H)} {dtxt(g['ml_h'])}</span></h4>")
+        o.append(f"<div class='b'><span></span><i><span>{E(A)}</span><span></span><em>{E(H)}</em></i></div>"
+                 + nb.bar("Bets", lp["mb"], A, H) + nb.bar("Money", lp["mm"], A, H))
+    if num(g.get("spread")) is not None:
+        os_ = num(g.get("open_spread"))
+        o.append(f"<h4>Puck line: {E(A)} {nb.sgn(num(g['spread']))}<span>{'opened ' + nb.sgn(os_) + ' · ' if os_ is not None else ''}{dtxt(g.get('spread_apx'))} / {dtxt(g.get('spread_hpx'))}</span></h4>")
+        o.append(nb.bar("Bets", lp["sb"], A, H) + nb.bar("Money", lp["sm"], A, H))
+    if num(g.get("total")) is not None:
+        ot = num(g.get("open_total"))
+        o.append(f"<h4>Total: {num(g['total']):g}<span>{f'opened {ot:g} · ' if ot is not None else ''}{dtxt(g.get('over_px'))} / {dtxt(g.get('under_px'))}</span></h4>")
+        o.append("<div class='b'><span></span><i><span>Over</span><span></span><em>Under</em></i></div>" + nb.bar("Bets", lp["tb"], "", "") + nb.bar("Money", lp["tm"], "", ""))
+    first = rows[0] if rows else None
+    if first:
+        ch = []
+        for c, lab in (("ml_a", f"{A} ML"), ("ml_h", f"{H} ML"), ("spread_apx", f"{A} puck line"), ("total", "Total"), ("over_px", "Over price")):
+            if first.get(c) and g.get(c) and first[c] != g[c]:
+                ch.append(f"{lab} {dtxt(first[c]) if c != 'total' else first[c]} → {dtxt(g[c]) if c != 'total' else g[c]}")
+        if ch:
+            o.append(f"<p class='note'>Since first seen: {E(' · '.join(ch))}</p>")
+    o.append("<details><summary>Money minus bets over time</summary><h4>Moneyline</h4>"
+             + nb.gap_chart(rows, "mb", "mm", A, H, g.get("last_seen")) + "<h4>Total</h4>"
+             + nb.gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
+    return "".join(o)
+
+
+def results_html(G, P):
+    hdr = "<tr><th class='l'></th><th>W-L</th><th>Win</th><th>Need</th><th>Units</th></tr>"
+    names = {"ml": "Moneyline", "pl": "Puck line", "to": "Total"}
+    t = ""
+    for mk in ("ml", "pl", "to"):
+        t += f"<tr><td class='l'><b>{names[mk]}</b></td>{G['model_all'][mk].cells()}</tr>"
+        for b, _, _ in EDGE_BANDS:
+            t += f"<tr><td class='l'>&nbsp;&nbsp;edge {b}</td>{G['model'][(mk, b)].cells()}</tr>"
+    o = [f"<div class='card'><h3>Our model's bets<span>{G['n']} graded games</span></h3>"
+         "<p class='note'>Every game where our fair price beat the book's closing price, on the side with the bigger edge, "
+         "graded at the closing price. Need = win rate needed to break even at those prices.</p>"
+         f"<table>{hdr}{t}</table></div>"]
+    t = ""
+    for mk in ("ml", "pl", "to"):
+        t += f"<tr><td class='l'><b>{names[mk]}</b></td><td></td><td></td><td></td><td></td></tr>"
+        for who, lab in (("money", "60%+ of the money"), ("bets", "60%+ of the bets"), ("gap", "money 10+ pts above bets")):
+            t += f"<tr><td class='l'>&nbsp;&nbsp;{lab}</td>{G['money'][(mk, who)].cells()}</tr>"
+    o.append(f"<div class='card'><h3>Following the splits</h3><p class='note'>The side the public money or bets were on just before puck drop, graded at the closing price.</p><table>{hdr}{t}</table></div>")
+    t = "".join(f"<tr><td class='l'><b>{c}</b> {E(nm_)}</td>{G['systems'][c].cells()}</tr>" for c, nm_ in SYSTEMS)
+    o.append(f"<div class='card'><h3>Systems</h3><p class='note'>Graded at the closing price from the day tracking began. Puck lines graded on the final score including overtime; a shootout win counts as one goal.</p><table>{hdr}{t}</table></div>")
+    if P:
+        tm, tb = P["test"]["model"], P["test"]["baseline"]
+        rows = "".join(f"<tr><td class='l'>{lab}</td><td>{tm[k]['logloss']:.4f}</td><td>{tb[k]['logloss']:.4f}</td></tr>"
+                       for k, lab in (("ml", "Moneyline (home win)"), ("pl_home", "Home -1.5"), ("pl_away", "Away -1.5"),
+                                      ("o55", "Over 5.5"), ("o65", "Over 6.5")))
+        p = P["params"]
+        cal = "".join(f"<tr><td class='l'>{100 * c['lo']:.0f}–{100 * c['hi']:.0f}%</td><td>{c['n']}</td><td>{100 * c['pred']:.1f}%</td><td>{100 * c['obs']:.1f}%</td></tr>"
+                      for c in tm.get("ml_calibration", []))
+        o.append(f"<div class='card'><h3>Model backtest<span>{E(P['tested_on'])}</span></h3>"
+                 f"<p class='note'>Fitted on {E(P['fitted_on'])}, tested on {E(P['tested_on'])} ({P['games']['test']} games the fit never saw), "
+                 "each game using only earlier results. Log loss: lower is better; the baseline gives every game the league-average home and away scoring. "
+                 "There were no saved book lines for past seasons, so the real test is the record above.</p>"
+                 f"<table><tr><th class='l'>Log loss</th><th>Model</th><th>Baseline</th></tr>{rows}</table>"
+                 f"<table><tr><th class='l'>Model home win %</th><th>Games</th><th>Predicted</th><th>Actual</th></tr>{cal}</table>"
+                 f"<p class='note'>Settings: xG weight {p['wx']:g} (rest regulation goals), shrinkage {p['k']} games, last-season carry-over {p['c']:g}, "
+                 f"back-to-back ×{p['b2b_s']:g} scoring / ×{p['b2b_c']:g} allowed, tie boost {p['rho']:g}, one-goal leads made two by an empty net {100 * p['e']:.0f}%.</p></div>")
+    return "".join(o)
+
+
+def build(now, games, log, P, note):
+    by = {}
+    for r in log:
+        by.setdefault(r["game"], []).append(r)
+    G = grade(games, by, P)
+    up = sorted((g for g in games.values() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now - timedelta(hours=3)
+                 and g.get("away_final") in (None, "")), key=lambda g: g["tip_et"])
+    sys_lines = []
+    for g in up:
+        s = systems_for(g)
+        if s:
+            A, H = g.get("away_code") or g["away"], g.get("home_code") or g["home"]
+            bets = []
+            for c, mk, side in s:
+                team = A if side == "a" else H
+                bets.append(f"{c} {team} {'ML' if mk == 'ml' else 'puck line ' + nb.sgn(num(g['spread']) if side == 'a' else -num(g['spread']))} {dtxt(g.get({'ml': ('ml_a', 'ml_h'), 'pl': ('spread_apx', 'spread_hpx')}[mk][0 if side == 'a' else 1]))}")
+            sys_lines.append(f"<p class='sl'><a href='#{E(g['game'])}'>{E(A)} @ {E(H)}</a> · {E(' · '.join(bets))}</p>")
+    key = "".join(f"<tr><td class='l'><b>{c}</b> {E(n)}</td>{G['systems'][c].cells()}</tr>" for c, n in SYSTEMS)
+    sysbox = (f"<div class='card'><h3>Systems today</h3>{''.join(sys_lines) or '<p class=note>No games fit a system right now.</p>'}"
+              f"<details><summary>Key and records</summary><table><tr><th class='l'></th><th>W-L</th><th>Win</th><th>Need</th><th>Units</th></tr>{key}</table></details></div>")
+    days, cards = {}, []
+    for g in up:
+        days.setdefault(g["date"], []).append(g)
+    for d, L in days.items():
+        cards.append(f"<h2 class='day'>{datetime.strptime(d, '%Y-%m-%d').strftime('%A %b %-d')}</h2>")
+        cards.extend(card(g, by.get(g["game"], []), P, G) for g in L)
+    warn = "".join(f"<p class='t'>{E(n)}</p>" for n in note if n.startswith(("ScoresAndOdds", "Game model", "Error")))
+    page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>NHL tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>{nav.tabs('nhl')}"
+            "<div class='sub2'><a class='on' href='nhl.html'>Games</a><a href='nhl1p.html'>1st period</a></div>"
+            f"<h1>NHL</h1><p class='sub'>Updated {t12(now)} · prices in decimal · edge = our fair chance × book price − 1</p>{warn}{sysbox}"
+            + ("".join(cards) or "<p class='note'>No games posted yet.</p>")
+            + "<h2 class='day'>Records</h2>" + results_html(G, P) + "</main></body></html>")
+    os.makedirs("docs", exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(page)
+
+
+def main(now=None):
+    now = now or datetime.now(ET)
+    games = {g["game"]: g for g in nb.read(GAMES)}
+    log = nb.read(LOG)
+    state = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    note = []
+    try:
+        collect(now, games, log, note, state)
+    except Exception as e:
+        note.append(f"Error collecting: {str(e)[:160]}")
+    try:
+        link_results(games)
+    except Exception as e:
+        note.append(f"Error linking results: {str(e)[:160]}")
+    P = None
+    try:
+        P = project(now, games, note)
+    except Exception as e:
+        note.append(f"Error in game model: {str(e)[:160]}")
+    nb.write(GAMES, GF, sorted(games.values(), key=lambda g: (g.get("tip_et", ""), g["game"])))
+    nb.write(LOG, LF, log)
+    state.update(run=now.strftime("%Y-%m-%d %H:%M"), note=note)
+    json.dump(state, open(STATE, "w"), indent=1)
+    build(now, games, log, P, note)
+    print("\n".join(note))
+
+
+if __name__ == "__main__":
+    main()

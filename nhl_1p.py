@@ -59,7 +59,7 @@ MARKET_WEIGHT = 0.5          # blend weight on the market lambda when a total ex
 XG_WEIGHT = 0.5              # live: full-game component = 50% goals ratio + 50% MoneyPuck xG ratio
 
 GAME_FIELDS = ["game_id", "season", "date_et", "start_utc", "away", "home", "state",
-               "away_1p", "home_1p", "away_final", "home_final", "ok"]
+               "away_1p", "home_1p", "away_final", "home_final", "ok", "away_reg", "home_reg", "last_period"]
 PRED_FIELDS = ["game_id", "date_et", "start_et", "away", "home",
                "away_goalie", "away_goalie_status", "away_gfac", "home_goalie", "home_goalie_status", "home_gfac",
                "b2b_away", "b2b_home", "lam_team_goals", "lam_team_xg", "mkt_total", "mkt_over", "mkt_under",
@@ -224,7 +224,7 @@ def parse_score_game(g):
     et = utc_to_et(start)
     day = g.get("gameDate") or (et.strftime("%Y-%m-%d") if et else "")
     state = str(g.get("gameState") or "")
-    a1 = h1 = 0
+    a1 = h1 = ar = hr = 0
     pa = ph = 0
     goals = g.get("goals") or []
     for gl in goals:
@@ -242,6 +242,11 @@ def parse_score_game(g):
                 a1 += 1
             elif side == "h":
                 h1 += 1
+        if str(per) in ("1", "2", "3"):
+            if side == "a":
+                ar += 1
+            elif side == "h":
+                hr += 1
     af, hf = (g.get("awayTeam") or {}).get("score"), (g.get("homeTeam") or {}).get("score")
     final = state in ("FINAL", "OFF")
     ok = "1"
@@ -249,7 +254,10 @@ def parse_score_game(g):
         ok = "0"                                     # final with goals but no goal list: 1P unknown
     return {"game_id": gid, "season": gid[:4], "date_et": day, "start_utc": start, "away": away, "home": home,
             "state": state, "away_1p": a1 if final else "", "home_1p": h1 if final else "",
-            "away_final": af if final else "", "home_final": hf if final else "", "ok": ok}
+            "away_final": af if final else "", "home_final": hf if final else "", "ok": ok,
+            "away_reg": ar if final else "", "home_reg": hr if final else "",
+            "last_period": (((g.get("gameOutcome") or {}).get("lastPeriodType") or
+                             ("REG" if ar != hr else "OT")) if final else "")}
 
 
 def pull_dates(dates, games):
@@ -295,6 +303,12 @@ def backfill_if_needed(games, today):
         print(f"backfilling season {y}-{str(y + 1)[2:]} ...")
         n = pull_dates(list(season_dates(y, today)), games)
         print(f"  {n} games added")
+    # one-time: re-pull finished games saved before regulation scores were added (for the game model)
+    need = sorted({r["date_et"] for r in games.values() if r["state"] in ("FINAL", "OFF") and r.get("date_et")
+                   and r.get("home_reg") in (None, "")})
+    if need:
+        print(f"adding regulation scores for {len(need)} past dates ...")
+        pull_dates([date.fromisoformat(d) for d in need], games)
     # catch up any days missed since the last finished game (e.g. if runs were paused)
     done = [r["date_et"] for r in games.values() if r["state"] in ("FINAL", "OFF") and r["date_et"]]
     start = max(date.fromisoformat(max(done)) - timedelta(days=1), today - timedelta(days=60)) if done else today
