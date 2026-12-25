@@ -623,9 +623,11 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
         if ch:
             o.append(f"<p class='note'>Since first seen: {E(' · '.join(ch))}</p>")
     o.append(timeline(g, rows, A, H, injlog, glog, pl))
-    o.append("<details><summary>Money minus bets over time</summary><h4>Moneyline</h4>"
-             + nb.gap_chart(rows, "mb", "mm", A, H, g.get("last_seen")) + "<h4>Total</h4>"
-             + nb.gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
+    o.append("<details><summary>Line and money charts</summary>" + nb.splitchart.KEY
+             + nb.splitchart.block(f"Moneyline ({A} price)", rows, "ml_a", "mb", "mm", A, H, "price", g.get("last_seen"))
+             + nb.splitchart.block(f"Puck line ({A} {nb.sgn(num(g['spread']))} price)" if num(g.get("spread")) is not None else "Puck line",
+                                   [r if num(r.get("spread")) == num(g.get("spread")) else {**r, "spread_apx": ""} for r in rows], "spread_apx", "sb", "sm", A, H, "price", g.get("last_seen"))
+             + nb.splitchart.block("Total", rows, "total", "tb", "tm", "Over", "Under", "total", g.get("last_seen")) + "</details></div>")
     return "".join(o)
 
 

@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 import nav
+import splitchart
 
 ET = ZoneInfo("America/New_York")
 UA = {"User-Agent": "Mozilla/5.0 (personal research script)"}
@@ -858,7 +859,7 @@ h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8
 .b u{display:block;height:7px;border-radius:4px;background:var(--nd);overflow:hidden}.b u s{display:block;height:100%;background:var(--accent)}.b em{font-style:normal;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}th.l,td.l{text-align:left}
 .t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj small{color:var(--muted);font-size:11px}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
-.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.rd{font-size:13px;margin:8px 0 0}.rd.w{color:var(--warn)}.nw{font-size:13px;margin:6px 0 0;padding-left:9px;border-left:3px solid var(--accent)}.nw span{color:var(--text2)}.pj s{color:var(--muted)}.fd{display:block;text-decoration:none;color:inherit;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.fd small{display:block;color:var(--muted);font-size:12px}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}"""
+.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.rd{font-size:13px;margin:8px 0 0}.rd.w{color:var(--warn)}.nw{font-size:13px;margin:6px 0 0;padding-left:9px;border-left:3px solid var(--accent)}.nw span{color:var(--text2)}.pj s{color:var(--muted)}.fd{display:block;text-decoration:none;color:inherit;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.fd small{display:block;color:var(--muted);font-size:12px}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}""" + splitchart.CSS
 E = html.escape
 
 
@@ -880,29 +881,6 @@ def bar(lab, a, l, r):
     if a is None:
         return ""
     return f"<div class='b'><span>{lab}</span><i><span>{a:.0f}%</span><u><s style='width:{a:.0f}%'></s></u><em>{100 - a:.0f}%</em></i></div>"
-
-
-def gap_chart(rows, b, m, a_name, b_name, seen=None):
-    P = [(datetime.strptime(r["ts"], "%Y-%m-%d %H:%M:%S"), num(r[m]) - num(r[b])) for r in rows if num(r[m]) is not None and num(r[b]) is not None]
-    if not P:
-        return "<p class='note'>Percentages not posted yet.</p>"
-    try:                                                    # only changes are logged, so the last value held until the latest check
-        end = datetime.strptime(seen or "", "%Y-%m-%d %H:%M:%S")
-        if end > P[-1][0]:
-            P.append((end, P[-1][1]))
-    except ValueError:
-        pass
-    t0, t1 = P[0][0], P[-1][0]
-    span = (t1 - t0).total_seconds() or 1
-    top = max(20, max(abs(y) for _, y in P) * 1.15)
-    X, Y = lambda t: 8 + 324 * (t - t0).total_seconds() / span, lambda v: 47 - 30 * v / top
-    d = f"M{X(t0):.1f},{Y(P[0][1]):.1f}" + "".join(f" H{X(t):.1f} V{Y(v):.1f}" for t, v in P[1:])     # steps: each value held until it changed
-    v = P[-1][1]
-    say = f"Money is {abs(v):.0f} points above bets on {a_name if v > 0 else b_name}" if v else "Money and bets are level"
-    return (f"<svg viewBox='0 0 340 106' role='img' aria-label='{E(say)}'><line x1='8' x2='332' y1='47' y2='47' stroke='var(--line)'/>"
-            f"<path d='{d}' fill='none' stroke='var(--accent)' stroke-width='2'/><circle cx='{X(t1):.1f}' cy='{Y(v):.1f}' r='3' fill='var(--accent)'/>"
-            f"<g font-size='10' fill='var(--muted)'><text x='8' y='10'>More money than bets on {E(a_name)}</text><text x='8' y='90'>More on {E(b_name)}</text>"
-            f"<text x='8' y='103'>{t12(t0)}</text><text x='332' y='103' text-anchor='end'>{t12(t1)}</text></g></svg><p class='note'>{E(say)}</p>")
 
 
 def tag_side(g, mk, side):
@@ -1114,7 +1092,9 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
             lab = f"NBA report, {t12(when(ts))}" if src == "NBA" else "ESPN, NBA report not filed yet" if src else ""
             o.append(f"<p class='inj'><b>{E(nm)}:</b> {E(g.get(k) or 'no one listed')}{f' <small>({lab})</small>' if lab else ''}</p>")
     o.append(timeline(g, rows, injlog, ppg))
-    o.append("<details><summary>Money minus bets over time</summary><h4>Spread</h4>" + gap_chart(rows, "sb", "sm", A, H, g.get("last_seen")) + "<h4>Total</h4>" + gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
+    o.append("<details><summary>Line and money charts</summary>" + splitchart.KEY + splitchart.block(f"Spread ({A})", rows, "spread", "sb", "sm", A, H, "spread", g.get("last_seen"))
+             + splitchart.block("Total", rows, "total", "tb", "tm", "Over", "Under", "total", g.get("last_seen"))
+             + splitchart.block(f"Moneyline ({A} price)", rows, "ml_a", "mb", "mm", A, H, "price", g.get("last_seen")) + "</details></div>")
     return "".join(o)
 
 
