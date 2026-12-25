@@ -24,6 +24,9 @@ LEAGUE_PRIOR_GAMES = 100
 MAXG = 12
 GRID = {"k": [10, 20, 35, 50, 80], "wx": [0, 0.25, 0.5, 0.75, 1.0], "c": [0, 0.33, 0.67],
         "b2b_s": [0.92, 0.96, 1.0], "b2b_c": [1.0, 1.04, 1.08]}
+# Goalie ratings tested 2026-12-25 (this season, multi-season, backup flag): no reliable gain on 2025-26 or 2026-27, so
+# they stay out of the price. The plumbing stays so starters can be shown and re-tested later.
+GOALIE_K = [None]
 SHAPE = {"rho": [0, 0.05, 0.1, 0.15, 0.2], "e": [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]}
 
 
@@ -42,19 +45,40 @@ def load_xg():
     return out
 
 
+def load_goalies():
+    """({game_id: [(goalie key, xg faced, goals allowed)]}, {game_id: (home starter, away starter)}) from the shot data."""
+    gg, st = {}, {}
+    for r in m.read_csv("nhl_1p_goalie_games.csv"):
+        try:
+            gg.setdefault(r["game_id"], []).append((m.norm_name(r["goalie"]), float(r["xg"]), int(float(r["ga"]))))
+        except (KeyError, ValueError):
+            continue
+    for r in m.read_csv("nhl_1p_shots.csv"):
+        st[r["game_id"]] = (m.norm_name(r.get("h_start", "")), m.norm_name(r.get("a_start", "")))
+    return gg, st
+
+
 def blank():
     return {"gp": 0, "gf": 0, "ga": 0, "xgp": 0, "xf": 0.0, "xa": 0.0}
 
 
 class Season:
-    def __init__(self, prev_rows, xg):
+    def __init__(self, prev_rows, xg, goalies=None):
         self.xg = xg
+        self.gg = (goalies or ({}, {}))[0]
         self.T, self.L = {}, {"n": 0, "h": 0, "a": 0, "nx": 0, "x": 0.0}
+        self.G = {}                  # goalie key -> [xg faced, goals allowed, starts] this season
+        self.team_starts = {}        # team -> {goalie key: starts}
+        self.starters = (goalies or ({}, {}))[1]
         self.last = {}
         self.prior = None
+        self.Lg = 1.0                # league goals allowed per xG faced, last season
         if prev_rows:
-            P = Season(None, xg)
+            P = Season(None, xg, goalies)
             P.add(prev_rows)
+            gx = sum(v[0] for v in P.G.values())
+            if gx:
+                self.Lg = sum(v[1] for v in P.G.values()) / gx
             n = P.L["n"]
             Lh, La = P.L["h"] / n, P.L["a"] / n
             L1, Lx = (Lh + La) / 2, (P.L["x"] / P.L["nx"] / 2 if P.L["nx"] else None)
@@ -86,8 +110,22 @@ class Season:
                 self.L["nx"] += 1
                 self.L["x"] += x[0] + x[1]
             self.last[r["home"]] = self.last[r["away"]] = r["date_et"]
+            for gk, x, ga in self.gg.get(r["game_id"], []):
+                v = self.G.setdefault(gk, [0.0, 0, 0])
+                v[0] += x
+                v[1] += ga
+            hs, as_ = self.starters.get(r["game_id"], ("", ""))
+            for t, gk in ((r["home"], hs), (r["away"], as_)):
+                if gk:
+                    self.G.setdefault(gk, [0.0, 0, 0])[2] += 1
+                    d = self.team_starts.setdefault(t, {})
+                    d[gk] = d.get(gk, 0) + 1
 
-    def snap(self, home, away, b2b_h, b2b_a):
+    def usual_starter(self, team):
+        d = self.team_starts.get(team) or {}
+        return max(d, key=d.get) if d else ""
+
+    def snap(self, home, away, b2b_h, b2b_a, g_home=None, g_away=None):
         p = self.prior or {"Lh": 1.55, "La": 1.4, "Lx": 1.5, "teams": {}}
         mm, n = LEAGUE_PRIOR_GAMES, self.L["n"]
         f = {"Lh": (self.L["h"] + mm * p["Lh"]) / (n + mm), "La": (self.L["a"] + mm * p["La"]) / (n + mm),
@@ -96,6 +134,10 @@ class Season:
         f["Lx"] = ((self.L["x"] / 2 + mm * p["Lx"]) / (nx + mm)) if p.get("Lx") else (self.L["x"] / 2 / nx if nx else None)
         for side, t in (("h", home), ("a", away)):
             f[side] = dict(self.T.get(t, blank()), pr=p["teams"].get(t, {}))
+        f["Lg"] = self.Lg
+        for side, gk in (("gh", g_home), ("ga", g_away)):
+            v = self.G.get(gk or "")
+            f[side] = (v[0], v[1]) if v else (0.0, 0)
         return f
 
 
@@ -124,7 +166,20 @@ def lambdas(f, P):
     if f["b2b_a"]:
         la *= P["b2b_s"]
         lh *= P["b2b_c"]
+    if P.get("gK") and "gh" in f:
+        lh *= goalie_factor(f["ga"], f["Lg"], P["gK"])         # the away goalie faces the home team
+        la *= goalie_factor(f["gh"], f["Lg"], P["gK"])
     return lh, la
+
+
+GOALIE_CAP = (0.7, 1.3)
+
+
+def goalie_factor(hist, Lg, K):
+    """Goals allowed per expected goal this season, shrunk toward the league rate by K expected goals, relative to it."""
+    xg, ga = hist
+    r = (ga + K * Lg) / (xg + K) / Lg
+    return min(max(r, GOALIE_CAP[0]), GOALIE_CAP[1])
 
 
 def _pois(lam):
@@ -185,13 +240,14 @@ def p_over(pr, line):
 
 
 # ---------------------------------------------------------------- fitting
-def snapshots(rows, xg):
+def snapshots(rows, xg, goalies=None):
+    goalies = goalies or load_goalies()
     by = {}
     for r in rows:
         by.setdefault(int(r["season"]), []).append(r)
     out = []
     for y in sorted(by):
-        S = Season(by.get(y - 1), xg)
+        S = Season(by.get(y - 1), xg, goalies)
         sr = by[y]
         i = 0
         while i < len(sr):
@@ -202,7 +258,8 @@ def snapshots(rows, xg):
                 i += 1
             dprev = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
             for r in todays:
-                out.append((y, r, S.snap(r["home"], r["away"], S.last.get(r["home"]) == dprev, S.last.get(r["away"]) == dprev)))
+                hs, as_ = goalies[1].get(r["game_id"], ("", ""))
+                out.append((y, r, S.snap(r["home"], r["away"], S.last.get(r["home"]) == dprev, S.last.get(r["away"]) == dprev, hs, as_)))
             S.add(todays)
     return out
 
@@ -277,6 +334,16 @@ def fit(verbose=True):
         if best is None or nll < best[0]:
             best = (nll, c)
     P = best[1]
+    bg = None
+    for K in GOALIE_K:
+        c = dict(P, gK=K)
+        nll = 0.0
+        for (r, f), (h, a) in zip(fs, goals):
+            lh, la = lambdas(f, c)
+            nll += m.poisson_nll(max(lh, .05), h) + m.poisson_nll(max(la, .05), a)
+        if bg is None or nll < bg[0]:
+            bg = (nll, K)
+    P["gK"] = bg[1]
     lam_fit = [lambdas(f, P) for _, f in fs]
     bs = None
     for c in _combos(SHAPE):
@@ -291,7 +358,8 @@ def fit(verbose=True):
     fn = lambda f: probs(*lambdas(f, P), P["rho"], P["e"])
     res = {"params": P, "fitted_on": f"{FIT_SEASON}-{str(FIT_SEASON + 1)[2:]}", "tested_on": f"{TEST_SEASON}-{str(TEST_SEASON + 1)[2:]}",
            "fitted_at": m.fmt_et(datetime.now(m.ET)), "games": {"fit": len(fs), "test": len(ts)},
-           "test": {"model": evaluate(ts, fn), "baseline": evaluate(ts, baseline)},
+           "test": {"model": evaluate(ts, fn), "baseline": evaluate(ts, baseline),
+                    "model_no_goalies": evaluate(ts, lambda f: probs(*lambdas(f, dict(P, gK=None)), P["rho"], P["e"]))},
            "fit": {"model": evaluate(fs, fn), "baseline": evaluate(fs, baseline)}}
     # how often things happen, for the page
     tr = [outcomes(r) for r, _ in ts]
@@ -328,13 +396,40 @@ class Live:
         self.xg = load_xg()
         prev = [r for r in rows if int(r["season"]) == season - 1]
         cur = [r for r in rows if int(r["season"]) == season and r["date_et"] < today.isoformat()]
-        self.S = Season(prev, self.xg)
+        self.S = Season(prev, self.xg, load_goalies())
         self.S.add(cur)
         self.games = len(cur)
+        self.names = {}                                       # goalie key -> name as MoneyPuck writes it
+        for r in m.read_csv("nhl_1p_goalie_games.csv"):
+            self.names[m.norm_name(r["goalie"])] = r["goalie"]
 
-    def price(self, home, away, b2b_h, b2b_a, P):
-        f = self.S.snap(home, away, b2b_h, b2b_a)
-        return probs(*lambdas(f, P), P["rho"], P["e"])
+    def goalie(self, team, name):
+        """(goalie key, how we know): the named starter if we have his numbers, else the team's usual starter."""
+        k = m.norm_name(name or "")
+        if k and k in self.S.G:
+            return k, "named"
+        if k:                                                 # same last name on this team's list
+            last = k.split()[-1]
+            hit = [g for g in (self.S.team_starts.get(team) or {}) if g.split() and g.split()[-1] == last]
+            if len(hit) == 1:
+                return hit[0], "named"
+        u = self.S.usual_starter(team)
+        return u, ("usual" if not k else "new")
+
+    def price(self, home, away, b2b_h, b2b_a, P, g_home=None, g_away=None):
+        """Probabilities, plus each side's goalie (key, how known, factor)."""
+        kh, hh = self.goalie(home, g_home)
+        ka, ha = self.goalie(away, g_away)
+        if hh == "new":
+            kh = ""                                           # a goalie with no NHL starts this season counts as average
+        if ha == "new":
+            ka = ""
+        f = self.S.snap(home, away, b2b_h, b2b_a, kh, ka)
+        pr = probs(*lambdas(f, P), P["rho"], P["e"])
+        K = P.get("gK")
+        pr["goalies"] = {"home": (self.names.get(kh, g_home or ""), hh, goalie_factor(f["gh"], f["Lg"], K) if K else 1.0),
+                         "away": (self.names.get(ka, g_away or ""), ha, goalie_factor(f["ga"], f["Lg"], K) if K else 1.0)}
+        return pr
 
 
 if __name__ == "__main__":

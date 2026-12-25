@@ -25,6 +25,7 @@ OUT = "docs/nhl.html"
 GF = ["game", "date", "slug", "away", "home", "away_code", "home_code", "game_id", "tip_et", "first_seen", "last_seen",
       "open_spread", "spread", "spread_apx", "spread_hpx", "open_total", "total", "over_px", "under_px", "ml_a", "ml_h",
       "m_lh", "m_la", "m_pa", "m_ph", "m_pa15", "m_ph15", "m_tot", "m_at",
+      "g_away", "g_away_st", "g_home", "g_home_st", "g_away_usual", "g_home_usual",
       "away_final", "home_final", "last_period"]
 LF = ["ts", "game", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
       "sb", "sm", "tb", "tm", "mb", "mm"]                 # b/m = bets/money % on the away team, or on the over
@@ -212,12 +213,126 @@ def project(now, games, note):
     for g in up:
         dprev = (date.fromisoformat(g["date"]) - timedelta(days=1)).isoformat()
         b2b = lambda t: m1.played_on(hist, t, dprev)
-        pr = L.price(g["home_code"], g["away_code"], b2b(g["home_code"]), b2b(g["away_code"]), P["params"])
+        pr = L.price(g["home_code"], g["away_code"], b2b(g["home_code"]), b2b(g["away_code"]), P["params"],
+                     g.get("g_home"), g.get("g_away"))
+        g["g_home_usual"] = L.names.get(L.S.usual_starter(g["home_code"]), "")
+        g["g_away_usual"] = L.names.get(L.S.usual_starter(g["away_code"]), "")
         g.update(m_lh=f"{pr['lh']:.3f}", m_la=f"{pr['la']:.3f}", m_pa=f"{pr['p_away']:.4f}", m_ph=f"{pr['p_home']:.4f}",
                  m_pa15=f"{pr['p_away_m15']:.4f}", m_ph15=f"{pr['p_home_m15']:.4f}", m_tot=f"{pr['exp_total']:.2f}",
                  m_at=now.strftime("%Y-%m-%d %H:%M"))
     note.append(f"Our model priced {len(up)} games ({L.games} games played this season)")
     return P
+
+
+# ---------------------------------------------------------------- goalies, injuries, players
+INJ, INJLOG, GLOG, PLAYERS = "nhl_injuries.csv", "nhl_injury_log.csv", "nhl_goalie_log.csv", "nhl_players.csv"
+INJF = ["team", "player", "pos", "status", "espn_date", "detail"]
+INJLF = ["ts", "team", "player", "was", "now"]
+GLF = ["ts", "game", "side", "goalie", "status"]
+PLF = ["key", "name", "team", "gp", "toi", "ppg"]
+ESPN_INJ = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries"
+KEY_TOI, KEY_PPG = 18.0, 0.7          # a player counts as key at 18+ minutes a game or 0.7+ points a game
+IR_WORDS = ("injured reserve", "ir", "ltir", "long-term")
+
+
+def starters(now, games, glog, note):
+    """Projected / confirmed starters from DailyFaceoff for games that have not started; changes go to the goalie log."""
+    days = sorted({g["date"] for g in games.values() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now})
+    found = {}
+    for d in days:
+        found.update(m1.dailyfaceoff(date.fromisoformat(d)))
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    n = 0
+    for g in games.values():
+        tip = nb.parse_time(g.get("tip_et"))
+        if not tip or tip <= now:
+            continue
+        f = found.get((g.get("away_code"), g.get("home_code")))
+        if not f:
+            continue
+        n += 1
+        for side in ("away", "home"):
+            name, st = f.get(side, ("", ""))
+            if name and (name, st) != (g.get(f"g_{side}"), g.get(f"g_{side}_st")):
+                glog.append({"ts": stamp, "game": g["game"], "side": side, "goalie": name, "status": st})
+                g[f"g_{side}"], g[f"g_{side}_st"] = name, st
+    note.append(f"Starting goalies posted for {n} games")
+
+
+def injuries(now, inj_old, injlog, note):
+    """Today's ESPN injury list; every status change (new, changed, removed) goes to the injury log."""
+    try:
+        data = nb.get(ESPN_INJ).json()
+    except Exception as e:
+        note.append(f"ESPN injuries: {str(e)[:80]}")
+        return inj_old
+    rows = []
+    for t in data.get("injuries", []):
+        team = m1.code_from_name(t.get("displayName", "")) or ""
+        for i in t.get("injuries", []):
+            a = i.get("athlete") or {}
+            nm_, st = a.get("displayName"), str(i.get("status") or "")
+            if nm_ and st and team:
+                det = i.get("details") or {}
+                detail = " ".join(str(det.get(k)) for k in ("type", "detail") if det.get(k)) or str(i.get("shortComment") or "")[:60]
+                rows.append({"team": team, "player": nm_, "pos": ((a.get("position") or {}).get("abbreviation") or ""),
+                             "status": st, "espn_date": str(i.get("date") or "")[:10], "detail": detail})
+    if not rows and inj_old:
+        note.append("ESPN injuries: empty list this run, keeping the last one")
+        return inj_old
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    old = {(r["team"], r["player"]): r["status"] for r in inj_old}
+    new = {(r["team"], r["player"]): r["status"] for r in rows}
+    if inj_old:                                       # the very first run has nothing to compare with
+        for k in set(old) | set(new):
+            a, b = old.get(k, "Not listed"), new.get(k, "Not listed")
+            if a != b:
+                injlog.append({"ts": stamp, "team": k[0], "player": k[1], "was": a, "now": b})
+    note.append(f"Injuries: {len(rows)} listed league-wide")
+    return rows
+
+
+def players(now, state, note):
+    """Minutes and points per game for every skater this season (MoneyPuck), refreshed once a day."""
+    if state.get("players") == now.strftime("%Y-%m-%d") and os.path.exists(PLAYERS):
+        return {r["key"]: r for r in nb.read(PLAYERS)}
+    season = m1.current_season(now.date())
+    try:
+        import csv as _csv, io as _io
+        txt = m1.fetch_text(m1.MP_URL.format(y=season, kind="skaters"))
+        out = []
+        for r in _csv.DictReader(_io.StringIO(txt)):
+            if r.get("situation") != "all":
+                continue
+            gp = num(r.get("games_played")) or 0
+            if not gp:
+                continue
+            out.append({"key": m1.norm_name(r.get("name")), "name": r.get("name"), "team": m1.team_code(r.get("team")),
+                        "gp": int(gp), "toi": f"{(num(r.get('icetime')) or 0) / 60 / gp:.1f}",
+                        "ppg": f"{(num(r.get('I_F_points')) or 0) / gp:.2f}"})
+        if out:
+            nb.write(PLAYERS, PLF, out)
+            state["players"] = now.strftime("%Y-%m-%d")
+            note.append(f"Player minutes and points: {len(out)} skaters")
+    except Exception as e:
+        note.append(f"MoneyPuck players: {str(e)[:80]}")
+    return {r["key"]: r for r in nb.read(PLAYERS)}
+
+
+def is_ir(st):
+    s = st.lower()
+    return any(w == s or s.startswith(w) for w in IR_WORDS)
+
+
+def is_key(p):
+    return bool(p) and ((num(p.get("toi")) or 0) >= KEY_TOI or (num(p.get("ppg")) or 0) >= KEY_PPG)
+
+
+def pinfo(pl, name):
+    p = pl.get(m1.norm_name(name))
+    if not p:
+        return "", False
+    return f"{num(p['toi']):.0f} min, {num(p['ppg']):.2f} pts/gm", is_key(p)
 
 
 # ---------------------------------------------------------------- model prices for a game
@@ -394,7 +509,69 @@ def band_note(G, mk, e):
     return ""
 
 
-def card(g, rows, P, G):
+def goalie_line(g, A, H):
+    out = []
+    for side, t in (("away", A), ("home", H)):
+        nm_, st = g.get(f"g_{side}"), g.get(f"g_{side}_st") or ""
+        if nm_:
+            cls = "color:#2d6a4f" if st.lower().startswith("confirm") else "color:var(--warn)"
+            out.append(f"{E(t)}: {E(nm_)} <span style='{cls};font-size:12px'>{E(st)}</span>")
+        elif g.get(f"g_{side}_usual"):
+            out.append(f"{E(t)}: not posted <span style='color:var(--muted);font-size:12px'>(usual starter {E(g[f'g_{side}_usual'])})</span>")
+    return f"<p class='inj'><b>Goalies</b> · {' · '.join(out)}</p>" if out else ""
+
+
+def injury_block(g, A, H, inj, pl):
+    o = []
+    for t in (A, H):
+        L = [r for r in inj if r["team"] == t]
+        if not L:
+            o.append(f"<p class='inj'><b>{E(t)}:</b> no injuries listed</p>")
+            continue
+        ir = [r for r in L if is_ir(r["status"])]
+        act = [r for r in L if not is_ir(r["status"])]
+        bits = []
+        for r in sorted(act, key=lambda r: (not pinfo(pl, r["player"])[1], r["player"])):
+            info, key = pinfo(pl, r["player"])
+            txt = f"{r['player']} ({r['pos']}) {r['status']}" + (f" · {info}" if info else "")
+            bits.append(f"<b>{E(txt)}</b>" if key else E(txt))
+        keyir = [r["player"] for r in ir if pinfo(pl, r["player"])[1]]
+        irtxt = (f" · on IR: {len(ir)}" + (f" (incl. {', '.join(keyir)})" if keyir else "")) if ir else ""
+        o.append(f"<p class='inj'><b>{E(t)}:</b> {'; '.join(bits) or 'none day to day'}{E(irtxt)}</p>")
+    return "".join(o) + f"<p class='note'>ESPN injury list. Bold = key player ({KEY_TOI:g}+ min or {KEY_PPG:g}+ pts a game). Injuries aren't in our price.</p>"
+
+
+def timeline(g, rows, A, H, injlog, glog, pl):
+    """Price and line moves, injury news and goalie news for this game, newest first."""
+    ev, prev = [], {}
+    for x in rows:
+        for c, lab in (("ml_a", f"{A} ML"), ("ml_h", f"{H} ML"), ("spread_apx", f"{A} puck line price"), ("total", "Total"), ("over_px", "Over price")):
+            v = x.get(c)
+            if v and prev.get(c) and v != prev[c]:
+                a, b = (prev[c], v) if c == "total" else (dtxt(prev[c]), dtxt(v))
+                ev.append((x["ts"], "\U0001F4C8", f"{lab}: {a} \u2192 {b}", False))
+            if v:
+                prev[c] = v
+    t0 = g.get("first_seen", "")
+    tip = nb.parse_time(g.get("tip_et"))
+    end = tip.strftime("%Y-%m-%d %H:%M:%S") if tip else "9"
+    for x in injlog:
+        if t0 < x["ts"] < end and x["team"] in (A, H):
+            info, key = pinfo(pl, x["player"])
+            ev.append((x["ts"], "\U0001F3E5", f"{x['team']} {x['player']}{' (' + info + ')' if info else ''}: {x['was']} \u2192 {x['now']}", key))
+    for x in glog:
+        if x["game"] == g["game"]:
+            ev.append((x["ts"], "\U0001F945", f"{A if x['side'] == 'away' else H} goalie: {x['goalie']} ({x['status']})", x["status"].lower().startswith("confirm")))
+    ev.sort(key=lambda t: t[0], reverse=True)
+    w = lambda ts: datetime.strptime(ts, "%Y-%m-%d %H:%M:%S").strftime("%a %-I:%M %p")
+    body = "".join(f"<p class='tl'><span>{w(t)}</span><span>{ic} {'<b>' if k else ''}{E(tx)}{'</b>' if k else ''}</span></p>" for t, ic, tx, k in ev)
+    start = f"<p class='tl'><span>{w(t0)}</span><span>Tracking began</span></p>" if t0 else ""
+    return (f"<details><summary>Timeline: price moves, injuries and goalies ({len(ev)})</summary>{body}{start}"
+            "<p class='note'>Checked about every 15 minutes, times EST. Bold = key player or a confirmed goalie.</p></details>")
+
+
+def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
+    pl = pl or {}
     A, H = g.get("away_code") or g["away"], g.get("home_code") or g["home"]
     tip = nb.parse_time(g.get("tip_et"))
     sysb = "".join(f"<span class='sys'>{c}</span>" for c, _, _ in systems_for(g))
@@ -422,6 +599,8 @@ def card(g, rows, P, G):
         o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th></tr>" + "".join(rows_t) + "</table>")
     else:
         o.append("<p class='note'>Our model has no number for this game yet.</p>")
+    o.append(goalie_line(g, A, H))
+    o.append(injury_block(g, A, H, inj, pl))
     lp = last_pcts(rows)
     if g.get("ml_a"):
         o.append(f"<h4>Moneyline<span>{E(A)} {dtxt(g['ml_a'])} / {E(H)} {dtxt(g['ml_h'])}</span></h4>")
@@ -443,6 +622,7 @@ def card(g, rows, P, G):
                 ch.append(f"{lab} {dtxt(first[c]) if c != 'total' else first[c]} → {dtxt(g[c]) if c != 'total' else g[c]}")
         if ch:
             o.append(f"<p class='note'>Since first seen: {E(' · '.join(ch))}</p>")
+    o.append(timeline(g, rows, A, H, injlog, glog, pl))
     o.append("<details><summary>Money minus bets over time</summary><h4>Moneyline</h4>"
              + nb.gap_chart(rows, "mb", "mm", A, H, g.get("last_seen")) + "<h4>Total</h4>"
              + nb.gap_chart(rows, "tb", "tm", "Over", "Under", g.get("last_seen")) + "</details></div>")
@@ -488,7 +668,8 @@ def results_html(G, P):
     return "".join(o)
 
 
-def build(now, games, log, P, note):
+def build(now, games, log, P, note, inj=(), injlog=(), glog=(), pl=None):
+    pl = pl or {}
     by = {}
     for r in log:
         by.setdefault(r["game"], []).append(r)
@@ -513,7 +694,7 @@ def build(now, games, log, P, note):
         days.setdefault(g["date"], []).append(g)
     for d, L in days.items():
         cards.append(f"<h2 class='day'>{datetime.strptime(d, '%Y-%m-%d').strftime('%A %b %-d')}</h2>")
-        cards.extend(card(g, by.get(g["game"], []), P, G) for g in L)
+        cards.extend(card(g, by.get(g["game"], []), P, G, inj, injlog, glog, pl) for g in L)
     warn = "".join(f"<p class='t'>{E(n)}</p>" for n in note if n.startswith(("ScoresAndOdds", "Game model", "Error")))
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>{nav.tabs('nhl')}"
@@ -540,6 +721,21 @@ def main(now=None):
         link_results(games)
     except Exception as e:
         note.append(f"Error linking results: {str(e)[:160]}")
+    glog, injlog = nb.read(GLOG), nb.read(INJLOG)
+    inj = nb.read(INJ)
+    try:
+        starters(now, games, glog, note)
+    except Exception as e:
+        note.append(f"Error reading starting goalies: {str(e)[:120]}")
+    try:
+        inj = injuries(now, inj, injlog, note)
+    except Exception as e:
+        note.append(f"Error reading injuries: {str(e)[:120]}")
+    try:
+        pl = players(now, state, note)
+    except Exception as e:
+        pl = {}
+        note.append(f"Error reading players: {str(e)[:120]}")
     P = None
     try:
         P = project(now, games, note)
@@ -547,9 +743,12 @@ def main(now=None):
         note.append(f"Error in game model: {str(e)[:160]}")
     nb.write(GAMES, GF, sorted(games.values(), key=lambda g: (g.get("tip_et", ""), g["game"])))
     nb.write(LOG, LF, log)
+    nb.write(GLOG, GLF, glog)
+    nb.write(INJLOG, INJLF, injlog)
+    nb.write(INJ, INJF, inj)
     state.update(run=now.strftime("%Y-%m-%d %H:%M"), note=note)
     json.dump(state, open(STATE, "w"), indent=1)
-    build(now, games, log, P, note)
+    build(now, games, log, P, note, inj, injlog, glog, pl)
     print("\n".join(note))
 
 
