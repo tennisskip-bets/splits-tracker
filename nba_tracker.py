@@ -35,7 +35,7 @@ INJF = ["ts", "team", "player", "was", "now", "espn_date", "game", "src"]
 INJC = ["game", "team", "player", "status", "src", "asof"]
 GF = ["game", "date", "slug", "away", "home", "event_id", "tip_et", "first_seen", "last_seen",
       "open_spread", "open_total", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
-      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "inj_a", "inj_h", "inj_sa", "inj_sh"]
+      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "our_adj", "our_if", "inj_a", "inj_h", "inj_sa", "inj_sh"]
 LF = ["ts", "game", "spread", "total", "ml_a", "ml_h", "sb", "sm", "tb", "tm", "mb", "mm"]   # b/m = bets/money % on away or over
 # ---- tag rules, fixed 2026-12-24 before any NBA splits were graded ----
 MOVE = {"spread": 1.0, "total": 1.5}
@@ -464,7 +464,7 @@ def collect(now, games, log, note, state=None):
     return seen
 
 
-def project(now, games, rat, note):
+def project(now, games, rat, note, squads=None):
     """ESPN ids, BPI, our ratings and injuries for games that have not tipped off."""
     up = [g for g in games.values() if g.get("tip_et") and parse_time(g["tip_et"]) and parse_time(g["tip_et"]) > now]
     if not up:
@@ -476,7 +476,7 @@ def project(now, games, rat, note):
             evs[d] = espn_events(d)
         except Exception as e:
             note.append(f"ESPN schedule {d}: {str(e)[:100]}")
-    ok, err = 0, ""
+    ok, err, lists = 0, "", read(INJ)
     for g in up:
         ev = next((x for x in evs.get(g["date"], []) if same_team(x["away"], g["away"]) and same_team(x["home"], g["home"])), None)
         if not ev:
@@ -490,9 +490,9 @@ def project(now, games, rat, note):
         except Exception as e:
             err = str(e)[:120]
         if rat:
-            p = predict(rat, ev["away_id"], ev["home_id"], ev["neutral"])
+            p = rate_game(rat, squads, ev, [x for x in lists if x.get("game") == g["game"]])
             if p:
-                g.update(our_hm=fmt(p[0], 2), our_tot=fmt(p[1], 1), our_saved=stamp)
+                g.update(p, our_saved=stamp)
     note.append(f"ESPN BPI: saved for {ok} of {len(up)} games" + (f" ({err})" if err else ""))
 
 
@@ -519,8 +519,19 @@ def solve(A, y):
     return x
 
 
+# Player adjustment. Settings come from a day-by-day backtest of 1,372 games (Oct 2025 - Dec 2026), see the notes in the chat:
+# average margin miss 11.50 -> 11.03 last season and 11.12 -> 11.05 this season, against 10.95 and 10.84 for the closing line.
+REPLACE, HL_GAMES, K_GAMES = 0.30, 25, 8     # replacement production per minute, half-life in games, pull toward zero
+B_OWN, B_OPP = 0.30, 0.20                    # points a team loses, and its opponent gains, per point of missing player value
+OUT_SHARE = {4: 1.0, 3: 0.75, 2: 0.5}        # Out, Doubtful, Questionable / Day-To-Day
+RATING_V = "p1"
+BOX, HIST = "nba_box.csv", "nba_hist_games.csv"
+BOXF = ["event_id", "team_id", "pid", "name", "start", "min", "pts", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "ast", "to", "stl", "blk", "pf", "pm"]
+
+
 def fit(train, day):
-    """Points scored = league level + offense - opponent defense + home edge. Recent games weigh more, and ratings shrink to average."""
+    """Points scored = league level + offense - opponent defense + home edge, after adding back what missing players cost.
+    So the ratings describe each team at full strength. Recent games weigh more, and ratings shrink to average."""
     if len(train) < MIN_GAMES:
         return None
     teams = sorted({g["a"] for g in train} | {g["h"] for g in train})
@@ -532,7 +543,8 @@ def fit(train, day):
     for g in train:
         w = 0.5 ** ((d0 - g["d"]).days / HALF_LIFE)
         e = 0.0 if g["n"] else 0.5
-        for off, dfn, he, pts in ((g["h"], g["a"], e, g["hs"]), (g["a"], g["h"], -e, g["as"])):
+        mh, ma = g.get("mh", 0.0), g.get("ma", 0.0)
+        for off, dfn, he, pts in ((g["h"], g["a"], e, g["hs"] + B_OWN * mh - B_OPP * ma), (g["a"], g["h"], -e, g["as"] + B_OWN * ma - B_OPP * mh)):
             v = ((ix[off], 1.0), (n + ix[dfn], 1.0), (N - 2, he), (N - 1, 1.0))
             for i, a in v:
                 y[i] += w * a * pts
@@ -545,35 +557,162 @@ def fit(train, day):
     return {"off": {t: b[ix[t]] for t in teams}, "alw": {t: b[n + ix[t]] for t in teams}, "home": b[N - 2], "base": b[N - 1]}
 
 
-def predict(r, away, home, neutral):
+def predict(r, away, home, neutral, ma=0.0, mh=0.0):
+    """(home margin, total); ma / mh = value missing from the away / home team."""
     if away not in r["off"] or home not in r["off"]:
         return None
     o, d = r["off"], r["alw"]
-    return (o[home] + d[away] - o[away] - d[home] + (0 if neutral else r["home"]),
-            2 * r["base"] + o[home] + d[away] + o[away] + d[home])
+    return (o[home] + d[away] - o[away] - d[home] + (0 if neutral else r["home"]) - (B_OWN + B_OPP) * (mh - ma),
+            2 * r["base"] + o[home] + d[away] + o[away] + d[home] - (B_OWN - B_OPP) * (mh + ma))
 
 
-def season_rows():
+def season_rows(path=SEASON, start=SEASON_START, sn=2027):
     out = []
-    for r in read(SEASON):
-        if r["date_et"] < SEASON_START or num(r["home_score"]) is None:
+    for r in read(path):
+        if r["date_et"] < start or num(r["home_score"]) is None:
             continue
-        out.append({"id": r["event_id"], "date": r["date_et"], "d": datetime.strptime(r["date_et"], "%Y-%m-%d"), "a": r["away_id"], "h": r["home_id"],
+        out.append({"id": r["event_id"], "date": r["date_et"], "d": datetime.strptime(r["date_et"], "%Y-%m-%d"), "a": r["away_id"], "h": r["home_id"], "sn": sn,
                     "as": num(r["away_score"]), "hs": num(r["home_score"]), "n": r["neutral"] == "1", "cs": num(r["spread_away"]), "ct": num(r["total"])})
     return out
 
 
+def all_rows():
+    """Last season and this one, oldest first. Without box scores only this season is used, as before."""
+    return (season_rows(HIST, "2025-10-01", 2026) if os.path.exists(BOX) else []) + season_rows()
+
+
+def update_boxes(S, note, limit=40):
+    """Box scores for finished games we don't have yet."""
+    if not os.path.exists(BOX):
+        return
+    rows = read(BOX)
+    have = {r["event_id"] for r in rows}
+    todo, got = [g["id"] for g in S if g["id"] not in have][-limit:], 0
+    for eid in todo:
+        try:
+            j = get("https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary", region="us", lang="en", contentorigin="espn", event=eid).json()
+            new = []
+            for t in (j.get("boxscore") or {}).get("players") or []:
+                for st in t.get("statistics") or []:
+                    ix = {k: n for n, k in enumerate(st.get("labels") or st.get("names") or [])}
+                    for a in st.get("athletes") or []:
+                        v = a.get("stats") or []
+                        if not ix or len(v) < len(ix) or str(v[ix["MIN"]]) in ("", "--", "0"):
+                            continue
+                        c = lambda k: str(v[ix[k]])
+                        new.append(dict(zip(BOXF, [eid, str(t["team"]["id"]), str(a["athlete"]["id"]), a["athlete"]["displayName"], int(bool(a.get("starter"))),
+                                                   c("MIN").split(":")[0], c("PTS"), *c("FG").split("-"), *c("3PT").split("-"), *c("FT").split("-"), c("OREB"), c("DREB"),
+                                                   c("AST"), c("TO"), c("STL"), c("BLK"), c("PF"), c("+/-").lstrip("+")])))
+            if len({x["team_id"] for x in new}) == 2:
+                rows += new
+                got += 1
+        except Exception as e:
+            note.append(f"Box score {eid}: {str(e)[:80]}")
+            break
+        time.sleep(0.3)
+    if got:
+        write(BOX, BOXF, rows)
+    if todo:
+        note.append(f"Box scores: {got} of {len(todo)} new games loaded")
+
+
+def replay(S):
+    """Walk through every game in order. Sets mh / ma on each game: the value of players who were on the team but did not play,
+    judged only by their earlier games. Returns the current picture: {team id: {player key: {name, value, recent}}}, or None without box scores."""
+    if not os.path.exists(BOX):
+        return None
+    box = {}
+    for r in read(BOX):
+        n = lambda k: float(r[k] or 0)
+        gs = (n("pts") + .4 * n("fgm") - .7 * n("fga") - .4 * (n("fta") - n("ftm")) + .7 * n("oreb") + .3 * n("dreb") + n("stl") + .7 * n("ast")
+              + .7 * n("blk") - .4 * n("pf") - n("to"))
+        box.setdefault(r["event_id"], []).append((r["pid"], r["team_id"], gs - REPLACE * n("min"), r["name"]))
+    st, roster, name, last, sn = {}, {}, {}, {}, None                          # roster: player -> team, this season only
+    fade = 0.5 ** (1 / HL_GAMES)
+    value = lambda p: max(0.0, st[p][1] / st[p][0]) * st[p][2] / (st[p][2] + K_GAMES)
+    days = {}
+    for g in S:
+        days.setdefault(g["date"], []).append(g)
+    for day in sorted(days):
+        if days[day][0]["sn"] != sn:
+            sn, roster, last = days[day][0]["sn"], {}, {}
+        teams = {}
+        for p, t in roster.items():
+            teams.setdefault(t, []).append(p)
+        for g in days[day]:
+            b = box.get(g["id"])
+            g["box"] = bool(b)
+            if b:
+                played = {x[0] for x in b}
+                g["mh"], g["ma"] = (sum(value(p) for p in teams.get(t, ()) if p not in played) for t in (g["h"], g["a"]))
+        for g in days[day]:
+            b = box.get(g["id"], ())
+            for t in {x[1] for x in b}:
+                last.setdefault(t, []).append({x[0] for x in b if x[1] == t})
+            for p, t, v, nm in b:
+                w, sv, c = st.get(p, (0.0, 0.0, 0))
+                st[p] = (w * fade + 1, sv * fade + v, c + 1)
+                roster[p], name[p] = t, nm
+    out = {}
+    for p, t in roster.items():
+        out.setdefault(t, {})[key_of(name[p])] = {"name": name[p], "value": value(p), "recent": any(p in x for x in last.get(t, [])[-5:])}
+    return out
+
+
+def missing(squad, statuses, force=None):
+    """(total value missing, [(name, points it costs)] for players on the injury list). `force` = {player key: share out} overrides a status.
+    Someone not on the list counts as playing only if he appeared in the team's last five games, the same way the backtest saw it."""
+    tot, L = 0.0, []
+    for k, x in squad.items():
+        s = statuses.get(k)
+        share = OUT_SHARE.get(sev(s), 0.0) if s else 0.0 if x["recent"] else 1.0
+        if force and k in force:
+            share = force[k]
+        tot += share * x["value"]
+        if s and share:
+            L.append((x["name"], share * x["value"] * (B_OWN + B_OPP)))
+    return tot, sorted(L, key=lambda t: -t[1])
+
+
+def rate_game(rat, squads, ev, inj):
+    """Our number for one upcoming game with tonight's injuries: fields for nba_games.csv."""
+    st = {t: {key_of(x["player"]): x["status"] for x in inj if x["player"] and same_team(ev[t], x["team"])} for t in ("away", "home")}
+    ids = {"away": ev["away_id"], "home": ev["home_id"]}
+    if squads is None:
+        p = predict(rat, ids["away"], ids["home"], ev["neutral"])
+        return {"our_hm": fmt(p[0], 2), "our_tot": fmt(p[1], 1), "our_adj": "", "our_if": ""} if p else {}
+    M = {t: missing(squads.get(ids[t], {}), st[t]) for t in ids}
+    p = predict(rat, ids["away"], ids["home"], ev["neutral"], M["away"][0], M["home"][0])
+    if not p:
+        return {}
+    un = [(squads.get(ids[t], {})[k]["value"], t, k) for t in ids for k, s in st[t].items() if sev(s) in (2, 3) and k in squads.get(ids[t], {})]
+    iff = ""
+    if un and max(un)[0] * (B_OWN + B_OPP) >= 1.5:                             # the undecided player who matters most: both ways
+        _, t, k = max(un)
+        both = []
+        for share in (0.0, 1.0):
+            m = {**{x: M[x][0] for x in ids}, t: missing(squads[ids[t]], st[t], {k: share})[0]}
+            both += [fmt(z, 1) for z in predict(rat, ids["away"], ids["home"], ev["neutral"], m["away"], m["home"])]
+        iff = json.dumps([squads[ids[t]][k]["name"]] + both)
+    return {"our_hm": fmt(p[0], 2), "our_tot": fmt(p[1], 1), "our_if": iff,
+            "our_adj": json.dumps({t: [[n, round(v, 1)] for n, v in M[t][1] if v >= 0.5] for t in ids}, ensure_ascii=False)}
+
+
 def backfill_ratings(S):
-    """What the ratings would have said before each finished game, using only earlier days. Each game is computed once and kept."""
-    old = {r["event_id"]: r for r in read(BACK)}
-    need = sorted({g["date"] for g in S if g["id"] not in old})
-    for day in need:
-        m = fit([g for g in S if g["date"] < day], day)
-        for g in S:
-            if g["date"] == day and g["id"] not in old:
-                p = predict(m, g["a"], g["h"], g["n"]) if m else None
-                old[g["id"]] = {"event_id": g["id"], "date": day, "hm": fmt(p[0], 2) if p else "", "tot": fmt(p[1], 1) if p else ""}
-    write(BACK, ["event_id", "date", "hm", "tot"], sorted(old.values(), key=lambda r: (r["date"], r["event_id"])))
+    """What the ratings would have said before each finished game, using only earlier days of that season. Each game is computed once and kept."""
+    v = RATING_V if os.path.exists(BOX) else ""
+    old = {r["event_id"]: r for r in read(BACK) if (r.get("v") or "") == v}
+    fresh = max((g["date"] for g in S), default="")
+    ready = lambda g: g["id"] not in old and (not v or g.get("box") or g["date"] < fresh)      # give a missing box score a day to arrive
+    for sn in sorted({g["sn"] for g in S}):
+        T = [g for g in S if g["sn"] == sn]
+        for day in sorted({g["date"] for g in T if ready(g)}):
+            m = fit([g for g in T if g["date"] < day], day)
+            for g in T:
+                if g["date"] == day and ready(g):
+                    p = predict(m, g["a"], g["h"], g["n"], g.get("ma", 0.0), g.get("mh", 0.0)) if m else None
+                    old[g["id"]] = {"event_id": g["id"], "date": day, "hm": fmt(p[0], 2) if p else "", "tot": fmt(p[1], 1) if p else "", "v": v}
+    write(BACK, ["event_id", "date", "hm", "tot", "v"], sorted(old.values(), key=lambda r: (r["date"], r["event_id"])))
     return old
 
 
@@ -767,7 +906,12 @@ def news_text(x, ppg):
 
 
 def rating_blind(g, injlog, ppg):
-    """Stars whose outlook really changed since tracking began: our ratings, built from past scores, don't know about it."""
+    """Stars our own number misses: none once it is adjusted for tonight's injuries."""
+    return [] if g.get("our_adj") else star_news(g, injlog, ppg)
+
+
+def star_news(g, injlog, ppg):
+    """Stars whose outlook really changed since tracking began."""
     seen = {}
     for x in game_news(g, injlog, ppg):
         if (ppg.get(x["player"]) or 0) >= STAR_PPG:
@@ -937,8 +1081,17 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
                   + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
              "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+    adj = json.loads(g.get("our_adj") or "{}")
+    L = sorted((x for t in adj.values() for x in t), key=lambda x: -x[1])
+    if L:
+        o.append(f"<p class='note'><b>Our number counts:</b> {E(', '.join(f'{n} (-{v:g})' if v >= 1 else n for n, v in L if v >= 1)) or 'only small absences'}. Points each absence costs his team; Questionable counts half.</p>")
+    if g.get("our_if"):
+        nm, h1, t1, h0, t0 = json.loads(g["our_if"])
+        o.append(f"<p class='nw'><b>If {E(nm)} plays:</b> {E(A)} {sgn(float(h1))}, total {float(t1):g}<br><b>If he sits:</b> {E(A)} {sgn(float(h0))}, total {float(t0):g}</p>")
     if blind:
-        o.append(f"<p class='note'>\u26A0\uFE0F Our ratings don't know about {E(' and '.join(blind))}, so skip them for this game. ESPN's number may not include it either.</p>")
+        o.append(f"<p class='note'>\u26A0\uFE0F Our ratings don't know about {E(' and '.join(blind))}, so skip them for this game.</p>")
+    if star_news(g, injlog, ppg):
+        o.append(f"<p class='note'>ESPN's number may not include the news on {E(' and '.join(star_news(g, injlog, ppg)))}.</p>")
     for nm, k, c in ((A, "inj_a", "inj_sa"), (H, "inj_h", "inj_sh")):
         src, _, ts = (g.get(c) or "").partition(" ")
         if g.get(k) or src == "NBA":
@@ -978,6 +1131,10 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
                     N.setdefault((mk, code, timing(g, rows, mk, side, news)), []).append(result(mk, side, s))
     records = {k: rec(v) for k, v in R.items()}
     ours = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None])
+    now_ = grade_model([(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and done[i]["sn"] == 2027 and num(b["hm"]) is not None])
+    add = lambda G, i: "-".join(str(sum(int(r[i][0].split("-")[j]) for r in G["bands"])) for j in (0, 1))
+    ours_note = "Adjusted for who was out. Each game is projected from earlier results only, over last season and this one." + (
+        f" This season alone: {add(now_, 1)} on spreads, {add(now_, 2)} on totals." if now_ else "")
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
     up = sorted((g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
     o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>" + nav.tabs("nba"),
@@ -1000,7 +1157,7 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
                      f"<td>{'Push' if c is None else E(g['away'] if c else g['home'])}</td><td>{'Push' if t is None else 'Over' if t else 'Under'}</td></tr>")
         o.append("</table></div>")
     o.append("<h2 class='day' id='models'>Model records against the closing line</h2>")
-    o.append(model_table("Our ratings", ours, "Each game is projected from earlier results only. No injuries or rest."))
+    o.append(model_table("Our ratings", ours, ours_note))
     o.append(model_table("ESPN BPI", bpi, "Saved before tip-off, starting December 24."))
     o.append("<h2 class='day' id='tags'>Tag records against the closing line</h2><div class='card'><table><tr><th class='l'>Tag</th><th>Spread</th><th>Win</th><th>Total</th><th>Win</th></tr>")
     for c, (ic, nm, _) in TAGS.items():
@@ -1028,22 +1185,24 @@ def main(now=None):
     note = []
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     refresh_season(now, state, note)
-    S = season_rows()
+    update_boxes(season_rows(), note)
+    S = all_rows()
+    squads = replay(S)
     back = backfill_ratings(S)
-    rat = fit(S, now.strftime("%Y-%m-%d"))
+    rat = fit([g for g in S if g["sn"] == 2027], now.strftime("%Y-%m-%d"))
     games, log = {g["game"]: g for g in read(GAMES)}, read(LOG)
     collect(now, games, log, note, state)
     refresh_players(now, state, note)
     injlog, ppg = read(INJLOG), ppg_map()
     track_injuries(now, games, injlog, state, ppg, note)
     write(INJLOG, INJF, injlog)
-    project(now, games, rat, note)
+    project(now, games, rat, note, squads)
     for k in ("official", "official_day", "inj_since"):
         state.pop(k, None)
     write(GAMES, GF, sorted(games.values(), key=lambda g: g["game"]))
     write(LOG, LF, log)
     ours, bpi = build(now, games, log, S, back, note, injlog, ppg)
-    state.update(run=now.strftime("%Y-%m-%d %H:%M"), note=note, finished=len(S), log_rows=len(log))
+    state.update(run=now.strftime("%Y-%m-%d %H:%M"), note=note, finished=sum(g["sn"] == 2027 for g in S), log_rows=len(log))
     json.dump(state, open(STATE, "w"), indent=1)
     print("\n".join(note))
     return ours, bpi
