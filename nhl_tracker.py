@@ -14,6 +14,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta
 
+import fairprice
 import gapcheck
 import nav
 import nba_tracker as nb
@@ -629,11 +630,18 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
             ea, eb = ed.get(mk, (None, None))
             best = max([x for x in (ea, eb) if x is not None], default=None)
             note = band_note(G, mk, best) if best is not None else ""
-            rows_t.append(f"<tr><td class='l'><b>{E(lab)}</b></td><td></td><td></td><td></td></tr>"
-                          f"<tr><td class='l'>{E(l_a)}</td><td>{1 / fa:.2f}</td><td>{dtxt(g.get(pa))}</td>{ecell(ea)}</tr>"
-                          f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}</tr>"
-                          + (f"<tr><td class='l e' colspan='4' style='font-size:12px;color:var(--muted)'>Model's record: {E(note)}</td></tr>" if note else ""))
-        o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th></tr>" + "".join(rows_t) + "</table>")
+            w = G.get("trust", {}).get("ml", (0, 0))[0] if mk != "to" else 0.0
+            da, db = dec(g.get(pa)), dec(g.get(pb))
+            q = fairprice.pulled(fa, da, db, w)
+            xa, xb = (fairprice.adj_text(q[0] * da - 1), fairprice.adj_text(q[1] * db - 1)) if q else ("–", "–")
+            rows_t.append(f"<tr><td class='l'><b>{E(lab)}</b></td><td></td><td></td><td></td><td></td></tr>"
+                          f"<tr><td class='l'>{E(l_a)}</td><td>{1 / fa:.2f}</td><td>{dtxt(g.get(pa))}</td>{ecell(ea)}<td>{xa}</td></tr>"
+                          f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}<td>{xb}</td></tr>"
+                          + (f"<tr><td class='l e' colspan='5' style='font-size:12px;color:var(--muted)'>Model's record: {E(note)}</td></tr>" if note else ""))
+        o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th><th>Adj. edge</th></tr>" + "".join(rows_t) + "</table>")
+        w, n = G.get("trust", {}).get("ml", (0, 0))
+        o.append(f"<p class='note'>Adj. edge: what is left after pulling our number toward the market. In {n:,} past games, the record has proved {100 * w:.0f}% of our disagreement with the "
+                 "winner price real. Puck lines use the same share, and totals count as 0% because we have no past prices to test them on.</p>")
         o.append(check_first(g, A, H, ed, inj, pl, G))
     else:
         o.append("<p class='note'>Our model has no number for this game yet.</p>")
@@ -714,6 +722,7 @@ def build(now, games, log, P, note, inj=(), injlog=(), glog=(), pl=None):
     for r in log:
         by.setdefault(r["game"], []).append(r)
     G = grade(games, by, P)
+    G["trust"] = fairprice.nhl_trust(games.values())
     up = sorted((g for g in games.values() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now - timedelta(hours=3)
                  and g.get("away_final") in (None, "")), key=lambda g: g["tip_et"])
     sys_lines = []

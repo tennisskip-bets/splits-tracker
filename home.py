@@ -41,7 +41,7 @@ def load(path):
 
 def fingerprint():
     h = hashlib.sha1()
-    for f in ("build_page.py", "build_report.py", "nav.py", "gapcheck.py"):
+    for f in ("build_page.py", "build_report.py", "nav.py", "gapcheck.py", "fairprice.py"):
         h.update(open(f, "rb").read())
     return h.hexdigest()[:12]
 

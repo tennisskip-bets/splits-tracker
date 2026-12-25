@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+import fairprice
 import gapcheck
 import nav
 import splitchart
@@ -1066,6 +1067,25 @@ def check_first(g, G, injlog, ppg, inj):
     return gapcheck.box(heads, [c for c in checks if c] or ["Nothing obvious. Known injuries are already counted, so look for lineup or rest news."])
 
 
+def fair_block(g, FP, injlog, ppg):
+    """Our fair prices for this game and what is left of each edge after the pull toward the market."""
+    sp, to, h, t = (num(g.get(k)) for k in ("spread", "total", "our_hm", "our_tot"))
+    if not FP or h is None or rating_blind(g, injlog, ppg):
+        return ""
+    A, H, d = g["away"], g["home"], fairprice.dec
+    S, T, M = FP["spread"], FP["total"], []
+    x = fairprice.above(h, sp, S)
+    if x is not None and d(g.get("spread_apx")):
+        M.append(("Spread", f"{A} {sgn(sp)}", f"{H} {sgn(-sp)}", 1 - x, d(g.get("spread_apx")), d(g.get("spread_hpx")), S["w"]))
+    x = fairprice.above(t, to, T)
+    if x is not None and d(g.get("over_px")):
+        M.append((f"Total {to:g}", "Over", "Under", x, d(g.get("over_px")), d(g.get("under_px")), T["w"]))
+    x = fairprice.above(h, 0, S)
+    if x is not None and d(g.get("ml_a")) and d(g.get("ml_h")) and max(d(g["ml_a"]), d(g["ml_h"])) < fairprice.LONG:
+        M.append(("Moneyline", A, H, 1 - x, d(g.get("ml_a")), d(g.get("ml_h")), FP["ml"]))
+    return fairprice.table(M) + fairprice.note(S["n"]) if M else ""
+
+
 def card(g, rows, records, injlog, ppg, grades=None, inj=()):
     A, H = g["away"], g["home"]
     sp, to, tip = num(g.get("spread")), num(g.get("total")), parse_time(g.get("tip_et"))
@@ -1100,6 +1120,7 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
                   + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
              "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+    o.append(fair_block(g, (grades or {}).get("fair"), injlog, ppg))
     o.append(check_first(g, (grades or {}).get("our"), injlog, ppg, inj))
     adj = json.loads(g.get("our_adj") or "{}")
     tired = [A if t == "away" else H for t in adj.pop("b2b", [])]
@@ -1160,6 +1181,18 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
     add = lambda G, i: "-".join(str(sum(int(r[i][0].split("-")[j]) for r in G["bands"])) for j in (0, 1))
     ours_note = "Adjusted for who was out and for back-to-backs. Each game is projected from earlier results only, over last season and this one." + (
         f" This season alone: {add(now_, 1)} on spreads, {add(now_, 2)} on totals." if now_ else "")
+    past = [(num(b["hm"]), num(b["tot"]), done[i]) for i, b in back.items() if i in done and num(b["hm"]) is not None]
+    fair = {"spread": fairprice.pack([(h, s["cs"], s["hs"] - s["as"]) for h, _, s in past]),
+            "total": fairprice.pack([(t, s["ct"], s["hs"] + s["as"]) for _, t, s in past])}
+    px = {r["event_id"]: r for f in (HIST, SEASON) for r in read(f)}
+    ml = []
+    for i, b in back.items():
+        s, r, h = done.get(i), px.get(i) or {}, num(b["hm"])
+        da, db = fairprice.dec(r.get("ml_away")), fairprice.dec(r.get("ml_home"))
+        x = fairprice.above(h, 0, fair["spread"]) if s and da and db else None
+        if x is not None:
+            ml.append((1 - x, fairprice.market(da, db), int(s["as"] > s["hs"])))
+    fair["ml"] = fairprice.trust_probs(ml)
     bpi = grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), done[g["event_id"]]) for g in games.values() if g.get("event_id") in done and num(g.get("bpi_hm")) is not None])
     up = sorted((g for g in games.values() if parse_time(g.get("tip_et")) and parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
     o = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NBA tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>" + nav.tabs("nba"),
@@ -1169,7 +1202,7 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
         if g["date"] != day:
             day = g["date"]
             o.append(f"<h2 class='day'>{datetime.strptime(day, '%Y-%m-%d'):%A, %B %-d}</h2>")
-        o.append(card(g, by.get(g["game"], []), records, injlog, ppg, {"our": ours, "bpi": bpi}, inj))
+        o.append(card(g, by.get(g["game"], []), records, injlog, ppg, {"our": ours, "bpi": bpi, "fair": fair}, inj))
     if not up:
         o.append("<div class='card'>No games before tip-off right now.</div>")
     fin = sorted((g for g in games.values() if g.get("event_id") in done), key=lambda g: g["tip_et"], reverse=True)[:15]

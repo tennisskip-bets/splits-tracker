@@ -228,6 +228,36 @@ def check_first(sp, to, sp0, to0, proj, away, home, stats):
         return ""
 
 
+_FAIR = None
+
+
+def fair_block(proj, away, home, sp, to, px, ml):
+    """Our fair prices, and each edge after the pull toward the market. px: saved prices row; ml: (away, home) decimal."""
+    global _FAIR
+    try:
+        import fairprice as fp
+        if _FAIR is None:
+            _FAIR = fp.ncaab_packs()
+        p = (proj or {}).get("ours") or {}
+        mine, tot, S, T, M = num(p.get("spread_away")), num(p.get("proj_total")), _FAIR["spread"], _FAIR["total"], []
+        near = lambda k, line: line is not None and num(px.get(k)) == line          # only use a price that belongs to this line
+        x = fp.above(mine, sp, S)
+        if x is not None:
+            d = (fp.dec(px.get("spread_away_price")), fp.dec(px.get("spread_home_price"))) if near("spread_away", sp) else (None, None)
+            M.append(("Spread", f"{away} {fmt_line('spread', sp)}", f"{home} {fmt_line('spread', -sp)}", 1 - x, *d, S["w"]))
+        x = fp.above(tot, to, T)
+        if x is not None:
+            d = (fp.dec(px.get("over_price")), fp.dec(px.get("under_price"))) if near("total", to) else (None, None)
+            M.append((f"Total {to:g}", "Over", "Under", x, *d, T["w"]))
+        x = fp.above(mine, 0, S)
+        if x is not None and ml[0] and ml[1] and max(ml) < fp.LONG:
+            M.append(("Moneyline", away, home, 1 - x, *ml, S["w"]))
+        return fp.table(M) + fp.note(S["n"], " Most of those college games were filled in after they were played.") if M else ""
+    except Exception as e:
+        print("fair prices skipped:", repr(e)[:160])
+        return ""
+
+
 def ends(snaps):
     """(first line, latest line) for a market's snapshots."""
     L = [s["line"] for s in snaps if s.get("line") is not None]
@@ -252,7 +282,8 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
         'so this is the sportsbook\'s early line only</p>'
-        + (check_first(num(bl.get("line_away")), num(bl.get("total")), num(bl.get("first_line_away")), num(bl.get("first_total")), projs.get(slug), away, home, _calib_stats()) if bl else "")
+        + (check_first(num(bl.get("line_away")), num(bl.get("total")), num(bl.get("first_line_away")), num(bl.get("first_total")), projs.get(slug), away, home, _calib_stats())
+           + fair_block(projs.get(slug), away, home, num(bl.get("line_away")), num(bl.get("total")), {}, (_prdec(bl.get("ml_away")), _prdec(bl.get("ml_home")))) if bl else "")
         + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
 
@@ -1449,6 +1480,15 @@ def main():
             if t1 is None:
                 t0, t1 = num(_bl.get("first_total")), num(_bl.get("total"))
             chk = check_first(s1, t1, s0, t0, projs.get(slug), *teams[slug], calibstats)
+            _px, _m = prices_.get(slug) or {}, (None, None)
+            if "moneyline" in mk:
+                _L = [x for x in prep(mk["moneyline"]) if x["line"] is not None and x["line_b"] is not None]
+                if _L:
+                    _m = (_prdec(_L[-1]["line"]), _prdec(_L[-1]["line_b"]))
+                    _s = prep(mk["spread"])[-1] if "spread" in mk else None
+                    if _s and _L[-1]["a"] != _s["a"] and _L[-1]["b"] == _s["a"]:       # some moneyline blocks list the home team first
+                        _m = _m[::-1]
+            chk += fair_block(projs.get(slug), *teams[slug], s1, t1, _px, _m)
         card = (
             f'<div class="card" id="{systems.gid(name)}" data-n="{html.escape(name.lower())}" '
             f'data-tip="{int(tip.timestamp()) if tip else 0}" data-flags="{nflags}" data-rev="{1 if anyrev else 0}" data-sys="{1 if sysb else 0}" data-day="{(tip.date() - NOW.date()).days if tip else 0}">'

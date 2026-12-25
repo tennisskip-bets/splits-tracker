@@ -1,0 +1,37 @@
+name: NHL market test
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/nhl-market-test.yml", "nhl_market_test.py"]
+permissions:
+  contents: write
+concurrency:
+  group: nhl-market-test
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the test
+        run: |
+          if [ ! -f nhl_market_test.py ]; then echo "Waiting for nhl_market_test.py"; exit 0; fi
+          python nhl_market_test.py
+      - name: Save
+        if: ${{ always() }}
+        run: |
+          [ -f nhl_market_prices.csv ] || exit 0
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          git add nhl_market_prices.csv
+          [ -f nhl_market_test.txt ] && git add nhl_market_test.txt
+          git commit -qm "nhl market test" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push && exit 0; sleep $((RANDOM % 10 + 3)); done
+          exit 1
