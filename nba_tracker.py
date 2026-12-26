@@ -1119,7 +1119,8 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
                   + proj_cell(f"{E(A)} {sgn(round(h, 1))}", gs, f"toward {E(H if gs and h > sp else A)}", band_record(G, gs or 0, 1), blind and k == "our")
                   + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
     o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
-             "<p class='note'>Win % is how often that model's side beat the closing line when it was about this far off. You need 52.4% at a price of 1.91.</p>")
+             + ("<p class='note'>The spread and total aren't posted yet. Once they are, each number shows how far it is from the line and how that model has done from that distance.</p>" if sp is None and to is None else
+                "<p class='note'>Under each number: how far it is from the line, the side that points to, then how often that side won in past games at a similar distance. 52.4% breaks even at a price of 1.91.</p>"))
     o.append(fair_block(g, (grades or {}).get("fair"), injlog, ppg))
     o.append(check_first(g, (grades or {}).get("our"), injlog, ppg, inj))
     adj = json.loads(g.get("our_adj") or "{}")
