@@ -11,7 +11,6 @@ BUF,Ukko-Pekka Luukkonen,G,Out,2026-12-26,Lower Body
 BUF,Jason Zucker,LW,Injured Reserve,2026-12-20,Upper Body
 BUF,Mattias Samuelsson,D,Injured Reserve,2026-12-18,Lower Body
 BUF,Noah Ostlund,C,Injured Reserve,2026-12-18,Lower Body
-BUF,Matt Grzelcyk,D,Injured Reserve,2026-10-13,Lower Body
 CGY,Zayne Parekh,D,Out,2026-12-26,Upper Body
 CGY,Brennan Othmann,LW,Injured Reserve,2026-12-07,Upper Body
 CGY,Kevin Bahl,D,Injured Reserve,2026-11-08,Achilles Surgery
@@ -28,7 +27,6 @@ DAL,Mikko Rantanen,RW,Injured Reserve,2026-12-26,Finger Surgery
 DAL,Jason Robertson,LW,Out,2026-12-26,Lower Body
 DAL,Radek Faksa,C,Injured Reserve,2026-12-07,Lower Body
 DAL,Matt Duchene,C,Injured Reserve,2026-12-07,Abdomen
-DET,Ben Chiarot,D,Day-To-Day,2026-12-23,Upper Body
 DET,Sam Montembeault,G,Injured Reserve,2026-12-17,Lower Body
 DET,Mason Appleton,C,Injured Reserve,2026-12-05,Undisclosed
 EDM,Shakir Mukhamadullin,D,Day-To-Day,2026-12-21,Undisclosed
@@ -36,7 +34,6 @@ EDM,Trent Frederic,C,Injured Reserve,2026-12-17,Undisclosed
 EDM,Frederik Andersen,G,Injured Reserve,2026-12-16,Knee
 EDM,Zach Hyman,LW,Injured Reserve,2026-12-05,Impaired Vision
 EDM,Filip Hallander,C,Injured Reserve,2026-11-28,Knee Sprain
-FLA,Jonah Gadjovich,LW,Injured Reserve,2026-11-19,Neck Surgery
 LAK,Darcy Kuemper,G,Injured Reserve,2026-12-18,Lower Body
 MIN,Yakov Trenin,C,Injured Reserve,2026-12-12,Lower Body
 MTL,Ivan Demidov,RW,Out,2026-12-26,Undisclosed Not Specified
@@ -50,18 +47,13 @@ NYI,Mitchell Chaffee,RW,Out,2026-12-21,Lower Body
 NYI,Ryan Pulock,D,Injured Reserve,2026-12-19,Shoulder
 NYI,Anthony Duclair,LW,Injured Reserve,2026-11-30,Lower Body
 NYI,Kyle Palmieri,C,Injured Reserve,2026-11-27,Knee
-NYI,Alexander Romanov,D,Injured Reserve,2026-10-19,Knee Surgery
 NYR,Eeli Tolvanen,RW,Injured Reserve,2026-12-10,Lower Body
-NYR,Oliver Bjorkstrand,RW,Injured Reserve,2026-11-21,Upper Body Not Specified
 NYR,Alberts Smits,D,Injured Reserve,2026-11-21,Upper Body
-NYR,Joe Veleno,C,Injured Reserve,2026-11-20,Lower Body
-NYR,Igor Shesterkin,G,Injured Reserve,2026-10-11,Knee Surgery
 NYR,Aidan Thompson,C,Injured Reserve,2026-09-29,Undisclosed Not Specified
 OTT,William Eklund,LW,Injured Reserve,2026-12-18,Ankle
 OTT,Warren Foegele,LW,Injured Reserve,2026-12-07,Jaw Fracture
 PHI,Owen Tippett,RW,Injured Reserve,2026-12-22,Lower Body
 PHI,Dan Vladar,G,Injured Reserve,2026-12-07,Lower Body
-PHI,Nikita Grebenkin,RW,Injured Reserve,2026-10-10,Back
 PIT,Samuel Girard,D,Injured Reserve,2026-12-26,Lower Body
 PIT,Evgeni Malkin,C,Day-To-Day,2026-12-23,Upper Body
 PIT,Rickard Rakell,RW,Injured Reserve,2026-12-18,Upper Body
@@ -69,7 +61,6 @@ PIT,Blake Lizotte,C,Injured Reserve,2026-12-18,Lower Body
 PIT,Owen Pickering,D,Out,2026-12-16,Shoulder Surgery
 PIT,Egor Chinakhov,RW,Injured Reserve,2026-12-16,Lower Body
 PIT,Trevor van Riemsdyk,D,Injured Reserve,2026-12-14,Upper Body
-PIT,Ryan Graves,D,Injured Reserve,2026-09-27,Knee
 SJS,Yaroslav Askarov,G,Injured Reserve,2026-12-26,Hand
 SJS,Michael Misa,C,Out,2026-12-26,Upper Body
 SJS,Igor Chernyshov,LW,Injured Reserve,2026-12-14,Upper Body
@@ -78,14 +69,11 @@ SEA,Ryker Evans,D,Day-To-Day,2026-12-23,Upper Body
 SEA,Mackie Samoskevich,RW,Injured Reserve,2026-12-10,Upper Body
 SEA,Berkly Catton,C,Injured Reserve,2026-12-02,Knee Surgery
 STL,Dillon Dube,C,Injured Reserve,2026-12-07,Neck Not Specified
-STL,Torey Krug,D,Injured Reserve,2026-10-13,Ankle
 TBL,Yanni Gourde,C,Out,2026-12-19,Lower Body
 TBL,Emil Lilleberg,D,Injured Reserve,2026-12-07,Lower Body
 TBL,Pontus Holmberg,RW,Injured Reserve,2026-11-27,Lower Body
 TBL,Conor Geekie,C,Injured Reserve,2026-11-24,Shoulder
-TOR,Miles Wood,LW,Injured Reserve,2026-10-29,Undisclosed
 TOR,Marshall Rifai,D,Injured Reserve,2026-10-23,Lower Body
-TOR,Max Domi,C,Injured Reserve,2026-09-30,Back Surgery
 TOR,Elvis Merzlikins,G,Injured Reserve,2026-09-29,Shoulder Surgery
 TOR,William Villeneuve,D,Injured Reserve,2026-09-29,Knee Surgery
 UTA,Michael Carcone,LW,Injured Reserve,2026-11-25,Upper Body Surgery
@@ -96,7 +84,6 @@ VAN,Zeev Buium,D,Injured Reserve,2026-12-07,Lower Body
 VAN,Filip Chytil,C,Injured Reserve,2026-12-03,Upper Body
 VAN,Guillaume Brisebois,D,Injured Reserve,2026-11-13,Undisclosed
 VAN,Mackenzie MacEachern,LW,Injured Reserve,2026-09-29,Undisclosed
-VAN,Thatcher Demko,G,Injured Reserve,2026-09-28,Hip Surgery
 VGK,Rasmus Andersson,D,Day-To-Day,2026-12-23,Lower Body
 VGK,Victor Olofsson,LW,Day-To-Day,2026-12-23,Undisclosed
 VGK,Brett Howden,C,Injured Reserve,2026-12-15,Arm
@@ -107,4 +94,3 @@ WPG,Cole Koepke,LW,Out,2026-12-26,Illness
 WPG,Nico Daws,G,Injured Reserve,2026-12-25,Undisclosed
 WPG,Gabriel Vilardi,C,Injured Reserve,2026-12-25,Undisclosed
 WPG,Dylan DeMelo,D,Injured Reserve,2026-12-10,Lower Body
-WPG,Nick Bjugstad,C,Injured Reserve,2026-10-23,Pectoral Surgery
