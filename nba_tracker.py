@@ -920,12 +920,18 @@ def undecided(g, inj, ppg):
 
 def since(g, rows, ts):
     """How far the lines have moved since just before `ts`."""
-    out = []
+    out, late = [], False
     for mk in ("spread", "total"):
         L = [(r["ts"], num(r[mk])) for r in rows if num(r[mk]) is not None]
         old = [v for t, v in L if t < ts]
-        if old and L[-1][1] != old[-1]:
-            out.append(f"{g['away']} {sgn(old[-1])} \u2192 {sgn(L[-1][1])}" if mk == "spread" else f"total {old[-1]:g} \u2192 {L[-1][1]:g}")
+        late = late or bool(L and not old)
+        ref = old[-1] if old else L[0][1] if L else None                      # no line before the news: start from the first one after it
+        if L and L[-1][1] != ref:
+            out.append(f"{g['away']} {sgn(ref)} \u2192 {sgn(L[-1][1])}" if mk == "spread" else f"total {ref:g} \u2192 {L[-1][1]:g}")
+    if not any(num(r[mk]) is not None for r in rows for mk in ("spread", "total")):
+        return "No line posted yet"
+    if late:
+        return "The line was posted after this news" + (". Since then: " + ", ".join(out) if out else " and hasn't moved")
     return "Line since: " + ", ".join(out) if out else "The line hasn't moved since"
 
 

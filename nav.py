@@ -13,6 +13,13 @@ FRESH = ("<script>(function(){function f(){var b=document.body&&+document.body.d
          "addEventListener('DOMContentLoaded',f);addEventListener('pageshow',f);document.addEventListener('visibilitychange',f);setInterval(f,60000)})()</script>")
 
 
+# The same "Top" button as the NCAAB page, for every page that doesn't already have its own.
+TOP = ("<style>#up{position:fixed;right:14px;bottom:18px;z-index:50;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--text);color:var(--card);font-size:14px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}#up.show{opacity:.92;pointer-events:auto}</style><script>addEventListener('DOMContentLoaded',function(){if(document.getElementById('up'))return;"
+       "var b=document.createElement('button');b.id='up';b.type='button';b.setAttribute('aria-label','Back to top');b.textContent='\\u2191 Top';document.body.appendChild(b);"
+       "function s(){b.classList.toggle('show',scrollY>600)}addEventListener('scroll',s,{passive:true});s();"
+       "b.addEventListener('click',function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})})</script>")
+
+
 def tabs(active):
-    return STYLE + FRESH + '<nav class="nav" aria-label="Trackers">' + "".join(
+    return STYLE + FRESH + (TOP if active != "ncaab" else "") + '<nav class="nav" aria-label="Trackers">' + "".join(
         f'<a href="{u}"{" class=on aria-current=page" if k == active else ""}>{n}</a>' for k, u, n in TABS) + "</nav>"
