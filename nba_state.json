@@ -1,15 +1,14 @@
 {
  "season": "2026-12-26 14:15",
- "run": "2026-12-26 16:45",
+ "run": "2026-12-26 17:00",
  "note": [
-  "2026-12-26: 6 games before tip-off, splits for 6 (6 from their own pages)",
+  "2026-12-26: 5 games before tip-off, splits for 5 (5 from their own pages)",
   "2026-12-27: 12 games before tip-off, splits for 1 (1 from their own pages)",
-  "NBA report Sat 4:45 PM: 18 of 39 teams filed",
-  "Injuries: 1 status changes this run",
-  "ESPN BPI: saved for 18 of 18 games"
+  "Injuries: 0 status changes this run",
+  "ESPN BPI: saved for 17 of 17 games"
  ],
  "finished": 458,
- "log_rows": 490,
+ "log_rows": 495,
  "players": "2026-12-26",
  "espn_n": 107,
  "official_check": {
