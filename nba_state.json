@@ -1,15 +1,15 @@
 {
- "season": "2026-12-26 08:15",
- "run": "2026-12-26 11:00",
+ "season": "2026-12-26 11:15",
+ "run": "2026-12-26 11:15",
  "note": [
   "2026-12-26: 8 games before tip-off, splits for 8 (8 from their own pages)",
   "2026-12-27: 12 games before tip-off, splits for 1 (1 from their own pages)",
-  "NBA report Sat 10:45 AM: 16 of 40 teams filed",
+  "NBA report Sat 11:00 AM: 16 of 40 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 20 of 20 games"
  ],
  "finished": 458,
- "log_rows": 410,
+ "log_rows": 411,
  "players": "2026-12-26",
  "espn_n": 110,
  "official_check": {
@@ -64,7 +64,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-26 10:45",
+ "official_last": "2026-12-26 11:00",
  "own_page": [
   "2026-12-26_bulls-vs-pistons",
   "2026-12-26_clippers-vs-grizzlies",
