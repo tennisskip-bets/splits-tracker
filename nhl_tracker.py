@@ -45,7 +45,8 @@ LABELS = {"ANA": "ANA", "BOS": "BOS", "BUF": "BUF", "CAR": "CAR", "CBJ": "CBJ CL
           "PIT": "PIT", "SEA": "SEA", "SJS": "SJ SJS", "STL": "STL", "TBL": "TB TBL", "TOR": "TOR", "UTA": "UTA UTAH",
           "VAN": "VAN", "VGK": "VGK VEG LV", "WPG": "WPG WIN", "WSH": "WSH WAS"}
 SYSTEMS = (("S1", "CAR moneyline at 1.01-2.00"), ("S2", "CAR road puck line favorite (-1.5)"),
-           ("S3", "MTL moneyline at 2.00+"), ("S4", "BUF road puck line (±1.5)"), ("S5", "EDM road puck line"))
+           ("S3", "MTL moneyline at 2.00+"), ("S4", "BUF road puck line (±1.5)"), ("S5", "EDM road puck line"),
+           ("S6", "Against VAN at home, moneyline"))      # added 2026-12-26 after a backtest (36-8); counts only games from then on
 EDGE_BANDS = (("0-2.9%", 0, .03), ("3-5.9%", .03, .06), ("6-9.9%", .06, .10), ("10%+", .10, 9))
 CROWD = 60
 
@@ -429,7 +430,7 @@ def last_pcts(rows):
 
 
 def systems_for(g):
-    """[(code, market, side)] for the five NHL systems, at the game's saved prices."""
+    """[(code, market, side)] for the NHL systems, at the game's saved prices."""
     out = []
     A, H = g.get("away_code"), g.get("home_code")
     da, dh, sp = dec(g.get("ml_a")), dec(g.get("ml_h")), num(g.get("spread"))
@@ -438,6 +439,8 @@ def systems_for(g):
             out.append(("S1", "ml", side))
         if t == "MTL" and d and d >= 2.0 - 1e-9:
             out.append(("S3", "ml", side))
+    if H == "VAN" and da and (g.get("date") or "") >= "2026-12-26":
+        out.append(("S6", "ml", "a"))
     if sp is not None and abs(abs(sp) - 1.5) < 1e-9:
         if A == "CAR" and sp < 0:
             out.append(("S2", "pl", "a"))
