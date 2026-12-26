@@ -11,15 +11,16 @@
   "2026-12-26_kings-vs-mammoth",
   "2026-12-26_lightning-vs-panthers",
   "2026-12-26_predators-vs-red-wings",
-  "2026-12-27_blackhawks-vs-flyers"
+  "2026-12-27_blackhawks-vs-flyers",
+  "2026-12-27_blue-jackets-vs-oilers"
  ],
- "run": "2026-12-26 17:45",
+ "run": "2026-12-26 18:00",
  "note": [
-  "2026-12-26: 11 games before puck drop, splits for 11 (11 from their own pages)",
-  "2026-12-27: 7 games before puck drop, splits for 1 (1 from their own pages)",
-  "Starting goalies posted for 18 games",
-  "Injuries: 108 listed league-wide",
-  "Our model priced 18 games (592 games played this season)"
+  "2026-12-26: 10 games before puck drop, splits for 10 (10 from their own pages)",
+  "2026-12-27: 7 games before puck drop, splits for 2 (2 from their own pages)",
+  "Starting goalies posted for 17 games",
+  "Injuries: 109 listed league-wide",
+  "Our model priced 17 games (592 games played this season)"
  ],
  "players": "2026-12-26"
 }
