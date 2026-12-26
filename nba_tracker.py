@@ -929,12 +929,55 @@ def since(g, rows, ts):
     return "Line since: " + ", ".join(out) if out else "The line hasn't moved since"
 
 
+def abbr(g, team):
+    """Short code for the team a player is on, from this game's two teams."""
+    nm = next((n for n in (g["away"], g["home"]) if same_team(team, n)), team)
+    return (ABBR.get(nm.lower(), "").split(" ")[-1] or nm)
+
+
+def wait_block(g, und, inj):
+    """Each undecided player: his team, and our spread if he plays and if he sits. Then whether our side depends on them."""
+    A, H = g["away"], g["home"]
+    team = {x["player"]: x["team"] for x in inj if x.get("game") == g["game"] and x["player"]}
+    h, sp = num(g.get("our_hm")), num(g.get("spread"))                       # both as the away team's spread
+    adj = json.loads(g.get("our_adj") or "{}")
+    cost = {t: {key_of(n): v for n, v in adj.get(t, [])} for t in ("away", "home")}
+    line = lambda x: f"{E(A)} {sgn(round(x, 1))}"
+    o, lo, hi = "<p class='rd w'>\u23F3 <b>Waiting on</b></p>", h, h
+    for i, (p, st, v) in enumerate(und):
+        t = "away" if same_team(team[p], A) else "home"
+        c, share = cost[t].get(key_of(p)), OUT_SHARE[sev(st)]                  # the points already counted, and how much of him that is
+        txt = ""
+        if h is not None and g.get("our_adj"):
+            if c is None:
+                txt = "<br><span>Moves our number less than a point</span>"
+            else:
+                d = 1 if t == "away" else -1                                   # losing an away player helps the home team
+                plays, sits = h - d * c, h + d * (c / share - c)
+                lo, hi = lo - abs(c if d > 0 else c / share - c), hi + abs(c / share - c if d > 0 else c)
+                txt = f"<br>Plays: <b>{line(plays)}</b> \u00b7 Sits: <b>{line(sits)}</b> <span>(worth {c / share:.1f})</span>"
+        if i < 4:
+            o += f"<p class='nw'><b>{E(abbr(g, team[p]))} {E(p)}</b> <span>{v:.1f} pts, {E(st)}</span>{txt}</p>"
+    if None not in (h, sp) and g.get("our_adj"):
+        side = lambda x: 0 if abs(x - sp) < 1 else 1 if x > sp else -1
+        a, b = side(lo), side(hi)
+        both = "whoever plays" if len(und) > 1 else "whether he plays or not"
+        if a == b:
+            say = f"Our number stays on the {E(H if a > 0 else A)} side {both}." if a else f"Our number stays within a point of the line {both}."
+        elif a and b:
+            say = "Our side flips depending on who plays, so our number can't help until that's settled."
+        else:
+            say = f"Our number only favors the {E(H if a + b > 0 else A)} by a point or more if the news goes their way."
+        o += f"<p class='rd'>Line: <b>{line(sp)}</b>. Our range: <b>{sgn(round(lo, 1))} to {sgn(round(hi, 1))}</b>. {say}</p>"
+    return o
+
+
 def news_block(g, rows, injlog, ppg, inj):
     """The top of the card: who is still undecided, then the newest key injuries and what the line did after them."""
     und = undecided(g, inj, ppg)
     late = [n for n, c in ((g["away"], "inj_sa"), (g["home"], "inj_sh")) if not (g.get(c) or "").startswith("NBA")]
     if und:
-        o = "<p class='rd w'>\u23F3 <b>Waiting on " + E(", ".join(f"{p} ({v:.1f} pts, {st})" for p, st, v in und[:3])) + "</b></p>"
+        o = wait_block(g, und, inj)
     elif late:
         o = f"<p class='rd w'>\u23F3 <b>Waiting on the {E(' and '.join(late))} injury report</b></p>"
     else:
@@ -944,7 +987,7 @@ def news_block(g, rows, injlog, ppg, inj):
         if x["player"] in seen or len(seen) == 2:
             continue
         seen.add(x["player"])
-        o += f"<p class='nw'><b>{t12(when(x['ts']))}</b> \u00b7 {E(news_text(x, ppg))}{E(f", now {cur[x['player']]}") if cur.get(x["player"], x["now"]) != x["now"] else ""}<br><span>{E(since(g, rows, x['ts']))}</span></p>"
+        o += f"<p class='nw'><b>{t12(when(x['ts']))}</b> \u00b7 {E(abbr(g, x['team']))} {E(news_text(x, ppg))}{E(f", now {cur[x['player']]}") if cur.get(x["player"], x["now"]) != x["now"] else ""}<br><span>{E(since(g, rows, x['ts']))}</span></p>"
     return o
 
 
@@ -1130,7 +1173,7 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
         o.append(f"<p class='note'><b>Our number counts:</b> {E(', '.join(f'{n} (-{v:g})' if v >= 1 else n for n, v in L if v >= 1)) or 'only small absences'}. Points each absence costs his team; Questionable counts half.</p>")
     if tired:
         o.append(f"<p class='note'><b>Back-to-back:</b> {E(' and '.join(tired))} played the night before (-{B2B:g} each){', so it cancels out' if len(tired) == 2 else ''}.</p>")
-    if g.get("our_if"):
+    if g.get("our_if") and not undecided(g, inj, ppg):                        # otherwise it's at the top of the card
         nm, h1, t1, h0, t0 = json.loads(g["our_if"])
         o.append(f"<p class='nw'><b>If {E(nm)} plays:</b> {E(A)} {sgn(float(h1))}, total {float(t1):g}<br><b>If he sits:</b> {E(A)} {sgn(float(h0))}, total {float(t0):g}</p>")
     if blind:
