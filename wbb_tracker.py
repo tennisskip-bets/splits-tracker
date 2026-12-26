@@ -31,6 +31,9 @@ F = ["event_id", "date", "tip", "away_id", "home_id", "away", "home", "neutral",
      "open_spread", "open_total", "first_spread", "first_total", "first_seen", "first_our_spread", "first_our_total", "first_px_away", "first_px_home",
      "spread", "total", "px_away", "px_home", "px_over", "px_under", "ml_away", "ml_home", "seen", "away_score", "home_score"]
 BANDS = (("0–1.9", 0, 2), ("2–3.9", 2, 4), ("4–5.9", 4, 6), ("6+", 6, 99))
+# A plain link. Kalshi's numbers stay in the private project; this page never reads or shows them.
+KALSHI = ("<p style='margin:0 0 12px'><a href='https://github.com/tennisskip-bets/kalshi-tracker#readme' style='display:inline-block;padding:8px 14px;border-radius:9px;"
+          "border:1px solid color-mix(in srgb,currentColor 25%,transparent);text-decoration:none'>Kalshi movement (private) ›</a></p>")
 E, num, sgn = html.escape, nba.num, nba.sgn
 
 
@@ -65,9 +68,9 @@ def odds_of(comp):
 
 
 def schedule(now, notes):
-    """Every Division I game from two days ago to two days ahead."""
+    """Every Division I game from two days ago to four days ahead."""
     out, bad = {}, 0
-    for i in range(-2, 3):
+    for i in range(-2, 5):
         d = now + timedelta(days=i)
         try:
             j = requests.get(BOARD.format(f"{d:%Y%m%d}"), headers=pj.BROWSER, timeout=30).json()
@@ -88,7 +91,7 @@ def schedule(now, notes):
             except (KeyError, ValueError, TypeError) as e:
                 print("event skipped", repr(e)[:100])
     if bad:
-        notes.append(f"ESPN didn't answer for {bad} of 5 days.")
+        notes.append(f"ESPN didn't answer for {bad} of 7 days.")
     return out
 
 
@@ -254,10 +257,10 @@ def page(now, rows, P, FP, notes, info):
     if rest:
         o.append(f"<div class='card'><details><summary>Projected, no line yet ({len(rest)})</summary><table><tr><th class='l'>Game</th><th>Our spread</th><th>Total</th></tr>" + "".join(
             f"<tr><td class='l'>{E(r['away'])} {'vs' if r['neutral'] == '1' else '@'} {E(r['home'])}<br><small style='color:var(--muted)'>{datetime.fromisoformat(r['tip']):%a %-I:%M %p}</small></td>"
-            f"<td>{E(r['away'])} {sgn(round(num(r['our_spread']), 1))}</td><td>{num(r['our_total']):.0f}</td></tr>" for r in rest[:80]) + "</table></details></div>")
+            f"<td>{E(r['away'])} {sgn(round(num(r['our_spread']), 1))}</td><td>{num(r['our_total']):.0f}</td></tr>" for r in rest[:250]) + "</table></details></div>")
     warn = f"<div class='t' style='margin:0 0 12px'>{E(' '.join(notes))}</div>" if notes else ""
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NCAAW tracker</title><style>{nba.CSS}</style></head>"
-            f"<body data-ts='{int(now.timestamp())}'><main>{nav.tabs('ncaaw')}<h1>Women's college basketball</h1><p class='sub'>Updated {nba.t12(now)} ET. {E(info)}</p>{warn}"
+            f"<body data-ts='{int(now.timestamp())}'><main>{nav.tabs('ncaaw')}<h1>Women's college basketball</h1><p class='sub'>Updated {nba.t12(now)} ET. {E(info)}</p>{KALSHI}{warn}"
             + "".join(o) + board(P)
             + f"<p class='note'>Spreads are from the road team's side. Fair: this game replayed against our misses in {FP['spread']['n']:,} past games. Adj. edge: what's left after pulling our number toward the market. "
               f"Trust is how much of our disagreement with closing lines the record has proved real; it's measured again every run. Blue means still above zero, before any injury news. "
