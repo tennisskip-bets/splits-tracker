@@ -212,10 +212,11 @@ def card(r, FP, P):
     op, ot = num(r["open_spread"]), num(r["open_total"])
     o = [f"<div class='card' id='g{r['event_id']}'><h3>{E(A)} {'vs' if r['neutral'] == '1' else '@'} {E(H)}<span>{tip:%-I:%M %p}</span></h3>"]
     cell = lambda v, l, tot=False: "–" if v is None else f"{v:.1f}" if tot else f"{sgn(round(v, 1))}"
-    gapt = lambda v, l, a, b: "" if None in (v, l) or round(abs(v - l), 1) == 0 else f"<small>{abs(v - l):.1f} to {E(b if v > l else a)}</small>"
+    bet = lambda v, l, a, b: f"{b if v > l else a} {l:g}" if a == "Under" else f"{b} {sgn(-l)}" if v > l else f"{a} {sgn(l)}"      # the side and number it likes
+    gapt = lambda v, l, a, b: "" if None in (v, l) or round(abs(v - l), 1) == 0 else f"<div style='font-size:13px'>{E(bet(v, l, a, b))}</div>"
     good = []
 
-    def past_(v, l, a, b, keys, who, tag=""):
+    def past_(v, l, a, b, keys, who):
         """How this model's side did against the close when it was about this far off."""
         if None in (v, l) or round(abs(v - l), 1) == 0:
             return ""
@@ -226,10 +227,10 @@ def card(r, FP, P):
             return f"<small>{w}-{n - w}, too few</small>" if n else "<small>no record yet</small>"
         ok = 100 * w / n >= 52.4
         if ok:
-            good.append(f"{who} on {b if v > l else a}{tag}")
+            good.append(f"{who} on {bet(v, l, a, b)}")
         return f"<div style='font-size:13px;white-space:nowrap'><b>{100 * w / n:.0f}%{' \u2713' if ok else ''}</b> <span style='color:var(--muted)'>({w}-{n - w})</span></div>"
     S_ = lambda v, k, who: gapt(v, sp, A, H) + past_(v, sp, A, H, (k, "close", "mar"), who)
-    T_ = lambda v, k, who: gapt(v, to, "under", "over") + past_(v, to, "under", "over", (k, "ctot", "tot"), who, f" {to:g}" if to is not None else "")
+    T_ = lambda v, k, who: gapt(v, to, "Under", "Over") + past_(v, to, "Under", "Over", (k, "ctot", "tot"), who)
     o.append(f"<table class='pj'><tr><th class='l'></th><th>{E(A)} spread</th><th>Total</th></tr>"
              f"<tr><td class='l'><b>DraftKings</b></td><td>{'–' if sp is None else sgn(sp)}</td><td>{'–' if to is None else f'{to:g}'}</td></tr>"
              f"<tr><td class='l'>Our model</td><td>{cell(m, sp)}{S_(m, 'm', 'Our model')}</td><td>{cell(t, to, True)}{T_(t, 't', 'Our model')}</td></tr>"

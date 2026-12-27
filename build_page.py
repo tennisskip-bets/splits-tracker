@@ -274,6 +274,7 @@ def models_block(proj, away, home, sp, to, stats=None):
         if d == 0:
             return small("same as the line")
         mk, to_ = "spread" if k == "s" else "total", hi if d > 0 else lo
+        bet = f"{to_} {fmt_line('spread', line if to_ == lo else -line or 0)}" if k == "s" else f"{to_.capitalize()} {line:g}"      # the side and number it likes
         band = model_calib._band(abs(d), model_calib.BANDS[mk])
         w, l = (stats.get(f"{mk}|{src}|{band}") or [0, 0])[:2]
         n = w + l
@@ -283,8 +284,8 @@ def models_block(proj, away, home, sp, to, stats=None):
             ok = 100 * w / n >= 52.4
             past = f"<b>{100 * w / n:.0f}%{' \u2713' if ok else ''}</b> <span style='opacity:.65'>({w}-{l})</span>"
             if ok:
-                good.append(f"{nm} on {to_ if k == 's' else to_ + f' {line:g}'}")
-        return small(f"{abs(d):g} to {to_}", ";white-space:nowrap" if k == "t" else "") + f"<div style='font-size:13px;white-space:nowrap'>{past}</div>"
+                good.append(f"{nm} on {bet}")
+        return f"<div style='font-size:13px{';white-space:nowrap' if k == 't' else ''}'>{html.escape(bet)}</div><div style='font-size:13px;white-space:nowrap'>{past}</div>"
     for src, nm in (("ours", "Our model"), ("warren", "WarrenNolan"), ("haslam", "Haslametrics")):
         x = (proj or {}).get(src) or {}
         a, t = num(x.get("spread_away")), num(x.get("proj_total"))
