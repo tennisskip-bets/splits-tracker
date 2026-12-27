@@ -550,6 +550,80 @@ def band_note(G, mk, e):
     return ""
 
 
+# Our moneyline picks at past closing prices (Polymarket, before fees), from nhl_market_test.py on 2026-12-25: 1,395 games, Dec 2025 - Dec 22 2026.
+PAST = {"0-2.9%": (156, 138, 18.5), "3-5.9%": (94, 128, -23.3), "6-9.9%": (115, 147, -7.7), "10%+": (182, 307, -14.5)}
+PAST_ALL = (547, 720, -27.0)
+MARKETS = (("ml", "Moneyline"), ("pl", "Puck line"), ("to", "Total"))
+
+
+def picks(g, P):
+    """{market: (side, words, price, edge)}: the side with the bigger edge when it is above zero. The same rule the records are graded by."""
+    A, H = g.get("away_code") or g["away"], g.get("home_code") or g["home"]
+    sp, to, out = num(g.get("spread")), num(g.get("total")), {}
+    for mk, (ea, eb) in edges(g, model_view(g, P)).items():
+        side, e = ("a", ea) if ea >= eb else ("b", eb)
+        if e > 0:
+            team = A if side == "a" else H
+            words = team + " moneyline" if mk == "ml" else f"{team} {nb.sgn(sp if side == 'a' else -sp)}" if mk == "pl" else f"{'Over' if side == 'a' else 'Under'} {to:g}"
+            out[mk] = (side, words, price_of(g, mk, side), e)
+        else:
+            out[mk] = ("", "", None, e)
+    return out
+
+
+def picks_block(g, P, G):
+    """What our model would take in each market, why, and how picks like it have done."""
+    K = picks(g, P)
+    if not K:
+        return ""
+    rows = ""
+    for mk, nm_ in MARKETS:
+        if mk not in K:
+            continue
+        side, words, d, e = K[mk]
+        if not side:
+            rows += f"<tr><td class='l'>{nm_}</td><td class='l'><b>No pick</b><small>The book's price is worse than ours on both sides</small></td></tr>"
+            continue
+        band = next(b for b, lo, hi in EDGE_BANDS if lo <= e < hi)
+        live = G["model"][(mk, band)]
+        past = f"Past picks this size: {PAST[band][0]}-{PAST[band][1]}, {PAST[band][2]:+.1f} units. " if mk == "ml" else ""
+        rows += (f"<tr><td class='l'>{nm_}</td><td class='l'><b class='pk'>\u2192 {E(words)}</b> at {d:.2f}<small>We give it a {100 * (1 + e) / d:.0f}% chance. Fair price {d / (1 + e):.2f}, a {100 * e:.1f}% edge</small>"
+                 f"<small>{past}{f'Live: {live.w}-{live.l}, {live.units + 0.0:+.1f} units' if live.n() else 'Live: none yet'}</small></td></tr>")
+    return f"<h4>Our model's picks</h4><table class='pj ln'>{rows}</table>"
+
+
+def picks_today(up, P):
+    """Every upcoming pick in one list, biggest edge first in each game."""
+    L = []
+    for g in up:
+        K = [v for v in picks(g, P).values() if v[0]]
+        if K:
+            L.append(f"<p class='sl'><a href='#{E(g['game'])}'>{E(g.get('away_code') or g['away'])} @ {E(g.get('home_code') or g['home'])}</a> \u00b7 "
+                     + E(" \u00b7 ".join(f"{w} {d:.2f} ({100 * e:+.0f}%)" for _, w, d, e in sorted(K, key=lambda v: -v[3]))) + "</p>")
+    w, l, u = PAST_ALL
+    return (f"<div class='card'><h3>Our model's picks</h3>{''.join(L) or '<p class=note>No picks right now.</p>'}"
+            f"<p class='note'>The % is our edge at the book's price. A pick means the price looks too high, not that the team is favored. These are for tracking, not betting: over 1,395 past games our moneyline picks went {w}-{l} for {u:+.0f} units, and bigger edges did no better. "
+            "<a href='#picks'>Results so far</a></p></div>")
+
+
+def recent_picks(games, P):
+    """The latest graded picks, one line each, so the record can be checked by hand."""
+    done, rows = sorted((g for g in games.values() if g.get("away_final") not in (None, "")), key=lambda g: g.get("tip_et") or "", reverse=True), ""
+    n = 0
+    for g in done:
+        for mk, _ in MARKETS:
+            side, words, d, e = picks(g, P).get(mk, ("", "", None, 0))
+            if not side or n >= 30:
+                continue
+            res = outcome(g, mk, side)
+            n += 1
+            rows += (f"<tr><td class='l'>{E(g.get('away_code') or g['away'])} {g['away_final']}, {E(g.get('home_code') or g['home'])} {g['home_final']}</td><td class='l'>{E(words)}</td><td>{d:.2f}</td>"
+                     f"<td>{100 * e:+.0f}%</td><td class='{'pos' if res else 'e'}'>{'Push' if res is None else 'Won' if res else 'Lost'}</td></tr>")
+    if not rows:
+        return ""
+    return ("<details open><summary>Latest picks</summary><table class='mt'><tr><th class='l'>Final</th><th class='l'>Pick</th><th>Close</th><th>Edge</th><th></th></tr>" + rows + "</table></details>")
+
+
 def goalie_line(g, A, H):
     out = []
     for side, t in (("away", A), ("home", H)):
@@ -621,6 +695,7 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
     ed = edges(g, v)
     if v:
         o.append(f"<p class='rd'>Our projection: <b>{E(A)} {v['la']:.1f} – {v['lh']:.1f} {E(H)}</b> · total {v['tot']:.1f}</p>")
+        o.append(picks_block(g, P, G))
         rows_t = []
         sp, to = num(g.get("spread")), num(g.get("total"))
         for mk, lab, l_a, l_b, pa, pb in (("ml", "Moneyline", A, H, "ml_a", "ml_h"),
@@ -631,16 +706,13 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
                 continue
             fa, fb = v[mk]
             ea, eb = ed.get(mk, (None, None))
-            best = max([x for x in (ea, eb) if x is not None], default=None)
-            note = band_note(G, mk, best) if best is not None else ""
             w = G.get("trust", {}).get("ml", (0, 0))[0] if mk != "to" else 0.0
             da, db = dec(g.get(pa)), dec(g.get(pb))
             q = fairprice.pulled(fa, da, db, w)
             xa, xb = (fairprice.adj_text(q[0] * da - 1), fairprice.adj_text(q[1] * db - 1)) if q else ("–", "–")
             rows_t.append(f"<tr><td class='l'><b>{E(lab)}</b></td><td></td><td></td><td></td><td></td></tr>"
                           f"<tr><td class='l'>{E(l_a)}</td><td>{1 / fa:.2f}</td><td>{dtxt(g.get(pa))}</td>{ecell(ea)}<td>{xa}</td></tr>"
-                          f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}<td>{xb}</td></tr>"
-                          + (f"<tr><td class='l e' colspan='5' style='font-size:12px;color:var(--muted)'>Model's record: {E(note)}</td></tr>" if note else ""))
+                          f"<tr><td class='l'>{E(l_b)}</td><td>{1 / fb:.2f}</td><td>{dtxt(g.get(pb))}</td>{ecell(eb)}<td>{xb}</td></tr>")
         o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th><th>Adj. edge</th></tr>" + "".join(rows_t) + "</table>")
         w, n = G.get("trust", {}).get("ml", (0, 0))
         o.append(f"<p class='note'>Adj. edge: what is left after pulling our number toward the market. In {n:,} past games, the record has proved {100 * w:.0f}% of our disagreement with the "
@@ -680,7 +752,7 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
     return "".join(o)
 
 
-def results_html(G, P):
+def results_html(G, P, games=None):
     hdr = "<tr><th class='l'></th><th>W-L</th><th>Win</th><th>Need</th><th>Units</th></tr>"
     names = {"ml": "Moneyline", "pl": "Puck line", "to": "Total"}
     t = ""
@@ -688,10 +760,11 @@ def results_html(G, P):
         t += f"<tr><td class='l'><b>{names[mk]}</b></td>{G['model_all'][mk].cells()}</tr>"
         for b, _, _ in EDGE_BANDS:
             t += f"<tr><td class='l'>&nbsp;&nbsp;edge {b}</td>{G['model'][(mk, b)].cells()}</tr>"
-    o = [f"<div class='card'><h3>Our model's bets<span>{G['n']} graded games</span></h3>"
+    w, l, u = PAST_ALL
+    o = [f"<div class='card' id='picks'><h3>Our model's picks: results<span>{G['n']} graded games</span></h3>"
          "<p class='note'>Every game where our fair price beat the book's closing price, on the side with the bigger edge, "
          "graded at the closing price. Need = win rate needed to break even at those prices.</p>"
-         f"<table>{hdr}{t}</table></div>"]
+         f"<table>{hdr}{t}</table><p class='note'>Before live tracking, the same moneyline rule went {w}-{l}, {u:+.1f} units, over 1,395 past games at Polymarket's closing prices.</p>{recent_picks(games or {}, P)}</div>"]
     t = ""
     for mk in ("ml", "pl", "to"):
         t += f"<tr><td class='l'><b>{names[mk]}</b></td><td></td><td></td><td></td><td></td></tr>"
@@ -751,9 +824,9 @@ def build(now, games, log, P, note, inj=(), injlog=(), glog=(), pl=None):
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>{nav.tabs('nhl')}"
             "<div class='sub2'><a class='on' href='nhl.html'>Games</a><a href='nhl1p.html'>1st period</a></div>"
-            f"<h1>NHL</h1><p class='sub'>Updated {t12(now)} · prices in decimal · edge = our fair chance × book price − 1</p>{warn}{sysbox}"
+            f"<h1>NHL</h1><p class='sub'>Updated {t12(now)} · prices in decimal · edge = our fair chance × book price − 1</p>{warn}{sysbox}{picks_today(up, P)}"
             + ("".join(cards) or "<p class='note'>No games posted yet.</p>")
-            + "<h2 class='day'>Records</h2>" + results_html(G, P) + "</main></body></html>")
+            + "<h2 class='day'>Records</h2>" + results_html(G, P, games) + "</main></body></html>")
     os.makedirs("docs", exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(page)

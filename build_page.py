@@ -258,6 +258,46 @@ def fair_block(proj, away, home, sp, to, px, ml):
         return ""
 
 
+def models_block(proj, away, home, sp, to):
+    """The line, then what each model says and which side that leans to. Same layout as the women's page."""
+    rows, sides = "", {"s": [], "t": []}
+    line_ = "border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)"
+    td, L = f"padding:7px 6px;text-align:right;vertical-align:top;{line_};", "text-align:left;"
+    small = lambda t, w='': f"<div style='font-size:12px;opacity:.65{w}'>{html.escape(t)}</div>"
+    def lean(v, line, lo, hi, k):
+        if None in (v, line):
+            return ""
+        d = round(v - line, 1)
+        sides[k].append("" if abs(d) < (1 if k == "s" else 2) else hi if d > 0 else lo)      # the NBA page's cutoffs for a lean
+        return small("same as the line" if d == 0 else f"{abs(d):g} to {hi if d > 0 else lo}", ";white-space:nowrap" if k == "t" else "")
+    for src, nm in (("ours", "Our model"), ("warren", "WarrenNolan"), ("haslam", "Haslametrics")):
+        x = (proj or {}).get(src) or {}
+        a, t = num(x.get("spread_away")), num(x.get("proj_total"))
+        if a is None and t is None:
+            rows += f"<tr><td style='{td}{L}'>{nm}</td><td style='{td}opacity:.65' colspan='2'>no number yet</td></tr>"
+            continue
+        rows += (f"<tr><td style='{td}{L}'>{nm}</td><td style='{td}'>{'–' if a is None else f'{a:+.1f}'}{lean(a, sp, away, home, 's')}</td>"
+                 f"<td style='{td}'>{'–' if t is None else f'{t:.1f}'}{lean(t, to, 'under', 'over', 't')}</td></tr>")
+    if not sides["s"] and not sides["t"] and "no number yet" in rows and rows.count("no number yet") == 3:
+        return ""
+    def verdict(k, what):
+        V = sides[k]
+        if len(V) < 2:
+            return ""
+        n = {x: V.count(x) for x in dict.fromkeys(V) if x}
+        if not n:
+            return f"{what}: no real lean. "
+        if len(n) == 2:
+            return f"{what}: they disagree, " + ", ".join(f"{c} {x}" for x, c in sorted(n.items(), key=lambda v: -v[1])) + ". "
+        (x, c), = n.items()
+        return f"{what}: all {c} lean {x}. " if c == len(V) else f"{what}: {c} of {len(V)} lean{'s' if c == 1 else ''} {x}, the rest are close to the line. "
+    end = (verdict("s", "Spread") + verdict("t", "Total")).strip()
+    th = f"padding:6px;text-align:right;font-weight:400;opacity:.65;{line_}"
+    return (f"<table style='width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 4px'><tr><th style='{th}'></th><th style='{th}'>{html.escape(away)} spread</th><th style='{th}'>Total</th></tr>"
+            f"<tr><td style='{td}{L}'><b>The line</b></td><td style='{td}'><b>{'–' if sp is None else fmt_line('spread', sp)}</b></td><td style='{td}'><b>{'–' if to is None else f'{to:g}'}</b></td></tr>{rows}</table>"
+            + (f"<p class='sub' style='margin:4px 0 10px'>{html.escape(end)} A lean is 1+ points on the spread or 2+ on the total.</p>" if end else ""))
+
+
 def ends(snaps):
     """(first line, latest line) for a market's snapshots."""
     L = [s["line"] for s in snaps if s.get("line") is not None]
@@ -282,7 +322,7 @@ def presplit_card(slug, bl, teams, tip, projs, tstats, mlstats, spreadstats, pai
         f'<div class="top"><h2>{html.escape(name)}</h2><div class="bd">{_sb}<span class="badge">Early read</span></div></div>'
         f'<p class="sub">Tip {day_word(tip)} {clock(tip)} ET · ScoresAndOdds has not posted splits yet, '
         'so this is the sportsbook\'s early line only</p>'
-        + (check_first(num(bl.get("line_away")), num(bl.get("total")), num(bl.get("first_line_away")), num(bl.get("first_total")), projs.get(slug), away, home, _calib_stats())
+        + (models_block(projs.get(slug), away, home, num(bl.get("line_away")), num(bl.get("total"))) + check_first(num(bl.get("line_away")), num(bl.get("total")), num(bl.get("first_line_away")), num(bl.get("first_total")), projs.get(slug), away, home, _calib_stats())
            + fair_block(projs.get(slug), away, home, num(bl.get("line_away")), num(bl.get("total")), {}, (_prdec(bl.get("ml_away")), _prdec(bl.get("ml_home")))) if bl else "")
         + tt_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + h1_block(slug, tip, {slug: (away, home)}, {slug: bl}) + trend_block(slug, {}, tip, projs.get(slug), {slug: (away, home)}, {slug: bl}) + "".join(blocks) + '</div>')}
 
@@ -1479,7 +1519,7 @@ def main():
                 s0, s1 = num(_bl.get("first_line_away")), num(_bl.get("line_away"))
             if t1 is None:
                 t0, t1 = num(_bl.get("first_total")), num(_bl.get("total"))
-            chk = check_first(s1, t1, s0, t0, projs.get(slug), *teams[slug], calibstats)
+            chk = models_block(projs.get(slug), *teams[slug], s1, t1) + check_first(s1, t1, s0, t0, projs.get(slug), *teams[slug], calibstats)
             _px, _m = prices_.get(slug) or {}, (None, None)
             if "moneyline" in mk:
                 _L = [x for x in prep(mk["moneyline"]) if x["line"] is not None and x["line_b"] is not None]
