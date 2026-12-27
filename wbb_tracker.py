@@ -213,10 +213,29 @@ def card(r, FP, P):
     o = [f"<div class='card' id='g{r['event_id']}'><h3>{E(A)} {'vs' if r['neutral'] == '1' else '@'} {E(H)}<span>{tip:%-I:%M %p}</span></h3>"]
     cell = lambda v, l, tot=False: "–" if v is None else f"{v:.1f}" if tot else f"{sgn(round(v, 1))}"
     gapt = lambda v, l, a, b: "" if None in (v, l) or round(abs(v - l), 1) == 0 else f"<small>{abs(v - l):.1f} to {E(b if v > l else a)}</small>"
+    good = []
+
+    def past_(v, l, a, b, keys, who, tag=""):
+        """How this model's side did against the close when it was about this far off."""
+        if None in (v, l) or round(abs(v - l), 1) == 0:
+            return ""
+        g = round(abs(v - l), 1)
+        lo, hi = next((x, y) for _, x, y in BANDS if x <= g < y)
+        w, n = wl(P, *keys, lo, hi)[0], sum(wl(P, *keys, lo, hi))
+        if n < 30:
+            return f"<small>{w}-{n - w}, too few</small>" if n else "<small>no record yet</small>"
+        ok = 100 * w / n >= 52.4
+        if ok:
+            good.append(f"{who} on {b if v > l else a}{tag}")
+        return f"<div style='font-size:13px;white-space:nowrap'><b>{100 * w / n:.0f}%{' \u2713' if ok else ''}</b> <span style='color:var(--muted)'>({w}-{n - w})</span></div>"
+    S_ = lambda v, k, who: gapt(v, sp, A, H) + past_(v, sp, A, H, (k, "close", "mar"), who)
+    T_ = lambda v, k, who: gapt(v, to, "under", "over") + past_(v, to, "under", "over", (k, "ctot", "tot"), who, f" {to:g}" if to is not None else "")
     o.append(f"<table class='pj'><tr><th class='l'></th><th>{E(A)} spread</th><th>Total</th></tr>"
              f"<tr><td class='l'><b>DraftKings</b></td><td>{'–' if sp is None else sgn(sp)}</td><td>{'–' if to is None else f'{to:g}'}</td></tr>"
-             f"<tr><td class='l'>Our model</td><td>{cell(m, sp)}{gapt(m, sp, A, H)}</td><td>{cell(t, to, True)}{gapt(t, to, 'under', 'over')}</td></tr>"
-             f"<tr><td class='l'>WarrenNolan</td><td>{cell(wn, sp)}{gapt(wn, sp, A, H)}</td><td>{cell(wt, to, True)}{gapt(wt, to, 'under', 'over')}</td></tr></table>")
+             f"<tr><td class='l'>Our model</td><td>{cell(m, sp)}{S_(m, 'm', 'Our model')}</td><td>{cell(t, to, True)}{T_(t, 't', 'Our model')}</td></tr>"
+             f"<tr><td class='l'>WarrenNolan</td><td>{cell(wn, sp)}{S_(wn, 'wm', 'WarrenNolan')}</td><td>{cell(wt, to, True)}{T_(wt, 'wt', 'WarrenNolan')}</td></tr></table>")
+    if sp is not None or to is not None:
+        o.append("<p class='note' style='margin:6px 0 0'>" + (f"Past the 52.4% needed at 1.91: {E(', '.join(good))}." if good else "None of these has won the 52.4% needed at 1.91.") + "</p>")
     mv = []
     for n, a, b, c in ((f"{A} spread", op if op is not None else fs, sp, sgn), ("Total", ot if ot is not None else ft, to, lambda x: f"{x:g}")):
         if None not in (a, b):
@@ -230,7 +249,8 @@ def card(r, FP, P):
     x = fp.above(t, to, FP["total"])
     if x is not None and fp.dec(r["px_over"]) and fp.dec(r["px_under"]):
         M.append((f"Total {to:g}", "Over", "Under", x, fp.dec(r["px_over"]), fp.dec(r["px_under"]), FP["total"]["w"]))
-    o.append(fp.table(M))
+    if M:
+        o.append(f"<details><summary>Our fair price and edge</summary>{fp.table(M)}</details>")
     heads, checks = [], []
     for mk, mine, line, f, k, a, b in (("Spread", m, sp, "mar", ("m", "close"), A, H), ("Total", t, to, "tot", ("t", "ctot"), "the under", "the over")):
         if None not in (mine, line) and gapcheck.far(abs(mine - line), 6):
@@ -268,7 +288,7 @@ def page(now, rows, P, FP, notes, info):
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NCAAW tracker</title><style>{nba.CSS}</style></head>"
             f"<body data-ts='{int(now.timestamp())}'><main>{nav.tabs('ncaaw')}<h1>Women's college basketball</h1><p class='sub'>Updated {nba.t12(now)} ET. {E(info)}</p>{KALSHI}{warn}"
             + "".join(o) + board(P)
-            + f"<p class='note'>Spreads are from the road team's side. Fair: this game replayed against our misses in {FP['spread']['n']:,} past games. Adj. edge: what's left after pulling our number toward the market. "
+            + f"<p class='note'>Spreads are from the road team's side. Win % = how often that model's side covered the closing line in past games when it was about this far off (0\u20131.9, 2\u20133.9, 4\u20135.9 or 6+ points). \u2713 means past 52.4%, which can still be luck. Fair: this game replayed against our misses in {FP['spread']['n']:,} past games. Adj. edge: what's left after pulling our number toward the market. "
               f"Trust is how much of our disagreement with closing lines the record has proved real; it's measured again every run. Blue means still above zero, before any injury news. "
               "These markets have low limits, and lines can move quickly.</p></main></body></html>")
 
