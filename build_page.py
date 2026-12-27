@@ -1538,7 +1538,11 @@ def main():
         f'<title>NCAAB splits</title><style>{CSS}</style></head><body><main>{__import__("nav").tabs("ncaab")}'
         f'<h1>NCAAB splits</h1><p class="sub">Last snapshot {stamp(latest)} ET · '
         f'{len(games)} games · {len({r["ts_et"] for r in rows})} snapshots · '
-        f'<a href="report.html">Results report</a></p>{warn}{no_tips}'
+        f'<a href="report.html" style="color:inherit">Results report</a></p>'
+        # A plain link. Kalshi's numbers stay in the private project; this page never reads or shows them.
+        '<p style="margin:0 0 12px"><a href="https://github.com/tennisskip-bets/kalshi-tracker/blob/main/MENS.md" style="color:inherit;display:inline-block;padding:8px 14px;border-radius:9px;'
+        'border:1px solid color-mix(in srgb,currentColor 25%,transparent);text-decoration:none">Kalshi movement (private) \u203a</a></p>'
+        f'{warn}{no_tips}'
         f'{systems_today_html(teams, tips, booklines)}'
         f'{top_reads_html(top_hits)}'
         '<div class="ctl"><input id="q" type="search" placeholder="Search a team"><label>'
