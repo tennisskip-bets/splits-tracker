@@ -2,11 +2,11 @@ game,team,player,status,src,asof
 2026-12-27_76ers-vs-clippers,76ers,,,NBA,2026-12-27 15:00:00
 2026-12-27_76ers-vs-clippers,76ers,Ariel Hukporti,Out,NBA,2026-12-27 15:00:00
 2026-12-27_76ers-vs-clippers,76ers,Joel Embiid,Doubtful,NBA,2026-12-27 15:00:00
-2026-12-27_76ers-vs-clippers,Clippers,,,ESPN,2026-12-27 15:00:39
-2026-12-27_76ers-vs-clippers,Clippers,Bradley Beal,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_76ers-vs-clippers,Clippers,Darius Garland,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-27_76ers-vs-clippers,Clippers,Isaiah Jackson,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_76ers-vs-clippers,Clippers,Jordan Miller,Out,ESPN,2026-12-27 15:00:39
+2026-12-27_76ers-vs-clippers,Clippers,,,ESPN,2026-12-27 15:09:07
+2026-12-27_76ers-vs-clippers,Clippers,Bradley Beal,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_76ers-vs-clippers,Clippers,Darius Garland,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-27_76ers-vs-clippers,Clippers,Isaiah Jackson,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_76ers-vs-clippers,Clippers,Jordan Miller,Out,ESPN,2026-12-27 15:09:07
 2026-12-27_bucks-vs-magic,Bucks,,,NBA,2026-12-27 15:00:00
 2026-12-27_bucks-vs-magic,Bucks,Caris LeVert,Available,NBA,2026-12-27 15:00:00
 2026-12-27_bucks-vs-magic,Bucks,Jaime Jaquez Jr.,Out,NBA,2026-12-27 15:00:00
@@ -32,13 +32,13 @@ game,team,player,status,src,asof
 2026-12-27_cavaliers-vs-wizards,Wizards,Kyshawn George,Out,NBA,2026-12-27 15:00:00
 2026-12-27_cavaliers-vs-wizards,Wizards,Tristan Vukcevic,Out,NBA,2026-12-27 15:00:00
 2026-12-27_cavaliers-vs-wizards,Wizards,Will Riley,Questionable,NBA,2026-12-27 15:00:00
-2026-12-27_grizzlies-vs-lakers,Grizzlies,,,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,GG Jackson,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,Karim Lopez,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,Lawson Lovering,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,Quinten Post,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,Richie Saunders,Out,ESPN,2026-12-27 15:00:39
-2026-12-27_grizzlies-vs-lakers,Grizzlies,Ty Jerome,Out,ESPN,2026-12-27 15:00:39
+2026-12-27_grizzlies-vs-lakers,Grizzlies,,,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,GG Jackson,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,Karim Lopez,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,Lawson Lovering,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,Quinten Post,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,Richie Saunders,Out,ESPN,2026-12-27 15:09:07
+2026-12-27_grizzlies-vs-lakers,Grizzlies,Ty Jerome,Out,ESPN,2026-12-27 15:09:07
 2026-12-27_grizzlies-vs-lakers,Lakers,,,NBA,2026-12-27 15:00:00
 2026-12-27_grizzlies-vs-lakers,Lakers,Adou Thiero,Available,NBA,2026-12-27 15:00:00
 2026-12-27_grizzlies-vs-lakers,Lakers,Cameron Carr,Questionable,NBA,2026-12-27 15:00:00
@@ -58,7 +58,7 @@ game,team,player,status,src,asof
 2026-12-27_hawks-vs-spurs,Spurs,Jordan McLaughlin,Doubtful,NBA,2026-12-27 15:00:00
 2026-12-27_hawks-vs-spurs,Spurs,Keldon Johnson,Out,NBA,2026-12-27 15:00:00
 2026-12-27_hawks-vs-spurs,Spurs,Victor Wembanyama,Out,NBA,2026-12-27 15:00:00
-2026-12-27_heat-vs-hornets,Heat,,,ESPN,2026-12-27 15:00:39
+2026-12-27_heat-vs-hornets,Heat,,,ESPN,2026-12-27 15:09:07
 2026-12-27_heat-vs-hornets,Hornets,,,NBA,2026-12-27 15:00:00
 2026-12-27_heat-vs-hornets,Hornets,Coby White,Out,NBA,2026-12-27 15:00:00
 2026-12-27_heat-vs-hornets,Hornets,Kon Knueppel,Out,NBA,2026-12-27 15:00:00
@@ -128,37 +128,37 @@ game,team,player,status,src,asof
 2026-12-27_timberwolves-vs-warriors,Warriors,Kristaps Porzingis,Out,NBA,2026-12-27 15:00:00
 2026-12-27_timberwolves-vs-warriors,Warriors,Moses Moody,Out,NBA,2026-12-27 15:00:00
 2026-12-27_timberwolves-vs-warriors,Warriors,Stephen Curry,Probable,NBA,2026-12-27 15:00:00
-2026-12-28_cavaliers-vs-celtics,Cavaliers,,,ESPN,2026-12-27 15:00:39
-2026-12-28_cavaliers-vs-celtics,Cavaliers,Jaylon Tyson,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_cavaliers-vs-celtics,Cavaliers,Nae'Qwan Tomlin,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_cavaliers-vs-celtics,Celtics,,,ESPN,2026-12-27 15:00:39
-2026-12-28_cavaliers-vs-celtics,Celtics,Amari Williams,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Nuggets,,,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Nuggets,DeMar DeRozan,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Nuggets,Rui Hachimura,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Nuggets,Spencer Jones,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Nuggets,Trevon Brazile,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,,,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Anthony Edwards,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Bones Hyland,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Donte DiVincenzo,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Jaylen Clark,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Joan Beringer,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Jonathan Kuminga,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-28_nuggets-vs-timberwolves,Timberwolves,Terrence Shannon Jr.,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Pelicans,,,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Raptors,,,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Raptors,Jamison Battle,Day-To-Day,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Raptors,Kawhi Leonard,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Raptors,Scottie Barnes,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_pelicans-vs-raptors,Raptors,Trayce Jackson-Davis,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Suns,,,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Suns,Dillon Brooks,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Suns,Koa Peat,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Suns,Mark Williams,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,,,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,De'Anthony Melton,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,Jimmy Butler III,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,Kristaps Porzingis,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,Moses Moody,Out,ESPN,2026-12-27 15:00:39
-2026-12-28_suns-vs-warriors,Warriors,Stephen Curry,Day-To-Day,ESPN,2026-12-27 15:00:39
+2026-12-28_cavaliers-vs-celtics,Cavaliers,,,ESPN,2026-12-27 15:09:07
+2026-12-28_cavaliers-vs-celtics,Cavaliers,Jaylon Tyson,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_cavaliers-vs-celtics,Cavaliers,Nae'Qwan Tomlin,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_cavaliers-vs-celtics,Celtics,,,ESPN,2026-12-27 15:09:07
+2026-12-28_cavaliers-vs-celtics,Celtics,Amari Williams,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Nuggets,,,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Nuggets,DeMar DeRozan,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Nuggets,Rui Hachimura,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Nuggets,Spencer Jones,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Nuggets,Trevon Brazile,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,,,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Anthony Edwards,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Bones Hyland,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Donte DiVincenzo,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Jaylen Clark,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Joan Beringer,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Jonathan Kuminga,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-28_nuggets-vs-timberwolves,Timberwolves,Terrence Shannon Jr.,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Pelicans,,,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Raptors,,,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Raptors,Jamison Battle,Day-To-Day,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Raptors,Kawhi Leonard,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Raptors,Scottie Barnes,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_pelicans-vs-raptors,Raptors,Trayce Jackson-Davis,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Suns,,,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Suns,Dillon Brooks,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Suns,Koa Peat,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Suns,Mark Williams,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,,,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,De'Anthony Melton,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,Jimmy Butler III,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,Kristaps Porzingis,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,Moses Moody,Out,ESPN,2026-12-27 15:09:07
+2026-12-28_suns-vs-warriors,Warriors,Stephen Curry,Day-To-Day,ESPN,2026-12-27 15:09:07
