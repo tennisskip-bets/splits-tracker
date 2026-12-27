@@ -861,7 +861,7 @@ h1{font-size:18px;font-weight:600;margin:0}h2.day{font-size:14px;margin:18px 0 8
 .b u{display:block;height:7px;border-radius:4px;background:var(--nd);overflow:hidden}.b u s{display:block;height:100%;background:var(--accent)}.b em{font-style:normal;text-align:right}
 table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{padding:4px 5px;text-align:right;border-top:1px solid var(--line)}th{font-weight:500;color:var(--muted);font-size:12px}th.l,td.l{text-align:left}
 .t{font-size:12px;background:var(--warnbg);color:var(--warn);padding:5px 10px;border-radius:8px;margin:6px 0 0}.inj small{color:var(--muted);font-size:11px}.inj{font-size:12px;color:var(--text2);margin:8px 0 0}
-.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.rd{font-size:13px;margin:8px 0 0}.rd.w{color:var(--warn)}.nw{font-size:13px;margin:6px 0 0;padding-left:9px;border-left:3px solid var(--accent)}.nw span{color:var(--text2)}.pj s{color:var(--muted)}.fd{display:block;text-decoration:none;color:inherit;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.fd small{display:block;color:var(--muted);font-size:12px}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}""" + splitchart.CSS
+.pj td{vertical-align:top}.pj small{display:block;font-size:12px;color:var(--muted)}.pj .w{color:var(--text2)}.pj .w b{color:var(--text)}.rd{font-size:13px;margin:8px 0 0}.rd.w{color:var(--warn)}.nw{font-size:13px;margin:6px 0 0;padding-left:9px;border-left:3px solid var(--accent)}.nw span{color:var(--text2)}.ln{table-layout:fixed}.ln th:first-child,.ln td:first-child{width:92px}.ln .pk{color:var(--accent)}.ln small b{color:var(--text)}.fd{display:block;text-decoration:none;color:inherit;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.fd small{display:block;color:var(--muted);font-size:12px}.tl{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;margin:5px 0;color:var(--text2)}.tl b{color:var(--text)}details{margin:8px 0 0}summary{font-size:13px;color:var(--accent);cursor:pointer}svg{display:block;width:100%;height:auto}""" + splitchart.CSS
 E = html.escape
 
 
@@ -973,7 +973,14 @@ def wait_block(g, und, inj):
         elif a and b:
             say = "Our side flips depending on who plays, so our number can't help until that's settled."
         else:
-            say = f"Our number only favors the {E(H if a + b > 0 else A)} by a point or more if the news goes their way."
+            far = lo if a else hi
+            tm = H if a + b > 0 else A
+            if len(und) == 1:
+                p, plays_lo = und[0][0], same_team(team[und[0][0]], A)         # an away player playing gives the low end
+                on = (far == lo) == plays_lo
+                say = f"If {E(p)} {'plays' if on else 'sits'}, our number likes the <b>{E(tm)}</b> by {abs(far - sp):.1f}. If he {'sits' if on else 'plays'}, no real difference."
+            else:
+                say = f"Our number likes the <b>{E(tm)}</b>, by up to {abs(far - sp):.1f}, only if most of these go their way. Otherwise no real difference."
         o += f"<p class='rd'>Line: <b>{line(sp)}</b>. Our range: <b>{sgn(round(lo, 1))} to {sgn(round(hi, 1))}</b>. {say}</p>"
     return o
 
@@ -1078,15 +1085,62 @@ def band_record(G, gap, i):
     return row[i] if row and row[i][0] != "0-0" else None
 
 
-def proj_cell(val, gap, side, rc, stale=False):
-    """One projection: the number, how far it is from the current line, and the model's past record at that distance."""
-    if gap is None:
-        return f"<td>{val}</td>"
-    if stale:
-        return f"<td><s>{val}</s><small class='w'>out of date</small></td>"
-    if round(gap, 1) == 0:
-        return f"<td>{val}<small>same as the line</small></td>"
-    return f"<td>{val}<small>{gap:.1f} {side}</small><small class='w'>{f'<b>{rc[1]}</b> ({rc[0]})' if rc else 'no record yet'}</small></td>"
+LEAN = {"spread": 1.0, "total": 2.0}        # closer to the line than this is shown as no lean
+FEW = 30                                    # under this many games a win % says nothing, so it isn't shown
+
+
+def lean_of(mk, mine, line):
+    """'a' (away, or under), 'b' (home, or over), '' for no lean, None with no number. mine and line are the away spread or the total."""
+    if mine is None or line is None:
+        return None
+    gap = round(abs(mine - line), 1)
+    return "" if gap < LEAN[mk] else "b" if mine > line else "a"
+
+
+def by_text(A, H, x):
+    """Away spread as plain words: Mavericks by 4.6."""
+    x = round(x, 1)
+    return "an even game" if x == 0 else f"{H if x > 0 else A} by {abs(x):g}"
+
+
+def lean_block(g, grades, blind):
+    """Which side each model likes, in words: the pick, what it's based on and how that lean has done."""
+    A, H, o = g["away"], g["home"], "<h4>Which way each model leans</h4>"
+    for mk, i in (("spread", 1), ("total", 2)):
+        line = num(g.get(mk))
+        pick = (lambda c: f"{A} {sgn(line)}" if c == "a" else f"{H} {sgn(-line)}") if mk == "spread" else (lambda c: f"{'Under' if c == 'a' else 'Over'} {line:g}")
+        head = "no line yet" if line is None else f"line says {by_text(A, H, line)}" if mk == "spread" else f"line is {line:g}"
+        rows, L = "", {}
+        for nm, k in (("Our model", "our"), ("ESPN BPI", "bpi")):
+            mine = num(g.get(k + ("_hm" if mk == "spread" else "_tot")))
+            if mine is None:
+                rows += f"<tr><td class='l'>{nm}</td><td class='l'>No number</td></tr>"
+                continue
+            says = f"Says {by_text(A, H, mine)}" if mk == "spread" else f"Says {mine:.1f} points"
+            if blind and k == "our":
+                rows += f"<tr><td class='l'>{nm}</td><td class='l'><b>Skip, out of date</b><small>{E(says)}, before the latest injury news</small></td></tr>"
+                continue
+            c = lean_of(mk, mine, line)
+            if c is None:
+                rows += f"<tr><td class='l'>{nm}</td><td class='l'>{E(says)}</td></tr>"
+                continue
+            L[k], gap = c, round(abs(mine - line), 1)
+            if not c:
+                rows += f"<tr><td class='l'>{nm}</td><td class='l'><b>No lean</b><small>{E(says)}, {'the same as' if gap == 0 else 'about the same as'} the line</small></td></tr>"
+                continue
+            rc = band_record((grades or {}).get(k), gap, i)
+            w = sum(int(x) for x in rc[0].split("-")[:2]) if rc else 0
+            past = "No record yet" if not w else f"Record on leans this size: {rc[0]}, " + ("too few games to judge" if w < FEW else f"<b>{rc[1]}</b>")
+            rows += (f"<tr><td class='l'>{nm}</td><td class='l'><b class='pk'>\u2192 {E(pick(c))}</b><small>{E(says)}, {gap:g} {'points from' if mk == 'spread' else 'more than' if c == 'b' else 'less than'} the line</small>"
+                     f"<small>{past}</small></td></tr>")
+        end = ""
+        if len(L) == 2:
+            a, b = L["our"], L["bpi"]
+            end = (f"Both lean {pick(a)}." if a and a == b else f"They disagree: ours {pick(a)}, ESPN {pick(b)}." if a and b else
+                   f"Only our model leans: {pick(a)}." if a else f"Only ESPN leans: {pick(b)}." if b else "Neither leans. Both are close to the line.")
+        o += (f"<table class='pj ln'><tr><th class='l'>{mk.capitalize()}</th><th class='l'>{E(head[0].upper() + head[1:])}</th></tr>{rows}"
+              + (f"<tr><td class='l' colspan='2'><b>{E(end)}</b></td></tr>" if end else "") + "</table>")
+    return o + (f"<p class='note'>No lean means within {LEAN['spread']:g} point of the spread or {LEAN['total']:g} of the total. A record needs 52.4% to break even at a price of 1.91.</p>")
 
 
 def check_first(g, G, injlog, ppg, inj):
@@ -1156,20 +1210,7 @@ def card(g, rows, records, injlog, ppg, grades=None, inj=()):
         o.append("<div class='b'><span></span><i><span>Over</span><span></span><em>Under</em></i></div>" + bar("Bets", lastv("tb"), "", "") + bar("Money", lastv("tm"), "", ""))
     if g.get("ml_a"):
         o.append(f"<h4>Moneyline<span>{E(A)} {dec(g['ml_a'])} / {E(H)} {dec(g['ml_h'])}</span></h4>" + bar("Bets", lastv("mb"), A, H) + bar("Money", lastv("mm"), A, H))
-    pr = []
-    for nm, k in (("Our ratings", "our"), ("ESPN BPI", "bpi")):
-        h, t = num(g.get(k + "_hm")), num(g.get(k + "_tot"))
-        if h is None:
-            pr.append(f"<tr><td class='l'>{nm}</td><td colspan='2'>not available</td></tr>")
-            continue
-        G = (grades or {}).get(k)
-        gs, gt = None if sp is None else abs(h - sp), None if to is None or t is None else abs(t - to)
-        pr.append(f"<tr><td class='l'>{nm}</td>"
-                  + proj_cell(f"{E(A)} {sgn(round(h, 1))}", gs, f"toward {E(H if gs and h > sp else A)}", band_record(G, gs or 0, 1), blind and k == "our")
-                  + proj_cell(f"{t:.1f}" if t is not None else "", gt, "toward " + ("over" if gt and t > to else "under"), band_record(G, gt or 0, 2), blind and k == "our") + "</tr>")
-    o.append(f"<table class='pj'><tr><th class='l'>Projection</th><th>Spread</th><th>Total</th></tr>{''.join(pr)}</table>"
-             + ("<p class='note'>The spread and total aren't posted yet. Once they are, each number shows how far it is from the line and how that model has done from that distance.</p>" if sp is None and to is None else
-                "<p class='note'>Under each number: how far it is from the line, the side that points to, then how often that side won in past games at a similar distance. 52.4% breaks even at a price of 1.91.</p>"))
+    o.append(lean_block(g, grades, blind))
     o.append(fair_block(g, (grades or {}).get("fair"), injlog, ppg))
     o.append(check_first(g, (grades or {}).get("our"), injlog, ppg, inj))
     adj = json.loads(g.get("our_adj") or "{}")
