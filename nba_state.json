@@ -1,15 +1,15 @@
 {
  "season": "2026-12-26 20:15",
- "run": "2026-12-26 22:15",
+ "run": "2026-12-26 22:30",
  "note": [
-  "2026-12-26: 1 games before tip-off, splits for 1 (1 from their own pages)",
-  "2026-12-27: 12 games before tip-off, splits for 4 (4 from their own pages)",
-  "NBA report Sat 10:00 PM: 28 of 39 teams filed",
+  "2026-12-26: 0 games before tip-off, splits for 0 (0 from their own pages)",
+  "2026-12-27: 12 games before tip-off, splits for 11 (11 from their own pages)",
+  "NBA report Sat 10:15 PM: 28 of 39 teams filed",
   "Injuries: 0 status changes this run",
-  "ESPN BPI: saved for 13 of 13 games"
+  "ESPN BPI: saved for 12 of 12 games"
  ],
  "finished": 461,
- "log_rows": 557,
+ "log_rows": 568,
  "players": "2026-12-26",
  "espn_n": 111,
  "official_check": {
@@ -64,7 +64,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-26 22:00",
+ "official_last": "2026-12-26 22:15",
  "own_page": [
   "2026-12-26_bulls-vs-pistons",
   "2026-12-26_clippers-vs-grizzlies",
@@ -74,9 +74,16 @@
   "2026-12-26_mavericks-vs-suns",
   "2026-12-26_nets-vs-pelicans",
   "2026-12-26_trail-blazers-vs-wizards",
+  "2026-12-27_bucks-vs-magic",
   "2026-12-27_cavaliers-vs-wizards",
+  "2026-12-27_grizzlies-vs-lakers",
+  "2026-12-27_hawks-vs-spurs",
   "2026-12-27_heat-vs-hornets",
+  "2026-12-27_jazz-vs-kings",
   "2026-12-27_knicks-vs-nets",
-  "2026-12-27_rockets-vs-thunder"
+  "2026-12-27_nuggets-vs-pacers",
+  "2026-12-27_pistons-vs-trail-blazers",
+  "2026-12-27_rockets-vs-thunder",
+  "2026-12-27_timberwolves-vs-warriors"
  ]
 }
