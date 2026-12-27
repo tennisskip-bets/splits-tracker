@@ -532,7 +532,11 @@ REPLACE, HL_GAMES, K_GAMES = 0.30, 25, 8     # replacement production per minute
 B_OWN, B_OPP = 0.30, 0.20                    # points a team loses, and its opponent gains, per point of missing player value
 OUT_SHARE = {4: 1.0, 3: 0.75, 2: 0.5}        # Out, Doubtful, Questionable / Day-To-Day
 B2B = 1.5                                    # points a team on the second night of a back-to-back gives up (sized on last season, checked on this one)
-RATING_V = "p2"
+RATING_V = "p3"
+# Ratings learn from points with half of the shooting luck taken out and overtime scaled back to 48 minutes. Both picked on last season only,
+# then checked on this one: see the note under Our ratings.
+LUCK, L3, LFT = 0.5, 0.355, 0.78             # share of hot / cold shooting removed; ordinary 3-point and free throw accuracy
+OT_ADD = 1.2                                 # points overtime adds to an average game's total
 BOX, HIST = "nba_box.csv", "nba_hist_games.csv"
 BOXF = ["event_id", "team_id", "pid", "name", "start", "min", "pts", "fgm", "fga", "tpm", "tpa", "ftm", "fta", "oreb", "dreb", "ast", "to", "stl", "blk", "pf", "pm"]
 
@@ -552,7 +556,7 @@ def fit(train, day):
         w = 0.5 ** ((d0 - g["d"]).days / HALF_LIFE)
         e = 0.0 if g["n"] else 0.5
         mh, ma = g.get("mh", 0.0), g.get("ma", 0.0)
-        for off, dfn, he, pts in ((g["h"], g["a"], e, g["hs"] + B_OWN * mh - B_OPP * ma), (g["a"], g["h"], -e, g["as"] + B_OWN * ma - B_OPP * mh)):
+        for off, dfn, he, pts in ((g["h"], g["a"], e, g.get("hx", g["hs"]) + B_OWN * mh - B_OPP * ma), (g["a"], g["h"], -e, g.get("ax", g["as"]) + B_OWN * ma - B_OPP * mh)):
             v = ((ix[off], 1.0), (n + ix[dfn], 1.0), (N - 2, he), (N - 1, 1.0))
             for i, a in v:
                 y[i] += w * a * pts
@@ -571,7 +575,7 @@ def predict(r, away, home, neutral, ma=0.0, mh=0.0, ba=0, bh=0):
         return None
     o, d = r["off"], r["alw"]
     return (o[home] + d[away] - o[away] - d[home] + (0 if neutral else r["home"]) - (B_OWN + B_OPP) * (mh - ma) + B2B * (ba - bh),
-            2 * r["base"] + o[home] + d[away] + o[away] + d[home] - (B_OWN - B_OPP) * (mh + ma))
+            2 * r["base"] + OT_ADD + o[home] + d[away] + o[away] + d[home] - (B_OWN - B_OPP) * (mh + ma))
 
 
 def season_rows(path=SEASON, start=SEASON_START, sn=2027):
@@ -637,9 +641,12 @@ def replay(S):
     judged only by their earlier games. Returns the current picture: {team id: {player key: {name, value, recent}}}, or None without box scores."""
     if not os.path.exists(BOX):
         return None
-    box = {}
+    box, shot = {}, {}
     for r in read(BOX):
         n = lambda k: float(r[k] or 0)
+        x = shot.setdefault((r["event_id"], r["team_id"]), [0.0] * 5)
+        for i, k in enumerate(("min", "tpm", "tpa", "ftm", "fta")):
+            x[i] += n(k)
         gs = (n("pts") + .4 * n("fgm") - .7 * n("fga") - .4 * (n("fta") - n("ftm")) + .7 * n("oreb") + .3 * n("dreb") + n("stl") + .7 * n("ast")
               + .7 * n("blk") - .4 * n("pf") - n("to"))
         box.setdefault(r["event_id"], []).append((r["pid"], r["team_id"], gs - REPLACE * n("min"), r["name"]))
@@ -658,6 +665,10 @@ def replay(S):
         for g in days[day]:
             b = box.get(g["id"])
             g["box"] = bool(b)
+            h, a = shot.get((g["id"], g["h"])), shot.get((g["id"], g["a"]))
+            if h and a:                                                        # what each team would score with ordinary shooting in 48 minutes
+                ot = max(0, round((max(h[0], a[0]) - 240) / 25))
+                g["hx"], g["ax"] = ((p - LUCK * (3 * (x[1] - L3 * x[2]) + x[3] - LFT * x[4])) * 48 / (48 + 5 * ot) for p, x in ((g["hs"], h), (g["as"], a)))
             if b:
                 played = {x[0] for x in b}
                 g["mh"], g["ma"] = (sum(value(p) for p in teams.get(t, ()) if p not in played) for t in (g["h"], g["a"]))
