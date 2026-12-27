@@ -1,16 +1,5 @@
 {
  "own_page": [
-  "2026-12-26_blue-jackets-vs-capitals",
-  "2026-12-26_bruins-vs-islanders",
-  "2026-12-26_canadiens-vs-maple-leafs",
-  "2026-12-26_canucks-vs-flames",
-  "2026-12-26_devils-vs-sabres",
-  "2026-12-26_golden-knights-vs-sharks",
-  "2026-12-26_hurricanes-vs-penguins",
-  "2026-12-26_jets-vs-wild",
-  "2026-12-26_kings-vs-mammoth",
-  "2026-12-26_lightning-vs-panthers",
-  "2026-12-26_predators-vs-red-wings",
   "2026-12-27_avalanche-vs-ducks",
   "2026-12-27_blackhawks-vs-flyers",
   "2026-12-27_blue-jackets-vs-oilers",
@@ -19,13 +8,14 @@
   "2026-12-27_canadiens-vs-stars",
   "2026-12-27_islanders-vs-senators"
  ],
- "run": "2026-12-26 23:45",
+ "run": "2026-12-27 00:00",
  "note": [
-  "2026-12-26: 0 games before puck drop, splits for 0 (0 from their own pages)",
   "2026-12-27: 7 games before puck drop, splits for 7 (6 from their own pages)",
-  "Starting goalies posted for 7 games",
+  "2026-12-28: 7 games before puck drop, splits for 0 (0 from their own pages)",
+  "Starting goalies posted for 14 games",
   "Injuries: 116 listed league-wide",
-  "Our model priced 7 games (592 games played this season)"
+  "Player minutes and points: 834 skaters",
+  "Our model priced 14 games (600 games played this season)"
  ],
- "players": "2026-12-26"
+ "players": "2026-12-27"
 }
