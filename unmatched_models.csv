@@ -1,4 +1,10 @@
 slug,source,our_name,closest_names
+our-lady-of-the-lake-vs-sam-houston,warren,Our Lady of the Lake,Cornell (0.40) | Oklahoma (0.38) | Mississippi Valley State (0.32)
+our-lady-of-the-lake-vs-sam-houston,warren,Sam Houston,Washington (0.48) | Stetson (0.44) | Washington State (0.37)
 our-lady-of-the-lake-vs-sam-houston,haslam,Our Lady of the Lake,Portland State (0.59) | Murray State (0.56) | Morehead State (0.52)
+florida-gulf-coast-vs-florida-tech,warren,Florida Tech,West Florida (0.58) | Texas Tech (0.55) | ULM (0.43)
+florida-gulf-coast-vs-florida-tech,warren,Florida Gulf Coast,West Florida (0.47) | ULM (0.35) | Tarleton State (0.31)
 florida-gulf-coast-vs-florida-tech,haslam,Florida Tech,Florida State (0.80) | Georgia Tech (0.75) | Florida (0.74)
+longwood-vs-lynchburg,warren,Lynchburg,LSU (0.33) | Charleston Southern (0.29) | Incarnate Word (0.26)
+longwood-vs-lynchburg,warren,Longwood,ULM (0.42) | Incarnate Word (0.36) | West Florida (0.30)
 longwood-vs-lynchburg,haslam,Lynchburg,Loyola-Chicago (0.43) | Holy Cross (0.42) | Lehigh (0.40)
