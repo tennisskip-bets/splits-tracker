@@ -1,17 +1,16 @@
 {
  "season": "2026-12-27 11:15",
- "run": "2026-12-27 12:00",
+ "run": "2026-12-27 12:15",
  "note": [
   "2026-12-27: 12 games before tip-off, splits for 12 (12 from their own pages)",
   "2026-12-28: 4 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Sun 12:00 PM: 13 of 31 teams filed",
-  "Injuries: 3 status changes this run",
+  "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 16 of 16 games"
  ],
  "finished": 466,
- "log_rows": 768,
+ "log_rows": 771,
  "players": "2026-12-27",
- "espn_n": 110,
+ "espn_n": 109,
  "official_check": {
   "2026-11-19 warriors": "not submitted",
   "2026-11-19 grizzlies": "not submitted",
