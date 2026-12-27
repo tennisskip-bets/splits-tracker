@@ -14,6 +14,8 @@ import os
 import sys
 from datetime import date, datetime, timedelta
 
+import requests
+
 import fairprice
 import gapcheck
 import nav
@@ -29,7 +31,7 @@ GF = ["game", "date", "slug", "away", "home", "away_code", "home_code", "game_id
       "open_spread", "spread", "spread_apx", "spread_hpx", "open_total", "total", "over_px", "under_px", "ml_a", "ml_h",
       "m_lh", "m_la", "m_pa", "m_ph", "m_pa15", "m_ph15", "m_tot", "m_at",
       "g_away", "g_away_st", "g_home", "g_home_st", "g_away_usual", "g_home_usual",
-      "away_final", "home_final", "last_period"]
+      "away_final", "home_final", "last_period", "nda_ph", "nda_at"]
 LF = ["ts", "game", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
       "sb", "sm", "tb", "tm", "mb", "mm"]                 # b/m = bets/money % on the away team, or on the over
 NICK = {"ducks": "ANA", "bruins": "BOS", "sabres": "BUF", "hurricanes": "CAR", "blue jackets": "CBJ", "flames": "CGY",
@@ -174,6 +176,65 @@ def collect(now, games, log, note, state):
         note.append(f"{day}: {len(todo)} games before puck drop, splits for {len({s for s, _ in pc})} "
                     f"({len(got & set(todo))} from their own pages)" + (f"; unknown teams: {', '.join(bad)}" if bad else "")
                     + (f"; unmatched labels: {', '.join(sorted(unmatched)[:6])}" if unmatched else ""))
+
+
+# Second opinion: NHL Daily Analytics by JBrady0850, MIT licence, updated about 10 AM and 5:45 PM ET. We save its own win chance
+# (model_home_win_prob), not the one it shows, which has been half betting market since 2026-11-08.
+NDA_URL = "https://raw.githubusercontent.com/JBrady0850/nhl-daily-analytics/HEAD/app/data/latest.json"
+NDA_PAGE = "https://github.com/JBrady0850/nhl-daily-analytics"
+
+
+def second_opinion(now, games, state, note):
+    """Save NHL Daily Analytics' home win chance for games that haven't started. Asks at most once an hour."""
+    last = nb.parse_time(state.get("nda_try", ""))
+    if last and timedelta(0) <= now - last < timedelta(minutes=55):
+        return
+    state["nda_try"] = now.strftime("%Y-%m-%d %H:%M")
+    j = requests.get(NDA_URL, timeout=20).json()
+    by, n, L = {g.get("game_id"): g for g in games.values() if g.get("game_id")}, 0, j["slate"]["games"]
+    for x in L:
+        g, p, tip = by.get(str(x.get("game_id"))), x.get("model_home_win_prob"), None
+        if g is None:                                                          # our file gets the league's id a little later than the game
+            g = next((q for q in games.values() if (q.get("away_code"), q.get("home_code"), q.get("date")) == (x.get("away"), x.get("home"), j.get("date"))), None)
+        tip = nb.parse_time(g.get("tip_et")) if g else None
+        if not g or (g.get("away_code"), g.get("home_code")) != (x.get("away"), x.get("home")) or not tip or now >= tip:
+            continue
+        if isinstance(p, (int, float)) and 0.02 < p < 0.98:
+            g["nda_ph"], g["nda_at"] = f"{p:.4f}", state["nda_try"]
+            n += 1
+    note.append(f"NHL Daily Analytics: saved {n} of {len(L)} games on its {j.get('date')} slate" + ("" if n or not L else ". Page opened but no upcoming game matched ours"))
+
+
+def three_views(g, P):
+    """(ours, theirs, book) chance the away team wins, with None for anything missing. The book's margin is removed."""
+    e, a, h, t = edges(g, model_view(g, P)).get("ml"), price_of(g, "ml", "a"), price_of(g, "ml", "b"), num(g.get("nda_ph"))
+    if not e or None in e or not a or not h:
+        return None
+    return (1 + e[0]) / a, None if t is None else 1 - t, (1 / a) / (1 / a + 1 / h)
+
+
+def second_record(games, P):
+    """How each win chance has done on the same finished games, and the bets where both models are 5+ points above the book."""
+    L = []
+    for g in games.values():
+        v = three_views(g, P) if g.get("away_final") not in (None, "") else None
+        if v and v[1] is not None:
+            L.append((g, v, int(int(g["away_final"]) > int(g["home_final"]))))
+    head = ("<div class='card' id='second'><h3>Second opinion: results</h3>"
+            f"<p class='note'>Ours against <a href='{NDA_PAGE}'>NHL Daily Analytics</a> on the same games. Miss score: lower is better, and 0.693 is a coin flip.</p>"
+            "<table><tr><th class='l'>Miss score</th><th>Past test</th><th>Live</th></tr>")
+    ll = lambda i: "\u2013" if not L else f"{sum(-math.log(max(p if y else 1 - p, 0.001)) for _, v, y in L for p in [(v[0] + v[1]) / 2 if i == 3 else v[i]]) / len(L):.4f}"
+    t = "".join(f"<tr><td class='l'>{n}</td><td>{b}</td><td>{ll(i)}</td></tr>" for n, b, i in
+                (("Our model", "0.6676", 0), ("NHL Daily Analytics", "0.6624", 1), ("Average of the two", "0.6625", 3), ("The market", "0.6549", 2)))
+    w = l = 0
+    u = 0.0
+    for g, (o, q, b), y in L:
+        for side, s_o, s_q, s_b, won in (("a", o, q, b, y), ("b", 1 - o, 1 - q, 1 - b, 1 - y)):
+            if min(s_o, s_q) - s_b >= 0.05:
+                w, l, u = w + won, l + 1 - won, u + (price_of(g, "ml", side) - 1 if won else -1)
+    live = f"{w}-{l}, {u:+.1f} units" if w + l else "none yet"
+    return (head + t + f"</table><p class='note'>Past test: 592 games this season through Dec 26. Live: {len(L)} games.</p>"
+            f"<p class='note'><b>Both models 5+ points above the book:</b> past test 37-57, +6.2 units at closing prices before fees, which is small enough to be luck. Live: {live}.</p></div>")
 
 
 def link_results(games):
@@ -592,6 +653,30 @@ def picks_block(g, P, G):
     return f"<h4>Our model's picks</h4><table class='pj ln'>{rows}</table>"
 
 
+def win_line(g, P, A, H):
+    """Our win chances, the second opinion's and the book's, then what they add up to."""
+    v = three_views(g, P)
+    if not v:
+        return ""
+    o, q, b = v
+    row = lambda n, p: f"<tr><td class='l'>{n}</td><td>{100 * p:.0f}%</td><td>{100 * (1 - p):.0f}%</td></tr>"
+    link = f"<a href='{NDA_PAGE}'>NHL Daily Analytics</a>"
+    if q is None:
+        two, say = f"<tr><td class='l'>{link}</td><td colspan='2'>not posted yet</td></tr>", ""
+    else:
+        two, d, e = row(link, q), o - b, q - b
+        if min(abs(d), abs(e)) >= 0.05 and d * e > 0:
+            say = f"Both models like <b>{E(A if d > 0 else H)}</b> 5+ points more than the book. Worth a closer look."
+        elif max(abs(d), abs(e)) < 0.05:
+            say = "Both models are within 5 points of the book. Nothing here."
+        elif d * e < 0 and min(abs(d), abs(e)) >= 0.02:
+            say = f"The models disagree: ours leans {E(A if d > 0 else H)}, theirs leans {E(A if e > 0 else H)}. Skip."
+        else:
+            say = f"Only {'ours' if abs(d) >= 0.05 else 'theirs'} is 5+ points from the book, toward {E(A if (d if abs(d) >= 0.05 else e) > 0 else H)}. Not enough."
+    return (f"<table class='pj'><tr><th class='l'>Chance to win</th><th>{E(A)}</th><th>{E(H)}</th></tr>{row('Our model', o)}{two}{row('The book, margin removed', b)}</table>"
+            + (f"<p class='rd'>{say}</p>" if say else ""))
+
+
 def picks_today(up, P):
     """Every upcoming pick in one list, biggest edge first in each game."""
     L = []
@@ -601,9 +686,9 @@ def picks_today(up, P):
             L.append(f"<p class='sl'><a href='#{E(g['game'])}'>{E(g.get('away_code') or g['away'])} @ {E(g.get('home_code') or g['home'])}</a> \u00b7 "
                      + E(" \u00b7 ".join(f"{w} {d:.2f} ({100 * e:+.0f}%)" for _, w, d, e in sorted(K, key=lambda v: -v[3]))) + "</p>")
     w, l, u = PAST_ALL
-    return (f"<div class='card'><h3>Our model's picks</h3>{''.join(L) or '<p class=note>No picks right now.</p>'}"
-            f"<p class='note'>The % is our edge at the book's price. A pick means the price looks too high, not that the team is favored. These are for tracking, not betting: over 1,395 past games our moneyline picks went {w}-{l} for {u:+.0f} units, and bigger edges did no better. "
-            "<a href='#picks'>Results so far</a></p></div>")
+    return (f"<div class='card'><details><summary>All upcoming model picks ({len(L)} games)</summary>{''.join(L) or '<p class=note>No picks right now.</p>'}"
+            f"<p class='note'>The % is our edge at the book's price. A pick means the price looks too high, not that the team is favored. These are for tracking, not betting: over 1,395 past games our moneyline picks went {w}-{l} for {u:+.0f} units, and bigger edges did no better. <a href='#second'>Second opinion results</a> \u00b7 "
+            "<a href='#picks'>Results so far</a></p></details></div>")
 
 
 def recent_picks(games, P):
@@ -695,6 +780,7 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
     ed = edges(g, v)
     if v:
         o.append(f"<p class='rd'>Our projection: <b>{E(A)} {v['la']:.1f} – {v['lh']:.1f} {E(H)}</b> · total {v['tot']:.1f}</p>")
+        o.append(win_line(g, P, A, H))
         o.append(picks_block(g, P, G))
         rows_t = []
         sp, to = num(g.get("spread")), num(g.get("total"))
@@ -765,6 +851,7 @@ def results_html(G, P, games=None):
          "<p class='note'>Every game where our fair price beat the book's closing price, on the side with the bigger edge, "
          "graded at the closing price. Need = win rate needed to break even at those prices.</p>"
          f"<table>{hdr}{t}</table><p class='note'>Before live tracking, the same moneyline rule went {w}-{l}, {u:+.1f} units, over 1,395 past games at Polymarket's closing prices.</p>{recent_picks(games or {}, P)}</div>"]
+    o.append(second_record(games or {}, P))
     t = ""
     for mk in ("ml", "pl", "to"):
         t += f"<tr><td class='l'><b>{names[mk]}</b></td><td></td><td></td><td></td><td></td></tr>"
@@ -824,9 +911,9 @@ def build(now, games, log, P, note, inj=(), injlog=(), glog=(), pl=None):
     page = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>NHL tracker</title><style>{CSS}</style></head><body data-ts='{int(now.timestamp())}'><main>{nav.tabs('nhl')}"
             "<div class='sub2'><a class='on' href='nhl.html'>Games</a><a href='nhl1p.html'>1st period</a></div>"
-            f"<h1>NHL</h1><p class='sub'>Updated {t12(now)} · prices in decimal · edge = our fair chance × book price − 1</p>{warn}{sysbox}{picks_today(up, P)}"
+            f"<h1>NHL</h1><p class='sub'>Updated {t12(now)} · prices in decimal · edge = our fair chance × book price − 1 · shot-quality data from <a href='https://moneypuck.com'>MoneyPuck.com</a></p>{warn}{sysbox}"
             + ("".join(cards) or "<p class='note'>No games posted yet.</p>")
-            + "<h2 class='day'>Records</h2>" + results_html(G, P, games) + "</main></body></html>")
+            + "<h2 class='day'>Records</h2>" + picks_today(up, P) + results_html(G, P, games) + "</main></body></html>")
     os.makedirs("docs", exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(page)
@@ -866,6 +953,10 @@ def main(now=None):
         P = project(now, games, note)
     except Exception as e:
         note.append(f"Error in game model: {str(e)[:160]}")
+    try:
+        second_opinion(now, games, state, note)
+    except Exception as e:
+        note.append(f"Error reading NHL Daily Analytics: {str(e)[:120]}")
     nb.write(GAMES, GF, sorted(games.values(), key=lambda g: (g.get("tip_et", ""), g["game"])))
     nb.write(LOG, LF, log)
     nb.write(GLOG, GLF, glog)
