@@ -133,16 +133,29 @@ def parse_torvik(html_text):
     return out
 
 
-def _warren_name(cell):
-    """Team name from a cell such as 'Duke 15 Duke (7-5, Home 3-2)': no rank, no record, no doubled name."""
-    a = cell.find("a", href=re.compile(r"/team/schedule/")) or cell.find("a")
-    s = re.sub(r"\s+", " ", (a or cell).get_text(" ", strip=True))
+def _warren_clean(s):
+    """'Duke 15 Duke (7-5, Home 3-2)' -> 'Duke': no rank, no record, no doubled name."""
+    s = re.sub(r"\s+", " ", s or "").strip()
     s = re.sub(r"\s*\(\s*\d+-\d+.*$", "", s).strip()                 # the record; "(FL)" stays
     m = re.fullmatch(r"(.+?) (?:#?\d{1,2} )?\1", s)
-    s = m[1] if m else re.sub(r"^#?\d{1,2} | #?\d{1,2}$", "", s).strip()
-    if not s and a:
-        s = a.get("href", "").rstrip("/").split("/")[-1].replace("-", " ")
-    return s
+    return m[1] if m else re.sub(r"^#?\d{1,2} | #?\d{1,2}$|^#?\d{1,2}$", "", s).strip()
+
+
+def _warren_name(row):
+    """Team name from anywhere in a team's table row. The link address (.../schedule/Fresno-State) says which team it is;
+    the wording closest to it is used, because the row can also hold empty cells, ranks and short names."""
+    links = row.find_all("a", href=re.compile(r"/schedule/"))
+    slug = links[0]["href"].split("?")[0].rstrip("/").split("/")[-1].replace("-", " ") if links else ""
+    found = [_warren_clean(a.get_text(" ", strip=True)) for a in links]
+    found += [_warren_clean(x) for a in links for x in a.find_all(string=True)]
+    found += [_warren_clean(i.get("alt") or i.get("title")) for i in row.find_all("img")]
+    if not slug:
+        found += [_warren_clean(c.get_text(" ", strip=True)) for c in row.find_all(["td", "th"])[:-2]]
+    found = [x for x in found if re.search(r"[A-Za-z]", x)]
+    if not slug:
+        return max(found, key=len, default="")
+    best = max(found, key=lambda x: sim(x, slug), default="")
+    return best if best and sim(best, slug) >= .75 else slug
 
 
 def parse_warren_new(soup):
@@ -150,7 +163,8 @@ def parse_warren_new(soup):
     Reads the words on the page rather than its style names, so a restyle is less likely to break it."""
     out = []
     for t in soup.find_all("table"):
-        rows = [[c for c in tr.find_all(["td", "th"])] for tr in t.find_all("tr")]
+        trs = [tr for tr in t.find_all("tr") if tr.find(["td", "th"])]
+        rows = [tr.find_all(["td", "th"]) for tr in trs]
         if len(rows) < 3 or not rows[0] or rows[0][-1].get_text(strip=True).upper() != "PRED":
             continue
         r1, r2 = rows[1], rows[2]
@@ -175,7 +189,7 @@ def parse_warren_new(soup):
         sp = re.search(r"Spread: ?(\S+) ([-+]?\d+(?:\.\d+)?)", txt)
         if sp and sp[1] in (wp[1], wp[4]) and wp[1] != wp[4]:
             sp2 = float(sp[2]) if sp[1] == wp[4] else -float(sp[2])
-        out.append({"t1": _warren_name(r1[0]), "t2": _warren_name(r2[0]), "status": "", "p1": p1, "p2": p2,
+        out.append({"t1": _warren_name(trs[1]), "t2": _warren_name(trs[2]), "raw": str(trs[1]), "status": "", "p1": p1, "p2": p2,
                     "ou": float(ou[1]) if ou else None, "spread_t2": sp2, "wp1": float(wp[2])})
     return out
 

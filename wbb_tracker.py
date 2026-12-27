@@ -113,6 +113,9 @@ def warren(now, season, sched, notes):
             continue
         seen += len(L)
         for w in L:
+            if not w["t1"] or not w["t2"]:                              # say what the page looks like, so the reader can be fixed
+                miss.append("no team name in: " + " ".join(w.get("raw", "").split())[:1500] if not miss else "no team name")
+                continue
             best, flip = (0, None), False
             for g in day:
                 for f, a, b in ((False, "away", "home"), (True, "home", "away")):
