@@ -25,7 +25,7 @@ import wbb_model as wm
 ET = ZoneInfo("America/New_York")
 GAMES, HIST, OUT, STATUS, STATE = "wbb_games.csv", "wbb_history.csv", "docs/ncaaw.html", "wbb_status.txt", "wbb_state.json"
 BOARD = "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/scoreboard?dates={}&groups=50&limit=400"
-WARREN = "https://www.warrennolan.com/basketballw/{}/predict-winners?type2=All%20Games&date={}"
+WARREN = "https://www.warrennolan.com/womens-college-basketball/d1/{}/predict/winners/all/{}"
 SAO = ("ncaaw", "wncaab", "ncaawb", "womens-college-basketball")
 F = ["event_id", "date", "tip", "away_id", "home_id", "away", "home", "neutral", "our_spread", "our_total", "out_away", "out_home", "wn_spread", "wn_total",
      "open_spread", "open_total", "first_spread", "first_total", "first_seen", "first_our_spread", "first_our_total", "first_px_away", "first_px_home",
@@ -104,7 +104,10 @@ def warren(now, season, sched, notes):
         if not day:
             continue
         try:
-            L = pj.parse_warren(pj.fetch(WARREN.format(season, d)))
+            text = pj.fetch(WARREN.format(season, d))
+            L = pj.parse_warren(text)
+            if not L:
+                notes.append(f"WarrenNolan's page for {d} opened ({len(text):,} characters) but no games could be read from it.")
         except Exception as e:
             notes.append(f"WarrenNolan could not be read for {d} ({type(e).__name__}).")
             continue

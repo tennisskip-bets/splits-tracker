@@ -33,8 +33,7 @@ FIELDS = ["slug", "source", "date", "away", "home", "proj_away", "proj_home", "p
           "spread_away", "winprob_away", "mkt_spread_away", "mkt_total", "saved_et"]
 HASLAM_URL = "https://www.haslametrics.com/ratings.xml"
 TORVIK_URL = "https://barttorvik.com/schedule.php?date={ymd}"
-WARREN_URL = ("https://www.warrennolan.com/basketball/2027/predict-winners"
-              "?type2=All%20Games&date={iso}")
+WARREN_URL = "https://www.warrennolan.com/mens-college-basketball/d1/2027/predict/winners/all/{iso}"
 
 ALIASES = {  # normalized spelling on one site -> normalized spelling on another
     "uconn": "connecticut", "miami fl": "miami", "miami oh": "miami ohio", "ole miss": "mississippi",
@@ -72,7 +71,7 @@ ALIASES = {  # normalized spelling on one site -> normalized spelling on another
     "s carolina state": "south carolina state", "usf": "south florida", "se missouri state": "southeast missouri state",
     "se louisiana": "southeastern louisiana", "s illinois": "southern illinois", "s indiana": "southern indiana",
     "tarleton": "tarleton state", "tenn tech": "tennessee tech", "ucsb": "uc santa barbara",
-    "uncg": "unc greensboro", "albany": "at albany", "w carolina": "western carolina",
+    "uncg": "unc greensboro", "albany": "at albany", "ualbany": "at albany", "w carolina": "western carolina",
     "w illinois": "western illinois", "w kentucky": "western kentucky", "w michigan": "western michigan",
 }
 
@@ -134,6 +133,53 @@ def parse_torvik(html_text):
     return out
 
 
+def _warren_name(cell):
+    """Team name from a cell such as 'Duke 15 Duke (7-5, Home 3-2)': no rank, no record, no doubled name."""
+    a = cell.find("a", href=re.compile(r"/team/schedule/")) or cell.find("a")
+    s = re.sub(r"\s+", " ", (a or cell).get_text(" ", strip=True))
+    s = re.sub(r"\s*\(\s*\d+-\d+.*$", "", s).strip()                 # the record; "(FL)" stays
+    m = re.fullmatch(r"(.+?) (?:#?\d{1,2} )?\1", s)
+    s = m[1] if m else re.sub(r"^#?\d{1,2} | #?\d{1,2}$", "", s).strip()
+    if not s and a:
+        s = a.get("href", "").rstrip("/").split("/")[-1].replace("-", " ")
+    return s
+
+
+def parse_warren_new(soup):
+    """The page as redesigned in late December 2026: a score table (last column PRED) per game, then win %, spread and O/U.
+    Reads the words on the page rather than its style names, so a restyle is less likely to break it."""
+    out = []
+    for t in soup.find_all("table"):
+        rows = [[c for c in tr.find_all(["td", "th"])] for tr in t.find_all("tr")]
+        if len(rows) < 3 or not rows[0] or rows[0][-1].get_text(strip=True).upper() != "PRED":
+            continue
+        r1, r2 = rows[1], rows[2]
+        if len(r1) < 3 or len(r2) < 3:
+            continue
+        p1, p2 = num(r1[-1].get_text(strip=True)), num(r2[-1].get_text(strip=True))
+        words = []
+        for x in t.find_all_next(string=True):                          # everything between this table and the next one
+            up = x.find_parent("table")
+            if up is t:
+                continue
+            if up is not None:
+                break
+            if x.parent.name not in ("script", "style") and x.strip():
+                words.append(x.strip())
+        txt = re.sub(r"\s+", " ", " ".join(words))
+        wp = re.search(r"(\S+) (\d+(?:\.\d+)?) ?%.*?(\d+(?:\.\d+)?) ?% (\S+)", txt)
+        ou = re.search(r"O/U: ?(\d+(?:\.\d+)?)", txt)
+        if None in (p1, p2) or not wp:
+            continue
+        sp2 = p1 - p2                                                   # team 2's line, from the predicted score
+        sp = re.search(r"Spread: ?(\S+) ([-+]?\d+(?:\.\d+)?)", txt)
+        if sp and sp[1] in (wp[1], wp[4]) and wp[1] != wp[4]:
+            sp2 = float(sp[2]) if sp[1] == wp[4] else -float(sp[2])
+        out.append({"t1": _warren_name(r1[0]), "t2": _warren_name(r2[0]), "status": "", "p1": p1, "p2": p2,
+                    "ou": float(ou[1]) if ou else None, "spread_t2": sp2, "wp1": float(wp[2])})
+    return out
+
+
 def parse_warren(html_text):
     """One dict per game box from warrennolan.com/.../predict-winners."""
     soup = BeautifulSoup(html_text, "html.parser")
@@ -161,7 +207,7 @@ def parse_warren(html_text):
             continue
         out.append({"t1": n1, "t2": n2, "status": status, "p1": p1, "p2": p2, "ou": ou,
                     "spread_t2": sp2, "wp1": wp1})
-    return out
+    return out or parse_warren_new(soup)
 
 
 def parse_haslam(xml_text):
