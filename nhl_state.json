@@ -7,16 +7,19 @@
   "2026-12-27_bruins-vs-devils",
   "2026-12-27_canadiens-vs-stars",
   "2026-12-27_islanders-vs-senators",
-  "2026-12-28_golden-knights-vs-wild"
+  "2026-12-28_canucks-vs-kings",
+  "2026-12-28_capitals-vs-oilers",
+  "2026-12-28_golden-knights-vs-wild",
+  "2026-12-28_panthers-vs-predators",
+  "2026-12-28_red-wings-vs-sabres"
  ],
- "run": "2026-12-27 17:30",
+ "run": "2026-12-27 17:45",
  "note": [
   "2026-12-27: 5 games before puck drop, splits for 5 (5 from their own pages)",
-  "2026-12-28: 7 games before puck drop, splits for 1 (1 from their own pages)",
+  "2026-12-28: 7 games before puck drop, splits for 5 (5 from their own pages)",
   "Starting goalies posted for 12 games",
-  "Injuries: 118 listed league-wide",
-  "Our model priced 12 games (603 games played this season)",
-  "NHL Daily Analytics: saved 5 of 7 games on its 2026-12-27 slate"
+  "Injuries: 105 listed league-wide",
+  "Our model priced 12 games (603 games played this season)"
  ],
  "players": "2026-12-27",
  "nda_try": "2026-12-27 17:30"
