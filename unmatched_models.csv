@@ -1,3 +1,7 @@
 slug,source,our_name,closest_names
+florida-gulf-coast-vs-florida-tech,warren,Florida Tech,West Florida (0.58) | Texas Tech (0.55) | ULM (0.43)
+florida-gulf-coast-vs-florida-tech,warren,Florida Gulf Coast,West Florida (0.47) | ULM (0.35) | Tarleton State (0.31)
 florida-gulf-coast-vs-florida-tech,haslam,Florida Tech,Florida State (0.80) | Georgia Tech (0.75) | Florida (0.74)
+longwood-vs-lynchburg,warren,Lynchburg,LSU (0.33) | Charleston Southern (0.29) | Incarnate Word (0.26)
+longwood-vs-lynchburg,warren,Longwood,ULM (0.42) | Incarnate Word (0.36) | West Florida (0.30)
 longwood-vs-lynchburg,haslam,Lynchburg,Loyola-Chicago (0.43) | Pittsburgh (0.42) | Mercyhurst (0.42)
