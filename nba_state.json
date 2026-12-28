@@ -1,18 +1,17 @@
 {
  "season": "2026-12-27 23:15",
- "run": "2026-12-28 00:00",
+ "run": "2026-12-28 00:15",
  "note": [
   "2026-12-28: 4 games before tip-off, splits for 2 (2 from their own pages)",
   "2026-12-29: 9 games before tip-off, splits for 0 (0 from their own pages)",
-  "Scoring averages: 505 players",
-  "NBA report Sun 11:45 PM: 27 of 31 teams filed",
+  "NBA report Mon 12:00 AM: 4 of 26 teams filed",
   "Injuries: 1 status changes this run",
   "ESPN BPI: saved for 13 of 13 games"
  ],
  "finished": 476,
  "log_rows": 921,
  "players": "2026-12-28",
- "espn_n": 118,
+ "espn_n": 119,
  "official_check": {
   "2026-11-19 warriors": "not submitted",
   "2026-11-19 grizzlies": "not submitted",
@@ -65,7 +64,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-27 23:45",
+ "official_last": "2026-12-28 00:00",
  "own_page": [
   "2026-12-28_cavaliers-vs-celtics",
   "2026-12-28_pelicans-vs-raptors"
