@@ -1,4 +1,4 @@
-"""Does PropLine have tennis ace lines, for which tours, and from which books?
+"""Does PropLine have tennis ace lines, for which tours, and from which books? And does it have women's college basketball lines?
 
 Runs twice a day on GitHub and uses about 5 of the 1,000 free requests. The key comes from the PROPLINE_KEY secret and is
 sent as a header, so it never appears in a web address or a log. This project is public and PropLine's terms don't allow
@@ -63,8 +63,52 @@ def is_tour(e, name):
     return name in str(e.get("tour") or "").lower() and not e.get("doubles")
 
 
+def women(now):
+    """Women's college basketball: is it covered, from which books, and for how many games? Counts only."""
+    say(f"Women's college basketball check, {now:%Y-%m-%d %I:%M %p} ET")
+    try:
+        sports = get("/sports")
+        L = [s for s in sports if "basketball" in str(s.get("key", "")).lower() or "basketball" in str(s.get("title", "")).lower() or "ncaa" in str(s).lower()]
+        say("  basketball and college sports listed: " + ("; ".join(f"{s.get('key')} ({s.get('title') or s.get('name')})" for s in L) or "none"))
+        keys = [str(s["key"]) for s in L if s.get("key") and any(w in f"{s.get('key')} {s.get('title') or s.get('name')}".lower() for w in ("wncaa", "ncaaw", "women"))]
+    except Exception as e:
+        say(f"  could not list sports: {e if isinstance(e, Refused) else type(e).__name__}")
+        keys = []
+    for key in list(dict.fromkeys(keys + ["basketball_wncaab"]))[:4]:
+        try:
+            data = get(f"/sports/{key}/odds", markets="h2h,spreads,totals")
+        except Exception as e:
+            say(f"  {key}: {e if isinstance(e, Refused) else type(e).__name__}")
+            continue
+        n, days, shape = defaultdict(Counter), Counter(), None
+        for g in data:
+            try:
+                day = f"{datetime.fromisoformat(str(g.get('commence_time')).replace('Z', '+00:00')).astimezone(ET):%b %d}"
+            except ValueError:
+                day = "?"
+            days[day] += 1
+            for b in g.get("bookmakers") or []:
+                for m in b.get("markets") or []:
+                    if m.get("outcomes"):
+                        n[str(b.get("key"))][str(m.get("key"))] += 1
+                        shape = shape or sorted(m["outcomes"][0])
+        say(f"  {key}: {len(data)} games; by day " + (", ".join(f"{d} {c}" for d, c in days.items()) or "none"))
+        for b, c in sorted(n.items(), key=lambda x: -sum(x[1].values())):
+            say(f"    {b}: " + ", ".join(f"{k} {v}" for k, v in c.most_common(6)))
+        if data:
+            say("    names look like: " + "; ".join(f"{g.get('away_team')} @ {g.get('home_team')}" for g in data[:3]))
+        if shape:
+            say(f"    fields on each price: {', '.join(shape)}")
+    say()
+
+
 def main():
     now = datetime.now(ET)
+    if KEY:
+        try:
+            women(now)
+        except Exception as e:                    # never let this stop the tennis check
+            say(f"Women's check stopped: {type(e).__name__}")
     say(f"PropLine tennis check, {now:%Y-%m-%d %I:%M %p} ET")
     if not KEY:
         say("No key found. The GitHub secret must be named PROPLINE_KEY.")
