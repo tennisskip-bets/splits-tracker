@@ -45,10 +45,10 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 .ch{background:#edf0ed;border-radius:10px;padding:11px 12px;font-size:13px;color:#2c3a33}.ch svg{display:block;width:100%;font-family:Inter,sans-serif;margin-bottom:6px}.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{border:1px solid #b9c4bd;border-radius:8px;padding:5px 9px;font-size:13px}
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
-.sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd span{font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;background:#edf0ed}.bd .k{background:#12261f;color:#c9f26b}
+.sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
 .more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
-JS = """function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
+JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
 
@@ -168,8 +168,29 @@ def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money poste
     return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>'
 
 
-def tag(words, r):
-    """One tag: what is happening, then how that has done before. r = (wins, losses) or None."""
+MEAN = {"reverse": "The line moved toward this side even though the other side had 60%+ of the money.",
+        "gap": "This side has a bigger share of the money than of the bets, by 10+ points. Its bets are larger on average.",
+        "fast": "The line jumped toward this side within an hour, by 1.5+ points on a spread or 2+ on a total.",
+        "flip": "This team went from underdog to favorite.",
+        "swing": "This side's share of the money jumped 20+ points while the line barely moved.",
+        "crowd": "The line moved toward this side, which also had 60%+ of the money.",
+        "big": "The line moved 4.5+ points on a spread or 6+ on a total. Check injury news first."}
+
+
+def chip(name, w, l, title, text, dark=False):
+    """A small tag at the top of a card: its name and win %. Tapping it explains it."""
+    n = w + l
+    v = f"{100 * w / n:.0f}%" if n >= FEW else f"{w}-{l}" if n else "new"
+    good = n >= FEW and 100 * w / n >= 52.4
+    info = f"<b>{E(title)}</b><br>{E(text)}<br>Past record {w}-{l}" + (f" ({100 * w / n:.0f}%)" if n else "") + ". A price of 1.91 needs 52.4%." + (" Too few games to trust yet." if n < FEW else "")
+    return f"<button type='button' class='{'k' if dark else 'gd' if good else ''}' aria-expanded='false' data-x=\"{html.escape(info, quote=True)}\">{E(name)} <b>{v}</b></button>"
+
+
+def tag(words, r, code=""):
+    """One tag: what is happening, what it means, then how that has done before. r = (wins, losses) or None."""
+    if code in MEAN:
+        w, l = r or (0, 0)
+        return f"<span><b>{E(words)}</b><br>{MEAN[code]}<br><b>{f'Past record {w}-{l} ({100 * w / (w + l):.0f}%)' if w + l else 'No past record yet'}</b></span>"
     w, l = r or (0, 0)
     return f"<span><b>{E(words)}</b><br>Past record {w}-{l} ({100 * w / (w + l):.0f}%)</span>" if w + l else f"<span><b>{E(words)}</b><br>No past record yet</span>"
 
@@ -341,7 +362,7 @@ class Nba:
             x = self.tags.get((mk, code))
             v = num(g.get(mk))
             who = nba.tag_side(g, mk, side) + ("" if v is None else f" {v:g}" if mk == "total" else f" {nba.sgn(v if side == 'a' else -v)}")
-            T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None)
+            T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None, code)
         T = {k: f"<div class='tg'>{v}</div>" if v else "" for k, v in T.items()}
         return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), ({**self.lines(g, "total", P), "tags": T["total"]}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                 (self.money(g), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls))]
@@ -513,7 +534,7 @@ class Nhl:
             a = lp[y] > lp[b]
             who = {"ml": A if a else H, "to": ("Over" if a else "Under") + (f" {to:g}" if to is not None else ""), "pl": (A if a else H) + (f" {nba.sgn(sp if a else -sp)}" if sp is not None else "")}[mk]
             r = self.G["money"][(mk, "gap")]
-            o += f"<div class='tg'>{tag(f'Money outweighs bets: {who}', (r.w, r.l))}</div>"
+            o += f"<div class='tg'>{tag(f'Money outweighs bets: {who}', (r.w, r.l), 'gap')}</div>"
         return o
 
     def after(self, g):
@@ -689,7 +710,7 @@ class Men:
             x = past_cell(w, l, (pa if side == "a" else ph) or 1.91)
             rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
             S[k] = (side, w, l)
-        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": []}
+        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": [], "chips": []}
         # tags for this bet type, with how each has done
         c = self.tg.classify(mk, snaps, tip, self.proj.get(slug)) if snaps else None
         t = ""
@@ -698,8 +719,10 @@ class Men:
                 continue
             who = f"{x['dir']}" if not sp else lab("a" if x["side_a"] else "h")
             w, l = (self.tstats.get(x["key"]) or [0, 0])[:2]
-            t += tag(f"{self.tg.TAGS[x['code']][2]}: {who}" + (f" ({x['detail']})" if x.get("detail") else ""), (w, l))
+            t += tag(f"{self.tg.TAGS[x['code']][2]}: {who}" + (f" ({x['detail']})" if x.get("detail") else ""), (w, l), x["code"])
             m["codes"].append(x["code"])
+            nm = self.tg.TAGS[x["code"]][2]
+            m["chips"].append((w / max(w + l, 1), chip(f"{nm}, {name.lower()}", w, l, f"{nm}: {who}", MEAN[x["code"]])))
         sysrow, best, F = "", None, []
         if sp and line is not None:
             for s in self.sy.SYSTEMS:
@@ -709,6 +732,7 @@ class Men:
                 w, l = self.rec(s["id"])
                 price = self.sy._dec(e["price"])
                 F.append((self.sy.tag(s), w, l))
+                m["chips"].append((2, chip(self.sy.tag(s), w, l, f"{self.sy.tag(s)}: {e['team']} {nba.sgn(e['line'])}", s["name"] + ".", True)))
                 sysrow += f"<span><b>{self.sy.tag(s)}</b> {E(s['short'])}</span>{self.cells(s)}"
                 if clears(w, l, price) and (best is None or w / (w + l) > best[1] / (best[1] + best[2])):
                     best = (s, w, l, e, price)
@@ -786,13 +810,13 @@ class Men:
             self.nfit += bool(fits)
             yes = any(m["yes"] for m, _ in M)
             keys = ["all"] + ["pick"] * yes + ["sys"] * bool(fits) + ["rev"] * ("reverse" in codes) + ["tag"] * bool(codes)
-            marks = "".join(f"<span class='k'>{x}</span>" for x in fits) + "".join(f"<span>{self.tg.TAGS[c][2]}</span>" for c in sorted(codes))
+            marks = "".join(x[1] for x in sorted(M[0][0]["chips"] + M[1][0]["chips"], key=lambda x: -x[0]))
             name = f"{A} @ {H}"
             mk = self.by.get(slug, {})
             args = (slug, mk, tip, self.proj.get(slug), self.teams, self.books)
             more = (self.bp.tt_block(*args) + self.bp.h1_block(slug, tip, self.teams, self.books) + self.bp.trend_block(*args)).replace("\U0001F552 ", "").replace("\U0001F4C8 ", "")
             out.append((tip, yes, card(self.sy.gid(name), name, nba.t12(tip), M, f"<a class='btn' href='{KALSHI_M}#{self.sy.gid(name)}'>Kalshi money (private)</a><details><summary>Team totals, first half and trends</summary>{more or '<p>Nothing saved for this game yet.</p>'}</details>",
-                                       f"<div class='bd'>{marks}</div>" if marks else "", keys, (tip.date() - self.now.date()).days)))
+                                       f"<div class='bd'>{marks}<p class='bx' hidden></p></div>" if marks else "", keys, (tip.date() - self.now.date()).days)))
         return out
 
     def table(self):
@@ -823,7 +847,7 @@ class Men:
         w, l, u = tally(P, "NCAAB")
         L = sorted(C, key=lambda x: (not x[1], x[0]))
         return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.reads_card()
-                + sec("Games", "Picks first, then by start time. Tap a bet type to open a game, and tap it again to close it.")
+                + sec("Games", "Picks first, then by start time. Tap a tag to see what it means. Tap a bet type to open a game, and again to close it.")
                 + finder((("all", "All"), ("pick", "Picks"), ("sys", "Fits a system"), ("rev", "Reverse move"), ("tag", "Has a tag")), self.now, "".join(h for _, _, h in L)))
 
 
