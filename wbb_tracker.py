@@ -280,11 +280,25 @@ def page(now, rows, P, FP, notes, info):
             o.append(f"<h2 class='day'>{d:%A, %B} {d.day}</h2>")
         o.append(card(r, FP, P))
     if not lined:
-        o.append("<div class='card'><p style='margin:0'>No women's games with a line right now. Lines usually appear the day before or the morning of a game.</p></div>")
-    if rest:
-        o.append(f"<div class='card'><details><summary>Projected, no line yet ({len(rest)})</summary><table><tr><th class='l'>Game</th><th>Our spread</th><th>Total</th></tr>" + "".join(
-            f"<tr><td class='l'>{E(r['away'])} {'vs' if r['neutral'] == '1' else '@'} {E(r['home'])}<br><small style='color:var(--muted)'>{datetime.fromisoformat(r['tip']):%a %-I:%M %p}</small></td>"
-            f"<td>{E(r['away'])} {sgn(round(num(r['our_spread']), 1))}</td><td>{num(r['our_total']):.0f}</td></tr>" for r in rest[:250]) + "</table></details></div>")
+        o.append("<div class='card'><p style='margin:0'>No sportsbook lines are up yet. They usually appear the morning of a game. Until then, here is what each model says.</p></div>" if rest else
+                 "<div class='card'><p style='margin:0'>No women's games with a line right now. Lines usually appear the day before or the morning of a game.</p></div>")
+
+    def says(r, sp, tot):
+        """The favorite and by how much, with the total under it."""
+        v, t = num(r[sp]), num(r[tot])
+        if v is None:
+            return "<small>not posted yet</small>"
+        v = round(v, 1)
+        return ("Even" if v == 0 else f"{E(r['home'] if v > 0 else r['away'])} {-abs(v):g}") + (f"<small>Total {t:.1f}</small>" if t is not None else "")
+    days = {}
+    for r in rest[:250]:
+        days.setdefault(r["date"], []).append(r)
+    for i, (d_, L) in enumerate(days.items()):                    # with no lines up, the next day's games are open at the top
+        d = datetime.fromisoformat(d_)
+        o.append(f"<div class='card'><details{' open' if i == 0 and not lined else ''}><summary>{d:%A, %B} {d.day}: {len(L)} game{'s' if len(L) != 1 else ''}, no line yet</summary>"
+                 "<table class='pj'><tr><th class='l'>Game</th><th>Our model</th><th>WarrenNolan</th></tr>" + "".join(
+                     f"<tr><td class='l'>{E(r['away'])} {'vs' if r['neutral'] == '1' else '@'} {E(r['home'])}<small>{datetime.fromisoformat(r['tip']):%-I:%M %p}</small></td>"
+                     f"<td>{says(r, 'our_spread', 'our_total')}</td><td>{says(r, 'wn_spread', 'wn_total')}</td></tr>" for r in L) + "</table></details></div>")
     warn = f"<div class='t' style='margin:0 0 12px'>{E(' '.join(notes))}</div>" if notes else ""
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>NCAAW tracker</title><style>{nba.CSS}</style></head>"
             f"<body data-ts='{int(now.timestamp())}'><main>{nav.tabs('ncaaw')}<h1>Women's college basketball</h1><p class='sub'>Updated {nba.t12(now)} ET. {E(info)}</p>{KALSHI}{warn}"
