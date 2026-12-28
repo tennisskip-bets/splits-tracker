@@ -1,10 +1,4 @@
 slug,source,our_name,closest_names
-longwood-vs-lynchburg,warren,Lynchburg,Auburn (0.40) | Syracuse (0.35) | TCU (0.33)
-longwood-vs-lynchburg,warren,Longwood,ULM (0.42) | Florida (0.40) | Clemson (0.40)
 longwood-vs-lynchburg,haslam,Lynchburg,Loyola-Chicago (0.43) | Pittsburgh (0.42) | Mercyhurst (0.42)
-lincoln-ca-vs-san-jose-state,warren,Lincoln (CA),Alcorn State (0.55) | Princeton (0.53) | Illinois State (0.50)
-lincoln-ca-vs-san-jose-state,warren,San Jose State,San Diego State (0.76) | Boise State (0.72) | Kansas State (0.69)
 lincoln-ca-vs-san-jose-state,haslam,Lincoln (CA),Alcorn State (0.55) | Princeton (0.53) | Nicholls (0.50)
-dominican-ca-vs-santa-clara,warren,Dominican (CA),Old Dominion (0.58) | Indiana State (0.56) | Michigan State (0.54)
-dominican-ca-vs-santa-clara,warren,Santa Clara,South Carolina (0.56) | Saint Mary's College (0.53) | San Francisco (0.50)
 dominican-ca-vs-santa-clara,haslam,Dominican (CA),Indiana (0.63) | Old Dominion (0.58) | Louisiana (0.57)
