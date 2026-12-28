@@ -6,16 +6,18 @@
   "2026-12-28_hurricanes-vs-lightning",
   "2026-12-28_jets-vs-sharks",
   "2026-12-28_panthers-vs-predators",
-  "2026-12-28_red-wings-vs-sabres"
+  "2026-12-28_red-wings-vs-sabres",
+  "2026-12-29_blue-jackets-vs-canadiens",
+  "2026-12-29_lightning-vs-predators",
+  "2026-12-29_rangers-vs-red-wings"
  ],
- "run": "2026-12-28 16:30",
+ "run": "2026-12-28 16:45",
  "note": [
   "2026-12-28: 6 games before puck drop, splits for 6 (6 from their own pages)",
-  "2026-12-29: 11 games before puck drop, splits for 0 (0 from their own pages)",
+  "2026-12-29: 11 games before puck drop, splits for 3 (3 from their own pages)",
   "Starting goalies posted for 17 games",
-  "Injuries: 118 listed league-wide",
-  "Our model priced 17 games (610 games played this season)",
-  "NHL Daily Analytics: saved 6 of 7 games on its 2026-12-28 slate"
+  "Injuries: 105 listed league-wide",
+  "Our model priced 17 games (610 games played this season)"
  ],
  "players": "2026-12-28",
  "nda_try": "2026-12-28 16:30"
