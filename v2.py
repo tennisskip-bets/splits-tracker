@@ -161,6 +161,12 @@ def chart(rows, col, b, m, up, dn, kind, last_seen):
     return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>'
 
 
+def tag(words, r):
+    """One tag: what is happening, then how that has done before. r = (wins, losses) or None."""
+    w, l = r or (0, 0)
+    return f"<span><b>{E(words)}</b><br>Past record {w}-{l} ({100 * w / (w + l):.0f}%)</span>" if w + l else f"<span><b>{E(words)}</b><br>No past record yet</span>"
+
+
 # ---- one bet type on a card
 def cell(big="", small="", cls=""):
     return f"<span class='c {cls}'>{big}{f'<small>{small}</small>' if small else ''}</span>"
@@ -177,7 +183,7 @@ def panel(i, on, m, ch):
     rows += "".join(f"<span class='l'><b>{E(n)}</b>{E(sub)}</span>{a}{b}" for n, sub, a, b in m["rows"])
     t = f"<div class='t'><span class='l'>{m['hd']}</span><b>{E(m['a'])}</b><b>{E(m['h'])}</b>{rows}</div>" if rows else ""
     till = f"<i>{E(m['till'])}</i>" if m.get("till") else ""
-    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{t}{ch}</div>")
+    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{t}{ch}{m.get('tags', '')}</div>")
 
 
 def card(gid, title, when, M, after=""):
@@ -315,21 +321,24 @@ class Nba:
 
     def markets(self, g, P):
         rows, A, H, ls = self.by.get(g["game"], []), g["away"], g["home"], g.get("last_seen")
-        return [(self.lines(g, "spread", P), chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), (self.lines(g, "total", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
+        T = {"spread": "", "total": ""}
+        for mk, code, side in nba.tags_for(g, rows):
+            x = self.tags.get((mk, code))
+            v = num(g.get(mk))
+            who = nba.tag_side(g, mk, side) + ("" if v is None else f" {v:g}" if mk == "total" else f" {nba.sgn(v if side == 'a' else -v)}")
+            T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None)
+        T = {k: f"<div class='tg'>{v}</div>" if v else "" for k, v in T.items()}
+        return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), ({**self.lines(g, "total", P), "tags": T["total"]}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                 (self.money(g), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls))]
 
     def after(self, g):
-        rows, t = self.by.get(g["game"], []), ""
-        for mk, code, side in nba.tags_for(g, rows):
-            r = self.tags.get((mk, code))
-            t += f"<span><b>{nba.TAGS[code][1]}, {E(nba.tag_side(g, mk, side))}</b> {f'{r[1]} ({r[0]})' if r and r[0] != '0-0' else 'no record yet'}</span>"
         d = ""
         for nm, k, c in ((g["away"], "inj_a", "inj_sa"), (g["home"], "inj_h", "inj_sh")):
             src = "" if (g.get(c) or "").startswith("NBA") else " NBA report not filed yet."
             d += f"<p><b>{E(nm)}:</b> {E(g.get(k) or 'no one listed')}.{src}</p>"
         for ts, x in ((x["ts"], x) for x in nba.game_news(g, self.injlog, self.ppg)[-4:]):
             d += f"<p><b>{nba.t12(nba.when(ts))}:</b> {E(nba.news_text(x, self.ppg))}</p>"
-        return (f"<div class='tg'>{t}</div>" if t else "") + f"<details><summary>Injuries and details</summary>{d}<p><a href='../nba.html#{E(g['game'])}'>Full card on the current page</a></p></details>"
+        return f"<details><summary>Injuries and details</summary>{d}<p><a href='../nba.html#{E(g['game'])}'>Full card on the current page</a></p></details>"
 
     def cards(self, P):
         """[(game, has a pick, html)] for games with a spread or total, and the games still without one."""
@@ -448,13 +457,22 @@ class Nhl:
             extra = f"{old['pick']} at {old['price']} was a pick at {nba.t12(datetime.strptime(old['seen'], '%Y-%m-%d %H:%M'))}. {extra}"
         return {**m, "why": f"{extra} {why}".strip()}
 
+    def tags(self, g, mk):
+        """The systems and the money tag that belong to this bet type."""
+        A, H, sp, to = g["away"], g["home"], num(g.get("spread")), num(g.get("total"))
+        lp, (b, y) = nhl.last_pcts(self.by.get(g["game"], [])), {"ml": ("mb", "mm"), "to": ("tb", "tm"), "pl": ("sb", "sm")}[mk]
+        S, o = [c for c, k, _ in nhl.systems_for(g) if k == mk], ""
+        if S:
+            o = f"<div class='sy'><span class='l'>Fits {len(S)} system{'' if len(S) == 1 else 's'}</span>{HEAD}" + "".join(f"<span><b>{c}</b> {E(NHL_SYS[c][0])}</span>{self.cells(c)}" for c in S) + "</div>"
+        if lp[b] is not None and lp[y] is not None and abs(lp[y] - lp[b]) >= 10:
+            a = lp[y] > lp[b]
+            who = {"ml": A if a else H, "to": ("Over" if a else "Under") + (f" {to:g}" if to is not None else ""), "pl": (A if a else H) + (f" {nba.sgn(sp if a else -sp)}" if sp is not None else "")}[mk]
+            r = self.G["money"][(mk, "gap")]
+            o += f"<div class='tg'>{tag(f'Money outweighs bets: {who}', (r.w, r.l))}</div>"
+        return o
+
     def after(self, g):
         A, H, t = g["away"], g["home"], ""
-        lp = nhl.last_pcts(self.by.get(g["game"], []))
-        for mk, b, y, up, dn in (("ml", "mb", "mm", A, H), ("to", "tb", "tm", "Over", "Under"), ("pl", "sb", "sm", f"{A} puck line", f"{H} puck line")):
-            if lp[b] is not None and lp[y] is not None and abs(lp[y] - lp[b]) >= 10:
-                r = self.G["money"][(mk, "gap")]
-                t += f"<span><b>Money outweighs bets, {E(up if lp[y] > lp[b] else dn)}</b> {f'{100 * r.w / r.n():.0f}% ({r.w}-{r.l})' if r.n() else 'no record yet'}</span>"
         d, wait = "", []
         for s, k, nm in (("away", "away_code", A), ("home", "home_code", H)):
             who, st = g.get(f"g_{s}"), g.get(f"g_{s}_st") or ""
@@ -465,11 +483,7 @@ class Nhl:
             d += f"<p><b>{E(nm)}:</b> goalie {E(f'{who} ({st.lower()})' if who else 'not posted')}. {len(L)} on the injury list{', key players: ' + E(', '.join(key)) if key else ', no key players'}.</p>"
         if wait:
             t += f"<span><b>Goalie not confirmed</b> {E(' and '.join(wait))}</span>"
-        S = nhl.systems_for(g)
-        y = ""
-        if S:
-            y = f"<div class='sy'><span class='l'>Fits {len(S)} system{'' if len(S) == 1 else 's'}</span>{HEAD}" + "".join(f"<span><b>{c}</b> {E(NHL_SYS[c][0])}</span>{self.cells(c)}" for c, _, _ in S) + "</div>"
-        return y + (f"<div class='tg'>{t}</div>" if t else "") + (f"<details><summary>Goalies, injuries and details</summary>{d}<p>Our number doesn't adjust for goalies or injuries.</p>"
+        return (f"<div class='tg'>{t}</div>" if t else "") + (f"<details><summary>Goalies, injuries and details</summary>{d}<p>Our number doesn't adjust for goalies or injuries.</p>"
                 f"<p><a href='../nhl.html#{E(g['game'])}'>Full card on the current page</a> \u00b7 <a href='../nhl1p.html'>First period</a></p></details>")
 
     def cells(self, c):
@@ -501,6 +515,7 @@ class Nhl:
             same = [r if num(r.get("spread")) == sp else {**r, "spread_apx": ""} for r in rows]                 # one puck line only, so prices compare
             M = [(self.market(g, "ml", P), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls)), (self.market(g, "to", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                  (self.market(g, "pl", P), chart(same, "spread_apx", "sb", "sm", A, H, "price", ls))]
+            M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))]
             hits = [m for m, _ in M if m.get("match")]
             out.append((g, sum(m["yes"] for m, _ in M), hits, card(g["game"], f"{A} @ {H}", nba.t12(nba.parse_time(g["tip_et"])), M, self.after(g))))
         return out
