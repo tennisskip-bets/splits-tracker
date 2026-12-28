@@ -1,12 +1,5 @@
 {
  "own_page": [
-  "2026-12-27_avalanche-vs-ducks",
-  "2026-12-27_blackhawks-vs-flyers",
-  "2026-12-27_blue-jackets-vs-oilers",
-  "2026-12-27_blues-vs-rangers",
-  "2026-12-27_bruins-vs-devils",
-  "2026-12-27_canadiens-vs-stars",
-  "2026-12-27_islanders-vs-senators",
   "2026-12-28_canucks-vs-kings",
   "2026-12-28_capitals-vs-oilers",
   "2026-12-28_golden-knights-vs-wild",
@@ -15,14 +8,15 @@
   "2026-12-28_panthers-vs-predators",
   "2026-12-28_red-wings-vs-sabres"
  ],
- "run": "2026-12-27 23:45",
+ "run": "2026-12-28 00:00",
  "note": [
-  "2026-12-27: 0 games before puck drop, splits for 0 (0 from their own pages)",
   "2026-12-28: 7 games before puck drop, splits for 7 (7 from their own pages)",
-  "Starting goalies posted for 7 games",
+  "2026-12-29: 11 games before puck drop, splits for 0 (0 from their own pages)",
+  "Starting goalies posted for 18 games",
   "Injuries: 107 listed league-wide",
-  "Our model priced 7 games (603 games played this season)"
+  "Player minutes and points: 834 skaters",
+  "Our model priced 18 games (610 games played this season)"
  ],
- "players": "2026-12-27",
+ "players": "2026-12-28",
  "nda_try": "2026-12-27 23:30"
 }
