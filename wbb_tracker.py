@@ -357,6 +357,14 @@ def main(now=None, sched=None, model=None, wn=None):
             rows.pop(i)
     L = sorted(rows.values(), key=lambda r: (r["tip"], r["event_id"]))
     P = past(L)
+    H = state.setdefault("lines", {})                                     # every line change for games ahead: [time, spread, total]
+    for r in L:
+        if datetime.fromisoformat(r["tip"]) > now and (num(r["spread"]) is not None or num(r["total"]) is not None):
+            x, h = [num(r["spread"]), num(r["total"])], H.setdefault(r["event_id"], [])
+            if not h or h[-1][1:] != x:
+                h.append([f"{stamp}:00", *x])
+    for i in [i for i in H if i not in rows or datetime.fromisoformat(rows[i]["tip"]) < now]:
+        H.pop(i)
     FP = {"spread": fp.pack([(r["m"], r["close"], r["mar"]) for r in P]), "total": fp.pack([(r["t"], r["ctot"], r["tot"]) for r in P])}
     with open(GAMES, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, F, extrasaction="ignore")

@@ -1,6 +1,6 @@
 """Version 2 of the site, at docs/v2/. It only reads what the trackers saved, so the current pages are not touched.
 
-Pages so far: Home, NBA and NHL. The other tabs open the current pages until their version 2 is built.
+Pages so far: everything but Tennis, whose tab opens the current page.
 A pick needs a record of MIN_N+ games whose win % is at least CUSHION points above what the price needs. Every pick is
 written to v2_picks.csv the first time it shows, with the line and price at that moment, and graded after the game.
 Rules fixed 2026-12-28.
@@ -30,7 +30,7 @@ ICON = {
     "ncaaw": "M4 4 H20 V13 H16 M8 13 H4 V4 M8 11 H16 M8 11 L10 20 H14 L16 11 M9 15.5 H15",
     "nhl": "M3 9 C3 5.5 21 5.5 21 9 C21 12.5 3 12.5 3 9 Z M3 9 V15 C3 18.5 21 18.5 21 15 V9",
     "tennis": "M12 3 a9 9 0 1 0 0.01 0 M5.2 6.2 C10 9 10 15 5.2 17.8 M18.8 6.2 C14 9 14 15 18.8 17.8"}
-TABS = (("home", "index.html", "Home"), ("nba", "nba.html", "NBA"), ("ncaab", "../ncaab.html", "NCAAB"), ("ncaaw", "../ncaaw.html", "NCAAW"),
+TABS = (("home", "index.html", "Home"), ("nba", "nba.html", "NBA"), ("ncaab", "ncaab.html", "NCAAB"), ("ncaaw", "ncaaw.html", "NCAAW"),
         ("nhl", "nhl.html", "NHL"), ("tennis", "../tennis.html", "Tennis"))
 CSS = """:root{color-scheme:light;--line:#b9c4bd;--text:#12261f;--card:#fff}*{box-sizing:border-box}body{margin:0;background:#edf0ed;color:#14211b;font:15px/1.4 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:520px;margin:0 auto}h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;margin:0;line-height:1.1}h1{font-size:38px}h2{font-size:26px}h3{font-size:25px}p{margin:0}a{color:#1a5a3e}button{font-family:inherit}
@@ -45,8 +45,11 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 .ch{background:#edf0ed;border-radius:10px;padding:11px 12px;font-size:13px;color:#2c3a33}.ch svg{display:block;width:100%;font-family:Inter,sans-serif;margin-bottom:6px}.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{border:1px solid #b9c4bd;border-radius:8px;padding:5px 9px;font-size:13px}
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n{border-radius:7px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700}
-.sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
-JS = """function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
+.sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd span{font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;background:#edf0ed}.bd .k{background:#12261f;color:#c9f26b}
+.fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
+.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+JS = """function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
+document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
 
 # ---- small helpers
@@ -82,6 +85,7 @@ def log_pick(P, now, **k):
 
 
 def grade(P, done, hockey):
+    wbb = {r["event_id"]: r for r in nba.read("wbb_games.csv")} if os.path.exists("wbb_games.csv") else {}
     """Grade each pick at the line it was first shown at, not the closing line."""
     try:
         col = {r["slug"]: r for r in nba.read("results.csv")}
@@ -96,6 +100,9 @@ def grade(P, done, hockey):
         elif r["sport"] == "NHL":
             s = hockey.get(r["ref"]) or {}
             a, h = num(s.get("away_final")), num(s.get("home_final"))
+        elif r["sport"] == "NCAAW":
+            s = wbb.get(r["ref"]) or {}
+            a, h = num(s.get("away_score")), num(s.get("home_score"))
         else:
             s = col.get(r["ref"])
             a, h = (num(s["away_score"]), num(s["home_score"])) if s else (None, None)
@@ -114,13 +121,13 @@ def tally(P, sport=None):
 
 
 # ---- chart: line on top, money % minus bets % below (blue = away or over, orange = home or under)
-def chart(rows, col, b, m, up, dn, kind, last_seen):
+def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money posted yet"):
     L = []
     for r in rows:
         v = dec(r[col]) if kind == "price" else num(r[col])
         if v is None:
             continue
-        x, y = num(r[b]), num(r[m])
+        x, y = num(r.get(b)), num(r.get(m))
         q = None if x is None or y is None else y - x
         t = nba.when(r["ts"])
         if not L or (v, q) != L[-1][1:]:
@@ -142,7 +149,7 @@ def chart(rows, col, b, m, up, dn, kind, last_seen):
     T = 'font-size="13" font-weight="600"'
     s = (f'<text x="0" y="13" {T}>{E(name)}</text><text x="318" y="13" {T} text-anchor="end">{f(vs[0])} \u2192 {f(vs[-1])}</text>'
          f'<path d="{line}" fill="none" stroke="#14211b" stroke-width="2"/>')
-    alt, words, yx, H = f"{name} went from {f(vs[0])} to {f(vs[-1])}.", "No bets or money posted yet", 74, 78
+    alt, words, yx, H = f"{name} went from {f(vs[0])} to {f(vs[-1])}.", note, 74, 78
     if gs:
         yx, H, q = 208, 212, gs[-1][1]
         area = lambda g: f"M{X(gs[0][0])} 144 " + " ".join(f"H{X(t)}V{Z(g(v))}" for t, v in gs) + " V144 Z"
@@ -154,7 +161,7 @@ def chart(rows, col, b, m, up, dn, kind, last_seen):
               f'<text x="318" y="88" {T} text-anchor="end" fill="{"#14211b" if q == 0 else AWAY if q > 0 else "#b04a06"}">{E(who)}</text>{mv}'
               f'<path d="{area(lambda v: max(v, 0))}" fill="{AWAY}"/><path d="{area(lambda v: min(v, 0))}" fill="{HOME}"/><path d="M0 144 H318" stroke="#14211b"/>'
               f'<text x="0" y="105" fill="{AWAY}" {hal}>{E(up)}</text><text x="0" y="192" fill="#b04a06" {hal}>{E(dn)}</text>')
-        r = next(r for r in reversed(rows) if num(r[b]) is not None and num(r[m]) is not None)
+        r = next(r for r in reversed(rows) if num(r.get(b)) is not None and num(r.get(m)) is not None)
         words = f"{E(up)}: {num(r[b]):.0f}% of bets, {num(r[m]):.0f}% of money"
         alt += f" Money minus bets: {who}."
     s += f'<text x="0" y="{yx}" font-size="11" fill="#4a5750">{nba.t12(t0)}</text><text x="318" y="{yx}" font-size="11" fill="#4a5750" text-anchor="end">{nba.t12(end)}</text>'
@@ -176,6 +183,12 @@ def kind(m):
     return " y" if m["yes"] else " s" if m.get("match") else ""
 
 
+def btn(m):
+    """'Total 145.5' or 'Spread 12.5', so the number shows without a tap."""
+    x = re.search(r"([\d.]+)$", m.get("h") or "") if m["name"] in ("Spread", "Total") else None
+    return f"{m['name']} {x[1]}" if x else m["name"]
+
+
 def panel(i, on, m, ch):
     rows = ""
     if m["pa"] and m["ph"]:
@@ -186,12 +199,14 @@ def panel(i, on, m, ch):
     return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{t}{ch}{m.get('tags', '')}</div>")
 
 
-def card(gid, title, when, M, after=""):
-    """M = [(market, chart html)]. Opens on the first pick, or on the first bet type."""
+def card(gid, title, when, M, after="", marks="", keys=None, day=""):
+    """M = [(market, chart html)]. Opens on the first pick, or on the first bet type. With keys (long college lists), a card with no pick starts folded."""
+    fold = keys is not None and not any(m["yes"] for m, _ in M)
+    data = "" if keys is None else f" data-n='{E(title.lower())}' data-k='{' '.join(keys)}' data-day='{day}'" + (" data-fold='1'" if fold else "")
     on = next((i for i, (m, _) in enumerate(M) if m["yes"]), next((i for i, (m, _) in enumerate(M) if m.get("match")), 0))
-    b = "".join(f"<button type='button' data-i='{i}' class='{kind(m).strip()}{' on' if i == on else ''}' aria-pressed='{'true' if i == on else 'false'}'><b>{m['name']}</b>{m['st']}</button>" for i, (m, _) in enumerate(M))
-    return (f"<article class='card' id='{E(gid)}'><div class='hd'><h3>{E(title)}</h3><span>{when}</span></div><div class='mk' style='grid-template-columns:repeat({len(M)},minmax(0,1fr))'>{b}</div>"
-            + "".join(panel(i, i == on, m, ch) for i, (m, ch) in enumerate(M)) + after + "</article>")
+    b = "".join(f"<button type='button' data-i='{i}' class='{kind(m).strip()}{' on' if i == on and not fold else ''}' aria-pressed='{'true' if i == on and not fold else 'false'}'><b>{btn(m)}</b>{m['st']}</button>" for i, (m, _) in enumerate(M))
+    return (f"<article class='card{' min' if fold else ''}' id='{E(gid)}'{data}><div class='hd'><h3>{E(title)}</h3><span>{when}</span></div>{marks}<div class='mk' style='grid-template-columns:repeat({len(M)},minmax(0,1fr))'>{b}</div>"
+            + "".join(panel(i, i == on, m, ch) for i, (m, ch) in enumerate(M)) + (f"<div class='more'>{after}</div>" if fold else after) + "</article>")
 
 
 # ---- NBA
@@ -574,48 +589,346 @@ class Nhl:
 HEAD = "<span class='h'>Last<br>season</span><span class='h'>This<br>season</span><span class='h'>Need</span><span class='h'>Since<br>added</span>"
 
 
-# ---- men's college systems, from the records the NCAAB report keeps
-def college(now, P):
-    """[(tip, html)] for games where a system with a good enough record likes a side, plus (games ahead, games that fit any system)."""
-    import build_page as bp
-    import prices
-    import systems
-    if not systems.read_stats():
-        subprocess.run([sys.executable, "build_report.py"], capture_output=True, timeout=300)
-    st, tips, teams, books, px = systems.read_stats(), bp.read_tips(), bp.read_teams(), {r["slug"]: r for r in nba.read("booklines.csv")}, prices.read_prices()
-    up = {s: t for s, t in tips.items() if t and t > now}
-    out, fits = [], 0
-    for slug, tip in sorted(up.items(), key=lambda x: x[1]):
-        tm, p, bk = teams.get(slug), px.get(slug) or {}, books.get(slug) or {}
-        raw = num(p.get("spread_away")) if num(p.get("spread_away")) is not None else num(bk.get("line_away"))
-        if not tm or raw is None:
-            continue
-        L = [(s, e) for s in systems.SYSTEMS for e in [systems.evaluate(s, raw, tm[0], tm[1], systems._conf(bk.get("conf")), systems._last(st), p)] if e["state"] == "fit"]
-        fits += bool(L)
-        rows, best = "", None
-        for s, e in L:
-            r, price = st["records"][s["id"]], systems._dec(e["price"])
-            w, l = r["back"][0] + r["fwd"][0], r["back"][1] + r["fwd"][1]
-            if clears(w, l, price) and (best is None or w / (w + l) > best[1] / (best[1] + best[2])):
-                best = (s, w, l, e, price)
-            src = re.findall(r"([\d.]+)%", systems.SRC_WIN.get(s["id"], ""))[:2]
-            C = [(f"{float(v):.0f}%", float(v) >= 52.4) for v in src] + [("\u2013", False)] * (2 - len(src))
-            for a, b in (r["back"], r["fwd"]):
-                C.append((f"{a}-{b}" if a + b < 10 else f"{100 * a / (a + b):.0f}%", a + b >= 10 and 100 * a / (a + b) >= 52.4))
-            rows += f"<span><b>{systems.tag(s)}</b> {E(s['short'])}</span>" + "".join(f"<span class='n {'w' if ok else 'g'}'>{v}</span>" for v, ok in C)
-        if not best:
-            continue
-        s, w, l, e, price = best
-        name = f"{tm[0]} @ {tm[1]}"
-        pick = f"{e['team']} {nba.sgn(e['line'])}"
-        log_pick(P, now, sport="NCAAB", game=name, bet="Spread", side="a" if e["side"] == "away" else "h", pick=pick, line=f"{e['line']:g}", price=f"{price:.2f}", need=f"{need(price):.1f}",
-                 why=f"{systems.tag(s)} {w}-{l}", tip=tip.strftime("%Y-%m-%d %H:%M"), ref=slug)
-        lo, hi = max(s["lo"], 0.5), s["hi"]
-        out.append((tip, f"<article class='card'><div class='hd'><h3>{E(name)}</h3><span>{nba.t12(tip)}</span></div><div class='v y'><b>Take {E(pick)} at {price:.2f}</b>System {systems.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}). This price needs {need(price):.0f}%."
-                    f"<i>Good from {nba.sgn(lo)} to {nba.sgn(hi)}, down to a price of {worst_price(w, l):.2f}.</i></div>"
-                    f"<div class='sy'><span class='l'>Fits {len(L)} system{'' if len(L) == 1 else 's'}</span><span class='h'>Source<br>last yr</span><span class='h'>Source<br>this yr</span><span class='h'>Our<br>test</span><span class='h'>Since<br>added</span>{rows}</div>"
-                    f"<a class='btn' href='../ncaab.html#{systems.gid(name)}'>Models and charts</a></article>"))
-    return out, len(up), fits
+# ---- college pages: a search box and filters, then one card per game
+KALSHI_W, KALSHI_M = "https://github.com/tennisskip-bets/kalshi-tracker/blob/main/README.md", "https://github.com/tennisskip-bets/kalshi-tracker/blob/main/MENS.md"
+
+
+def finder(kinds, now, cards):
+    f = "".join(f"<button type='button' data-f='{k}' class='{'on' if k == 'all' else ''}' aria-pressed='{'true' if k == 'all' else 'false'}'>{n}</button>" for k, n in kinds)
+    d = "".join(f"<button type='button' data-d='{k}' class='{'on' if k == 'all' else ''}' aria-pressed='{'true' if k == 'all' else 'false'}'>{n}</button>" for k, n in (("all", "Any day"), ("0", "Today"), ("1", "Tomorrow")))
+    return (f"<div class='fp'><div class='fl'><input type='search' placeholder='Search a team' aria-label='Search a team'><div>{f}</div><div>{d}</div></div>"
+            f"<div class='list games'>{cards}</div><p class='none' hidden>No games match that.</p></div>")
+
+
+def past_cell(w, l, price):
+    if w + l < FEW:
+        return cell(f"{w}-{l}" if w + l else "This side", "too few" if w + l else "no record", "g")
+    return cell(f"{100 * w / (w + l):.0f}%", f"{w}-{l}", "w" if clears(w, l, price) else "g")
+
+
+def fold_waiting(m):
+    return {**m, "pick": "Waiting on a line", "why": "No sportsbook line has been saved for this yet.", "st": "Waiting", "pa": None, "ph": None}
+
+
+def money_line(A, H, pa, ph, x):
+    """x = our chance for the home team. Shown for comparison only: these numbers have not earned a pick."""
+    m = {"name": "Money line", "a": A, "h": H, "pa": pa, "ph": ph, "rows": [], "hd": "Chance to win", "yes": False, "pick": "No bet", "st": "No bet"}
+    if not pa or not ph:
+        return {**m, "pick": "Waiting on a price", "st": "Waiting", "why": "No money line price has been saved for this yet.", "pa": None, "ph": None, "hd": ""}
+    if x is None or max(pa, ph) >= fairprice.LONG:
+        return {**m, "why": "The favorite is too big for a fair comparison."}
+    c = (100 * (1 - x), 100 * x)
+    up = (c[0] - need(pa), c[1] - need(ph))
+    m["rows"] = [("Our model", "", *(cell(f"{v:.0f}%", "", "w" if d >= CUSHION else "g") for v, d in zip(c, up)))]
+    if max(up) < CUSHION:
+        return {**m, "why": "Our chance doesn't beat what either price needs."}
+    return {**m, "why": f"We have {A if up[0] >= up[1] else H} {max(up):.0f} points better than the price, but our money line numbers aren't reliable enough to bet on their own."}
+
+
+class Men:
+    MODELS = (("ours", "Our model"), ("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
+
+    def __init__(self, now):
+        import build_page as bp
+        import model_calib
+        import prices
+        import systems
+        import tags
+        if not systems.read_stats() or not model_calib.read_stats():
+            subprocess.run([sys.executable, "build_report.py"], capture_output=True, timeout=300)
+        self.now, self.bp, self.sy, self.tg, self.mc = now, bp, systems, tags, model_calib
+        self.st, self.calib, self.tstats = systems.read_stats(), model_calib.read_stats(), bp.read_tagstats()
+        self.teams, self.books, self.px, self.proj = bp.read_teams(), bp.read_booklines(), prices.read_prices(), bp.read_projections()
+        self.up = sorted(((s, t) for s, t in bp.read_tips().items() if t and t > now and s in self.teams), key=lambda x: x[1])
+        want, self.by = {s for s, _ in self.up}, {}
+        for r in bp.read_rows():
+            if r["slug"] in want:
+                r["t"] = datetime.strptime(r["ts_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+                for k in ("bets_a", "bets_b", "money_a", "money_b"):
+                    r[k] = bp.pct(r[k])
+                self.by.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
+        self.fair, self.reads = fairprice.ncaab_packs(), {}
+
+    def rec(self, i):
+        r = self.st["records"][i]
+        return r["back"][0] + r["fwd"][0], r["back"][1] + r["fwd"][1]
+
+    def cells(self, s):
+        r = self.st["records"][s["id"]]
+        src = re.findall(r"([\d.]+)%", self.sy.SRC_WIN.get(s["id"], ""))[:2]
+        C = [(f"{float(v):.0f}%", float(v) >= 52.4) for v in src] + [("\u2013", False)] * (2 - len(src))
+        for a, b in (r["back"], r["fwd"]):
+            C.append((pc(a, b) if a + b else "\u2013", a + b >= 10 and 100 * a / (a + b) >= 52.4))
+        return "".join(f"<span class='n {'w' if ok else 'g'}'>{v}</span>" for v, ok in C)
+
+    HEAD = "<span class='h'>Source<br>last yr</span><span class='h'>Source<br>this yr</span><span class='h'>Our<br>test</span><span class='h'>Since<br>added</span>"
+
+    def lines(self, slug, tip, mk, P):
+        A, H = self.teams[slug]
+        sp, i = mk == "spread", 1 if mk == "spread" else 2
+        snaps, p, bk = self.bp.prep(self.by.get(slug, {}).get(mk, [])), self.px.get(slug) or {}, self.books.get(slug) or {}
+        line = num(p.get("spread_away" if sp else "total"))                                             # the priced line comes first, so price and line always match
+        for v in (self.bp.ends(snaps)[1], num(bk.get("line_away" if sp else "total"))):
+            line = v if line is None else line
+        same = line is not None and num(p.get("spread_away" if sp else "total")) == line               # only use prices that belong to this line
+        pa, ph = (dec(p.get(k)) if same else None for k in (("spread_away_price", "spread_home_price") if sp else ("over_price", "under_price")))
+        lab = lambda s: "" if line is None else (f"{A} {nba.sgn(line)}" if s == "a" else f"{H} {nba.sgn(-line)}") if sp else f"{'Over' if s == 'a' else 'Under'} {line:g}"
+        rows, S, name = [], {}, "Spread" if sp else "Total"
+        for k, nm in self.MODELS:
+            v = num(((self.proj.get(slug) or {}).get(k) or {}).get("spread_away" if sp else "proj_total"))
+            if v is None:
+                rows.append((nm, "No number yet", cell(), cell()))
+                continue
+            sub = (nba.by_text(A, H, v)[0].upper() + nba.by_text(A, H, v)[1:]) if sp else f"Says {v:.1f}"
+            d = None if line is None else round(v - line, 1)
+            if not d:
+                rows.append((nm, sub, cell(), cell()))
+                continue
+            side = ("h" if d > 0 else "a") if sp else ("a" if d > 0 else "h")
+            w, l = (self.calib.get(f"{mk}|{k}|{self.mc._band(abs(d), self.mc.BANDS[mk])}") or [0, 0])[:2]
+            x = past_cell(w, l, (pa if side == "a" else ph) or 1.91)
+            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
+            S[k] = (side, w, l)
+        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": []}
+        # tags for this bet type, with how each has done
+        c = self.tg.classify(mk, snaps, tip, self.proj.get(slug)) if snaps else None
+        t = ""
+        for x in (c or {}).get("tags", []):
+            if x["code"] in ("mours", "mwarren", "mhaslam") or not x["card"]:                            # the model rows already show these
+                continue
+            who = f"{x['dir']}" if not sp else lab("a" if x["side_a"] else "h")
+            w, l = (self.tstats.get(x["key"]) or [0, 0])[:2]
+            t += tag(f"{self.tg.TAGS[x['code']][2]}: {who}" + (f" ({x['detail']})" if x.get("detail") else ""), (w, l))
+            m["codes"].append(x["code"])
+        sysrow, best, F = "", None, []
+        if sp and line is not None:
+            for s in self.sy.SYSTEMS:
+                e = self.sy.evaluate(s, line, A, H, self.sy._conf(bk.get("conf")), self.sy._last(self.st), p)
+                if e["state"] != "fit":
+                    continue
+                w, l = self.rec(s["id"])
+                price = self.sy._dec(e["price"])
+                F.append((self.sy.tag(s), w, l))
+                sysrow += f"<span><b>{self.sy.tag(s)}</b> {E(s['short'])}</span>{self.cells(s)}"
+                if clears(w, l, price) and (best is None or w / (w + l) > best[1] / (best[1] + best[2])):
+                    best = (s, w, l, e, price)
+        m["fits"] = [x[0] for x in F]
+        m["tags"] = (f"<div class='sy'><span class='l'>Fits {len(F)} system{'' if len(F) == 1 else 's'}</span>{self.HEAD}{sysrow}</div>" if F else "") + (f"<div class='tg'>{t}</div>" if t else "")
+        ch = chart([{"ts": s["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": s["line"], "b": s["bets"], "m": s["money"]} for s in snaps] + ([{"ts": p["last_seen_et"], "v": line, "b": snaps[-1]["bets"], "m": snaps[-1]["money"]}] if same and p.get("last_seen_et") else []), "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, None, "ScoresAndOdds hasn't posted bets or money yet") if snaps else ""
+        if line is None:
+            return fold_waiting(m), ch
+        if best:
+            s, w, l, e, price = best
+            side = "a" if e["side"] == "away" else "h"
+            pick = f"{e['team']} {nba.sgn(e['line'])}"
+            log_pick(P, self.now, sport="NCAAB", game=f"{A} @ {H}", bet="Spread", side=side, pick=pick, line=f"{e['line']:g}", price=f"{price:.2f}", need=f"{need(price):.1f}", why=f"{self.sy.tag(s)} {w}-{l}", tip=tip.strftime("%Y-%m-%d %H:%M"), ref=slug)
+            n = sum(x[0] == side for x in S.values())
+            why = f"System {self.sy.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}). This price needs {need(price):.0f}%." + (f" {n} of {len(S)} models lean the same way." if S else "")
+            return {**m, "yes": True, "st": "Take", "pick": f"Take {pick} at {price:.2f}", "why": why, "till": f"Good from {nba.sgn(max(s['lo'], 0.5))} to {nba.sgn(s['hi'])}, down to a price of {worst_price(w, l):.2f}."}, ch
+        good = [f"{nm} ({S[k][1]}-{S[k][2]})" for k, nm in self.MODELS if k in S and clears(S[k][1], S[k][2], (pa if S[k][0] == "a" else ph) or 1.91)]
+        if F:
+            b = max(F, key=lambda x: (x[1] + x[2] >= MIN_N, x[1] / max(x[1] + x[2], 1)))
+            why = f"Fits {b[0]}, but its {b[1]}-{b[2]} record " + ("has fewer than 100 games." if b[1] + b[2] < MIN_N else "doesn't clear this price.")
+        elif good:
+            why = f"{' and '.join(good)} {'has' if len(good) == 1 else 'have'} won enough at this distance, but men's model records haven't held up in our tests, so they don't make picks."
+        else:
+            why = "No system fits, and no model has won enough at this distance." if sp else "No model has won enough at this distance."
+        old = P.get(f"{slug}|{name}")
+        if old:
+            why = f"{old['pick']} at {old['price']} was a pick at {nba.t12(datetime.strptime(old['seen'], '%Y-%m-%d %H:%M'))}. " + why
+        return {**m, "why": why, "pick": "No bet now" if old else "No bet", "st": "No bet now" if old else "No bet"}, ch
+
+    def money(self, slug):
+        A, H = self.teams[slug]
+        mk = self.by.get(slug, {})
+        L = [x for x in self.bp.prep(mk.get("moneyline", [])) if x["line"] is not None and x["line_b"] is not None]
+        sp = self.bp.prep(mk.get("spread", []))
+        flip = bool(L and sp and L[-1]["a"] != sp[-1]["a"] and L[-1]["b"] == sp[-1]["a"])                 # some money line blocks list the home team first
+        bk = self.books.get(slug) or {}
+        pa, ph = (L[-1]["line"], L[-1]["line_b"]) if L else (bk.get("ml_away"), bk.get("ml_home"))
+        if flip:
+            pa, ph = ph, pa
+        rows = [{"ts": x["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": x["line_b"] if flip else x["line"], "b": None if x["bets"] is None else 100 - x["bets"] if flip else x["bets"], "m": None if x["money"] is None else 100 - x["money"] if flip else x["money"]} for x in L]
+        mine = num(((self.proj.get(slug) or {}).get("ours") or {}).get("spread_away"))
+        return money_line(A, H, dec(pa), dec(ph), fairprice.above(mine, 0, self.fair["spread"])), chart(rows, "v", "b", "m", A, H, "price", None, "ScoresAndOdds hasn't posted bets or money yet") if rows else ""
+
+    def top_reads(self, slug, tip):
+        import glance
+        import ml_report
+        import model_pair
+        hits, mk = [], self.by.get(slug, {})
+        try:
+            glance.build({m: self.bp.prep(mk[m]) for m in mk}, tip, self.proj.get(slug), self.teams[slug], self.tstats, model_pair.read_stats(), ml_report.read_stats(), self.calib, hits)
+        except Exception as e:
+            print("top reads skipped:", repr(e)[:100])
+        for h in hits:
+            lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"])) if h["be"] is None else "Price group"
+            lab = re.sub(r"[^\w\s()+\-.,%/'&:]", "", lab).strip()
+            self.reads.setdefault((h["ctx"].split()[0], lab, h["w"], h["l"]), []).append((h, slug, tip))
+
+    def cards(self, P):
+        """[(tip, has a pick, html)]"""
+        out = []
+        self.nfit = 0
+        for slug, tip in self.up:
+            A, H = self.teams[slug]
+            M = [self.lines(slug, tip, "spread", P), self.lines(slug, tip, "total", P), self.money(slug)]
+            if M[0][0]["st"] == M[1][0]["st"] == "Waiting":
+                continue
+            self.top_reads(slug, tip)
+            fits, codes = M[0][0]["fits"], set(M[0][0]["codes"] + M[1][0]["codes"])
+            self.nfit += bool(fits)
+            yes = any(m["yes"] for m, _ in M)
+            keys = ["all"] + ["pick"] * yes + ["sys"] * bool(fits) + ["rev"] * ("reverse" in codes) + ["tag"] * bool(codes)
+            marks = "".join(f"<span class='k'>{x}</span>" for x in fits) + "".join(f"<span>{self.tg.TAGS[c][2]}</span>" for c in sorted(codes))
+            name = f"{A} @ {H}"
+            mk = self.by.get(slug, {})
+            args = (slug, mk, tip, self.proj.get(slug), self.teams, self.books)
+            more = (self.bp.tt_block(*args) + self.bp.h1_block(slug, tip, self.teams, self.books) + self.bp.trend_block(*args)).replace("\U0001F552 ", "").replace("\U0001F4C8 ", "")
+            out.append((tip, yes, card(self.sy.gid(name), name, nba.t12(tip), M, f"<a class='btn' href='{KALSHI_M}#{self.sy.gid(name)}'>Kalshi money (private)</a><details><summary>Team totals, first half and trends</summary>{more or '<p>Nothing saved for this game yet.</p>'}</details>",
+                                       f"<div class='bd'>{marks}</div>" if marks else "", keys, (tip.date() - self.now.date()).days)))
+        return out
+
+    def table(self):
+        n = {}
+        for slug, tip in self.up:
+            bk, p = self.books.get(slug) or {}, self.px.get(slug) or {}
+            raw = num(p.get("spread_away")) if num(p.get("spread_away")) is not None else num(bk.get("line_away"))
+            for s in self.sy.SYSTEMS if raw is not None else ():
+                if self.sy.evaluate(s, raw, *self.teams[slug], self.sy._conf(bk.get("conf")), self.sy._last(self.st), p)["state"] == "fit":
+                    n[s["id"]] = n.get(s["id"], 0) + 1
+        o = ""
+        for s in self.sy.SYSTEMS:
+            k, (w, l) = n.get(s["id"], 0), self.rec(s["id"])
+            o += (f"<details class='sr'><summary><div class='sy'><span><b>{self.sy.tag(s)}</b> <b style='color:{'#1a5a3e' if k else '#66736c'}'>{f'{k} game' + ('' if k == 1 else 's') if k else 'no games'}</b><br>{E(s['short'])}</span>{self.cells(s)}</div></summary>"
+                  f"<p>{E(s['name'])}. Our records {w}-{l}. {E(s['src'])}</p></details>")
+        return f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green is 52.4% or better. Tap a row for the rule and its history.</p><div class='sy'><span></span>{self.HEAD}</div><div>{o}</div></section></div>"
+
+    def reads_card(self):
+        o = ""
+        for (kind, lab, w, l), v in sorted(self.reads.items(), key=lambda x: -x[1][0][0]["pct"])[:8]:
+            L = "".join(f"<a class='row' href='#{self.sy.gid(' @ '.join(self.teams[s]))}'><span><b>{E(' @ '.join(self.teams[s]))}</b><span>{nba.t12(t)}</span></span><em>{E(re.sub('<[^>]+>', '', str(h['side'])))}</em></a>" for h, s, t in v)
+            o += f"<details class='sr'><summary><div class='row' style='border:0;padding:6px 0'><span><b>{E(kind)}: {E(lab)}</b><span>{len(v)} game{'' if len(v) == 1 else 's'}, needs {v[0][0]['be'] or 52.4:.0f}%</span></span><em>{w}-{l} ({v[0][0]['pct']:.0f}%)</em></div></summary>{L}</details>"
+        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Top reads</h2><p class='sub'>Tag records that stand out, 30+ games. They aren't picks: with this many checked, some look good by luck.</p>"
+                f"<div>{o or '<p>Nothing stands out right now.</p>'}</div></section></div>")
+
+    def body(self, P, C):
+        n = sum(y for _, y, _ in C)
+        w, l, u = tally(P, "NCAAB")
+        L = sorted(C, key=lambda x: (not x[1], x[0]))
+        return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.reads_card()
+                + sec("Games", "Picks first, then by start time. Tap a bet type to open a game, and tap it again to close it.")
+                + finder((("all", "All"), ("pick", "Picks"), ("sys", "Fits a system"), ("rev", "Reverse move"), ("tag", "Has a tag")), self.now, "".join(h for _, _, h in L)))
+
+
+class Women:
+    def __init__(self, now):
+        import wbb_tracker as wt
+        self.now, self.wt, self.rows = now, wt, wt.read(wt.GAMES)
+        self.L = wt.past(self.rows)
+        try:
+            self.log = __import__("json").load(open(wt.STATE)).get("lines", {})
+        except Exception:
+            self.log = {}
+        self.fair = fairprice.pack([(r["m"], r["close"], r["mar"]) for r in self.L])
+        self.up = sorted((r for r in self.rows if datetime.fromisoformat(r["tip"]) > now), key=lambda r: r["tip"])
+
+    def band(self, mk, k, g):
+        lo, hi = next((x, y) for _, x, y in self.wt.BANDS if x <= round(g, 1) < y)
+        a, b = {"spread": ("m" if k == "our" else "wm", "close"), "total": ("t" if k == "our" else "wt", "ctot")}[mk]
+        return self.wt.wl(self.L, a, b, "mar" if mk == "spread" else "tot", lo, hi)
+
+    def lines(self, r, mk, P):
+        A, H, sp = r["away"], r["home"], mk == "spread"
+        line, pa, ph = num(r[mk]), *(dec(r[k]) for k in (("px_away", "px_home") if sp else ("px_over", "px_under")))
+        lab = lambda s, x=line: "" if x is None else (f"{A} {nba.sgn(x)}" if s == "a" else f"{H} {nba.sgn(-x)}") if sp else f"{'Over' if s == 'a' else 'Under'} {x:g}"
+        rows, S, name = [], {}, "Spread" if sp else "Total"
+        for k, nm in (("our", "Our model"), ("wn", "WarrenNolan")):
+            v = num(r[f"{k}_{mk}"])
+            if v is None:
+                rows.append((nm, "No number yet", cell(), cell()))
+                continue
+            sub = (nba.by_text(A, H, v)[0].upper() + nba.by_text(A, H, v)[1:]) if sp else f"Says {v:.1f}"
+            d = None if line is None else round(v - line, 1)
+            if not d:
+                rows.append((nm, sub, cell(), cell()))
+                continue
+            side = ("h" if d > 0 else "a") if sp else ("a" if d > 0 else "h")
+            w, l = self.band(mk, k, abs(d))
+            x = past_cell(w, l, pa if side == "a" else ph)
+            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
+            S[k] = (side, w, l, v)
+        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet"}
+        o = num(r["open_" + mk]) if num(r["open_" + mk]) is not None else num(r["first_" + mk])
+        f = nba.sgn if sp else (lambda x: f"{x:g}")
+        note = "No sportsbook shares bets or money for women's games, so that part is on your Kalshi page."
+        T = [{"ts": x[0], "v": x[1 if sp else 2]} for x in self.log.get(r["event_id"], []) if x[1 if sp else 2] is not None]
+        ch = ""
+        if line is not None:
+            opened = f"opened {f(o)}, now {f(line)}" if o is not None else f"now {f(line)}"
+            ch = (chart(T, "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, r["seen"] + ":00" if len(r["seen"]) == 16 else None, note) if len({x["v"] for x in T}) > 1 else
+                  f"<div class='ch'><div style='display:flex;justify-content:space-between;gap:8px;font-weight:600;color:#14211b'><span>{E('Spread, ' + A) if sp else 'Total'}</span><span style='text-align:right'>{opened}</span></div><p style='margin-top:4px'>{note}</p></div>")
+        if line is None or not pa or not ph:
+            return fold_waiting(m), ch
+        side, w, l, v = S.get("our", ("", 0, 0, None))
+        price = pa if side == "a" else ph
+        if side and clears(w, l, price):
+            best, step = line, -0.5 if side == ("a" if sp else "h") else 0.5
+            x = line + step
+            while abs(x - line) <= 6 and (v > x) == (v > line) and v != x and clears(*self.band(mk, "our", abs(v - x)), price):
+                best, x = x, x + step
+            wn = S.get("wn", ("",))[0]
+            why = f"Our model's leans this size win {100 * w / (w + l):.0f}% ({w}-{l}). This price needs {need(price):.0f}%." + (" WarrenNolan leans the same way." if wn == side else " WarrenNolan leans the other way." if wn else "")
+            ln = (line if side == "a" else -line) if sp else line
+            log_pick(P, self.now, sport="NCAAW", game=f"{A} @ {H}", bet=name, side=side, pick=lab(side), line=f"{ln:g}", price=f"{price:.2f}", need=f"{need(price):.1f}", why=f"our model {w}-{l}", tip=r["tip"][:16].replace("T", " "), ref=r["event_id"])
+            return {**m, "yes": True, "st": "Take", "pick": f"Take {lab(side)} at {price:.2f}", "why": why, "till": f"Holds to {lab(side, best)}, or a price of {worst_price(w, l):.2f}." if best != line else f"Only at this number, and down to a price of {worst_price(w, l):.2f}."}, ch
+        if not side:
+            why = "Our model matches the line."
+        elif w + l < MIN_N:
+            why = f"Our model likes {lab(side)}, but leans this size have only {w + l} past games ({w}-{l})."
+        else:
+            why = f"Our model likes {lab(side)}, but leans this size win {100 * w / (w + l):.0f}% and {price:.2f} needs {need(price):.0f}%."
+        return {**m, "why": why}, ch
+
+    def cards(self, P):
+        out, wait = [], []
+        for r in self.up:
+            if num(r["spread"]) is None and num(r["total"]) is None:
+                if num(r["our_spread"]) is not None:
+                    wait.append(r)
+                continue
+            A, H, tip = r["away"], r["home"], datetime.fromisoformat(r["tip"])
+            M = [self.lines(r, "spread", P), self.lines(r, "total", P), (money_line(A, H, dec(r["ml_away"]), dec(r["ml_home"]), fairprice.above(num(r["our_spread"]), 0, self.fair)), "")]
+            miss = "".join(f"<p><b>{E(n)}:</b> we took {num(v):.1f} points off because a regular missed the last game. If she's back, our number is too low on them.</p>" for n, v in ((A, r["out_away"]), (H, r["out_home"])) if (num(v) or 0) >= 1)
+            out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), M,
+                        f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>")))
+        return out, wait
+
+    def body(self, P, C, W):
+        n = sum(y for _, y, _ in C)
+        live = self.wt.wl([r for r in self.L if r["kind"] == "live"], "m", "close", "mar")
+        b = tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAW"), (f"{live[0]}-{live[1]}", "Our spread sides since live tracking began")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_W}'>Kalshi tracker (private)</a></div>"
+        # how our side has done, by distance from the line
+        rows = ""
+        for nm, lo, hi in self.wt.BANDS:
+            c = ""
+            for a, x, f in (("m", "close", "mar"), ("t", "ctot", "tot")):
+                w, l = self.wt.wl(self.L, a, x, f, lo, hi)
+                c += cell(f"{100 * w / (w + l):.0f}%" if w + l else "\u2013", f"{w}-{l}", "w" if clears(w, l, 1.91) else "g")
+            rows += f"<span class='l'><b>{nm} points off</b></span>{c}"
+        b += f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How our model has done</h2><p class='sub'>By how far we were from the closing line. Mostly from replaying past games, so the live record matters more.</p></div><div class='t'><span></span><b>Spread</b><b>Total</b>{rows}</div></section></div>"
+        L = sorted(C, key=lambda x: (not x[1], x[0]))
+        b += sec("Picks first, then no bet", "Our model and WarrenNolan, side by side.") + "<div class='list'>" + ("".join(h for _, _, h in L) or "<div class='card'>DraftKings hasn't posted any women's lines right now.</div>") + "</div>"
+        days = {}
+        for r in W:
+            days.setdefault(r["date"], []).append(r)
+        for i, (d, L) in enumerate(list(days.items())[:3]):
+            says = lambda r, k: "Not posted" if num(r[k + "_spread"]) is None else f"{E(nba.by_text(r['away'], r['home'], num(r[k + '_spread'])))}, total {num(r[k + '_total']):.0f}" if num(r[k + "_total"]) is not None else E(nba.by_text(r["away"], r["home"], num(r[k + "_spread"])))
+            o = "".join(f"<div style='padding:9px 0;border-top:1px solid #d5dbd6;font-size:14px'><b>{E(r['away'])} @ {E(r['home'])}</b> <span style='color:#4a5750'>{datetime.fromisoformat(r['tip']):%-I:%M %p}</span><br>Us: {says(r, 'our')}<br><span style='color:#4a5750'>WarrenNolan: {says(r, 'wn')}</span></div>" for r in L)
+            if i == 0:
+                b += sec("Waiting on a line", "DraftKings is the one book this page checks. Here is what each model says until it posts.")
+            b += f"<details class='day' style='margin-bottom:10px'><summary>{datetime.fromisoformat(d):%A, %B %-d}: {len(L)} game{'' if len(L) == 1 else 's'}</summary><div class='list'><div class='card' style='gap:0'>{o}</div></div></details>"
+        return b
 
 
 # ---- pages
@@ -670,11 +983,21 @@ def build(now):
     grade(P, N.done, K.games if K else {})
     full, wait = N.cards(P)
     ice = K.cards(P) if K else []
+    men, MC, cn, women, WC, WW = None, [], None, None, [], []
     try:
-        col, cn, cf = college(now, P)
+        men = Men(now)
+        MC = men.cards(P)
+        cn = len(MC)
     except Exception as e:
-        print("college skipped:", repr(e)[:200])
-        col, cn, cf = [], None, 0
+        print("men's college skipped:", repr(e)[:200])
+        men = None
+    try:
+        women = Women(now)
+        WC, WW = women.cards(P)
+    except Exception as e:
+        print("women's college skipped:", repr(e)[:200])
+        women = None
+    col, wom = [(t, h) for t, y, h in MC if y], [(t, h) for t, y, h in WC if y]
     run = nba.parse_time((__import__("json").load(open(nba.STATE)) or {}).get("run")) or now
     sub = f"{now:%A, %B %-d}. Updated {nba.t12(run, '%-I:%M %p')} ET, about every 15 min."
     npk = sum(k for _, k, _ in full)
@@ -696,29 +1019,33 @@ def build(now):
     open(f"{OUT}/nba.html", "w", encoding="utf-8").write(shell("nba", "NBA", "NBA games", sub, body, run))
     if K:
         K.page(P, ice, sub, run)
+    foot = lambda u, x: f"<p class='foot'>{RULE} <a href='../{u}'>Current {x} page</a></p>"
+    if men:
+        open(f"{OUT}/ncaab.html", "w", encoding="utf-8").write(shell("ncaab", "NCAAB", "Men's college", sub, men.body(P, MC) + history(P, "NCAAB") + foot("ncaab.html", "NCAAB"), run))
+    if women:
+        open(f"{OUT}/ncaaw.html", "w", encoding="utf-8").write(shell("ncaaw", "NCAAW", "Women's college", sub, women.body(P, WC, WW) + history(P, "NCAAW") + foot("ncaaw.html", "NCAAW"), run))
     # Home: only the picks, then every sport
-    wbb = ahead("wbb_games.csv", "tip", lambda r: not r.get("spread"), datetime.fromisoformat, now)
     ten = [t.astimezone(ET) for t in ahead("tennis_log.csv", "start", lambda r: r.get("result"), lambda x: datetime.fromisoformat(x.replace("Z", "+00:00")), now)]
-    cards = sorted([(nba.parse_time(g["tip_et"]), h) for g, k, h in full if k] + [(nba.parse_time(g["tip_et"]), h) for g, k, _, h in ice if k] + col, key=lambda x: x[0])
+    cards = sorted([(nba.parse_time(g["tip_et"]), h) for g, k, h in full if k] + [(nba.parse_time(g["tip_et"]), h) for g, k, _, h in ice if k] + col + wom, key=lambda x: x[0])
     nice, hits = sum(x[1] for x in ice), [(x[0], m) for x in ice for m in x[2]]
-    total = npk + nice + len(col)
+    total = npk + nice + len(col) + len(wom)
     when = lambda T: f"Next {nba.t12(T[0])}" if T else "None posted yet"
     R = [("nba.html", "NBA", when([nba.parse_time(g["tip_et"]) for g in N.up]), f"{npk} pick{'' if npk == 1 else 's'}"),
-         ("../ncaab.html", "NCAAB", "Couldn't load this time" if cn is None else f"{cn} games ahead, {cf} fit a system", f"{len(col)} pick{'' if len(col) == 1 else 's'}"),
-         ("../ncaaw.html", "NCAAW", when(wbb), f"{len(wbb)} with a line"), ("nhl.html", "NHL", when([nba.parse_time(x[0]["tip_et"]) for x in ice]), f"{nice} pick{'' if nice == 1 else 's'}" + (f", {len(hits)} match{'' if len(hits) == 1 else 'es'}" if hits else "")), ("../tennis.html", "Tennis", when(ten), f"{len(ten)} matches")]
-    body = tiles((total, "Pick right now" if total == 1 else "Picks right now"), (len(N.up) + (cn or 0) + len(ice), "NBA, NCAAB and NHL games ahead"), record_tile(P), (nba.t12(cards[0][0], "%-I:%M %p") if cards else "\u2013", f"First pick starts, {cards[0][0]:%A}" if cards else "No pick to start"))
-    body += sec("Soonest first", "Only bets that clear our bar, today and tomorrow. Women's and tennis picks join as their new pages are built.") + "<div class='list'>" + ("".join(h for _, h in cards) or "<div class='card'>Nothing clears the bar right now. That's normal, and it means no bet.</div>") + "</div>"
+         ("ncaab.html", "NCAAB", "Couldn't load this time" if cn is None else f"{cn} games with a line, {men.nfit} fit a system", f"{len(col)} pick{'' if len(col) == 1 else 's'}"),
+         ("ncaaw.html", "NCAAW", f"{len(WC)} game{'' if len(WC) == 1 else 's'} with a line, {len(WW)} waiting", f"{len(wom)} pick{'' if len(wom) == 1 else 's'}"), ("nhl.html", "NHL", when([nba.parse_time(x[0]["tip_et"]) for x in ice]), f"{nice} pick{'' if nice == 1 else 's'}" + (f", {len(hits)} match{'' if len(hits) == 1 else 'es'}" if hits else "")), ("../tennis.html", "Tennis", when(ten), f"{len(ten)} matches")]
+    body = tiles((total, "Pick right now" if total == 1 else "Picks right now"), (len(N.up) + (cn or 0) + len(WC) + len(ice), "Games ahead, tennis not counted"), record_tile(P), (nba.t12(cards[0][0], "%-I:%M %p") if cards else "\u2013", f"First pick starts, {cards[0][0]:%A}" if cards else "No pick to start"))
+    body += sec("Soonest first", "Only bets that clear our bar, today and tomorrow. Tennis joins when its new page is built.") + "<div class='list'>" + ("".join(h for _, h in cards) or "<div class='card'>Nothing clears the bar right now. That's normal, and it means no bet.</div>") + "</div>"
     if hits:
         body += sec("System matches", "These fit a winning system that still has fewer than 100 games, so they aren't picks yet.") + "<div class='list'><div class='card' style='gap:0'>" + "".join(
             f"<a class='row' href='nhl.html#{E(g['game'])}'><span><b>{E(m['pick'].split(': ', 1)[1])}</b><span>{E(g['away'])} @ {E(g['home'])}, {nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{E(m['st'])}</em></a>" for g, m in hits) + "</div></div>"
     body += sec("Every sport") + "<div class='list'><div class='card' style='gap:0'>" + "".join(f"<a class='row' href='{u}'><span><b>{n}</b><span>{s}</span></span><em>{x}</em></a>" for u, n, s, x in R) + "</div></div>"
-    body += history(P) + f"<p class='foot'>Version 2 preview. Home, NBA and NHL are new; the other tabs open the current pages. {RULE} <a href='../index.html'>Current home page</a></p>"
+    body += history(P) + f"<p class='foot'>Version 2 preview. Tennis still opens the current page. {RULE} <a href='../index.html'>Current home page</a></p>"
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(shell("home", "Picks", "Picks right now", sub, body, run))
     with open(PICKS, "w", newline="", encoding="utf-8") as f:
         W = csv.DictWriter(f, PF)
         W.writeheader()
         W.writerows(P.values())
-    print(f"v2: {npk} NBA picks, {nice} NHL picks, {len(hits)} NHL matches, {len(col)} NCAAB picks, {len(full)} NBA cards, {len(wait)} waiting, {len(P)} logged")
+    print(f"v2: {npk} NBA picks, {nice} NHL picks, {len(hits)} NHL matches, {len(col)} NCAAB picks of {len(MC)}, {len(wom)} NCAAW picks of {len(WC)}, {len(full)} NBA cards, {len(wait)} waiting, {len(P)} logged")
 
 
 if __name__ == "__main__":
