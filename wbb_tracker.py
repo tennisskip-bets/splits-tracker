@@ -280,8 +280,8 @@ def page(now, rows, P, FP, notes, info):
             o.append(f"<h2 class='day'>{d:%A, %B} {d.day}</h2>")
         o.append(card(r, FP, P))
     if not lined:
-        o.append("<div class='card'><p style='margin:0'>No sportsbook lines are up yet. They usually appear the morning of a game. Until then, here is what each model says.</p></div>" if rest else
-                 "<div class='card'><p style='margin:0'>No women's games with a line right now. Lines usually appear the day before or the morning of a game.</p></div>")
+        o.append("<div class='card'><p style='margin:0'>DraftKings, the one book this page checks, hasn't posted lines yet. Other books may have. Until it does, here is what each model says.</p></div>" if rest else
+                 "<div class='card'><p style='margin:0'>No women's games with a DraftKings line right now.</p></div>")
 
     def says(r, sp, tot):
         """The favorite and by how much, with the total under it."""
@@ -295,7 +295,7 @@ def page(now, rows, P, FP, notes, info):
         days.setdefault(r["date"], []).append(r)
     for i, (d_, L) in enumerate(days.items()):                    # with no lines up, the next day's games are open at the top
         d = datetime.fromisoformat(d_)
-        o.append(f"<div class='card'><details{' open' if i == 0 and not lined else ''}><summary>{d:%A, %B} {d.day}: {len(L)} game{'s' if len(L) != 1 else ''}, no line yet</summary>"
+        o.append(f"<div class='card'><details{' open' if i == 0 and not lined else ''}><summary>{d:%A, %B} {d.day}: {len(L)} game{'s' if len(L) != 1 else ''}, no DraftKings line yet</summary>"
                  "<table class='pj'><tr><th class='l'>Game</th><th>Our model</th><th>WarrenNolan</th></tr>" + "".join(
                      f"<tr><td class='l'>{E(r['away'])} {'vs' if r['neutral'] == '1' else '@'} {E(r['home'])}<small>{datetime.fromisoformat(r['tip']):%-I:%M %p}</small></td>"
                      f"<td>{says(r, 'our_spread', 'our_total')}</td><td>{says(r, 'wn_spread', 'wn_total')}</td></tr>" for r in L) + "</table></details></div>")

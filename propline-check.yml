@@ -1,0 +1,40 @@
+name: PropLine tennis check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 13,21 * * *"
+  push:
+    paths: [".github/workflows/propline-check.yml", "propline_check.py"]
+permissions:
+  contents: write
+concurrency:
+  group: propline-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Check
+        env:
+          PROPLINE_KEY: ${{ secrets.PROPLINE_KEY }}
+        run: |
+          if [ ! -f propline_check.py ]; then echo "Waiting for propline_check.py"; exit 0; fi
+          python propline_check.py
+      - name: Save
+        run: |
+          [ -f propline_check.txt ] || exit 0
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          git add propline_check.txt
+          [ -f propline_check_log.csv ] && git add propline_check_log.csv
+          git commit -qm "propline check" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q origin main && git push && exit 0; sleep $((RANDOM % 10 + 3)); done
+          exit 1
