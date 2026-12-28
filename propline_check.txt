@@ -1,25 +1,41 @@
-Women's college basketball check, 2026-12-27 09:49 PM ET
-  basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL)
-  basketball_ncaaw: 143 games; by day Dec 28 22, Dec 29 21, Dec 30 43, Dec 31 57
-    kalshi: totals 248, spreads 210, h2h 128
+Women's college basketball check, 2026-12-28 09:00 AM ET
+  basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
+  basketball_ncaaw: 146 games; by day Dec 28 22, Dec 29 23, Dec 30 44, Dec 31 57
+    kalshi: totals 252, spreads 221, h2h 130
+    rebet: totals 9, spreads 5, h2h 1
+    heritage: totals 7, spreads 7, h2h 1
+    fanduel: spreads 5, totals 5, h2h 2
+    betparx: spreads 5, totals 5, h2h 1
+    unibet: spreads 5, totals 5, h2h 1
+    betrivers: spreads 5, totals 5
+    ballybet: spreads 4, totals 4
+    jazzsports: totals 1
     names look like: Bowling Green @ Fresno St.; Morgan St. @ Old Dominion; Charleston @ Virginia Tech
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
   basketball_greece_a1_women: 0 games; by day none
-  basketball_wncaab: 143 games; by day Dec 28 22, Dec 29 21, Dec 30 43, Dec 31 57
-    kalshi: totals 248, spreads 210, h2h 128
+  basketball_wncaab: 146 games; by day Dec 28 22, Dec 29 23, Dec 30 44, Dec 31 57
+    kalshi: totals 252, spreads 221, h2h 130
+    rebet: totals 9, spreads 5, h2h 1
+    heritage: totals 7, spreads 7, h2h 1
+    fanduel: spreads 5, totals 5, h2h 2
+    betparx: spreads 5, totals 5, h2h 1
+    unibet: spreads 5, totals 5, h2h 1
+    betrivers: spreads 5, totals 5
+    ballybet: spreads 4, totals 4
+    jazzsports: totals 1
     names look like: Bowling Green @ Fresno St.; Morgan St. @ Old Dominion; Charleston @ Virginia Tech
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
 
-PropLine tennis check, 2026-12-27 09:49 PM ET
-The key works. Requests left today: 988
+PropLine tennis check, 2026-12-28 09:00 AM ET
+The key works. Requests left today: 971
 
-Matches listed: 116
-  UTR: 42
-  not labelled: 27
-  ITF: 26
+Matches listed: 111
+  UTR: 57
   Team: 19
+  not labelled: 17
+  ITF: 16
   Exhibition: 2
-Tournaments: ? [not labelled] 27; UTR Pro Series (M) [UTR] 18; United Cup [Team] 13; UTR Pro Series (W) [UTR] 12; United Cup - H2H [Team] 6; ITF Men Qual. Bali [ITF] 5; ITF W35 Pune Qualification [ITF] 5; UTR Pro Tennis Series USA - Waco [UTR] 5; ITF Women Qual. Pune [ITF] 4; ITF Women India - Qualifying [ITF] 4; UTR PTT Arnhem Men 01 [UTR] 3; ITF Men Indonesia - Qualifying [ITF] 2
+Tournaments: ? [not labelled] 17; UTR Pro Series (M) [UTR] 17; UTR Pro Series (W) [UTR] 15; United Cup [Team] 13; UTR PTT Arnhem Men 01 [UTR] 6; United Cup - H2H [Team] 6; UTR Pro Tennis Series USA - Waco [UTR] 5; UTR PTT Arnhem Women 01 [UTR] 4; UTR Pro Tennis Series AUS - Melbourne [UTR] 4; ITF Men Bali [ITF] 4; ITF Women Qual. Pune [ITF] 4; ITF Women Pune [ITF] 4
 
 player_aces: posted on 0 matches
 
@@ -27,17 +43,16 @@ total_aces: posted on 0 matches
 
 player_double_faults: posted on 0 matches
 
-player_games_won: posted on 18 matches
-  tours: Team 12; UTR 4; Exhibition 2
-  fanatics (US): 16 matches, women's tour 0, sides Over, Under
-  bovada (US): 12 matches, women's tour 0, sides Over, Under
+player_games_won: posted on 31 matches
+  tours: Team 12; UTR 9; ITF 8; Exhibition 2
+  pinnacle: 22 matches, women's tour 0, sides Over, Under
+  fanatics (US): 21 matches, women's tour 0, sides Over, Under
+  bovada (US): 18 matches, women's tour 0, sides Over, Under
   draftkings (US): 12 matches, women's tour 0, sides Over, Under
-  pinnacle: 12 matches, women's tour 0, sides Over, Under
-  betparx: 3 matches, women's tour 0, sides Over, Under
-  betrivers (US): 3 matches, women's tour 0, sides Over, Under
-  hardrock (US): 3 matches, women's tour 0, sides Over, Under
-  unibet: 3 matches, women's tour 0, sides Over, Under
+  betparx: 2 matches, women's tour 0, sides Over, Under
+  hardrock (US): 2 matches, women's tour 0, sides Over, Under
+  unibet: 2 matches, women's tour 0, sides Over, Under
   prizepicks (US): 2 matches, women's tour 0, sides Over, Under
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 984
+Requests left today: 967
