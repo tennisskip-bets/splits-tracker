@@ -4,7 +4,7 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
   push:
-    paths: [".github/workflows/collect.yml", "nba_tracker.py", "home.py", "nhl_tracker.py", "nhl_model.py"]
+    paths: [".github/workflows/collect.yml", "nba_tracker.py", "home.py", "v2.py", "nhl_tracker.py", "nhl_model.py"]
 permissions:
   contents: write
 concurrency:
@@ -322,7 +322,7 @@ jobs:
             mkdir -p docs/v2
             cp /tmp/keep/v2/*.html docs/v2/ 2>/dev/null || true
             cp /tmp/keep/v2/v2_picks.csv . 2>/dev/null || true
-            for f in docs/v2/index.html docs/v2/nba.html v2_picks.csv; do [ -f $f ] && git add $f; done
+            git add docs/v2 v2_picks.csv 2>/dev/null || true
             git add docs/index.html docs/ncaab.html docs/report.html home_state.json
             if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
             git commit -qm "home $(date -u +%FT%TZ)"
