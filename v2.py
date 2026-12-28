@@ -44,7 +44,7 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 .t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.g{background:#edf0ed}.w{background:#dcf59f}
 .ch{background:#edf0ed;border-radius:10px;padding:11px 12px;font-size:13px;color:#2c3a33}.ch svg{display:block;width:100%;font-family:Inter,sans-serif;margin-bottom:6px}.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{border:1px solid #b9c4bd;border-radius:8px;padding:5px 9px;font-size:13px}
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
-.sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n{border-radius:7px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd span{font-size:12px;font-weight:600;border-radius:6px;padding:3px 7px;background:#edf0ed}.bd .k{background:#12261f;color:#c9f26b}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
 .more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
@@ -380,7 +380,7 @@ NHL_SYS = {
 
 
 def pc(w, l):
-    return f"{w}-{l}" if w + l < 10 else f"{100 * w / (w + l):.0f}%"
+    return f"{100 * w / (w + l):.0f}%<small>{w}-{l}</small>" if w + l else "\u2013"
 
 
 class Nhl:
@@ -535,7 +535,7 @@ class Nhl:
         _, a, b, nd, _, _, _ = NHL_SYS[c]
         live = self.G["systems"][c]
         bar = nd or 52.4
-        out = "".join(f"<span class='n {'w' if nd and 100 * w / (w + l) >= bar else 'g'}'>{pc(w, l)}</span>" for w, l in (a, b))
+        out = "".join(f"<span class='n {'w' if nd and w + l >= FEW and 100 * w / (w + l) >= bar else 'g'}'>{pc(w, l)}</span>" for w, l in (a, b))
         return out + f"<span class='n g'>{f'{nd}%' if nd else chr(8211)}</span><span class='n g'>{pc(live.w, live.l) if live.n() else chr(8211)}</span>"
 
     def table(self):
@@ -550,7 +550,7 @@ class Nhl:
             txt = f"{rule} Our test {a[0] + b[0]}-{a[1] + b[1]}" + (f", {u:+.1f} units." if u is not None else ", with no past prices to check it against.")
             txt += (f" Since added {live.w}-{live.l}, {live.units:+.1f} units." if live.n() else " No games since added.") + (f" Next: {', '.join(nxt[c])}." if k else "")
             o += (f"<details class='sr'><summary><div class='sy'><span><b>{c}</b> <b style='color:{'#1a5a3e' if k else '#66736c'}'>{f'{k} game' + ('' if k == 1 else 's') if k else 'no games'}</b><br>{E(n)}</span>{self.cells(c)}</div></summary><p>{E(txt)}</p></details>")
-        return (f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green beat the win % its prices needed. Tap a row for the rule and record.</p><div class='sy'><span></span>{HEAD}</div><div>{o}</div></section></div>")
+        return (f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green beat the win % its prices needed, over 30+ games. Tap a row for the rule and record.</p><div class='sy'><span></span>{HEAD}</div><div>{o}</div></section></div>")
 
     def cards(self, P):
         """[(game, picks, system matches, html)]"""
@@ -658,7 +658,7 @@ class Men:
         src = re.findall(r"([\d.]+)%", self.sy.SRC_WIN.get(s["id"], ""))[:2]
         C = [(f"{float(v):.0f}%", float(v) >= 52.4) for v in src] + [("\u2013", False)] * (2 - len(src))
         for a, b in (r["back"], r["fwd"]):
-            C.append((pc(a, b) if a + b else "\u2013", a + b >= 10 and 100 * a / (a + b) >= 52.4))
+            C.append((pc(a, b) if a + b else "\u2013", a + b >= FEW and 100 * a / (a + b) >= 52.4))
         return "".join(f"<span class='n {'w' if ok else 'g'}'>{v}</span>" for v, ok in C)
 
     HEAD = "<span class='h'>Source<br>last yr</span><span class='h'>Source<br>this yr</span><span class='h'>Our<br>test</span><span class='h'>Since<br>added</span>"
@@ -752,7 +752,7 @@ class Men:
         mine = num(((self.proj.get(slug) or {}).get("ours") or {}).get("spread_away"))
         return money_line(A, H, dec(pa), dec(ph), fairprice.above(mine, 0, self.fair["spread"])), chart(rows, "v", "b", "m", A, H, "price", None, "ScoresAndOdds hasn't posted bets or money yet") if rows else ""
 
-    def top_reads(self, slug, tip):
+    def top_reads(self, slug, tip, M):
         import glance
         import ml_report
         import model_pair
@@ -764,7 +764,13 @@ class Men:
         for h in hits:
             lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"])) if h["be"] is None else "Price group"
             lab = re.sub(r"[^\w\s()+\-.,%/'&:]", "", lab).strip()
-            self.reads.setdefault((h["ctx"].split()[0], lab, h["w"], h["l"]), []).append((h, slug, tip))
+            kind, who = h["ctx"].split()[0], re.sub("<[^>]+>", "", str(h["side"])).strip()
+            m = M[{"Spread": 0, "Total": 1}.get(kind, 2)][0]                                            # say the number and price, not only the side
+            for side, p in (("a", m["pa"]), ("h", m["ph"])):
+                if m[side] and m[side].lower().startswith(who.lower()):
+                    who = m[side] + (f" at {p:.2f}" if p else "")
+                    break
+            self.reads.setdefault((kind, lab, h["w"], h["l"]), []).append((h, slug, tip, who))
 
     def cards(self, P):
         """[(tip, has a pick, html)]"""
@@ -775,7 +781,7 @@ class Men:
             M = [self.lines(slug, tip, "spread", P), self.lines(slug, tip, "total", P), self.money(slug)]
             if M[0][0]["st"] == M[1][0]["st"] == "Waiting":
                 continue
-            self.top_reads(slug, tip)
+            self.top_reads(slug, tip, M)
             fits, codes = M[0][0]["fits"], set(M[0][0]["codes"] + M[1][0]["codes"])
             self.nfit += bool(fits)
             yes = any(m["yes"] for m, _ in M)
@@ -802,12 +808,12 @@ class Men:
             k, (w, l) = n.get(s["id"], 0), self.rec(s["id"])
             o += (f"<details class='sr'><summary><div class='sy'><span><b>{self.sy.tag(s)}</b> <b style='color:{'#1a5a3e' if k else '#66736c'}'>{f'{k} game' + ('' if k == 1 else 's') if k else 'no games'}</b><br>{E(s['short'])}</span>{self.cells(s)}</div></summary>"
                   f"<p>{E(s['name'])}. Our records {w}-{l}. {E(s['src'])}</p></details>")
-        return f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green is 52.4% or better. Tap a row for the rule and its history.</p><div class='sy'><span></span>{self.HEAD}</div><div>{o}</div></section></div>"
+        return f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green is 52.4% or better. Our own boxes also need 30 games. Tap a row for the rule and its history.</p><div class='sy'><span></span>{self.HEAD}</div><div>{o}</div></section></div>"
 
     def reads_card(self):
         o = ""
         for (kind, lab, w, l), v in sorted(self.reads.items(), key=lambda x: -x[1][0][0]["pct"])[:8]:
-            L = "".join(f"<a class='row' href='#{self.sy.gid(' @ '.join(self.teams[s]))}'><span><b>{E(' @ '.join(self.teams[s]))}</b><span>{nba.t12(t)}</span></span><em>{E(re.sub('<[^>]+>', '', str(h['side'])))}</em></a>" for h, s, t in v)
+            L = "".join(f"<a class='row' href='#{self.sy.gid(' @ '.join(self.teams[s]))}'><span><b>{E(' @ '.join(self.teams[s]))}</b><span>{nba.t12(t)}</span></span><em>{E(who)}</em></a>" for h, s, t, who in v)
             o += f"<details class='sr'><summary><div class='row' style='border:0;padding:6px 0'><span><b>{E(kind)}: {E(lab)}</b><span>{len(v)} game{'' if len(v) == 1 else 's'}, needs {v[0][0]['be'] or 52.4:.0f}%</span></span><em>{w}-{l} ({v[0][0]['pct']:.0f}%)</em></div></summary>{L}</details>"
         return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Top reads</h2><p class='sub'>Tag records that stand out, 30+ games. They aren't picks: with this many checked, some look good by luck.</p>"
                 f"<div>{o or '<p>Nothing stands out right now.</p>'}</div></section></div>")
