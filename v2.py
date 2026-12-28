@@ -46,7 +46,7 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n{border-radius:7px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
-JS = """document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
+JS = """function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
 
 # ---- small helpers
@@ -376,6 +376,12 @@ class Nhl:
         self.P = nhl.nm.params()
         self.G = nhl.grade(self.games, self.by, self.P)
         self.inj, self.pl = nba.read(nhl.INJ), {r["key"]: r for r in nba.read(nhl.PLAYERS)}
+        try:
+            fp = nba.read("nhl_1p_preds.csv")
+        except OSError:
+            fp = []
+        self.fp = {(r["date_et"], r["away"], r["home"]): r for r in fp if num(r["p_o15"]) is not None}
+        self.fp_done = [(num(r["p_o15"]), num(r["total_1p"]) > 1.5) for r in fp if num(r["p_o15"]) is not None and num(r["total_1p"]) is not None]
         self.up = sorted((g for g in self.games.values() if nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
 
     def system(self, c, line=None):
@@ -457,6 +463,30 @@ class Nhl:
             extra = f"{old['pick']} at {old['price']} was a pick at {nba.t12(datetime.strptime(old['seen'], '%Y-%m-%d %H:%M'))}. {extra}"
         return {**m, "why": f"{extra} {why}".strip()}
 
+    def period(self, g):
+        """First period over/under 1.5. No sportsbook prices are saved for it, so it shows our chance and the price worth taking."""
+        x = self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))
+        m = {"name": "1st period", "a": "Over 1.5", "h": "Under 1.5", "pa": None, "ph": None, "rows": [], "hd": "Our chance", "yes": False}
+        if not x:
+            return {**m, "pick": "No number yet", "st": "Waiting", "why": "Our first period model hasn't priced this game yet.", "hd": ""}
+        p, lo, hi = (100 * num(x[k]) for k in ("p_o15", "p_o05", "p_o25"))
+        want = lambda c: f"{int(100 * 100 / (c - CUSHION) + 0.9999) / 100:.2f}"
+        two = lambda n, sub, c: (n, sub, cell(f"{c:.0f}%", f"fair {100 / c:.2f}", "g"), cell(f"{100 - c:.0f}%", f"fair {100 / (100 - c):.2f}", "g"))
+        m["rows"] = [two("1.5 goals", f"Expects {num(x['lam_final']):.1f}", p), two("0.5 goals", "Over or under", lo), two("2.5 goals", "Over or under", hi)]
+        n = len(self.fp_done)
+        live = f" So far overs have hit {100 * sum(y for _, y in self.fp_done) / n:.0f}% in {n} graded games, and we expected {100 * sum(q for q, _ in self.fp_done) / n:.0f}%." if n else ""
+        return {**m, "a": "Over", "h": "Under", "st": f"{p:.0f}% over", "pick": f"Over 1.5 goals: {p:.0f}%", "why": "We don't have sportsbook prices for the first period, so this can't be a pick. Compare it with your book." + live,
+                "till": f"Look for {want(p)} or better on the over 1.5, or {want(100 - p)} or better on the under."}
+
+    def period_list(self):
+        L = [(g, self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))) for g in self.up]
+        L = [(g, x) for g, x in L if x]
+        if not L:
+            return ""
+        o = "".join(f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{100 * num(x['p_o15']):.0f}% over<span style='display:block;font-weight:400;font-size:13px'>fair {1 / num(x['p_o15']):.2f} / {1 / (1 - num(x['p_o15'])):.2f}</span></em></a>" for g, x in L)
+        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>First period goals</h2><p class='sub'>Our chance of over 1.5, with fair prices for the over and the under.</p>"
+                f"<details><summary>Show all {len(L)} games</summary><div style='margin-top:12px'>{o}</div></details><a class='btn' href='../nhl1p.html'>First period results and backtest</a></section></div>")
+
     def tags(self, g, mk):
         """The systems and the money tag that belong to this bet type."""
         A, H, sp, to = g["away"], g["home"], num(g.get("spread")), num(g.get("total"))
@@ -484,7 +514,7 @@ class Nhl:
         if wait:
             t += f"<span><b>Goalie not confirmed</b> {E(' and '.join(wait))}</span>"
         return (f"<div class='tg'>{t}</div>" if t else "") + (f"<details><summary>Goalies, injuries and details</summary>{d}<p>Our number doesn't adjust for goalies or injuries.</p>"
-                f"<p><a href='../nhl.html#{E(g['game'])}'>Full card on the current page</a> \u00b7 <a href='../nhl1p.html'>First period</a></p></details>")
+                f"<p><a href='../nhl.html#{E(g['game'])}'>Full card on the current page</a></p></details>")
 
     def cells(self, c):
         _, a, b, nd, _, _, _ = NHL_SYS[c]
@@ -515,7 +545,7 @@ class Nhl:
             same = [r if num(r.get("spread")) == sp else {**r, "spread_apx": ""} for r in rows]                 # one puck line only, so prices compare
             M = [(self.market(g, "ml", P), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls)), (self.market(g, "to", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                  (self.market(g, "pl", P), chart(same, "spread_apx", "sb", "sm", A, H, "price", ls))]
-            M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))]
+            M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
             hits = [m for m, _ in M if m.get("match")]
             out.append((g, sum(m["yes"] for m, _ in M), hits, card(g["game"], f"{A} @ {H}", nba.t12(nba.parse_time(g["tip_et"])), M, self.after(g))))
         return out
@@ -525,7 +555,7 @@ class Nhl:
         top, rest = [x for x in C if x[1] or x[2]], [x for x in C if not (x[1] or x[2])]
         npk, nm = sum(x[1] for x in C), sum(len(x[2]) for x in C)
         body = tiles((len(C), "Games ahead"), (npk, "Pick right now" if npk == 1 else "Picks right now"), (nm, "System match, not a pick yet" if nm == 1 else "System matches, not picks yet"), (f"{u:+.0f}", f"Units on our model's past winner picks, {w}-{l}"))
-        body += self.table()
+        body += self.table() + self.period_list()
         if top:
             body += sec("Picks and system matches", "A match fits a winning system that still has fewer than 100 games.") + "<div class='list'>" + "".join(x[3] for x in sorted(top, key=lambda x: (not x[1], x[0]["tip_et"]))) + "</div>"
         days = {}
