@@ -1571,6 +1571,13 @@ def main():
             g_ = None
         if g_:
             games.append(g_)
+    try:                                                                # games two days out that already have a DraftKings line
+        import early
+        two = early.cards(NOW, {systems.gid(g["name"]) for g in games if g.get("name") and g["tip"] and g["tip"] > NOW}, lambda p, a, h, sp, to, st: models_block(p, a, h, sp, to, st) + check_first(sp, to, sp, to, p, a, h, st), decimal_odds, calibstats)
+    except Exception as e:
+        print("early lines skipped:", repr(e)[:160])
+        two = []
+    games += two
     games.sort(key=order_key)
 
     age = (NOW - latest).total_seconds() / 60
@@ -1597,9 +1604,10 @@ def main():
         '<input id="sy" type="checkbox"> Fits a system</label></div>'
         '<div class="seg"><span>Sort</span><button data-k="start" class="on">Start time</button>'
         '<button data-k="flags">Most flags</button></div>'
-        '<div class="seg days"><span>Day</span><button data-d="all" class="on">All</button>'
+        '<div class="seg days" style="flex-wrap:wrap"><span>Day</span><button data-d="all" class="on">All</button>'
         '<button data-d="-1">Yesterday</button><button data-d="0">Today</button>'
-        '<button data-d="1">Tomorrow</button></div>'
+        '<button data-d="1">Tomorrow</button>'
+        + (f'<button data-d="2">{NOW + timedelta(days=2):%a}</button>' if two else "") + '</div>'
         f'<div id="list">{"".join(g["html"] for g in games)}</div>'
         '<p class="note">Chart key: blue line is money % minus bets % for the first listed side (above 0 means '
         'money is heavier than tickets); the black step line is the market line; an orange dashed line marks a '
