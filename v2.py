@@ -41,14 +41,14 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 .list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}
 .mk{display:grid;gap:5px}.mk button{min-height:52px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#14211b;padding:4px;cursor:pointer;font-size:13px;line-height:1.3}.mk b{display:block;font-size:14px}.mk .y{background:#dcf59f}.mk button.on{background:#12261f;border-color:#12261f;color:#fff}.mk .y.on{color:#c9f26b}
 .pn{display:flex;flex-direction:column;gap:14px}.pn[hidden]{display:none}.v{background:#e3e7e4;border-radius:10px;padding:11px 12px;font-size:14px;color:#2c3a33}.v b{display:block;font-size:16px;line-height:1.25;color:#14211b;margin-bottom:2px}.v.y{background:#dcf59f}.v.y b{font-size:20px}.v.s{background:#fff;box-shadow:inset 0 0 0 2px #8fc22e}.v.s b{font-size:18px}.mk .s{box-shadow:inset 0 0 0 1.5px #8fc22e;border-color:#8fc22e}.mk .s.on{color:#c9f26b;box-shadow:none}.v i{display:block;font-style:normal;font-weight:600;margin-top:4px}
-.t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{white-space:pre-line;text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.g{background:#edf0ed}.w{background:#dcf59f}
+.t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{white-space:pre-line;text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.bt{border:0;width:100%;cursor:pointer;color:inherit;font-family:inherit;padding:5px 2px}.bt i{font-style:normal;font-size:11px;font-weight:500;color:#1a5a3e;text-decoration:underline}.bt[aria-expanded=true],.now{box-shadow:inset 0 0 0 2px #2f8f63}.mx{grid-column:1/-1;text-align:left;background:#fff;border:1px solid #b9c4bd;border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.4;color:#2c3a33}.mx[hidden]{display:none}.mx .t{margin-top:10px}.g{background:#edf0ed}.w{background:#dcf59f}
 .ch{background:#edf0ed;border-radius:10px;padding:11px 12px;font-size:13px;color:#2c3a33}.ch svg{display:block;width:100%;font-family:Inter,sans-serif;margin-bottom:6px}.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{border:1px solid #b9c4bd;border-radius:8px;padding:5px 9px;font-size:13px}
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
 .more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
-JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
+JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
 
@@ -195,6 +195,51 @@ def tag(words, r, code=""):
     return f"<span><b>{E(words)}</b><br>Past record {w}-{l} ({100 * w / (w + l):.0f}%)</span>" if w + l else f"<span><b>{E(words)}</b><br>No past record yet</span>"
 
 
+def tappable(x):
+    """Turns a model's box into a button that opens its full record."""
+    return x.replace("<span class='c ", "<button type='button' aria-expanded='false' class='c bt ", 1)[:-7] + "<i>Tap for more</i></button>"
+
+
+def kind_of(mk, side, line):
+    """What kind of side it is: underdog or favorite on a spread, over or under on a total. Side 'a' is away or over."""
+    return ("dog" if (line > 0) == (side == "a") else "fav") if mk == "spread" else ("over" if side == "a" else "under")
+
+
+def by_distance(mk, L, bands, near=lambda g: g):
+    """{(band, kind): [won, lost]} from past games given as (model's number, closing line, what happened)."""
+    out = {}
+    for mine, line, final in L:
+        if None in (mine, line, final) or mine == line or final == line or (mk == "spread" and line == 0):
+            continue
+        b = next((n for n, lo, hi in bands if lo <= near(abs(mine - line)) < hi), None)
+        side = ("h" if mine > line else "a") if mk == "spread" else ("a" if mine > line else "h")
+        out.setdefault((b, kind_of(mk, side, line)), [0, 0])[0 if (mine > line) == (final > line) else 1] += 1
+    return out
+
+
+def full_record(mk, nm, side, line, who, bands, b0, get):
+    """Opens under a model's box: its record by distance, split by the kind of side it liked. Today's spot is outlined."""
+    kinds = (("dog", "Underdogs"), ("fav", "Favorites")) if mk == "spread" else (("over", "Overs"), ("under", "Unders"))
+    now_, rows, tot = kind_of(mk, side, line), "", {x: [0, 0] for x, _ in kinds}
+    say = lambda b: b.replace("\u2013", "-").replace("-", " to ")
+
+    def box(w, l, here=False):
+        n = w + l
+        good = n >= FEW and 100 * w / n >= 52.4
+        return f"<span class='c {'w' if good else 'g'}{' now' if here else ''}'>{f'{100 * w / n:.0f}%' if n else chr(8211)}<small>{f'{w}-{l}' if n else 'none'}{', few' if 0 < n < FEW else ''}</small></span>"
+    for b in bands:
+        rows += f"<span class='l'><b>{say(b)} off</b></span>"
+        for x, _ in kinds:
+            w, l = get(b, x)
+            tot[x][0] += w
+            tot[x][1] += l
+            rows += box(w, l, b == b0 and x == now_)
+    rows += "<span class='l'><b>All distances</b></span>" + "".join(box(*tot[x]) for x, _ in kinds)
+    w, l = get(b0, now_)
+    return (f"<div class='mx' hidden><p><b>{E(nm)} on {E(who)}</b><br>The outlined box is the closest match to this game: {say(b0)} points off, on {dict(kinds)[now_].lower()}, {w}-{l}"
+            + (f" ({100 * w / (w + l):.0f}%)" if w + l else "") + f". The number above counts both {kinds[0][1].lower()} and {kinds[1][1].lower()} at that distance.</p><div class='t'><span></span><b>{kinds[0][1]}</b><b>{kinds[1][1]}</b>{rows}</div></div>")
+
+
 # ---- one bet type on a card
 def cell(big="", small="", cls=""):
     return f"<span class='c {cls}'>{big}{f'<small>{small}</small>' if small else ''}</span>"
@@ -214,7 +259,7 @@ def panel(i, on, m, ch):
     rows = ""
     if m["pa"] and m["ph"]:
         rows = "<span class='l'><b>Price</b></span>" + "".join(cell(f"{p:.2f}", f"needs {need(p):.0f}%") for p in (m["pa"], m["ph"]))
-    rows += "".join(f"<span class='l'><b>{E(n)}</b>{E(sub)}</span>{a}{b}" for n, sub, a, b in m["rows"])
+    rows += "".join(f"<span class='l'><b>{E(n)}</b>{E(sub)}</span>{a}{b}{''.join(x)}" for n, sub, a, b, *x in m["rows"])
     t = f"<div class='t'><span class='l'>{m['hd']}</span><b>{E(m['a'])}</b><b>{E(m['h'])}</b>{rows}</div>" if rows else ""
     till = f"<i>{E(m['till'])}</i>" if m.get("till") else ""
     return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{t}{ch}{m.get('tags', '')}</div>")
@@ -249,6 +294,9 @@ class Nba:
         past = [(num(b["hm"]), num(b["tot"]), self.done[i]) for i, b in back.items() if i in self.done and num(b["hm"]) is not None]
         self.G = {"our": nba.grade_model(past),
                   "bpi": nba.grade_model([(num(g["bpi_hm"]), num(g.get("bpi_tot")), self.done[g["event_id"]]) for g in games if g.get("event_id") in self.done and num(g.get("bpi_hm")) is not None])}
+        bpi = [(num(g["bpi_hm"]), num(g.get("bpi_tot")), self.done[g["event_id"]]) for g in games if g.get("event_id") in self.done and num(g.get("bpi_hm")) is not None]
+        self.dist = {(k, "spread"): by_distance("spread", [(h, s["cs"], s["hs"] - s["as"]) for h, _, s in L if s["cs"] is not None and s["ct"] is not None], nba.BANDS) for k, L in (("our", past), ("bpi", bpi))}
+        self.dist.update({(k, "total"): by_distance("total", [(t, s["ct"], s["hs"] + s["as"]) for _, t, s in L if s["cs"] is not None and s["ct"] is not None], nba.BANDS) for k, L in (("our", past), ("bpi", bpi))})
         self.spread = fairprice.pack([(h, s["cs"], s["hs"] - s["as"]) for h, _, s in past])
         px, ml = {r["event_id"]: r for f in (nba.HIST, nba.SEASON) for r in nba.read(f)}, []
         for i, b in back.items():
@@ -306,7 +354,9 @@ class Nba:
             w, l = split(rc[0]) if rc else (0, 0)
             ok = clears(w, l, pa if side == "a" else ph)
             x = cell(f"{100 * w / (w + l):.0f}%", rc[0], "w" if ok else "g") if w + l >= FEW else cell(rc[0] if rc else "This side", "too few" if rc else "no record", "g")
-            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
+            x, D = tappable(x), self.dist[(k, mk)]
+            b0 = next(n for n, lo, hi in nba.BANDS if lo <= round(abs(mine - line), 1) < hi)
+            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell(), full_record(mk, nm, side, line, label(side), [n for n, _, _ in nba.BANDS], b0, lambda b, y: D.get((b, y), (0, 0)))))
             S[k] = (side, w, l, mine)
         m = {"name": name, "a": label("a"), "h": label("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False}
         if line is None or not pa or not ph:
@@ -723,7 +773,8 @@ class Men:
             sub += likes(lab(side), d)
             w, l = (self.calib.get(f"{mk}|{k}|{self.mc._band(abs(d), self.mc.BANDS[mk])}") or [0, 0])[:2]
             x = past_cell(w, l, (pa if side == "a" else ph) or 1.91)
-            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
+            tap = tappable(x)
+            rows.append((nm, sub, tap if side == "a" else cell(), tap if side == "h" else cell(), self.detail(mk, k, nm, side, line, abs(d), lab(side))))
             S[k] = (side, w, l)
         m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": [], "chips": [], "num": line}
         # tags for this bet type, with how each has done
@@ -811,6 +862,10 @@ class Men:
                     break
             self.reads.setdefault((kind, lab, h["w"], h["l"]), []).append((h, slug, tip, who))
 
+    def detail(self, mk, k, nm, side, line, d, who):
+        B = self.mc.BANDS[mk]
+        return full_record(mk, nm, side, line, who, [b for b, _ in B], self.mc._band(d, B), lambda b, x: (self.calib.get(f"{mk}|{k}|{b}|{x}") or [0, 0])[:2])
+
     def model_tags(self, slug, tip, M):
         """The deeper tags from the current page: models far from the line, models agreeing, and past games at this price.
         The numbers come from the same code as the current page (glance.py), read at the line shown on the card."""
@@ -836,7 +891,7 @@ class Men:
         for i, market in enumerate(("Spread", "Total")):
             m, rows = M[i][0], ""
             for mkt, label, who, w, l in got:
-                if mkt != market or label[0] not in "\U0001F4CA\U0001F91D\U0001F3AF":                    # split tags and single-model distances are already on the card
+                if mkt != market or label[0] not in "\U0001F91D\U0001F3AF":                    # split tags and single-model distances are already on the card
                     continue
                 side = next((x for x in ("a", "h") if m[x].lower().startswith(who.lower())), "")
                 fav = m.get("num") and (m["num"] < 0) == (side == "a")
@@ -854,10 +909,8 @@ class Men:
                 good = n >= FEW and 100 * w / n >= 52.4
                 rows += (f"<div class='row'><span><b>{E(nm)}</b><span>{E(m[side] if side else who)}, record {kind_}</span></span><em class='mt{' w' if good else ''}'>{f'{100 * w / n:.0f}%' if n else 'New'}"
                          f"<span>{f'{w}-{l}' if n else 'no games'}{', few' if 0 < n < FEW else ''}</span></em></div>")
-                if good:                                                                              # only the ones that clear the bar go to the top of the card
-                    m["chips"].append((w / n, chip(f"{nm.split(', closer')[0]}, {market.lower()}", w, l, f"{nm}: {m[side] if side else who}", text, kind_=" " + kind_)))
             if rows:
-                m["tags"] += f"<div><b style='font-size:14px'>Model tags</b><p class='sub' style='margin-bottom:8px'>How this side has done in past games like this. Green is 52.4% or better, over 30+ games.</p>{rows}</div>"
+                m["tags"] += f"<div><b style='font-size:14px'>When models agree</b><p class='sub' style='margin-bottom:8px'>How this side has done in past games like this. Green is 52.4% or better, over 30+ games.</p>{rows}</div>"
         # money line: every past side at about this price
         rows = ""
         try:
@@ -941,6 +994,10 @@ class Women:
         self.fair = fairprice.pack([(r["m"], r["close"], r["mar"]) for r in self.L])
         self.up = sorted((r for r in self.rows if datetime.fromisoformat(r["tip"]) > now), key=lambda r: r["tip"])
 
+    def dist(self, mk, k):
+        a, b = {"spread": ("m" if k == "our" else "wm", "close"), "total": ("t" if k == "our" else "wt", "ctot")}[mk]
+        return by_distance(mk, [(r.get(a), r.get(b), r["mar" if mk == "spread" else "tot"]) for r in self.L], self.wt.BANDS, lambda g: round(g, 1))
+
     def band(self, mk, k, g):
         lo, hi = next((x, y) for _, x, y in self.wt.BANDS if x <= round(g, 1) < y)
         a, b = {"spread": ("m" if k == "our" else "wm", "close"), "total": ("t" if k == "our" else "wt", "ctot")}[mk]
@@ -965,7 +1022,9 @@ class Women:
             sub += likes(lab(side), d)
             w, l = self.band(mk, k, abs(d))
             x = past_cell(w, l, pa if side == "a" else ph)
-            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
+            x, D = tappable(x), self.dist(mk, k)
+            b0 = next(n for n, lo, hi in self.wt.BANDS if lo <= abs(d) < hi)
+            rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell(), full_record(mk, nm, side, line, lab(side), [n for n, _, _ in self.wt.BANDS], b0, lambda b, y, D=D: D.get((b, y), (0, 0)))))
             S[k] = (side, w, l, v)
         m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet"}
         o = num(r["open_" + mk]) if num(r["open_" + mk]) is not None else num(r["first_" + mk])
