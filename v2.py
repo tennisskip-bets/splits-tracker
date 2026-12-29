@@ -41,7 +41,7 @@ header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26p
 .list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}
 .mk{display:grid;gap:5px}.mk button{min-height:52px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#14211b;padding:4px;cursor:pointer;font-size:13px;line-height:1.3}.mk b{display:block;font-size:14px}.mk .y{background:#dcf59f}.mk button.on{background:#12261f;border-color:#12261f;color:#fff}.mk .y.on{color:#c9f26b}
 .pn{display:flex;flex-direction:column;gap:14px}.pn[hidden]{display:none}.v{background:#e3e7e4;border-radius:10px;padding:11px 12px;font-size:14px;color:#2c3a33}.v b{display:block;font-size:16px;line-height:1.25;color:#14211b;margin-bottom:2px}.v.y{background:#dcf59f}.v.y b{font-size:20px}.v.s{background:#fff;box-shadow:inset 0 0 0 2px #8fc22e}.v.s b{font-size:18px}.mk .s{box-shadow:inset 0 0 0 1.5px #8fc22e;border-color:#8fc22e}.mk .s.on{color:#c9f26b;box-shadow:none}.v i{display:block;font-style:normal;font-weight:600;margin-top:4px}
-.t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.g{background:#edf0ed}.w{background:#dcf59f}
+.t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{white-space:pre-line;text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.g{background:#edf0ed}.w{background:#dcf59f}
 .ch{background:#edf0ed;border-radius:10px;padding:11px 12px;font-size:13px;color:#2c3a33}.ch svg{display:block;width:100%;font-family:Inter,sans-serif;margin-bottom:6px}.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{border:1px solid #b9c4bd;border-radius:8px;padding:5px 9px;font-size:13px}
 details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b9c4bd;border-radius:10px;color:#1a5a3e;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;list-style:none}summary::-webkit-details-marker{display:none}details p{margin-top:8px}
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -302,12 +302,13 @@ class Nba:
                 continue
             side = ("h" if c == "b" else "a") if sp else ("a" if c == "b" else "h")
             rc = nba.band_record(self.G[k], abs(mine - line), i)
+            sub += likes(label(side), mine - line)
             w, l = split(rc[0]) if rc else (0, 0)
             ok = clears(w, l, pa if side == "a" else ph)
             x = cell(f"{100 * w / (w + l):.0f}%", rc[0], "w" if ok else "g") if w + l >= FEW else cell(rc[0] if rc else "This side", "too few" if rc else "no record", "g")
             rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
             S[k] = (side, w, l, mine)
-        m = {"name": name, "a": label("a"), "h": label("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False}
+        m = {"name": name, "a": label("a"), "h": label("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False}
         if line is None or not pa or not ph:
             return {**m, "pick": "Waiting on a line", "why": "No sportsbook line has been saved for this yet.", "st": "Waiting", "pa": None, "ph": None}
         side, w, l, mine = S.get("our", ("", 0, 0, None))
@@ -621,6 +622,11 @@ def finder(kinds, now, cards, find="Search a team", days=True):
             f"<div class='list games'>{cards}</div><p class='none' hidden>No games match that.</p></div>")
 
 
+def likes(side, d):
+    """'Virginia by 7' alone doesn't say which side of the spread that is, so say it."""
+    return f"\nLikes {side} by {abs(d):.1f}"
+
+
 def past_cell(w, l, price):
     if w + l < FEW:
         return cell(f"{w}-{l}" if w + l else "This side", "too few" if w + l else "no record", "g")
@@ -713,13 +719,13 @@ class Men:
             if not d:
                 rows.append((nm, sub, cell(), cell()))
                 continue
-            sub += f", {abs(d):.1f} off"
             side = ("h" if d > 0 else "a") if sp else ("a" if d > 0 else "h")
+            sub += likes(lab(side), d)
             w, l = (self.calib.get(f"{mk}|{k}|{self.mc._band(abs(d), self.mc.BANDS[mk])}") or [0, 0])[:2]
             x = past_cell(w, l, (pa if side == "a" else ph) or 1.91)
             rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
             S[k] = (side, w, l)
-        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": [], "chips": [], "num": line}
+        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": [], "chips": [], "num": line}
         # tags for this bet type, with how each has done
         c = self.tg.classify(mk, snaps, tip, self.proj.get(slug)) if snaps else None
         t = ""
@@ -956,11 +962,12 @@ class Women:
                 rows.append((nm, sub, cell(), cell()))
                 continue
             side = ("h" if d > 0 else "a") if sp else ("a" if d > 0 else "h")
+            sub += likes(lab(side), d)
             w, l = self.band(mk, k, abs(d))
             x = past_cell(w, l, pa if side == "a" else ph)
             rows.append((nm, sub, x if side == "a" else cell(), x if side == "h" else cell()))
             S[k] = (side, w, l, v)
-        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Past win % on its side" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet"}
+        m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet"}
         o = num(r["open_" + mk]) if num(r["open_" + mk]) is not None else num(r["first_" + mk])
         f = nba.sgn if sp else (lambda x: f"{x:g}")
         note = "No sportsbook shares bets or money for women's games, so that part is on your Kalshi page."
