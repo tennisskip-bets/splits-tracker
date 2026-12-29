@@ -49,7 +49,8 @@ details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
-.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.mv h4{margin:0 0 6px;font-size:15px}.m4{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.15fr);gap:4px;align-items:center;font-size:14px;line-height:1.25}.m4 i{font-style:normal;font-size:12px;color:#4a5750;text-align:center}.m4 small{display:block;font-size:12px;color:#4a5750}.m4 .n{border-radius:8px;min-height:40px;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}.m4 .n:nth-child(4n){font-size:13px;overflow-wrap:anywhere}.m4 .sh{background:#12261f;color:#c9f26b}
+.hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.hs th,.hs td{padding:8px 3px;text-align:center;border-bottom:1px solid #d5dbd6}.hs th{font-size:12px;line-height:1.2;color:#14211b}.hs th:first-child,.hs td:first-child{text-align:left;padding-left:0}.hs td:first-child{white-space:nowrap;color:#4a5750}.hs .mvd{background:#dcf59f;font-weight:700}.hs p{font-size:13px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
 JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
@@ -166,7 +167,72 @@ def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money poste
         words = f"{E(up)}: {num(r[b]):.0f}% of bets, {num(r[m]):.0f}% of money"
         alt += f" Money minus bets: {who}."
     s += f'<text x="0" y="{yx}" font-size="11" fill="#4a5750">{nba.t12(t0)}</text><text x="318" y="{yx}" font-size="11" fill="#4a5750" text-anchor="end">{nba.t12(end)}</text>'
-    return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>'
+    return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>' + changes(rows, col, b, m, up, kind, f)
+
+
+HIST_MAX = 30
+
+
+def changes(rows, col, b, m, up, kind, f):
+    """Tap-to-open table of every time the line, bets or money changed, newest first."""
+    L = []
+    for r in rows:
+        v = dec(r[col]) if kind == "price" else num(r[col])
+        if v is None:
+            continue
+        x, y = num(r.get(b)), num(r.get(m))
+        now = (f(v), None, None) if x is None or y is None else (f(v), round(x), round(y))
+        if not L or now != L[-1][1:]:
+            L.append((nba.when(r["ts"]), *now))
+    if len(L) < 2:
+        return ""
+    money = any(x[2] is not None for x in L)
+    side = "Over" if kind == "total" else up
+    head = ("Time", {"total": "Total", "price": "Price"}.get(kind, "Line")) + (("Bets", "Money", "Gap") if money else ())
+    body = ""
+    for i in range(len(L) - 1, max(-1, len(L) - 1 - HIST_MAX), -1):
+        t, v, x, y = L[i]
+        g = None if x is None else y - x
+        body += (f"<tr><td>{nba.t12(t)}</td><td{' class=mvd' if i and v != L[i - 1][1] else ''}>{v}</td>"
+                 + ("" if not money else "<td>\u2013</td><td>\u2013</td><td>\u2013</td>" if x is None else f"<td>{x}%</td><td>{y}%</td><td><b>{f'{g:+d}' if g else 0}</b></td>") + "</tr>")
+    G = [(t, y - x) for t, _, x, y in L if x is not None]
+    big = max(zip(G, G[1:]), key=lambda z: abs(z[1][1] - z[0][1]), default=None)
+    note = f"<p>Biggest gap move: {big[0][1]:+d} to {big[1][1]:+d} at {nba.t12(big[1][0])}.</p>" if big and abs(big[1][1] - big[0][1]) >= 10 else ""
+    note += f"<p>Latest {HIST_MAX} of {len(L)} changes.</p>" if len(L) > HIST_MAX else ""
+    who = "" if kind == "total" and not money else f"Every number is for {'the over' if kind == 'total' else E(up)}. "
+    gap = f"<p>{who}{'Gap is money % minus bets %. ' if money else ''}Green means the {'price' if kind == 'price' else 'line'} moved.</p>"
+    return f"<details class='hs'><summary>History (changes only)</summary>{note}<table><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{body}</table>{gap}</details>"
+
+
+def moves(A, H, sp=None, to=None, ml=None, pl=None):
+    """Line movement table for the whole game. sp, to = (start, now, 'Open' or 'First seen'); ml = (away then, home then, away now, home now, label); pl = the same five for the puck line.
+    Which way a price moved is judged with the book's margin taken out, so the two sides always agree."""
+    out = ""
+
+    def row(n, sub, a, b, mv, big):
+        return f"<span><b>{E(n)}</b>{f'<small>{E(sub)}</small>' if sub else ''}</span><span class='n g'>{a}</span><span class='n g'>{b}</span><span class='n {'sh' if big else 'g'}'>{E(mv)}</span>"
+
+    def price(n1, n2, a0, h0, a1, h1):
+        d = 100 * ((1 / a1) / (1 / a1 + 1 / h1) - (1 / a0) / (1 / a0 + 1 / h0))           # points of win chance toward the away side
+        mv, big = "Steady" if abs(d) < 1 else f"To {A if d > 0 else H}", abs(d) >= 3
+        return row(n1, "First seen", f"{a0:.2f}", f"{a1:.2f}", mv, big) + row(n2, "First seen", f"{h0:.2f}", f"{h1:.2f}", mv, big)
+
+    if sp and None not in sp[:2]:
+        d = sp[1] - sp[0]
+        out += row("Spread", A + (", first seen" if sp[2] != "Open" else ""), nba.sgn(sp[0]), nba.sgn(sp[1]), "None" if not d else f"{abs(d):g} to {H if d > 0 else A}", abs(d) >= 0.5)
+    if to and None not in to[:2]:
+        d = to[1] - to[0]
+        out += row("Total", "First seen" if to[2] != "Open" else "", f"{to[0]:g}", f"{to[1]:g}", "None" if not d else f"{'Up' if d > 0 else 'Down'} {abs(d):g}", abs(d) >= 0.5)
+    if pl and all(pl[:4]):
+        out += price(f"{A} {nba.sgn(pl[4])}", f"{H} {nba.sgn(-pl[4])}", *pl[:4])
+    if ml and all(ml[:4]):
+        out += price(f"{A} to win", f"{H} to win", *ml[:4])
+    return f"<div class='mv'><h4>Line movement</h4><div class='m4'><span></span><i>Open</i><i>Now</i><i>Move</i>{out}</div></div>" if out else ""
+
+
+def firsts(rows, *cols):
+    """The first saved value of each column."""
+    return [next((r[c] for r in rows if r.get(c) not in (None, "")), None) for c in cols]
 
 
 MEAN = {"reverse": "The line moved toward this side even though the other side had 60%+ of the money.",
@@ -263,7 +329,7 @@ def panel(i, on, m, ch):
     rows += "".join(f"<span class='l'><b>{E(n)}</b>{E(sub)}</span>{a}{b}{''.join(x)}" for n, sub, a, b, *x in m["rows"])
     t = f"<div class='t'><span class='l'>{m['hd']}</span><b>{E(m['a'])}</b><b>{E(m['h'])}</b>{rows}</div>" if rows else ""
     till = f"<i>{E(m['till'])}</i>" if m.get("till") else ""
-    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{m.get('extra', '')}{t}{ch}{m.get('tags', '')}</div>")
+    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{m.get('extra', '')}{t}{ch}{m.get('mv', '')}{m.get('tags', '')}</div>")
 
 
 def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
@@ -274,6 +340,11 @@ def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
     b = "".join(f"<button type='button' data-i='{i}' class='{kind(m).strip()}{' on' if i == on and not fold else ''}' aria-pressed='{'true' if i == on and not fold else 'false'}'><b>{btn(m)}</b>{m['st']}</button>" for i, (m, _) in enumerate(M))
     return (f"<article class='card{' min' if fold else ''}' id='{E(gid)}'{data}><div class='hd'><h3>{E(title)}</h3><span>{when}</span></div>{marks}<div class='mk' style='grid-template-columns:repeat({cols or len(M)},minmax(0,1fr))'>{b}</div>"
             + "".join(panel(i, i == on, m, ch) for i, (m, ch) in enumerate(M)) + (f"<div class='more'>{after}</div>" if fold else after) + "</article>")
+
+
+def with_moves(M, html_):
+    """Put the line movement table under the graph of every bet type that shows a number."""
+    return [({**m, "mv": html_} if m.get("name") != "1st period" else m, ch) for m, ch in M]
 
 
 # ---- NBA
@@ -407,6 +478,13 @@ class Nba:
         who = A if up[0] >= up[1] else H
         return {**m, "why": f"We have {who} {max(up):.0f} points better than the price, but past games show our money line numbers aren't reliable enough to bet on their own."}
 
+    def moved(self, g):
+        rows = self.by.get(g["game"], [])
+        s0, t0, a0, h0 = firsts(rows, "spread", "total", "ml_a", "ml_h")
+        pick = lambda o, f: (num(g.get(o)), "Open") if num(g.get(o)) is not None else (num(f), "First seen")
+        (s, sl), (t, tl) = pick("open_spread", s0), pick("open_total", t0)
+        return moves(g["away"], g["home"], (s, num(g.get("spread")), sl), (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))))
+
     def markets(self, g, P):
         rows, A, H, ls = self.by.get(g["game"], []), g["away"], g["home"], g.get("last_seen")
         T = {"spread": "", "total": ""}
@@ -436,7 +514,7 @@ class Nba:
                 wait.append(g)
                 continue
             M = self.markets(g, P)
-            full.append((g, sum(m["yes"] for m, _ in M), card(g["game"], f"{g['away']} @ {g['home']}", nba.t12(nba.parse_time(g["tip_et"])), M, self.after(g))))
+            full.append((g, sum(m["yes"] for m, _ in M), card(g["game"], f"{g['away']} @ {g['home']}", nba.t12(nba.parse_time(g["tip_et"])), with_moves(M, self.moved(g)), self.after(g))))
         return full, wait
 
 
@@ -633,6 +711,14 @@ class Nhl:
             o += (f"<details class='sr'><summary><div class='sy'><span><b>{c}</b> <b style='color:{'#1a5a3e' if k else '#66736c'}'>{f'{k} game' + ('' if k == 1 else 's') if k else 'no games'}</b><br>{E(n)}</span>{self.cells(c)}</div></summary><p>{E(txt)}</p></details>")
         return (f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green beat the win % its prices needed, over 30+ games. Tap a row for the rule and record.</p><div class='sy'><span></span>{HEAD}</div><div>{o}</div></section></div>")
 
+    def moved(self, g, rows, same):
+        A, H, sp = g["away"], g["home"], num(g.get("spread"))
+        t0, a0, h0 = firsts(rows, "total", "ml_a", "ml_h")
+        p0, q0 = firsts([x for x in same if x.get("spread_apx") and x.get("spread_hpx")], "spread_apx", "spread_hpx")
+        t, tl = (num(g["open_total"]), "Open") if num(g.get("open_total")) is not None else (num(t0), "First seen")
+        return moves(A, H, None, (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))),
+                     (dec(p0), dec(q0), dec(g.get("spread_apx")), dec(g.get("spread_hpx")), sp) if sp is not None else None)
+
     def cards(self, P):
         """[(game, picks, system matches, html)]"""
         out = []
@@ -643,7 +729,7 @@ class Nhl:
                  (self.market(g, "pl", P), chart(same, "spread_apx", "sb", "sm", A, H, "price", ls))]
             M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
             hits = [m for m, _ in M if m.get("match")]
-            out.append((g, sum(m["yes"] for m, _ in M), hits, card(g["game"], f"{A} @ {H}", nba.t12(nba.parse_time(g["tip_et"])), M, self.after(g))))
+            out.append((g, sum(m["yes"] for m, _ in M), hits, card(g["game"], f"{A} @ {H}", nba.t12(nba.parse_time(g["tip_et"])), with_moves(M, self.moved(g, rows, same)), self.after(g))))
         return out
 
     def page(self, P, C, sub, run):
@@ -718,6 +804,23 @@ def money_line(A, H, pa, ph, x):
     return {**m, "why": f"We have {A if up[0] >= up[1] else H} {max(up):.0f} points better than the price, but our money line numbers aren't reliable enough to bet on their own."}
 
 
+GROUPS = ((1.0, 1.3, "under 1.30"), (1.3, 1.6, "1.30 to 1.59"), (1.6, 2.0, "1.60 to 1.99"), (2.0, 2.5, "2.00 to 2.49"), (2.5, 3.5, "2.50 to 3.49"), (3.5, 1e9, "3.50 or more"))
+
+
+def price_group(st, price):
+    """(range, games, won, win % needed) for past teams at about this price. Wide ranges, because the narrow ones swung on luck."""
+    import ml_report
+    lo, hi, name = next(g for g in GROUPS if round(price, 2) < g[1])
+    n = w = b = 0
+    at = 1.0
+    for band, up in ml_report.PRICE_BANDS:
+        if lo - 1e-9 <= at and (up or 1e9) <= hi:
+            x = st.get(f"price|{band}|all", [0, 0, 0, 0])
+            n, w, b = n + x[0], w + x[1], b + x[0] * x[3]
+        at = up
+    return name, n, w, b / n if n else 0
+
+
 class Men:
     MODELS = (("ours", "Our model"), ("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
 
@@ -740,7 +843,7 @@ class Men:
                 for k in ("bets_a", "bets_b", "money_a", "money_b"):
                     r[k] = bp.pct(r[k])
                 self.by.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
-        self.fair, self.reads, self.hist = fairprice.ncaab_packs(), {}, None
+        self.fair, self.reads, self.hist, self.ml = fairprice.ncaab_packs(), {}, None, {}
 
     def rec(self, i):
         r = self.st["records"][i]
@@ -899,6 +1002,8 @@ class Men:
         if flip:
             pa, ph = ph, pa
         rows = [{"ts": x["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": x["line_b"] if flip else x["line"], "b": None if x["bets"] is None else 100 - x["bets"] if flip else x["bets"], "m": None if x["money"] is None else 100 - x["money"] if flip else x["money"]} for x in L]
+        z = (L[0]["line"], L[0]["line_b"]) if L else (bk.get("first_ml_away"), bk.get("first_ml_home"))
+        self.ml[slug] = (*(dec(x) for x in (z[::-1] if flip else z)), dec(pa), dec(ph))
         mine = num(((self.proj.get(slug) or {}).get("ours") or {}).get("spread_away"))
         return money_line(A, H, dec(pa), dec(ph), fairprice.above(mine, 0, self.fair["spread"])), chart(rows, "v", "b", "m", A, H, "price", None, "ScoresAndOdds hasn't posted bets or money yet") if rows else ""
 
@@ -912,15 +1017,16 @@ class Men:
         except Exception as e:
             print("top reads skipped:", repr(e)[:100])
         for h in hits:
-            lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"])) if h["be"] is None else f"teams priced {ml_report.price_band(float(h['label'].rsplit(' at ', 1)[1]))}"
+            if h["be"] is not None:                                                                    # money line price groups: too small to stand out, see price_group
+                continue
+            lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"]))
             lab = re.sub(r"[^\w\s()+\-.,%/'&:]", "", lab).strip()
-            kind, who = h["ctx"].split()[0], html.unescape(re.sub("<[^>]+>", "", str(h["side"] if h["be"] is None else h["label"]))).strip()   # money line reads carry the team and price in the label
+            kind, who = h["ctx"].split()[0], html.unescape(re.sub("<[^>]+>", "", str(h["side"]))).strip()
             m = M[{"Spread": 0, "Total": 1}.get(kind, 2)][0]                                            # say the number and price, not only the side
             for side, p in (("a", m["pa"]), ("h", m["ph"])):
-                if h["be"] is None and m[side] and m[side].lower().startswith(who.lower()):
+                if m[side] and m[side].lower().startswith(who.lower()):
                     who = m[side] + (f" at {p:.2f}" if p else "")
                     break
-            who = who if h["be"] is None else who.replace(" at ", " to win at ")
             self.reads.setdefault((kind, lab, h["w"], h["l"]), []).append((h, slug, tip, who))
 
     def detail(self, mk, k, nm, side, line, d, who):
@@ -977,15 +1083,14 @@ class Men:
         try:
             st = ml_report.read_stats()
             for x in ml_report.side_records(by["moneyline"], tip, {"a": 1, "h": 0}) if by.get("moneyline") else ():
-                band = ml_report.price_band(x["close"])
-                n, w, _, be = st.get(f"price|{band}|all", [0, 0, 0, 0])
+                band, n, w, be = price_group(st, x["close"])
                 if n:
-                    good = n >= FEW and 100 * w / n >= be + CUSHION
+                    good = n >= MIN_N and 100 * w / n - be >= max(CUSHION, TEST_Z * 100 * (w / n * (1 - w / n) / n) ** 0.5)
                     rows += f"<div class='row'><span><b>{E(A if x['away'] else H)} at {x['close']:.2f}</b><span>Teams priced {band}, needed {be:.0f}%</span></span><em class='mt{' w' if good else ''}'>{100 * w / n:.0f}%<span>{w}-{n - w}</span></em></div>"
         except Exception as e:
             print("price tags skipped:", repr(e)[:100])
         if rows:
-            M[2][0]["tags"] = f"<div><b style='font-size:14px'>Past games at this price</b><p class='sub' style='margin-bottom:8px'>How often teams at about this price won.</p>{rows}</div>"
+            M[2][0]["tags"] = f"<div><b style='font-size:14px'>Past games at this price</b><p class='sub' style='margin-bottom:8px'>How often teams at about this price won. Green needs 100+ games and more wins than luck would likely explain.</p>{rows}</div>"
 
     def cards(self, P):
         """[(tip, has a pick, html)]"""
@@ -1007,9 +1112,22 @@ class Men:
             mk = self.by.get(slug, {})
             args = (slug, mk, tip, self.proj.get(slug), self.teams, self.books)
             more = (self.bp.tt_block(*args) + self.bp.h1_block(slug, tip, self.teams, self.books) + self.bp.trend_block(*args)).replace("\U0001F552 ", "").replace("\U0001F4C8 ", "")
-            out.append((tip, yes, card(self.sy.gid(name), name, nba.t12(tip), M, f"<a class='btn' href='{KALSHI_M}#{self.sy.gid(name)}'>Kalshi money (private)</a><details><summary>Team totals, first half and trends</summary>{more or '<p>Nothing saved for this game yet.</p>'}</details>",
+            out.append((tip, yes, card(self.sy.gid(name), name, nba.t12(tip), with_moves(M, self.moved(slug, M)), f"<a class='btn' href='{KALSHI_M}#{self.sy.gid(name)}'>Kalshi money (private)</a><details><summary>Team totals, first half and trends</summary>{more or '<p>Nothing saved for this game yet.</p>'}</details>",
                                        f"<div class='bd'>{marks}<p class='bx' hidden></p></div>" if marks else "", keys, (tip.date() - self.now.date()).days)))
         return out
+
+    def moved(self, slug, M):
+        A, H = self.teams[slug]
+        p, bk = self.px.get(slug) or {}, self.books.get(slug) or {}
+
+        def start(o, f, mk):
+            if num(p.get(o)) is not None:
+                return num(p[o]), "Open"
+            L = self.bp.prep(self.by.get(slug, {}).get(mk, []))
+            v = next((x["line"] for x in L if x["line"] is not None), None)
+            return (v if v is not None else num(bk.get(f))), "First seen"
+        (s, sl), (t, tl) = start("open_spread_away", "first_line_away", "spread"), start("open_total", "first_total", "total")
+        return moves(A, H, (s, M[0][0].get("num"), sl), (t, M[1][0].get("num"), tl), self.ml.get(slug))
 
     def table(self):
         n = {}
@@ -1129,7 +1247,7 @@ class Women:
             A, H, tip = r["away"], r["home"], datetime.fromisoformat(r["tip"])
             M = [self.lines(r, "spread", P), self.lines(r, "total", P), (money_line(A, H, dec(r["ml_away"]), dec(r["ml_home"]), fairprice.above(num(r["our_spread"]), 0, self.fair)), "")]
             miss = "".join(f"<p><b>{E(n)}:</b> we took {num(v):.1f} points off because a regular missed the last game. If she's back, our number is too low on them.</p>" for n, v in ((A, r["out_away"]), (H, r["out_home"])) if (num(v) or 0) >= 1)
-            out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), M,
+            out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), with_moves(M, moves(A, H, *((num(r[f"{'open' if num(r['open_' + k]) is not None else 'first'}_{k}"]), num(r[k]), "Open" if num(r["open_" + k]) is not None else "First seen") for k in ("spread", "total")))),
                         f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>")))
         return out, wait
 
@@ -1197,16 +1315,16 @@ class Tennis:
         if line is None:
             return {**m, "why": why + " No sportsbook line is posted yet."}
         if not ov or not un:
-            return {**m, "why": why + f" {self.tt.book(r['obook_' + x])} has {line:g}, but it's a pick'em app with no real price."}
+            return {**m, "st": f"Line {line:g}, no price", "why": why + f" {self.tt.book(r['obook_' + x])} has {line:g}, but it's a pick'em app with no real price."}
         p, push = num(r["pover_" + x]), num(r["ppush_" + x]) or 0
         c = (100 * p, 100 * (1 - p - push))
         m.update(pa=ov, ph=un, a=f"Over {line:g}", h=f"Under {line:g}", rows=[("At this line", "", *(cell(f"{v:.0f}%", "", "w" if v - need(d) >= CUSHION else "g") for v, d in zip(c, (ov, un))))] + rows)
         side = r.get("lean_" + x)
         if not side:
-            return {**m, "pick": "No bet", "why": f"{why} Neither price is far enough from ours."}
+            return {**m, "st": f"Line {line:g}, no bet", "pick": f"No bet at {line:g}", "why": f"{why} Neither price is far enough from ours."}
         d, bk = (ov, r["obook_" + x]) if side == "over" else (un, r["ubook_" + x])
         w, l, _ = self.leans
-        return {**m, "match": True, "st": f"Lean {side}", "pick": f"Lean: {side} {line:g} at {d:.2f}", "why": f"{why} Best price is at {self.tt.book(bk)}.", "till": f"Not a pick yet: our ace leans have {w + l} graded results of the {MIN_N} our rule asks for."}
+        return {**m, "match": True, "st": f"Lean {side} {line:g}", "pick": f"Lean: {side} {line:g} at {d:.2f}", "why": f"{why} Best price is at {self.tt.book(bk)}.", "till": f"Not a pick yet: our ace leans have {w + l} graded results of the {MIN_N} our rule asks for."}
 
     def cards(self):
         out = []
@@ -1221,7 +1339,7 @@ class Tennis:
             marks = f"<p class='sub' style='margin-top:-8px'>{E(r['tournament'])}, {tour.lower()}, {r['surface'].lower()}{', best of 5' if r['best_of'] == '5' else ''}</p>"
             notes = "".join(f"<p>{E(x)}</p>" for x in self.note.get(r["id"], []))
             lean = any(m.get("match") for m, _ in M)
-            out.append((lean, card(r["id"], f"{r['a']} vs {r['b']}", nba.t12(tip), M, f"<details><summary>Notes on this match</summary>{notes}</details>" if notes else "", marks, ["all", r["tour"]] + ["lean"] * lean, (tip.date() - self.now.date()).days, 2)))
+            out.append((lean, card(r["id"], f"{r['a']} vs {r['b']}", nba.t12(tip), M, f"<details><summary>Notes on this match</summary>{notes}</details>" if notes else "", marks, ["all", r["tour"]] + ["lean"] * lean + ["line"] * any(num(r["line_" + x]) is not None for x in "ab"), (tip.date() - self.now.date()).days, 2)))
         return out
 
     def body(self, C):
@@ -1233,7 +1351,7 @@ class Tennis:
         b += (f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How close we get</h2><p class='sub'>Average aces off per player, lower is better. {'Live results.' if rec else 'From our past test, until live matches are graded.'} It hasn't been tested against sportsbook lines.</p></div>"
               f"<div class='t'><span></span><b>Our number</b><b>Own average</b>{rows}</div></section></div>")
         b += sec("Matches", "Tap a player, the match or More aces to see every number.")
-        return b + finder((("all", "All"), ("wta", "Women"), ("atp", "Men"), ("lean", "Has a lean")), self.now, "".join(h for _, h in sorted(C, key=lambda x: not x[0])) or "<div class='card'>No main-tour matches listed right now.</div>", "Search a player", False)
+        return b + finder((("all", "All"), ("wta", "Women"), ("atp", "Men"), ("line", "Has a line"), ("lean", "Has a lean")), self.now, "".join(h for _, h in sorted(C, key=lambda x: not x[0])) or "<div class='card'>No main-tour matches listed right now.</div>", "Search a player", False)
 
 
 # ---- pages
