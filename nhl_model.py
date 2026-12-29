@@ -14,6 +14,7 @@ results from earlier dates), then frozen in nhl_model_params.json.
 import json
 import math
 import os
+from collections import deque
 from datetime import date, datetime, timedelta
 
 import nhl_1p as m
@@ -27,6 +28,10 @@ GRID = {"k": [10, 20, 35, 50, 80], "wx": [0, 0.25, 0.5, 0.75, 1.0], "c": [0, 0.3
 # Goalie ratings tested 2026-12-25 (this season, multi-season, backup flag): no reliable gain on 2025-26 or 2026-27, so
 # they stay out of the price. The plumbing stays so starters can be shown and re-tested later.
 GOALIE_K = [None]
+# Recent form, added 2026-12-29: each team's share of the expected goals in its last FORM_N games (last season's count early on).
+# The home side's share minus the away side's moves the two scoring rates apart, total unchanged. Size fitted on 2024-25 and
+# 2025-26, then checked on 2026-27. Also tried that day and left out, no reliable gain: missing skaters, rest, busy weeks, travel.
+FORM_N, FORM_MIN, FORM_W = 10, 5, 1.0
 SHAPE = {"rho": [0, 0.05, 0.1, 0.15, 0.2], "e": [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3]}
 
 
@@ -71,6 +76,7 @@ class Season:
         self.team_starts = {}        # team -> {goalie key: starts}
         self.starters = (goalies or ({}, {}))[1]
         self.last = {}
+        self.form = {}              # team -> last FORM_N (xG for, xG against)
         self.prior = None
         self.Lg = 1.0                # league goals allowed per xG faced, last season
         if prev_rows:
@@ -79,6 +85,7 @@ class Season:
             gx = sum(v[0] for v in P.G.values())
             if gx:
                 self.Lg = sum(v[1] for v in P.G.values()) / gx
+            self.form = {t: deque(q, maxlen=FORM_N) for t, q in P.form.items()}
             n = P.L["n"]
             Lh, La = P.L["h"] / n, P.L["a"] / n
             L1, Lx = (Lh + La) / 2, (P.L["x"] / P.L["nx"] / 2 if P.L["nx"] else None)
@@ -103,6 +110,7 @@ class Season:
                     s["xgp"] += 1
                     s["xf"] += xf
                     s["xa"] += xa
+                    self.form.setdefault(t, deque(maxlen=FORM_N)).append((xf, xa))
             self.L["n"] += 1
             self.L["h"] += h
             self.L["a"] += a
@@ -125,6 +133,11 @@ class Season:
         d = self.team_starts.get(team) or {}
         return max(d, key=d.get) if d else ""
 
+    def share(self, t):
+        q = self.form.get(t) or ()
+        x = sum(a + b for a, b in q)
+        return sum(a for a, _ in q) / x if len(q) >= FORM_MIN and x else None
+
     def snap(self, home, away, b2b_h, b2b_a, g_home=None, g_away=None):
         p = self.prior or {"Lh": 1.55, "La": 1.4, "Lx": 1.5, "teams": {}}
         mm, n = LEAGUE_PRIOR_GAMES, self.L["n"]
@@ -134,6 +147,8 @@ class Season:
         f["Lx"] = ((self.L["x"] / 2 + mm * p["Lx"]) / (nx + mm)) if p.get("Lx") else (self.L["x"] / 2 / nx if nx else None)
         for side, t in (("h", home), ("a", away)):
             f[side] = dict(self.T.get(t, blank()), pr=p["teams"].get(t, {}))
+        h, a = self.share(home), self.share(away)
+        f["form"] = 0.0 if None in (h, a) else h - a
         f["Lg"] = self.Lg
         for side, gk in (("gh", g_home), ("ga", g_away)):
             v = self.G.get(gk or "")
@@ -166,6 +181,8 @@ def lambdas(f, P):
     if f["b2b_a"]:
         la *= P["b2b_s"]
         lh *= P["b2b_c"]
+    w = P.get("form", FORM_W) * f.get("form", 0.0) / 2
+    lh, la = lh * math.exp(w), la * math.exp(-w)
     if P.get("gK") and "gh" in f:
         lh *= goalie_factor(f["ga"], f["Lg"], P["gK"])         # the away goalie faces the home team
         la *= goalie_factor(f["gh"], f["Lg"], P["gK"])
@@ -355,9 +372,15 @@ def fit(verbose=True):
         if bs is None or tot < bs[0]:
             bs = (tot, c)
     P.update(bs[1])
+    P["form"] = FORM_W
+    return report(P, fs, ts, verbose=verbose)
+
+
+def report(P, fs, ts, old=None, verbose=True):
+    """Score settings P on the fit and test seasons and save them."""
     fn = lambda f: probs(*lambdas(f, P), P["rho"], P["e"])
     res = {"params": P, "fitted_on": f"{FIT_SEASON}-{str(FIT_SEASON + 1)[2:]}", "tested_on": f"{TEST_SEASON}-{str(TEST_SEASON + 1)[2:]}",
-           "fitted_at": m.fmt_et(datetime.now(m.ET)), "games": {"fit": len(fs), "test": len(ts)},
+           "fitted_at": (old or {}).get("fitted_at") or m.fmt_et(datetime.now(m.ET)), "games": {"fit": len(fs), "test": len(ts)},
            "test": {"model": evaluate(ts, fn), "baseline": evaluate(ts, baseline),
                     "model_no_goalies": evaluate(ts, lambda f: probs(*lambdas(f, dict(P, gK=None)), P["rho"], P["e"]))},
            "fit": {"model": evaluate(fs, fn), "baseline": evaluate(fs, baseline)}}
@@ -380,8 +403,12 @@ def params():
     if os.path.exists(PARAMS):
         try:
             P = json.load(open(PARAMS))
-            if "params" in P:
+            if "params" in P and P["params"].get("form") == FORM_W:
                 return P
+            if "params" in P:                                 # same settings with recent form added: only the scores need redoing
+                S = snapshots(finals(), load_xg())
+                fs, ts = ([(r, f) for y, r, f in S if y == z] for z in (FIT_SEASON, TEST_SEASON))
+                return report(dict(P["params"], form=FORM_W), fs, ts, P) if fs and ts else P
         except ValueError:
             pass
     return fit()

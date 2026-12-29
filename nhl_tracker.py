@@ -225,7 +225,7 @@ def second_record(games, P):
             "<table><tr><th class='l'>Miss score</th><th>Past test</th><th>Live</th></tr>")
     ll = lambda i: "\u2013" if not L else f"{sum(-math.log(max(p if y else 1 - p, 0.001)) for _, v, y in L for p in [(v[0] + v[1]) / 2 if i == 3 else v[i]]) / len(L):.4f}"
     t = "".join(f"<tr><td class='l'>{n}</td><td>{b}</td><td>{ll(i)}</td></tr>" for n, b, i in
-                (("Our model", "0.6676", 0), ("NHL Daily Analytics", "0.6624", 1), ("Average of the two", "0.6625", 3), ("The market", "0.6549", 2)))
+                (("Our model", "0.6674", 0), ("NHL Daily Analytics", "0.6714", 1), ("Average of the two", "0.6672", 3), ("The market", "0.6645", 2)))
     w = l = 0
     u = 0.0
     for g, (o, q, b), y in L:
@@ -233,7 +233,7 @@ def second_record(games, P):
             if min(s_o, s_q) - s_b >= 0.05:
                 w, l, u = w + won, l + 1 - won, u + (price_of(g, "ml", side) - 1 if won else -1)
     live = f"{w}-{l}, {u:+.1f} units" if w + l else "none yet"
-    return (head + t + f"</table><p class='note'>Past test: 592 games this season through Dec 26. Live: {len(L)} games.</p>"
+    return (head + t + f"</table><p class='note'>Past test: 487 games this season through Dec 27, using our number with recent form. Live: {len(L)} games.</p>"
             f"<p class='note'><b>Both models 5+ points above the book:</b> past test 37-57, +6.2 units at closing prices before fees, which is small enough to be luck. Live: {live}.</p></div>")
 
 
@@ -611,9 +611,10 @@ def band_note(G, mk, e):
     return ""
 
 
-# Our moneyline picks at past closing prices (Polymarket, before fees), from nhl_market_test.py on 2026-12-25: 1,395 games, Dec 2025 - Dec 22 2026.
-PAST = {"0-2.9%": (156, 138, 18.5), "3-5.9%": (94, 128, -23.3), "6-9.9%": (115, 147, -7.7), "10%+": (182, 307, -14.5)}
-PAST_ALL = (547, 720, -27.0)
+# Our moneyline picks at past prices, redone 2026-12-29 with recent form in the model: 1,855 games, Oct 2025 - Dec 25 2026.
+# DraftKings pregame prices (github.com/justinjjlee/NHL-Analytics, MIT), Polymarket closes where those are missing. Prices saved after puck drop left out.
+PAST = {"0-2.9%": (189, 219, -37.7), "3-5.9%": (124, 152, -29.7), "6-9.9%": (120, 118, 18.3), "10%+": (151, 219, -14.1)}
+PAST_ALL = (584, 708, -63.1)
 MARKETS = (("ml", "Moneyline"), ("pl", "Puck line"), ("to", "Total"))
 
 
@@ -687,7 +688,7 @@ def picks_today(up, P):
                      + E(" \u00b7 ".join(f"{w} {d:.2f} ({100 * e:+.0f}%)" for _, w, d, e in sorted(K, key=lambda v: -v[3]))) + "</p>")
     w, l, u = PAST_ALL
     return (f"<div class='card'><details><summary>All upcoming model picks ({len(L)} games)</summary>{''.join(L) or '<p class=note>No picks right now.</p>'}"
-            f"<p class='note'>The % is our edge at the book's price. A pick means the price looks too high, not that the team is favored. These are for tracking, not betting: over 1,395 past games our moneyline picks went {w}-{l} for {u:+.0f} units, and bigger edges did no better. <a href='#second'>Second opinion results</a> \u00b7 "
+            f"<p class='note'>The % is our edge at the book's price. A pick means the price looks too high, not that the team is favored. These are for tracking, not betting: over 1,855 past games our moneyline picks went {w}-{l} for {u:+.0f} units, and bigger edges did no better. <a href='#second'>Second opinion results</a> \u00b7 "
             "<a href='#picks'>Results so far</a></p></details></div>")
 
 
@@ -802,7 +803,7 @@ def card(g, rows, P, G, inj=(), injlog=(), glog=(), pl=None):
         o.append("<table class='mt'><tr><th class='l'></th><th>Fair</th><th>Book</th><th>Edge</th><th>Adj. edge</th></tr>" + "".join(rows_t) + "</table>")
         w, n = G.get("trust", {}).get("ml", (0, 0))
         o.append(f"<p class='note'>Adj. edge: what is left after pulling our number toward the market. In {n:,} past games, the record has proved {100 * w:.0f}% of our disagreement with the "
-                 "winner price real. Puck lines use the same share, and totals count as 0% because we have no past prices to test them on.</p>")
+                 "winner price real. Puck lines use the same share, and totals count as 0% because they didn't beat the market in our test.</p>")
         o.append(check_first(g, A, H, ed, inj, pl, G))
     else:
         o.append("<p class='note'>Our model has no number for this game yet.</p>")
@@ -850,7 +851,7 @@ def results_html(G, P, games=None):
     o = [f"<div class='card' id='picks'><h3>Our model's picks: results<span>{G['n']} graded games</span></h3>"
          "<p class='note'>Every game where our fair price beat the book's closing price, on the side with the bigger edge, "
          "graded at the closing price. Need = win rate needed to break even at those prices.</p>"
-         f"<table>{hdr}{t}</table><p class='note'>Before live tracking, the same moneyline rule went {w}-{l}, {u:+.1f} units, over 1,395 past games at Polymarket's closing prices.</p>{recent_picks(games or {}, P)}</div>"]
+         f"<table>{hdr}{t}</table><p class='note'>Before live tracking, the same moneyline rule went {w}-{l}, {u:+.1f} units, over 1,855 past games at prices saved before puck drop.</p>{recent_picks(games or {}, P)}</div>"]
     o.append(second_record(games or {}, P))
     t = ""
     for mk in ("ml", "pl", "to"):
@@ -875,7 +876,7 @@ def results_html(G, P, games=None):
                  f"<table><tr><th class='l'>Log loss</th><th>Model</th><th>Baseline</th></tr>{rows}</table>"
                  f"<table><tr><th class='l'>Model home win %</th><th>Games</th><th>Predicted</th><th>Actual</th></tr>{cal}</table>"
                  f"<p class='note'>Settings: xG weight {p['wx']:g} (rest regulation goals), shrinkage {p['k']} games, last-season carry-over {p['c']:g}, "
-                 f"back-to-back ×{p['b2b_s']:g} scoring / ×{p['b2b_c']:g} allowed, tie boost {p['rho']:g}, one-goal leads made two by an empty net {100 * p['e']:.0f}%.</p></div>")
+                 f"recent form (last 10 games, sized on both seasons), back-to-back ×{p['b2b_s']:g} scoring / ×{p['b2b_c']:g} allowed, tie boost {p['rho']:g}, one-goal leads made two by an empty net {100 * p['e']:.0f}%.</p></div>")
     return "".join(o)
 
 

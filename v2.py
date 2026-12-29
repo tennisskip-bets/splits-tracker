@@ -49,7 +49,7 @@ details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
-.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
 JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
@@ -441,15 +441,19 @@ class Nba:
 
 
 # ---- NHL
-# Past records of the six systems, Nov 1 2025 to Dec 24 2026, at Polymarket's closing prices. Puck lines have no past prices, so no "need".
-# id: (short name, last season, this season, average win % the prices needed, units, rule, puck line records by number)
+# Past records of the six systems, Oct 2025 to Dec 25 2026, at prices saved before puck drop: DraftKings (github.com/justinjjlee/NHL-Analytics, MIT),
+# with Polymarket closes filling in for the winner. Games we graded live are left out here and added separately.
+# (name, last season, this season, win % its prices needed, units, rule, {puck line: (won, lost, needed)})
 NHL_SYS = {
-    "S1": ("Carolina to 2.00", (29, 16), (27, 8), 64, 7.2, "Carolina to win, home or road, at 1.01 to 2.00.", None),
-    "S2": ("Carolina road -1.5", (10, 11), (11, 8), None, None, "Carolina favored on the road, puck line -1.5.", {-1.5: (21, 19)}),
-    "S3": ("Montreal 2.00+", (17, 3), (6, 5), 44, 22.6, "Montreal to win, home or road, at 2.00 or higher.", None),
-    "S4": ("Buffalo road \u00b11.5", (19, 4), (12, 8), None, None, "Buffalo on the road, main puck line. At +1.5 it is 20-2, at -1.5 it is 11-10.", {1.5: (20, 2), -1.5: (11, 10)}),
-    "S5": ("Edmonton road \u00b11.5", (13, 9), (15, 5), None, None, "Edmonton on the road, main puck line. At +1.5 it is 15-5, at -1.5 it is 13-9.", {1.5: (15, 5), -1.5: (13, 9)}),
-    "S6": ("Against Vancouver", (21, 5), (15, 3), 63, 14.2, "The road team to win at Vancouver, any price.", None)}
+    "S1": ("Carolina to 2.00", (47, 24), (27, 8), 65, 7.3, "Carolina to win, home or road, at 1.01 to 2.00.", None),
+    "S2": ("Carolina road -1.5", (13, 17), (3, 7), 40, -0.1, "Carolina favored on the road, puck line -1.5.", {-1.5: (16, 24, 40)}),
+    "S3": ("Montreal 2.00+", (18, 8), (6, 5), 44, 18.8, "Montreal to win, home or road, at 2.00 or higher.", None),
+    "S4": ("Buffalo road \u00b11.5", (23, 13), (4, 5), 54, 7.7, "Buffalo on the road, main puck line. At +1.5 it is 17-10 and down 1.5 units, at -1.5 it is 10-8 and up 9.2.", {1.5: (17, 10, 66), -1.5: (10, 8, 36)}),
+    "S5": ("Edmonton road \u00b11.5", (20, 18), (5, 2), 46, 9.7, "Edmonton on the road, main puck line. At +1.5 it is 11-2 and up 3.1 units, at -1.5 it is 14-18 and up 6.6.", {1.5: (11, 2, 69), -1.5: (14, 18, 37)}),
+    "S6": ("Against Vancouver", (32, 8), (15, 3), 61, 20.4, "The road team to win at Vancouver, any price.", None)}
+
+
+GAPS = (("Under 2 points", 238, 297, -55.9), ("2 to 5 points", 206, 234, -5.1), ("5 to 10 points", 123, 150, 4.0), ("10+ points", 17, 27, -6.1))
 
 
 def pc(w, l):
@@ -473,13 +477,18 @@ class Nhl:
         self.up = sorted((g for g in self.games.values() if nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
 
     def system(self, c, line=None):
-        """A system's whole record: our test plus every game since. For puck lines, our test at this number only."""
-        _, a, b, _, _, _, by = NHL_SYS[c]
-        w, l = by.get(line, (0, 0)) if by else (a[0] + b[0], a[1] + b[1])
-        if by:
-            return w, l
-        live = self.G["systems"][c]
-        return w + live.w, l + live.l
+        """(won, lost, win % needed): our test plus every game since. For puck lines, at this number only."""
+        _, a, b, nd, _, _, by = NHL_SYS[c]
+        if not by:
+            live = self.G["systems"][c]
+            return a[0] + b[0] + live.w, a[1] + b[1] + live.l, nd
+        w, l, nd = by.get(line, (0, 0, None))
+        for g in self.games.values():
+            for x, mk, side in nhl.systems_for(g):
+                if x == c and num(g.get("spread")) is not None and (num(g["spread"]) if side == "a" else -num(g["spread"])) == line:
+                    r = nhl.outcome(g, mk, side)
+                    w, l = w + (r == 1), l + (r == 0)
+        return w, l, nd
 
     def model_record(self, mk):
         """(wins, losses, units) of every past pick our model made in this market."""
@@ -508,20 +517,19 @@ class Nhl:
         def take(i, why, w, l, src):
             log_pick(P, self.now, sport="NHL", game=f"{A} @ {H}", bet=name, side="ah"[i], pick=lab[i] + (" to win" if mk == "ml" else ""), line=f"{lines[i]:g}", price=f"{(pa, ph)[i]:.2f}", need=f"{N[i]:.1f}", why=src, tip=g["tip_et"], ref=g["game"])
             return {**m, "yes": True, "st": "Take", "pick": f"Take {lab[i]}{' to win' if mk == 'ml' else ''} at {(pa, ph)[i]:.2f}", "why": why}
-        # systems first. Only the ones that beat their past prices can match; puck line systems have no past prices to check.
+        # systems first. Only the ones that beat their past prices can match.
         fits = [(c, "ab".index(side)) for c, k, side in nhl.systems_for(g) if k == mk]
         extra = ""
         for c, i in fits:
-            w, l = self.system(c, lines[i] if mk == "pl" else None)
+            w, l, nd = self.system(c, lines[i] if mk == "pl" else None)
             price, p = (pa, ph)[i], 100 * w / max(w + l, 1)
-            nd = NHL_SYS[c][3]
             other = " Our model likes the other side of this price." if ours and ours[1 - i] - N[1 - i] >= CUSHION else " Our model doesn't see an edge here." if ours and ours[i] - N[i] < CUSHION else " Our model likes it too." if ours else ""
             if nd and clears(w, l, price):
                 return take(i, f"System {c} wins {p:.0f}% ({w}-{l}). This price needs {N[i]:.0f}%.{other}", w, l, f"{c} {w}-{l}")
             if nd and w + l >= FEW and p >= N[i] + CUSHION:
                 return {**m, "match": True, "st": f"{c} match", "pick": f"{c} match: {lab[i]} at {price:.2f}", "why": f"This system wins {p:.0f}% ({w}-{l}), at prices that needed {nd}% on average. This one needs {N[i]:.0f}%.{other}",
                         "till": f"Not a pick yet: it has {w + l} of the {MIN_N} games our rule asks for."}
-            extra = (f"It fits {c} ({w}-{l} at this number in our test), but we have no past puck line prices to judge that by." if not nd else f"It fits {c}, but that is only {w + l} games ({w}-{l})." if w + l < FEW else f"It fits {c}, which wins {p:.0f}% ({w}-{l}), but {price:.2f} needs {N[i]:.0f}%.")
+            extra = (f"It fits {c}, but it has no past games at this number." if not w + l else f"It fits {c}, but that is only {w + l} games{' at this number' if mk == 'pl' else ''} ({w}-{l})." if w + l < FEW else f"It fits {c}, which wins {p:.0f}% ({w}-{l}), but {price:.2f} needs {N[i]:.0f}%.")
         # then the models
         w, l, u = self.model_record(mk)
         up = [a - b for a, b in zip(ours, N)] if ours else [-99, -99]
@@ -642,7 +650,10 @@ class Nhl:
         w, l, u = self.model_record("ml")
         top, rest = [x for x in C if x[1] or x[2]], [x for x in C if not (x[1] or x[2])]
         npk, nm = sum(x[1] for x in C), sum(len(x[2]) for x in C)
-        body = tiles((len(C), "Games ahead"), (npk, "Pick right now" if npk == 1 else "Picks right now"), (nm, "System match, not a pick yet" if nm == 1 else "System matches, not picks yet"), (f"{u:+.0f}", f"Units on our model's past winner picks, {w}-{l}"))
+        body = tiles((len(C), "Games ahead"), (npk, "Pick right now" if npk == 1 else "Picks right now"), (nm, "System match, not a pick yet" if nm == 1 else "System matches, not picks yet"), (f"{u:+.0f}", f"Units if you'd bet every money line our model liked, {w}-{l}. That's why it makes no picks"))
+        body += ("<div class='list' style='margin-top:12px'><details class='gp'><summary>Does a bigger gap win more?</summary><div class='t'><span class='l'>Our chance above what the price needs</span><b>Record</b><b>Units</b>"
+                 + "".join(f"<span class='l'><b>{n}</b></span><span class='c g'>{a}-{b}</span><span class='c g'>{x:+.0f}</span>" for n, a, b, x in GAPS)
+                 + "</div><p>Past money line bets on every side our model liked, 1,855 games. With a real edge, the units would climb as the gap grows.</p></details></div>")
         body += self.table() + self.period_list()
         if top:
             body += sec("Picks and system matches", "A match fits a winning system that still has fewer than 100 games.") + "<div class='list'>" + "".join(x[3] for x in sorted(top, key=lambda x: (not x[1], x[0]["tip_et"]))) + "</div>"
@@ -1350,11 +1361,17 @@ def model_body():
      _card("How close we get","Past games",_miss([("Spread","1,187 games",("9.99","9.94","9.89")),("Total","1,170 games",("12.59","12.50","12.49"))])+f"<p class='sub'>{MISS}</p>")
      +live(R["ncaaw"])
      +_card("Changes we've tried","",_log([("Our own women's settings","Chosen on two past seasons, with no betting lines used","In use"),("Mixing our total with the line","The gain was too small to rule out luck","Not proven")])))
-    cal=[("40 to 45%","421","42.8","42.0"),("45 to 50%","692","47.6","46.2"),("50 to 55%","692","52.4","53.8"),("55 to 60%","421","57.2","58.0"),("60 to 70%","262","63.3","66.8")]
-    P+=_page("nhl","No edge over the line yet",0,"Our win chances are honest, but the market's are more accurate. So our model doesn't make NHL picks.",
-     _card("When we say 55%, do they win 55%?","",f"<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"+"".join(f"<span class='l'><b>{a}</b>{n} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for a,n,x,y in cal)+"</div><p class='sub'>From 1,395 past games through December 25. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
-     +waiting("Count injured skaters","Our NHL number doesn't adjust for who is out. We show injuries on the card but don't price them.","Injuries are saved going forward, so this can only be tested on new games.")
-     +_card("Changes we've tried","",_log([("Back-to-back games","Lowers scoring for the tired team, raises it for the opponent","In use"),("Expected goals","Half goals, half shot quality","In use"),("Starting goalies","Three versions, no reliable gain","Turned down"),("Mixing our win chance with the market","The market did better alone","Turned down"),("Betting our winner picks","554-726, down 24 units","Turned down")])))
+    cal = [("30 to 40%", 466, 36.4, 34.8), ("40 to 45%", 564, 42.8, 46.1), ("45 to 50%", 749, 47.5, 50.5), ("50 to 55%", 749, 52.5, 49.5), ("55 to 60%", 564, 57.2, 53.9), ("60 to 70%", 466, 63.6, 65.2)]
+    err = [("Our old model", "0.6676", ""), ("Ours with recent form", "0.6604", "w"), ("The market", "0.6544", "")]
+    P += _page("nhl", "Closer, but no edge over the line", 0, "Adding recent form closed about half the gap to the market this season. The market is still more accurate, so our model doesn't make NHL picks.",
+               _card("How close we get", "This season", "<div class='t two'>" + "".join(f"<span class='l'><b>{n}</b></span><span class='c {c or 'g'}'>{x}</span>" for n, x, c in err)
+                     + "</div><p class='sub'>Miss score on our win chances. Lower is better, and a coin flip is 0.6931. Games through December 25. Last season form made little difference.</p>")
+               + _card("When we say 55%, do they win 55%?", "", "<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"
+                       + "".join(f"<span class='l'><b>{n}</b>{k} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for n, k, x, y in cal) + "</div><p class='sub'>From 1,855 past games. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
+               + waiting("Average our number with NHL Daily Analytics", "Two different models can miss in different ways, so the average may beat either one.", "In 487 past games the average was about the same as ours alone. It needs new games with form included.")
+               + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
+                                                        ("Missing skaters", "Tested with who actually dressed, no reliable gain", "Turned down"), ("Rest, busy weeks and travel", "No reliable gain from any of the three", "Turned down"), ("Starting goalies", "Three versions, no reliable gain", "Turned down"),
+                                                        ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down")])))
     P+=_page("tennis","Not tested against sportsbooks yet",0,"It beats using a player's own average, but we don't know if it beats a sportsbook's ace line.",
      _card("How close we get","Past matches",f"<div class='t'><span></span><span class='l c0'>Ours</span><span class='l c0'>Own average</span><span class='l'><b>Women</b>aces off</span><span class='c w'>1.65</span><span class='c g'>1.84</span><span class='l'><b>Men</b>aces off</span><span class='c w'>2.76</span><span class='c g'>3.38</span></div><p class='sub'>Average aces off per player. Lower is better.</p>")
      +"<div class='card'><div class='hd'><h3>Up next</h3><span>0 of 100 picks</span></div><div class='v'><b>Our ace numbers against real lines</b>We need results first. No other change gets tested until this one is done.</div><div class='pb' role='img' aria-label='0 of 100 picks'><i></i></div></div>"
