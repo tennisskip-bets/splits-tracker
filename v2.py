@@ -177,12 +177,12 @@ MEAN = {"reverse": "The line moved toward this side even though the other side h
         "big": "The line moved 4.5+ points on a spread or 6+ on a total. Check injury news first."}
 
 
-def chip(name, w, l, title, text, dark=False):
+def chip(name, w, l, title, text, dark=False, parts="", kind_=""):
     """A small tag at the top of a card: its name and win %. Tapping it explains it."""
     n = w + l
     v = f"{100 * w / n:.0f}%" if n >= FEW else f"{w}-{l}" if n else "new"
     good = n >= FEW and 100 * w / n >= 52.4
-    info = f"<b>{E(title)}</b><br>{E(text)}<br>Past record {w}-{l}" + (f" ({100 * w / n:.0f}%)" if n else "") + ". A price of 1.91 needs 52.4%." + (" Too few games to trust yet." if n < FEW else "")
+    info = f"<b>{E(title)}</b><br>{E(text)}<br><b>{'Our record' if parts else f'Past record with this tag{kind_}:'} {w}-{l}" + (f" ({100 * w / n:.0f}%)" if n else "") + f"</b><br>{parts}A price of 1.91 needs 52.4%." + (" Too few games to trust yet." if n < FEW else "")
     return f"<button type='button' class='{'k' if dark else 'gd' if good else ''}' aria-expanded='false' data-x=\"{html.escape(info, quote=True)}\">{E(name)} <b>{v}</b></button>"
 
 
@@ -674,6 +674,14 @@ class Men:
         r = self.st["records"][i]
         return r["back"][0] + r["fwd"][0], r["back"][1] + r["fwd"][1]
 
+    def split_record(self, s):
+        """Where a system's record comes from: our back test, the games since we added it, and what its source reports."""
+        r = self.st["records"][s["id"]]
+        one = lambda x: f"{x[0]}-{x[1]} ({100 * x[0] / sum(x):.0f}%)" if sum(x) else "none yet"
+        src = re.findall(r"([\d.]+)%", self.sy.SRC_WIN.get(s["id"], ""))[:2]
+        return (f"Back test {one(r['back'])}, since added {one(r['fwd'])}<br>"
+                + (f"Source, not counted: {float(src[0]):.0f}% last year, {float(src[1]):.0f}% this year<br>" if len(src) == 2 else ""))
+
     def cells(self, s):
         r = self.st["records"][s["id"]]
         src = re.findall(r"([\d.]+)%", self.sy.SRC_WIN.get(s["id"], ""))[:2]
@@ -722,7 +730,7 @@ class Men:
             t += tag(f"{self.tg.TAGS[x['code']][2]}: {who}" + (f" ({x['detail']})" if x.get("detail") else ""), (w, l), x["code"])
             m["codes"].append(x["code"])
             nm = self.tg.TAGS[x["code"]][2]
-            m["chips"].append((w / max(w + l, 1), chip(f"{nm}, {name.lower()}", w, l, f"{nm}: {who}", MEAN[x["code"]])))
+            m["chips"].append((w / max(w + l, 1), chip(f"{nm}, {name.lower()}", w, l, f"{nm}: {who}", MEAN[x["code"]], kind_={"Favorite": " on favorites", "Underdog": " on underdogs", "Over": " on overs", "Under": " on unders"}.get(x["dir"], ""))))
         sysrow, best, F = "", None, []
         if sp and line is not None:
             for s in self.sy.SYSTEMS:
@@ -732,7 +740,7 @@ class Men:
                 w, l = self.rec(s["id"])
                 price = self.sy._dec(e["price"])
                 F.append((self.sy.tag(s), w, l))
-                m["chips"].append((2, chip(self.sy.tag(s), w, l, f"{self.sy.tag(s)}: {e['team']} {nba.sgn(e['line'])}", s["name"] + ".", True)))
+                m["chips"].append((2, chip(self.sy.tag(s), w, l, f"{self.sy.tag(s)}: {e['team']} {nba.sgn(e['line'])}", s["name"] + ".", True, self.split_record(s))))
                 sysrow += f"<span><b>{self.sy.tag(s)}</b> {E(s['short'])}</span>{self.cells(s)}"
                 if clears(w, l, price) and (best is None or w / (w + l) > best[1] / (best[1] + best[2])):
                     best = (s, w, l, e, price)
@@ -747,7 +755,7 @@ class Men:
             pick = f"{e['team']} {nba.sgn(e['line'])}"
             log_pick(P, self.now, sport="NCAAB", game=f"{A} @ {H}", bet="Spread", side=side, pick=pick, line=f"{e['line']:g}", price=f"{price:.2f}", need=f"{need(price):.1f}", why=f"{self.sy.tag(s)} {w}-{l}", tip=tip.strftime("%Y-%m-%d %H:%M"), ref=slug)
             n = sum(x[0] == side for x in S.values())
-            why = f"System {self.sy.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}). This price needs {need(price):.0f}%." + (f" {n} of {len(S)} models lean the same way." if S else "")
+            why = f"System {self.sy.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}, back test plus games since we added it). This price needs {need(price):.0f}%." + (f" {n} of {len(S)} models lean the same way." if S else "")
             return {**m, "yes": True, "st": "Take", "pick": f"Take {pick} at {price:.2f}", "why": why, "till": f"Good from {nba.sgn(max(s['lo'], 0.5))} to {nba.sgn(s['hi'])}, down to a price of {worst_price(w, l):.2f}."}, ch
         good = [f"{nm} ({S[k][1]}-{S[k][2]})" for k, nm in self.MODELS if k in S and clears(S[k][1], S[k][2], (pa if S[k][0] == "a" else ph) or 1.91)]
         if F:
@@ -831,7 +839,7 @@ class Men:
         for s in self.sy.SYSTEMS:
             k, (w, l) = n.get(s["id"], 0), self.rec(s["id"])
             o += (f"<details class='sr'><summary><div class='sy'><span><b>{self.sy.tag(s)}</b> <b style='color:{'#1a5a3e' if k else '#66736c'}'>{f'{k} game' + ('' if k == 1 else 's') if k else 'no games'}</b><br>{E(s['short'])}</span>{self.cells(s)}</div></summary>"
-                  f"<p>{E(s['name'])}. Our records {w}-{l}. {E(s['src'])}</p></details>")
+                  f"<p>{E(s['name'])}. {self.split_record(s)}Together {w}-{l}. {E(s['src'])}</p></details>")
         return f"<div class='list' style='margin-top:14px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Green is 52.4% or better. Our own boxes also need 30 games. Tap a row for the rule and its history.</p><div class='sy'><span></span>{self.HEAD}</div><div>{o}</div></section></div>"
 
     def reads_card(self):
