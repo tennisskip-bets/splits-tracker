@@ -22,6 +22,7 @@ E, num, ET, dec = html.escape, nba.num, nba.ET, fairprice.dec
 OUT, PICKS = "docs/v2", "v2_picks.csv"
 PF = ["key", "seen", "sport", "game", "bet", "side", "pick", "line", "price", "need", "why", "tip", "ref", "result"]
 MIN_N, CUSHION, FEW, ML_TRUST = 100, 1.0, 30, 0.5
+CLASH, CLASH_N = ", conflict", 15               # a system pick is "weaker" when the same side also fits a losing system with this many games
 AWAY, HOME = "#1d5fc4", "#c2540a"
 ICON = {
     "home": "M4 11 L12 4 L20 11 M6 9.5 V20 H18 V9.5 M10 20 V14 H14 V20",
@@ -48,7 +49,7 @@ details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b
 .sy{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,43px);gap:3px;align-items:center;font-size:13px;line-height:1.3}.sy .h{font-size:11px;color:#4a5750;text-align:center;line-height:1.2}.sy .n small{font-size:11px;font-weight:500;color:#3f4c45;line-height:1.1}.sy .n{border-radius:7px;min-height:38px;flex-direction:column;line-height:1.15;display:flex;align-items:center;justify-content:center;font-weight:700}
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
-.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+.more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
 JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
@@ -70,8 +71,7 @@ def clears(w, l, price):
 
 def worst_price(w, l):
     """Lowest price that still clears the rule."""
-    p = 100 / (100 * w / (w + l) - CUSHION)
-    return int(p * 100 + 0.9999) / 100
+    return round(100 / (100 * w / (w + l) - CUSHION), 2)
 
 
 # ---- pick log
@@ -263,7 +263,7 @@ def panel(i, on, m, ch):
     rows += "".join(f"<span class='l'><b>{E(n)}</b>{E(sub)}</span>{a}{b}{''.join(x)}" for n, sub, a, b, *x in m["rows"])
     t = f"<div class='t'><span class='l'>{m['hd']}</span><b>{E(m['a'])}</b><b>{E(m['h'])}</b>{rows}</div>" if rows else ""
     till = f"<i>{E(m['till'])}</i>" if m.get("till") else ""
-    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{t}{ch}{m.get('tags', '')}</div>")
+    return (f"<div class='pn' data-i='{i}'{'' if on else ' hidden'}><div class='v{kind(m)}'><b>{E(m['pick'])}</b>{E(m['why'])}{till}</div>{m.get('extra', '')}{t}{ch}{m.get('tags', '')}</div>")
 
 
 def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
@@ -678,10 +678,14 @@ def likes(side, d):
     return f"\nLikes {side} by {abs(d):.1f}"
 
 
-def past_cell(w, l, price):
+def past_cell(w, l, price, overall=None):
+    """overall = the model's record at every distance. When given, it is shown too, and green needs both records to clear the price."""
     if w + l < FEW:
         return cell(f"{w}-{l}" if w + l else "This side", "too few" if w + l else "no record", "g")
-    return cell(f"{100 * w / (w + l):.0f}%", f"{w}-{l}", "w" if clears(w, l, price) else "g")
+    ok, more = clears(w, l, price), ""
+    if overall and sum(overall) >= FEW:
+        ok, more = ok and clears(*overall, price), f"</small><small>{100 * overall[0] / sum(overall):.0f}% overall"
+    return cell(f"{100 * w / (w + l):.0f}%", f"{w}-{l}{more}", "w" if ok else "g")
 
 
 def fold_waiting(m):
@@ -725,11 +729,49 @@ class Men:
                 for k in ("bets_a", "bets_b", "money_a", "money_b"):
                     r[k] = bp.pct(r[k])
                 self.by.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
-        self.fair, self.reads = fairprice.ncaab_packs(), {}
+        self.fair, self.reads, self.hist = fairprice.ncaab_packs(), {}, None
 
     def rec(self, i):
         r = self.st["records"][i]
         return r["back"][0] + r["fwd"][0], r["back"][1] + r["fwd"][1]
+
+    def past_games(self):
+        """Every finished game that fit a system: {system: covered} plus whether our model was on the system's side (None = no number)."""
+        if self.hist is None:
+            slug = {(t.isoformat(), f"{self.teams[s][0]} @ {self.teams[s][1]}"): s for s, t in self.bp.read_tips().items() if t and s in self.teams}
+            by = {}
+            for i, L in (self.st.get("log") or {}).items():
+                for tip, cv, team, line, _, game in L:
+                    g = by.setdefault((tip, game, team), {"cv": {}, "agree": None})
+                    g["cv"][i] = cv
+                    v = num(((self.proj.get(slug.get((tip, game))) or {}).get("ours") or {}).get("spread_away"))
+                    away = line if game.startswith(team + " @ ") else -line                          # the line from the away team's side
+                    if v is not None and round(v - away, 1):
+                        g["agree"] = (v < away) == game.startswith(team + " @ ")
+            self.hist = list(by.values())
+        return self.hist
+
+    def conflict(self, s, side, fits, ours):
+        """What a pick from system s has against it: (losing systems on the same side, html for the card)."""
+        G = [g for g in self.past_games() if s["id"] in g["cv"]]
+        wl = lambda L: (sum(g["cv"][s["id"]] for g in L), sum(1 - g["cv"][s["id"]] for g in L))
+        me, out = self.sy.tag(s), ""
+        bad = [x for x in fits if x[0]["id"] != s["id"] and x[3] == side and x[1] + x[2] >= CLASH_N and x[1] < x[2]]
+        if bad:
+            ids = {x[0]["id"] for x in bad}
+            a, b = wl([g for g in G if ids & set(g["cv"])]), wl([g for g in G if not ids & set(g["cv"])])
+            names = [f"{self.sy.tag(x[0])} ({x[1]}-{x[2]})" for x in bad]
+            names = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+            who = "a losing system" if len(bad) == 1 else "losing systems"
+            out += (f"<div class='v wn'><b>Weaker pick: the systems conflict</b>This side also fits {who}: {names}. "
+                    + (f"When {me} fits along with {'it' if len(bad) == 1 else 'any of them'}, it is {a[0]}-{a[1]}. In its other games it is {b[0]}-{b[1]}." if sum(a) else f"{me} hasn't fit along with {'it' if len(bad) == 1 else 'them'} in a finished game yet.") + "</div>")
+        y, n = wl([g for g in G if g["agree"] is True]), wl([g for g in G if g["agree"] is False])
+        if sum(y) + sum(n):
+            now = None if ours is None else ours == side
+            box = lambda r, t, on: f"<span class='c g{' now' if on else ''}'>{f'{100 * r[0] / sum(r):.0f}%' if sum(r) >= FEW else 'Too few'}<small>{r[0]}-{r[1]}, model {t}</small></span>"
+            out += (f"<div class='ag'><h4>{me} when our model agrees or not</h4><div class='t two'>{box(y, 'agrees', now is True)}{box(n, 'disagrees', now is False)}</div>"
+                    + (f"<p class='sub'>Outlined: this game. Our model {'agrees with' if now else 'is on the other side from'} {me}.</p>" if now is not None else "") + "</div>")
+        return [self.sy.tag(x[0]) for x in bad], out
 
     def split_record(self, s):
         """Where a system's record comes from: our back test, the games since we added it, and what its source reports."""
@@ -773,10 +815,11 @@ class Men:
             side = ("h" if d > 0 else "a") if sp else ("a" if d > 0 else "h")
             sub += likes(lab(side), d)
             w, l = (self.calib.get(f"{mk}|{k}|{self.mc._band(abs(d), self.mc.BANDS[mk])}") or [0, 0])[:2]
-            x = past_cell(w, l, (pa if side == "a" else ph) or 1.91)
+            whole = (self.calib.get(f"{mk}|{k}|all") or [0, 0])[:2]
+            x = past_cell(w, l, (pa if side == "a" else ph) or 1.91, whole)
             tap = tappable(x)
             rows.append((nm, sub, tap if side == "a" else cell(), tap if side == "h" else cell(), self.detail(mk, k, nm, side, line, abs(d), lab(side))))
-            S[k] = (side, w, l)
+            S[k] = (side, w, l, whole)
         m = {"name": name, "a": lab("a"), "h": lab("h"), "pa": pa, "ph": ph, "rows": rows, "hd": "Side it likes, and its past win %" if line is not None else "Projections", "yes": False, "pick": "No bet", "st": "No bet", "tags": "", "fits": [], "codes": [], "chips": [], "num": line}
         # tags for this bet type, with how each has done
         c = self.tg.classify(mk, snaps, tip, self.proj.get(slug)) if snaps else None
@@ -790,7 +833,7 @@ class Men:
             m["codes"].append(x["code"])
             nm = self.tg.TAGS[x["code"]][2]
             m["chips"].append((w / max(w + l, 1), chip(f"{nm}, {name.lower()}", w, l, f"{nm}: {who}", MEAN[x["code"]], kind_={"Favorite": " on favorites", "Underdog": " on underdogs", "Over": " on overs", "Under": " on unders"}.get(x["dir"], ""))))
-        sysrow, best, F = "", None, []
+        sysrow, best, F, FS = "", None, [], []
         if sp and line is not None:
             for s in self.sy.SYSTEMS:
                 e = self.sy.evaluate(s, line, A, H, self.sy._conf(bk.get("conf")), self.sy._last(self.st), p)
@@ -799,6 +842,7 @@ class Men:
                 w, l = self.rec(s["id"])
                 price = self.sy._dec(e["price"])
                 F.append((self.sy.tag(s), w, l))
+                FS.append((s, w, l, "a" if e["side"] == "away" else "h"))
                 m["chips"].append((2, chip(self.sy.tag(s), w, l, f"{self.sy.tag(s)}: {e['team']} {nba.sgn(e['line'])}", s["name"] + ".", True, self.split_record(s))))
                 sysrow += f"<span><b>{self.sy.tag(s)}</b> {E(s['short'])}</span>{self.cells(s)}"
                 if clears(w, l, price) and (best is None or w / (w + l) > best[1] / (best[1] + best[2])):
@@ -812,11 +856,15 @@ class Men:
             s, w, l, e, price = best
             side = "a" if e["side"] == "away" else "h"
             pick = f"{e['team']} {nba.sgn(e['line'])}"
+            bad, extra = self.conflict(s, side, FS, S["ours"][0] if "ours" in S else None)
             log_pick(P, self.now, sport="NCAAB", game=f"{A} @ {H}", bet="Spread", side=side, pick=pick, line=f"{e['line']:g}", price=f"{price:.2f}", need=f"{need(price):.1f}", why=f"{self.sy.tag(s)} {w}-{l}", tip=tip.strftime("%Y-%m-%d %H:%M"), ref=slug)
+            row = P[f"{slug}|Spread"]
+            if bad and CLASH not in row["why"] and row["side"] == side:                                 # marked once, before tip, so weaker picks keep their own record
+                row["why"] += f"{CLASH} {' '.join(bad)}"
             n = sum(x[0] == side for x in S.values())
             why = f"System {self.sy.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}, back test plus games since we added it). This price needs {need(price):.0f}%." + (f" {n} of {len(S)} models lean the same way." if S else "")
-            return {**m, "yes": True, "st": "Take", "pick": f"Take {pick} at {price:.2f}", "why": why, "till": f"Good from {nba.sgn(max(s['lo'], 0.5))} to {nba.sgn(s['hi'])}, down to a price of {worst_price(w, l):.2f}."}, ch
-        good = [f"{nm} ({S[k][1]}-{S[k][2]})" for k, nm in self.MODELS if k in S and clears(S[k][1], S[k][2], (pa if S[k][0] == "a" else ph) or 1.91)]
+            return {**m, "yes": True, "st": "Take, weaker" if bad else "Take", "extra": extra, "pick": f"Take {pick} at {price:.2f}", "why": why, "till": f"Good from {nba.sgn(max(s['lo'], 0.5))} to {nba.sgn(s['hi'])}, down to a price of {worst_price(w, l):.2f}."}, ch
+        good = [f"{nm} ({S[k][1]}-{S[k][2]})" for k, nm in self.MODELS if k in S and all(clears(*x, (pa if S[k][0] == "a" else ph) or 1.91) for x in (S[k][1:3], S[k][3]))]
         if F:
             b = max(F, key=lambda x: (x[1] + x[2] >= MIN_N, x[1] / max(x[1] + x[2], 1)))
             why = f"Fits {b[0]}, but its {b[1]}-{b[2]} record " + ("has fewer than 100 games." if b[1] + b[2] < MIN_N else "doesn't clear this price.")
@@ -1201,8 +1249,12 @@ def history(P, sport=None):
     L = sorted((r for r in P.values() if r["result"] and sport in (None, r["sport"])), key=lambda r: r["tip"], reverse=True)[:10]
     if not L:
         return ""
-    return sec("Past picks", "Graded at the number shown when each pick first appeared.") + "<div class='list'><div class='card' style='gap:0'>" + "".join(
-        f"<div class='row'><span><b>{E(r['pick'])}</b> at {r['price']}<span>{E(r['game'])}</span></span><em>{r['result'].capitalize()}</em></div>" for r in L) + "</div></div>"
+    G = [r for r in P.values() if r["sport"] == "NCAAB" and r["result"] in ("won", "lost")] if sport == "NCAAB" else []
+    wk = [r for r in G if CLASH in r["why"]]
+    rec = lambda X: f"{sum(r['result'] == 'won' for r in X)}-{sum(r['result'] == 'lost' for r in X)}"
+    note = f" Regular picks {rec([r for r in G if r not in wk])}, weaker picks {rec(wk)}." if G else ""
+    return sec("Past picks", "Graded at the number shown when each pick first appeared." + note) + "<div class='list'><div class='card' style='gap:0'>" + "".join(
+        f"<div class='row'><span><b>{E(r['pick'])}</b> at {r['price']}<span>{E(r['game'])}{', weaker pick' if CLASH in r['why'] else ''}</span></span><em>{r['result'].capitalize()}</em></div>" for r in L) + "</div></div>"
 
 
 RULE = f"A pick needs at least {MIN_N} past games and a win % at least {CUSHION:g} point above what the price needs. Past results don't promise future ones."
