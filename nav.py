@@ -20,6 +20,11 @@ TOP = ("<style>#up{position:fixed;right:14px;bottom:18px;z-index:50;padding:10px
        "b.addEventListener('click',function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})})</script>")
 
 
+# Opened from version 2: the tabs lead back to version 2, not around the old pages. The flag lasts until the browser tab closes.
+BACK = ("<script>(function(){try{if(document.referrer.indexOf('/splits-tracker/v2/')>0)sessionStorage.v2='1';if(sessionStorage.v2)"
+        "document.querySelectorAll('.nav a').forEach(function(a){a.setAttribute('href','v2/'+a.getAttribute('href'))})}catch(e){}})()</script>")
+
+
 def tabs(active):
     return STYLE + FRESH + (TOP if active != "ncaab" else "") + '<nav class="nav" aria-label="Trackers">' + "".join(
-        f'<a href="{u}"{" class=on aria-current=page" if k == active else ""}>{n}</a>' for k, u, n in TABS) + "</nav>"
+        f'<a href="{u}"{" class=on aria-current=page" if k == active else ""}>{n}</a>' for k, u, n in TABS) + "</nav>" + BACK
