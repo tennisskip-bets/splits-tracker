@@ -1,4 +1,4 @@
-"""Version 2 of the site, at docs/v2/. It only reads what the trackers saved, so the current pages are not touched.
+"""The main site, at docs/v2/. It only reads what the trackers saved. The older pages in docs/ stay: they build the records it uses.
 
 Every tab has its own page here.
 A pick needs a record of MIN_N+ games whose win % is at least CUSHION points above what the price needs. Every pick is
@@ -504,7 +504,7 @@ class Nba:
             d += f"<p><b>{E(nm)}:</b> {E(g.get(k) or 'no one listed')}.{src}</p>"
         for ts, x in ((x["ts"], x) for x in nba.game_news(g, self.injlog, self.ppg)[-4:]):
             d += f"<p><b>{nba.t12(nba.when(ts))}:</b> {E(nba.news_text(x, self.ppg))}</p>"
-        return f"<details><summary>Injuries and details</summary>{d}<p><a href='../nba.html#{E(g['game'])}'>Full card on the current page</a></p></details>"
+        return f"<details><summary>Injuries and details</summary>{d}<p><a href='../nba.html#{E(g['game'])}'>Full card on the old page</a></p></details>"
 
     def cards(self, P):
         """[(game, has a pick, html)] for games with a spread or total, and the games still without one."""
@@ -688,7 +688,7 @@ class Nhl:
         if wait:
             t += f"<span><b>Goalie not confirmed</b> {E(' and '.join(wait))}</span>"
         return (f"<div class='tg'>{t}</div>" if t else "") + (f"<details><summary>Goalies, injuries and details</summary>{d}<p>Our number doesn't adjust for goalies or injuries.</p>"
-                f"<p><a href='../nhl.html#{E(g['game'])}'>Full card on the current page</a></p></details>")
+                f"<p><a href='../nhl.html#{E(g['game'])}'>Full card on the old page</a></p></details>")
 
     def cells(self, c):
         _, a, b, nd, _, _, _ = NHL_SYS[c]
@@ -752,7 +752,7 @@ class Nhl:
             body += sec(t, "No bets here. Tap a bet type to see what each model says.") + cards if i == 0 else sec(t) + f"<details class='day'><summary>Show {len(L)} game{'' if len(L) == 1 else 's'} with no bet</summary>{cards}</details>"
         if not C:
             body += "<div class='list' style='margin-top:14px'><div class='card'>No games posted right now.</div></div>"
-        body += history(P, "NHL") + f"<p class='foot'>{RULE} Shot-quality data from <a href='https://moneypuck.com'>MoneyPuck.com</a>. Second model: <a href='{nhl.NDA_PAGE}'>NHL Daily Analytics</a>. <a href='../nhl.html'>Current NHL page</a> \u00b7 <a href='../nhl1p.html'>First period</a></p>"
+        body += history(P, "NHL") + f"<p class='foot'>{RULE} Shot-quality data from <a href='https://moneypuck.com'>MoneyPuck.com</a>. Second model: <a href='{nhl.NDA_PAGE}'>NHL Daily Analytics</a>. <a href='../nhl.html'>Old NHL page</a> \u00b7 <a href='../nhl1p.html'>First period</a></p>"
         open(f"{OUT}/nhl.html", "w", encoding="utf-8").write(shell("nhl", "NHL", "NHL games", sub, body, run))
 
 
@@ -1555,12 +1555,12 @@ def build(now):
             h, t = num(g.get("our_hm")), num(g.get("our_tot"))
             r += f"<div class='row'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{E(nba.by_text(g['away'], g['home'], h)) if h is not None else ''}{f'<br>total {t:.1f}' if t is not None else ''}</em></div>"
         body += sec("Waiting on a line", "Our model's number for each game until a sportsbook line is saved.") + f"<div class='list'><div class='card' style='gap:0'>{r}</div></div>"
-    body += history(P, "NBA") + f"<p class='foot'>{RULE} <a href='../nba.html'>Current NBA page</a></p>"
+    body += history(P, "NBA") + f"<p class='foot'>{RULE} <a href='../nba.html'>Old NBA page</a></p>"
     os.makedirs(OUT, exist_ok=True)
     open(f"{OUT}/nba.html", "w", encoding="utf-8").write(shell("nba", "NBA", "NBA games", sub, body, run))
     if K:
         K.page(P, ice, sub, run)
-    foot = lambda u, x: f"<p class='foot'>{RULE} <a href='../{u}'>Current {x} page</a></p>"
+    foot = lambda u, x: f"<p class='foot'>{RULE} <a href='../{u}'>Old {x} page</a>{' &middot; <a href="../report.html">Full results report</a>' if x == 'NCAAB' else ''}</p>"
     if men:
         open(f"{OUT}/ncaab.html", "w", encoding="utf-8").write(shell("ncaab", "NCAAB", "Men's college", sub, men.body(P, MC) + history(P, "NCAAB") + foot("ncaab.html", "NCAAB"), run))
     if women:
@@ -1585,7 +1585,7 @@ def build(now):
         body += sec("System matches", "These fit a winning system that still has fewer than 100 games, so they aren't picks yet.") + "<div class='list'><div class='card' style='gap:0'>" + "".join(
             f"<a class='row' href='nhl.html#{E(g['game'])}'><span><b>{E(m['pick'].split(': ', 1)[1])}</b><span>{E(g['away'])} @ {E(g['home'])}, {nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{E(m['st'])}</em></a>" for g, m in hits) + "</div></div>"
     body += sec("Every sport") + "<div class='list'><div class='card' style='gap:0'>" + "".join(f"<a class='row' href='{u}'><span><b>{n}</b><span>{s}</span></span><em>{x}</em></a>" for u, n, s, x in R) + "</div></div>"
-    body += history(P) + f"<p class='foot'>Version 2 preview. {RULE} <a href='../index.html'>Current home page</a></p>"
+    body += history(P) + f"<p class='foot'>{RULE}</p>"
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(shell("home", "Picks", "Picks right now", sub, body, run))
     with open(PICKS, "w", newline="", encoding="utf-8") as f:
         W = csv.DictWriter(f, PF)

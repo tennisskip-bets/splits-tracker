@@ -18,6 +18,8 @@ import nba_tracker as nba
 
 E, num, ET = html.escape, nba.num, nba.ET
 OUT, STATE = "docs/index.html", "home_state.json"
+MOVED = ("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Picks</title>"
+         "<script>location.replace('v2/')</script><meta http-equiv='refresh' content='0;url=v2/'></head><body><p><a href='v2/'>Open the site</a></p></body></html>")
 MIN_GAP, TOP = 5, 15                      # smallest money-minus-bets gap listed, and how many bars at most
 BREAK_EVEN = 52.4
 CHECK = "\u26A0\uFE0F Check first, big gap \u00b7 "
@@ -264,7 +266,8 @@ def build(now):
                    track, 100, "%", "Nothing graded for this filter yet.", BREAK_EVEN)
             + f"</div><p class='note'>Leans are prompts to look closer, not picks. Tap a bar to open its game.</p></main><script>{JS}</script></body></html>")
     os.makedirs("docs", exist_ok=True)
-    open(OUT, "w", encoding="utf-8").write(page)
+    # Version 2 is the main site since 2026-12-29, so the main address sends people there. To go back, write `page` here instead.
+    open(OUT, "w", encoding="utf-8").write(MOVED)
     print(f"home: {len(money)} money leans, {len(model)} model leans, {len(track)} records")
 
 
