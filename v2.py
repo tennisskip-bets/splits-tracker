@@ -912,14 +912,15 @@ class Men:
         except Exception as e:
             print("top reads skipped:", repr(e)[:100])
         for h in hits:
-            lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"])) if h["be"] is None else "Price group"
+            lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"])) if h["be"] is None else f"teams priced {ml_report.price_band(float(h['label'].rsplit(' at ', 1)[1]))}"
             lab = re.sub(r"[^\w\s()+\-.,%/'&:]", "", lab).strip()
-            kind, who = h["ctx"].split()[0], re.sub("<[^>]+>", "", str(h["side"])).strip()
+            kind, who = h["ctx"].split()[0], html.unescape(re.sub("<[^>]+>", "", str(h["side"] if h["be"] is None else h["label"]))).strip()   # money line reads carry the team and price in the label
             m = M[{"Spread": 0, "Total": 1}.get(kind, 2)][0]                                            # say the number and price, not only the side
             for side, p in (("a", m["pa"]), ("h", m["ph"])):
-                if m[side] and m[side].lower().startswith(who.lower()):
+                if h["be"] is None and m[side] and m[side].lower().startswith(who.lower()):
                     who = m[side] + (f" at {p:.2f}" if p else "")
                     break
+            who = who if h["be"] is None else who.replace(" at ", " to win at ")
             self.reads.setdefault((kind, lab, h["w"], h["l"]), []).append((h, slug, tip, who))
 
     def detail(self, mk, k, nm, side, line, d, who):
