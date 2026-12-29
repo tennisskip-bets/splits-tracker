@@ -8,10 +8,11 @@ murray-state-vs-uic|Spread,2026-12-28 15:47,NCAAB,UIC @ Murray State,Spread,a,UI
 fresno-state-vs-uc-irvine|Spread,2026-12-28 15:47,NCAAB,Fresno State @ UC Irvine,Spread,a,Fresno State +11.5,11.5,1.95,51.2,S5 57-43,2026-12-29 21:00,fresno-state-vs-uc-irvine,
 air-force-vs-utah|Spread,2026-12-28 15:47,NCAAB,Air Force @ Utah,Spread,a,Air Force +10.5,10.5,1.91,52.4,S5 57-43,2026-12-29 22:00,air-force-vs-utah,
 princeton-vs-saint-marys|Spread,2026-12-28 15:47,NCAAB,Princeton @ Saint Mary's,Spread,a,Princeton +14.5,14.5,1.94,51.5,S1 95-82,2026-12-29 22:00,princeton-vs-saint-marys,
-central-arkansas-vs-stetson|Spread,2026-12-28 16:12,NCAAB,Stetson @ Central Arkansas,Spread,a,Stetson +13.5,13.5,1.95,51.2,S1 95-82,2026-12-28 19:30,central-arkansas-vs-stetson,
+central-arkansas-vs-stetson|Spread,2026-12-28 16:12,NCAAB,Stetson @ Central Arkansas,Spread,a,Stetson +13.5,13.5,1.95,51.2,S1 95-82,2026-12-28 19:30,central-arkansas-vs-stetson,won
 401918269|Spread,2026-12-28 18:29,NCAAW,Notre Dame @ Pittsburgh,Spread,a,Notre Dame -21.5,-21.5,1.91,52.4,our model 175-144,2026-12-28 19:00,401918269,lost
 2026-12-28_pelicans-vs-raptors/401910207|Spread,2026-12-28 18:51,NBA,Pelicans @ Raptors,Spread,a,Pelicans +4.5,4.5,1.92,52.2,our model 360-316,2026-12-28 19:30,2026-12-28_pelicans-vs-raptors/401910207,
 401913926|Spread,2026-12-28 19:33,NCAAW,Harvard @ Texas,Spread,a,Harvard +33.5,33.5,1.93,51.9,our model 175-144,2026-12-28 20:00,401913926,
 2026-12-29_76ers-vs-kings/401910218|Spread,2026-12-28 20:14,NBA,76ers @ Kings,Spread,h,Kings +9.5,9.5,1.91,52.4,our model 116-85,2026-12-29 22:00,2026-12-29_76ers-vs-kings/401910218,
 brown-vs-maine|Spread,2026-12-28 20:47,NCAAB,Maine @ Brown,Spread,a,Maine +10.5,10.5,1.86,53.7,S5 58-43,2026-12-29 18:00,brown-vs-maine,
 2026-12-29_lakers-vs-rockets/401910219|Spread,2026-12-28 21:29,NBA,Rockets @ Lakers,Spread,a,Rockets -2.5,-2.5,1.95,51.2,our model 360-316,2026-12-29 22:30,2026-12-29_lakers-vs-rockets/401910219,
+chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Northwestern,Spread,a,Chicago State +13.5,13.5,1.96,51.0,S1 97-82,2026-12-29 20:00,chicago-state-vs-northwestern,
