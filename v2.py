@@ -29,13 +29,14 @@ ICON = {
     "ncaab": "M2 9 L12 4 L22 9 L12 14 Z M6 11.5 V16 C8 19 16 19 18 16 V11.5 M22 9 V15",
     "ncaaw": "M4 4 H20 V13 H16 M8 13 H4 V4 M8 11 H16 M8 11 L10 20 H14 L16 11 M9 15.5 H15",
     "nhl": "M3 9 C3 5.5 21 5.5 21 9 C21 12.5 3 12.5 3 9 Z M3 9 V15 C3 18.5 21 18.5 21 15 V9",
-    "tennis": "M12 3 a9 9 0 1 0 0.01 0 M5.2 6.2 C10 9 10 15 5.2 17.8 M18.8 6.2 C14 9 14 15 18.8 17.8"}
+    "tennis": "M12 3 a9 9 0 1 0 0.01 0 M5.2 6.2 C10 9 10 15 5.2 17.8 M18.8 6.2 C14 9 14 15 18.8 17.8",
+    "model": "M4 20 H20 M7 20 V13 M12 20 V8 M17 20 V4"}
 TABS = (("home", "index.html", "Home"), ("nba", "nba.html", "NBA"), ("ncaab", "ncaab.html", "NCAAB"), ("ncaaw", "ncaaw.html", "NCAAW"),
-        ("nhl", "nhl.html", "NHL"), ("tennis", "tennis.html", "Tennis"))
+        ("nhl", "nhl.html", "NHL"), ("tennis", "tennis.html", "Tennis"), ("model", "model.html", "Model"))
 CSS = """:root{color-scheme:light;--line:#b9c4bd;--text:#12261f;--card:#fff}*{box-sizing:border-box}body{margin:0;background:#edf0ed;color:#14211b;font:15px/1.4 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:520px;margin:0 auto}h1,h2,h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;margin:0;line-height:1.1}h1{font-size:38px}h2{font-size:26px}h3{font-size:25px}p{margin:0}a{color:#1a5a3e}button{font-family:inherit}
-:focus-visible{outline:3px solid #2f8f63;outline-offset:2px}.bar{background:#12261f;position:sticky;top:0;z-index:20}.bar nav{max-width:520px;margin:0 auto;padding:8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
-.bar a{height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e6eee9;text-decoration:none;font-size:12px;font-weight:600}.bar a.on{background:#c9f26b;color:#12261f}
+:focus-visible{outline:3px solid #2f8f63;outline-offset:2px}.bar{background:#12261f;position:sticky;top:0;z-index:20}.bar nav{max-width:520px;margin:0 auto;padding:8px 5px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.bar a{height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e6eee9;text-decoration:none;font-size:11.5px;font-weight:600}.bar a.on{background:#c9f26b;color:#12261f}
 header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26px 16px 12px}.tiles{margin:0 16px;background:#12261f;border-radius:16px;padding:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles div{padding:14px 16px}.tiles b{display:block;font:700 42px/1 'Barlow Condensed',sans-serif;color:#c9f26b;margin-bottom:4px;white-space:nowrap}.tiles span{display:block;font-size:13px;line-height:1.35;color:#d5e0da}
 .list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}
@@ -1216,6 +1217,107 @@ def ahead(file, tip, done=lambda r: False, parse=nba.parse_time, now=None):
         return []
 
 
+# ---- Model page: what works, what is being tested, what was turned down
+# Rules for the tests, fixed on 2026-12-29 before any game counted. Don't change them while a test is running.
+#   Change tested: 25% our spread and 75% the line. The model and the picks stay as they are while it runs.
+#   Games counted: tip dates from TEST_START, our number and the line as saved before tip, first TEST_N finished games, one decision.
+#   Passed: closer than the line by at least TEST_Z standard errors (squared miss), and closer than our number alone.
+#   Turned down: farther from the result than the line. Anything between is "Not proven".
+# 200 games was the first idea. Replaying past games showed it would catch a real edge this size only 2 or 3 times in 10.
+TEST_START, TEST_N, TEST_Z, TEST_W = "2026-12-29", 500, 1.65, 0.25
+MODEL_CSS = """.q{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.t .c0{text-align:center}.t .c0:first-child{text-align:left}.pb{height:10px;border-radius:5px;background:#e3e7e4;overflow:hidden}.pb i{display:block;height:100%;background:#2f8f63}.lg em{font-size:12.5px;border-radius:8px;padding:5px 9px;background:#e3e7e4}.lg em.ok{background:#dcf59f}.lg em.no{background:#fff;box-shadow:inset 0 0 0 1px #b9c4bd}.lg{align-items:flex-start}.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:16px 16px 12px}.sw button{min-height:46px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#14211b;font-size:13px;font-weight:600;padding:0;cursor:pointer}.sw button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.sp .v.y b,.sp .v b{font-size:19px}.how{padding:0 16px}.how details{background:#fff;border-radius:12px;padding:0}.how summary{background:#fff}.how ol{margin:0;padding:4px 18px 14px 36px}.how li{margin-top:6px}.sp[hidden]{display:none}"""
+MISS = "Average points off the final result. Lower is better. Mix is 25% our number and 75% the line. Games through December 28."
+
+
+def run_test(L):
+    """L: (tip, our spread, line, final home margin). Only the first TEST_N games count."""
+    L = sorted(x for x in L if None not in x)[:TEST_N]
+    n = len(L)
+    if not n:
+        return {"n": 0}
+    f = {"ours": lambda o, c: o, "line": lambda o, c: c, "mix": lambda o, c: TEST_W * o + (1 - TEST_W) * c}
+    out = {"n": n, **{k: sum(abs(g(o, c) - m) for _, o, c, m in L) / n for k, g in f.items()}}
+    if n == TEST_N:
+        sq = lambda g: [(g(o, c) - m) ** 2 for _, o, c, m in L]
+        a, b, x = sq(f["ours"]), sq(f["line"]), sq(f["mix"])
+        d = [i - j for i, j in zip(b, x)]
+        avg = sum(d) / n
+        se = (sum((i - avg) ** 2 for i in d) / (n - 1) / n) ** 0.5
+        out["verdict"] = "Turned down" if avg < 0 else "Passed" if avg >= TEST_Z * se and sum(x) < sum(a) else "Not proven"
+    return out
+
+
+def test_games():
+    """The new games in each running test, from numbers saved before tip."""
+    done = {s["id"]: s for s in nba.all_rows()}
+    N = [(g["tip_et"], num(g["our_hm"]), num(g["spread"]), done[g["event_id"]]["hs"] - done[g["event_id"]]["as"]) for g in nba.read(nba.GAMES) if g["date"] >= TEST_START and g["event_id"] in done]
+    W = []
+    for r in nba.read("wbb_games.csv"):
+        a, h = num(r["away_score"]), num(r["home_score"])
+        if r["date"] >= TEST_START and None not in (a, h):
+            W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
+    return {"nba": run_test(N), "ncaaw": run_test(W)}
+
+
+def model_body():
+    R = test_games()
+    _card = lambda h, r, b: f"<div class='card'><div class='hd'><h3>{h}</h3><span>{r}</span></div>{b}</div>"
+    _bar = lambda n: f"<div class='pb' role='img' aria-label='{n} of {TEST_N} games'><i style='width:{100 * n / TEST_N:g}%'></i></div>"
+    _log = lambda L: "".join(f"<div class='row lg'><span><b>{a}</b><span>{b}</span></span><em class='{ {'In use': 'ok', 'Turned down': 'no'}.get(c, 'wt')}'>{c}</em></div>" for a, b, c in L)
+    _page = lambda k, v, good, txt, b: f"<section class='sp' data-s='{k}' hidden><div class='list'><div class='v {'y' if good else ''}'><b>{v}</b>{txt}</div>{b}</div></section>"
+
+    def _miss(L):
+        h = "<div class='t q'><span></span><span class='l c0'>Ours</span><span class='l c0'>Line</span><span class='l c0'>Mix</span>"
+        for n, s, a in L:
+            b = min(map(float, a))
+            h += f"<span class='l'><b>{n}</b>{s}</span>" + "".join(f"<span class='c {'w' if float(x) == b else 'g'}'>{x}</span>" for x in a)
+        return h + "</div>"
+
+    def live(r):
+        n, v = r["n"], r.get("verdict")
+        b = "<div class='v'><b>Mix our spread with the line</b>25% ours, 75% the line. It keeps the same side but gives a more honest size for each lean.</div>" + _bar(n)
+        if n:
+            b += _miss([("New games", "points off", tuple(f"{r[k]:.2f}" for k in ("ours", "line", "mix")))])
+        if v:
+            b += f"<p><b>Result: {v}.</b> " + {"Passed": "The mix beat the line by more than luck would likely explain.", "Not proven": "The mix was a little closer than the line, but it could be luck.", "Turned down": "The line did better without us."}[v] + "</p>"
+        else:
+            b += f"<p><b>To pass:</b> after {TEST_N} new games, the mix has to be closer than our number alone, and beat the line by more than luck would likely explain.</p><p class='sub'>{'Too early to read. ' if n else ''}We decide once, at {TEST_N}. Only games from December 29 on count, and picks don't change while it runs.</p>"
+        return _card("Test finished" if v else "Being tested now", f"{n} of {TEST_N} games", b)
+
+    waiting = lambda what, why, note: _card("Up next", "Not started", f"<div class='v'><b>{what}</b>{why}</div><p class='sub'>{note}</p>")
+    P=_page("nba","Spread: small sign of an edge",1,"Mixing in our spread came slightly closer than the line alone. Our total did not.",
+     _card("How close we get","1,398 past games",_miss([("Spread","points off",("11.00","10.93","10.91")),("Total","points off",("14.83","14.48","14.50"))])+f"<p class='sub'>{MISS}</p>")
+     +live(R["nba"])
+     +_card("Changes we've tried","",_log([("Back-to-back games","Takes 1.5 points off a team that played last night","In use"),("Who is out","Adjusts for injured players","In use"),("Our total against the line","Missed by more than the line, even when mixed","Turned down")])))
+    P+=_page("ncaab","No edge over the line yet",0,"None of the three models beat the line on the spread or the total. Picks here come only from your systems.",
+     _card("How close we get","Spread",_miss([("Our model","989 games",("9.24","9.02","9.04")),("Warren Nolan","900 games",("9.54","9.10","9.11")),("Haslametrics","881 games",("9.57","9.15","9.17"))])+f"<p class='sub'>{MISS} Games differ by model, so compare across each row.</p>")
+     +_card("How close we get","Total",_miss([("Our model","1,056 games",("13.53","13.25","13.28")),("Warren Nolan","949 games",("14.13","13.24","13.29")),("Haslametrics","926 games",("13.86","13.25","13.29"))]))
+     +waiting("Give recent games more weight","Checks whether a team's current form tells us something its season rating misses.","Tested on past seasons first. It only moves on to new games if it helps there.")
+     +_card("Changes we've tried","",_log([("Last season as a starting point","Adjusted for the players still on the roster","In use"),("Players who sat out","Uses who missed the team's last game","In use"),("Mixing each model with the line","No clear gain for any of the three","Turned down"),("Betting when all three agree","119-158 in past games","Turned down")])))
+    P+=_page("ncaaw","Spread: our best sign of an edge",1,"Mixing in our spread came closer than the line alone, by the clearest margin of any sport. The total is not proven.",
+     _card("How close we get","Past games",_miss([("Spread","1,187 games",("9.99","9.94","9.89")),("Total","1,170 games",("12.59","12.50","12.49"))])+f"<p class='sub'>{MISS}</p>")
+     +live(R["ncaaw"])
+     +_card("Changes we've tried","",_log([("Our own women's settings","Chosen on two past seasons, with no betting lines used","In use"),("Mixing our total with the line","The gain was too small to rule out luck","Not proven")])))
+    cal=[("40 to 45%","421","42.8","42.0"),("45 to 50%","692","47.6","46.2"),("50 to 55%","692","52.4","53.8"),("55 to 60%","421","57.2","58.0"),("60 to 70%","262","63.3","66.8")]
+    P+=_page("nhl","No edge over the line yet",0,"Our win chances are honest, but the market's are more accurate. So our model doesn't make NHL picks.",
+     _card("When we say 55%, do they win 55%?","",f"<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"+"".join(f"<span class='l'><b>{a}</b>{n} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for a,n,x,y in cal)+"</div><p class='sub'>From 1,395 past games through December 25. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
+     +waiting("Count injured skaters","Our NHL number doesn't adjust for who is out. We show injuries on the card but don't price them.","Injuries are saved going forward, so this can only be tested on new games.")
+     +_card("Changes we've tried","",_log([("Back-to-back games","Lowers scoring for the tired team, raises it for the opponent","In use"),("Expected goals","Half goals, half shot quality","In use"),("Starting goalies","Three versions, no reliable gain","Turned down"),("Mixing our win chance with the market","The market did better alone","Turned down"),("Betting our winner picks","554-726, down 24 units","Turned down")])))
+    P+=_page("tennis","Not tested against sportsbooks yet",0,"It beats using a player's own average, but we don't know if it beats a sportsbook's ace line.",
+     _card("How close we get","Past matches",f"<div class='t'><span></span><span class='l c0'>Ours</span><span class='l c0'>Own average</span><span class='l'><b>Women</b>aces off</span><span class='c w'>1.65</span><span class='c g'>1.84</span><span class='l'><b>Men</b>aces off</span><span class='c w'>2.76</span><span class='c g'>3.38</span></div><p class='sub'>Average aces off per player. Lower is better.</p>")
+     +"<div class='card'><div class='hd'><h3>Up next</h3><span>0 of 100 picks</span></div><div class='v'><b>Our ace numbers against real lines</b>We need results first. No other change gets tested until this one is done.</div><div class='pb' role='img' aria-label='0 of 100 picks'><i></i></div></div>"
+     +_card("Changes we've tried","",_log([("Surface, venue and opponent","How often this opponent gets aced, and where","In use")])))
+    S = [("nba", "NBA"), ("ncaab", "NCAAB"), ("ncaaw", "NCAAW"), ("nhl", "NHL"), ("tennis", "Tennis")]
+    how = (f"<div class='how'><details><summary>How a change gets into a model</summary><ol><li>One change per sport at a time.</li><li>We set what it takes to pass before the test starts.</li><li>It runs quietly on {TEST_N} new games. Picks don't change.</li>"
+           "<li>It passes only if it beats the line and our current model.</li><li>Pass or fail, it goes on the list.</li></ol></details></div>")
+    sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
+    js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
+          "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
+    run = sum("verdict" not in r for r in R.values())
+    return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + sw + P
+            + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
+
+
 def build(now):
     P = read_picks()
     N = Nba(now)
@@ -1277,6 +1379,10 @@ def build(now):
         open(f"{OUT}/ncaaw.html", "w", encoding="utf-8").write(shell("ncaaw", "NCAAW", "Women's college", sub, women.body(P, WC, WW) + history(P, "NCAAW") + foot("ncaaw.html", "NCAAW"), run))
     if ten:
         open(f"{OUT}/tennis.html", "w", encoding="utf-8").write(shell("tennis", "Tennis", "Tennis aces", ten.sub(), ten.body(TC) + foot("tennis.html", "Tennis"), run))
+    try:
+        open(f"{OUT}/model.html", "w", encoding="utf-8").write(shell("model", "Our models", "Our models", "What works, what we're testing, and what we turned down.", model_body(), run))
+    except Exception as e:
+        print("model page skipped:", repr(e)[:200])
     # Home: only the picks, then every sport
     cards = sorted([(nba.parse_time(g["tip_et"]), h) for g, k, h in full if k] + [(nba.parse_time(g["tip_et"]), h) for g, k, _, h in ice if k] + col + wom, key=lambda x: x[0])
     nice, hits = sum(x[1] for x in ice), [(x[0], m) for x in ice for m in x[2]]
