@@ -16,14 +16,15 @@
   "2026-12-29_rangers-vs-red-wings",
   "2026-12-29_senators-vs-stars"
  ],
- "run": "2026-12-28 19:15",
+ "run": "2026-12-28 19:30",
  "note": [
   "2026-12-28: 1 games before puck drop, splits for 1 (1 from their own pages)",
   "2026-12-29: 11 games before puck drop, splits for 8 (8 from their own pages)",
   "Starting goalies posted for 12 games",
   "Injuries: 116 listed league-wide",
-  "Our model priced 12 games (610 games played this season)"
+  "Our model priced 12 games (610 games played this season)",
+  "NHL Daily Analytics: saved 1 of 7 games on its 2026-12-28 slate"
  ],
  "players": "2026-12-28",
- "nda_try": "2026-12-28 18:27"
+ "nda_try": "2026-12-28 19:30"
 }
