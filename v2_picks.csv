@@ -15,7 +15,7 @@ central-arkansas-vs-stetson|Spread,2026-12-28 16:12,NCAAB,Stetson @ Central Arka
 2026-12-29_76ers-vs-kings/401910218|Spread,2026-12-28 20:14,NBA,76ers @ Kings,Spread,h,Kings +9.5,9.5,1.91,52.4,our model 116-85,2026-12-29 22:00,2026-12-29_76ers-vs-kings/401910218,
 brown-vs-maine|Spread,2026-12-28 20:47,NCAAB,Maine @ Brown,Spread,a,Maine +10.5,10.5,1.86,53.7,S5 58-43,2026-12-29 18:00,brown-vs-maine,lost
 2026-12-29_lakers-vs-rockets/401910219|Spread,2026-12-28 21:29,NBA,Rockets @ Lakers,Spread,a,Rockets -2.5,-2.5,1.95,51.2,our model 360-316,2026-12-29 22:30,2026-12-29_lakers-vs-rockets/401910219,
-chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Northwestern,Spread,a,Chicago State +13.5,13.5,1.96,51.0,S1 97-82,2026-12-29 20:00,chicago-state-vs-northwestern,
+chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Northwestern,Spread,a,Chicago State +13.5,13.5,1.96,51.0,S1 97-82,2026-12-29 20:00,chicago-state-vs-northwestern,lost
 2026-12-29_bulls-vs-hawks/401910211|Spread,2026-12-28 23:47,NBA,Bulls @ Hawks,Spread,a,Bulls +5.5,5.5,1.91,52.4,our model 116-85,2026-12-29 19:00,2026-12-29_bulls-vs-hawks/401910211,
 2026-12-29_grizzlies-vs-spurs/401910215|Spread,2026-12-29 00:32,NBA,Spurs @ Grizzlies,Spread,h,Grizzlies +4.5,4.5,1.94,51.5,our model 116-85,2026-12-29 20:00,2026-12-29_grizzlies-vs-spurs/401910215,
 2026-12-29_nets-vs-trail-blazers/401910217|Spread,2026-12-29 08:32,NBA,Nets @ Trail Blazers,Spread,a,Nets +7.5,7.5,1.94,51.5,our model 360-317,2026-12-29 22:00,2026-12-29_nets-vs-trail-blazers/401910217,
@@ -23,7 +23,7 @@ chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Nort
 401921856|Spread,2026-12-29 09:32,NCAAW,Iowa @ Illinois,Spread,h,Illinois +4.5,4.5,1.93,51.9,our model 75-66,2026-12-29 13:00,401921856,lost
 401921859|Spread,2026-12-29 09:32,NCAAW,Purdue @ Penn State,Spread,h,Penn State +4.5,4.5,1.93,51.9,our model 176-146,2026-12-29 18:00,401921859,lost
 colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denver +14.5,14.5,1.93,51.9,S1 97-82,2026-12-29 20:00,colorado-vs-denver,
-401922063|Spread,2026-12-29 10:02,NCAAW,Washington @ Nebraska,Spread,a,Washington +5.5,5.5,1.98,50.5,our model 329-295,2026-12-29 20:00,401922063,
+401922063|Spread,2026-12-29 10:02,NCAAW,Washington @ Nebraska,Spread,a,Washington +5.5,5.5,1.98,50.5,our model 329-295,2026-12-29 20:00,401922063,won
 401922061|Spread,2026-12-29 12:32,NCAAW,Rutgers @ Indiana,Spread,h,Indiana -8.5,-8.5,1.93,51.9,our model 176-146,2026-12-29 19:00,401922061,won
 ohio-state-vs-oregon|Spread,2026-12-29 14:47,NCAAB,Oregon @ Ohio State,Spread,a,Oregon +9.5,9.5,1.91,52.4,"S5 58-43, conflict S2 S6",2026-12-30 16:00,ohio-state-vs-oregon,
 tennessee-tech-vs-wofford|Spread,2026-12-29 15:47,NCAAB,Tennessee Tech @ Wofford,Spread,h,Wofford +9.5,9.5,1.91,52.4,S1 98-82,2026-12-30 18:00,tennessee-tech-vs-wofford,
