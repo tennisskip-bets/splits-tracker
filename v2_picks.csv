@@ -41,3 +41,5 @@ george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,S
 2026-12-30_rockets-vs-warriors/401910225|Spread,2026-12-30 11:47,NBA,Rockets @ Warriors,Spread,h,Warriors +8.5,8.5,1.93,51.9,our model 361-319,2026-12-30 22:00,2026-12-30_rockets-vs-warriors/401910225,
 2026-12-30_pelicans-vs-pistons/401910220|Spread,2026-12-30 12:17,NBA,Pelicans @ Pistons,Spread,a,Pelicans +9.5,9.5,1.93,51.7,our model 361-319,2026-12-30 19:00,2026-12-30_pelicans-vs-pistons/401910220,
 butler-vs-uconn|Spread,2026-12-30 14:47,NCAAB,UConn @ Butler,Spread,h,Butler +9.5,9.5,1.90,52.6,S1 101-85,2026-12-31 19:00,butler-vs-uconn,
+appalachian-state-vs-troy|Spread,2026-12-30 15:47,NCAAB,Troy @ Appalachian State,Spread,a,Troy +9.5,9.5,1.98,50.5,"S5 59-46, conflict S2 S6",2026-12-31 13:00,appalachian-state-vs-troy,
+campbell-vs-unc-wilmington|Spread,2026-12-30 15:47,NCAAB,Campbell @ UNC Wilmington,Spread,a,Campbell +9.5,9.5,1.91,52.4,"S5 59-46, conflict S2 S6",2026-12-31 14:00,campbell-vs-unc-wilmington,
