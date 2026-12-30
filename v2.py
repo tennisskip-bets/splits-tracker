@@ -635,6 +635,58 @@ def nhl_tags(g, rows, mk):
     return out
 
 
+# Regulation test: NHL Daily Analytics' gate-cleared team to win in regulation, at the real price saved before the start. Rules fixed on 2026-12-30, before any game counted.
+#   Counts games from GATE_START with a real regulation price, the first GATE_N finished, one decision. Passed: win % above what the prices needed by at least TEST_Z standard errors.
+#   Turned down: at or below what they needed. Between is "Not proven". Past games: Oct 1 to Dec 28, 2026. 55 of the 124 had a real price, the rest were estimated from the money line.
+GATE_START, GATE_N, GATE_PAST = "2026-12-30", 100, (81, 43)
+# "Both models like the same winner" by 1+ point: won, lost, units through Dec 28, 2026 at DraftKings money lines. New games are added from our own file.
+BOTH_PAST, BOTH_FROM = (71, 124, -30.9), "2026-12-29"
+
+
+def gate_test(games):
+    L = []
+    for g in sorted(games.values(), key=lambda g: g.get("tip_et", "")):
+        if g["date"] >= GATE_START and g.get("nda_gate") == "1" and g.get("nda_pick") in ("a", "b"):
+            x, p = nhl.reg_result(g, g["nda_pick"]), dec(g.get("reg_pa" if g["nda_pick"] == "a" else "reg_ph"))
+            if x is not None and p:
+                L.append((x, p))
+    L = L[:GATE_N]
+    n, w = len(L), sum(x for x, _ in L)
+    out = {"n": n, "w": w, "u": sum(p - 1 if x else -1 for x, p in L), "need": sum(need(p) for _, p in L) / n if n else 55.0}
+    if n == GATE_N:
+        q, up = w / n, 100 * w / n - out["need"]
+        out["verdict"] = "Turned down" if up <= 0 else "Passed" if up >= TEST_Z * 100 * (q * (1 - q) / n) ** 0.5 else "Not proven"
+    return out
+
+
+def both_record(games, P):
+    """How it has gone when both models beat the winner price on the same team by our usual margin."""
+    w, l, u = BOTH_PAST
+    for g in games.values():
+        t, v, a, h = num(g.get("nda_ph")), nhl.model_view(g, P), dec(g.get("ml_a")), dec(g.get("ml_h"))
+        if g["date"] < BOTH_FROM or t is None or not v or not a or not h or nhl.outcome(g, "ml", "a") is None:
+            continue
+        for side, ours, theirs, p in (("a", v["ml"][0], 1 - t, a), ("b", v["ml"][1], t, h)):
+            if min(ours, theirs) * 100 - need(p) >= CUSHION:
+                x = nhl.outcome(g, "ml", side)
+                w, l, u = w + x, l + 1 - x, u + (p - 1 if x else -1)
+    return w, l, u
+
+
+def early_gate(G):
+    """{game: 'a' or 'b'}: the same kind of gate from our own model, for one day's games. The day's biggest gaps between the teams, home ice taken out:
+    within 70% of the biggest, at least 0.387, and at most 40% of the games. It agreed with theirs on 73 of its 127 games this season."""
+    import math
+    X = []
+    for g in G:
+        p = num(g.get("m_ph"))
+        if p is not None and 0 < p < 1:
+            z = math.log(p / (1 - p))
+            X.append((abs(z - 0.147), g["game"], "b" if z > 0 else "a"))
+    X.sort(reverse=True)
+    return {k: s for d, k, s in X[:max(1, int(len(G) * 0.4))] if d >= max(0.7 * X[0][0], 0.387)}
+
+
 class Nhl:
     def __init__(self, now):
         self.now, self.games, self.by = now, {g["game"]: g for g in nba.read(nhl.GAMES)}, {}
@@ -766,7 +818,8 @@ class Nhl:
         if not ours:
             why = "Our model has no number for this yet."
         elif good and yes2 and i == j:
-            why = f"Both models beat the price on {lab[i]}, but {past}."
+            b = self.both()
+            why = f"Both models like {lab[i]} at this price, but that's {b[0]}-{b[1]} this season, {b[2]:+.0f} units." if mk == "ml" else f"Both models beat the price on {lab[i]}, but {past}."
         elif good and yes2:
             why = "The models beat the price on opposite teams, so skip it."
         elif good:
@@ -780,6 +833,32 @@ class Nhl:
             m.update(pick="No bet now", st="No bet now")
             extra = f"{old['pick']} at {old['price']} was a pick at {nba.t12(datetime.strptime(old['seen'], '%Y-%m-%d %H:%M'))}. {extra}"
         return {**m, "why": f"{extra} {why}".strip()}
+
+    def both(self):
+        if not hasattr(self, "_both"):
+            self._both = both_record(self.games, self.P)
+        return self._both
+
+    def gate_box(self, g):
+        """The regulation test on one card: the gate-cleared team and price, or our own early guess before their update."""
+        if not hasattr(self, "_early"):
+            days, self._early = {}, {}
+            for x in self.games.values():
+                days.setdefault(x["date"], []).append(x)
+            self._waiting = {d for d, L in days.items() if not any(x.get("nda_gate") for x in L)}
+            for d in self._waiting:
+                self._early.update(early_gate(days[d]))
+        box = lambda team, sub, price, note: (f"<div class='v ov'><b>In testing, not a pick</b><div><div class='row'><span><b>{E(team)} to win in regulation</b><span>{sub}</span></span><em>{price}</em></div></div>{note}</div>")
+        if g.get("nda_gate") == "1" and g.get("nda_pick") in ("a", "b"):
+            one = g["nda_pick"] == "a"
+            p = dec(g.get("reg_pa" if one else "reg_ph"))
+            w, l = GATE_PAST
+            return box(g["away"] if one else g["home"], f"DraftKings price, needs {need(p):.0f}%" if p else "No regulation price yet", f"{p:.2f}" if p else "",
+                       f"Gate cleared: one of NHL Daily Analytics' biggest rating gaps today. These went {w}-{l} ({100 * w / (w + l):.0f}%) in regulation from October 1 to December 28. A tie after three periods loses.")
+        if g["date"] in self._waiting and g["game"] in self._early and g["date"] >= GATE_START:
+            return (f"<div class='v ov'><b>May clear the gate: {E(g['away'] if self._early[g['game']] == 'a' else g['home'])}</b>This is one of our own model's biggest gaps that day. About 57% of ours also clear NHL Daily Analytics' gate, "
+                    "which usually updates around 10 AM ET on game day. Nothing to bet yet.</div>")
+        return ""
 
     def period(self, g):
         """First period over/under 1.5. No sportsbook prices are saved for it, so it shows our chance and the price worth taking."""
@@ -865,6 +944,10 @@ class Nhl:
             M = [(self.market(g, "ml", P), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls)), (self.market(g, "to", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                  (self.market(g, "pl", P), chart(same, "spread_apx", "sb", "sm", A, H, "price", ls))]
             M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
+            try:
+                M[0][0]["extra"] = M[0][0].get("extra", "") + self.gate_box(g)
+            except Exception as e:                                                                 # the test never stops the page
+                print("regulation test skipped:", repr(e)[:120])
             hits = [m for m, _ in M if m.get("match")]
             out.append((g, sum(m["yes"] for m, _ in M), hits, card(g["game"], f"{A} @ {H}", nba.t12(nba.parse_time(g["tip_et"])), with_moves(M, self.moved(g, rows, same)), self.after(g))))
         return out
@@ -1964,7 +2047,8 @@ def test_games():
         a, h = num(r["away_score"]), num(r["home_score"])
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests()}
+    H = {g["game"]: g for g in nba.read(nhl.GAMES)}
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params())}
 
 
 def model_body():
@@ -1992,6 +2076,18 @@ def model_body():
             b += f"<p><b>To pass:</b> after {TEST_N} new games, the mix has to be closer than our number alone, and beat the line by more than luck would likely explain.</p><p class='sub'>{'Too early to read. ' if n else ''}We decide once, at {TEST_N}. Only games from December 29 on count, and picks don't change while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {TEST_N} games", b)
 
+    def gate(r):
+        n, v, (w, l) = r["n"], r.get("verdict"), GATE_PAST
+        b = (f"<div class='v'><b>Gate-cleared picks, in regulation</b>Bet NHL Daily Analytics' gate-cleared team to win in regulation, at the real price. They went {w}-{l} ({100 * w / (w + l):.0f}%) from October 1 to December 28, and the prices needed about 55%.</div>"
+             f"<div class='pb' role='img' aria-label='{n} of {GATE_N} games'><i style='width:{100 * n / GATE_N:g}%'></i></div>")
+        if n:
+            b += f"<p><b>New games: {r['w']}-{n - r['w']}</b> ({100 * r['w'] / n:.0f}%), {r['u']:+.1f} units. The prices needed {r['need']:.0f}%.</p>"
+        if v:
+            b += f"<p><b>Result: {v}.</b> " + {"Passed": "They beat the price by more than luck would likely explain.", "Not proven": "They did a little better than the price needed, but it could be luck.", "Turned down": "It didn't hold up in new games."}[v] + "</p>"
+        else:
+            b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
+        return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
+
     waiting = lambda what, why, note: _card("Up next", "Not started", f"<div class='v'><b>{what}</b>{why}</div><p class='sub'>{note}</p>")
     P=_page("nba","Spread: small sign of an edge",1,"Mixing in our spread came slightly closer than the line alone. Our total did not.",
      _card("How close we get","1,398 past games",_miss([("Spread","points off",("11.00","10.93","10.91")),("Total","points off",("14.83","14.48","14.50"))])+f"<p class='sub'>{MISS}</p>")
@@ -2014,10 +2110,13 @@ def model_body():
                      + "</div><p class='sub'>Miss score on our win chances. Lower is better, and a coin flip is 0.6931. Games through December 25. Last season form made little difference.</p>")
                + _card("When we say 55%, do they win 55%?", "", "<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"
                        + "".join(f"<span class='l'><b>{n}</b>{k} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for n, k, x, y in cal) + "</div><p class='sub'>From 1,855 past games. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
-               + waiting("Average our number with NHL Daily Analytics", "Two different models can miss in different ways, so the average may beat either one.", "In 487 past games the average was about the same as ours alone. It needs new games with form included.")
+               + gate(R["gate"])
                + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
                                                         ("Missing skaters", "Tested with who actually dressed, no reliable gain", "Turned down"), ("Rest, busy weeks and travel", "No reliable gain from any of the three", "Turned down"), ("Starting goalies", "Three versions, no reliable gain", "Turned down"),
-                                                        ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down")])))
+                                                        ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down"),
+                                                        ("Both models like the same winner", f"{R['both'][0]}-{R['both'][1]} this season, {R['both'][2]:+.0f} units. Agreeing isn't an edge", "Turned down"),
+                                                        ("Averaging our number with NHL Daily Analytics", "Slightly closer in 617 games, but it could be luck. The market is still closer", "Not proven"),
+                                                        ("Our own gate, in regulation", "147-125 over two seasons, down 9 units", "Turned down")])))
     P+=_page("tennis","Not tested against sportsbooks yet",0,"It beats using a player's own average, but we don't know if it beats a sportsbook's ace line.",
      _card("How close we get","Past matches",f"<div class='t'><span></span><span class='l c0'>Ours</span><span class='l c0'>Own average</span><span class='l'><b>Women</b>aces off</span><span class='c w'>1.65</span><span class='c g'>1.84</span><span class='l'><b>Men</b>aces off</span><span class='c w'>2.76</span><span class='c g'>3.38</span></div><p class='sub'>Average aces off per player. Lower is better.</p>")
      +"<div class='card'><div class='hd'><h3>Up next</h3><span>0 of 100 picks</span></div><div class='v'><b>Our ace numbers against real lines</b>We need results first. No other change gets tested until this one is done.</div><div class='pb' role='img' aria-label='0 of 100 picks'><i></i></div></div>"
@@ -2028,7 +2127,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values()])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"]])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
