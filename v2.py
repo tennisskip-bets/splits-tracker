@@ -583,6 +583,58 @@ def pc(w, l):
     return f"{100 * w / (w + l):.0f}%<small>{w}-{l}</small>" if w + l else "\u2013"
 
 
+NHL_TAGS = {
+    "flip": ("Favorite flip", "This team went from underdog to favorite since we first saw a price."),
+    "reverse": ("Reverse move", "The price moved toward this side even though the other side had 60%+ of the money."),
+    "crowd": ("Moved with the crowd", "The price moved toward this side, which also had 60%+ of the money."),
+    "gap": ("Money outweighs bets", "This side has a bigger share of the money than of the bets, by 10+ points. Its bets are larger on average."),
+    "fast": ("Fast move", "The price jumped toward this side within an hour, by 3+ points of win chance or half a goal on the total."),
+    "swing": ("Money swing, price flat", "This side's share of the money jumped 20+ points while the price barely moved.")}
+NHL_COLS = {"ml": ("ml_a", "ml_h", "mb", "mm"), "to": ("over_px", "under_px", "tb", "tm"), "pl": ("spread_apx", "spread_hpx", "sb", "sm")}
+
+
+def nhl_tags(g, rows, mk):
+    """[(tag, side, what happened)] for one bet type. A move is 2+ points of win chance with the sportsbook's cut taken out, or half a goal on the total."""
+    pa, ph, cb, cm = NHL_COLS[mk]
+    if mk == "pl":                                             # one puck line only, so prices compare
+        rows = [r for r in rows if num(r.get("spread")) == num(g.get("spread"))]
+    P = []
+    for r in rows:
+        a, h = dec(r.get(pa)), dec(r.get(ph))
+        if a and h and (mk != "to" or num(r.get("total")) is not None):
+            P.append((datetime.strptime(r["ts"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET), 100 * h / (a + h), num(r.get("total")), a, h))
+    if not P:
+        return []
+    f, l, out = P[0], P[-1], []
+
+    def shift(x, y):
+        """How far it went toward side a, in points of win chance. Half a goal counts as 5."""
+        return (y[2] - x[2]) * 10 if mk == "to" and x[2] != y[2] else y[1] - x[1]
+    d = shift(f, l)
+    up = d > 0
+    words = f"{f[2]:g} to {l[2]:g}" if mk == "to" and f[2] != l[2] else f"{(f[3] if up else f[4]):.2f} to {(l[3] if up else l[4]):.2f}"
+    last = nhl.last_pcts(rows)
+    b, m = last[cb], last[cm]
+    if mk == "ml" and (f[1] - 50) * (l[1] - 50) < 0:
+        out.append(("flip", "a" if l[1] > 50 else "b", words))
+    if abs(d) >= 2 and m is not None:
+        mine = m if up else 100 - m
+        if 100 - mine >= 60 or mine >= 60:
+            out.append(("crowd" if mine >= 60 else "reverse", "a" if up else "b", f"{words}, {mine:.0f}% of money"))
+    if b is not None and m is not None and abs(m - b) >= 10:
+        a = m > b
+        out.append(("gap", "a" if a else "b", f"{m if a else 100 - m:.0f}% of money, {b if a else 100 - b:.0f}% of bets"))
+    J = [(shift(x, y), y[0]) for x, y in zip(P, P[1:]) if (y[0] - x[0]).total_seconds() <= 4000]
+    j = max(J, key=lambda x: abs(x[0]), default=(0, None))
+    if abs(j[0]) >= 3:
+        out.append(("fast", "a" if j[0] > 0 else "b", f"at {nba.t12(j[1])}"))
+    M = [num(r[cm]) for r in rows if r.get(cm) not in (None, "")]
+    if len(M) > 1 and abs(M[-1] - M[0]) >= 20 and abs(d) < 2:
+        a = M[-1] > M[0]
+        out.append(("swing", "a" if a else "b", f"{M[0] if a else 100 - M[0]:.0f}% to {M[-1] if a else 100 - M[-1]:.0f}% of money"))
+    return out
+
+
 class Nhl:
     def __init__(self, now):
         self.now, self.games, self.by = now, {g["game"]: g for g in nba.read(nhl.GAMES)}, {}
@@ -599,6 +651,52 @@ class Nhl:
         self.fp_done = [(num(r["p_o15"]), num(r["total_1p"]) > 1.5) for r in fp if num(r["p_o15"]) is not None and num(r["total_1p"]) is not None]
         self.up = sorted((g for g in self.games.values() if nba.parse_time(g.get("tip_et")) and nba.parse_time(g["tip_et"]) > now), key=lambda g: g["tip_et"])
         self.began = began(self.games.values(), now, lambda g: nba.parse_time(g.get("tip_et")))
+
+    def tag_records(self):
+        """{(bet type, tag): [won, lost, units, win % the prices needed, added up]} from finished games, at the last price before puck drop."""
+        if not hasattr(self, "_tr"):
+            self._tr = {}
+            for g in self.games.values():
+                for mk in NHL_COLS:
+                    for code, side, _ in nhl_tags(g, self.by.get(g["game"], []), mk) if g.get("away_final") not in (None, "") else []:
+                        x, p = nhl.outcome(g, mk, side), nhl.price_of(g, mk, side)
+                        if x is None or not p:
+                            continue
+                        t = self._tr.setdefault((mk, code), [0, 0, 0.0, 0.0])
+                        t[0 if x else 1] += 1
+                        t[2] += p - 1 if x else -1
+                        t[3] += need(p)
+        return self._tr
+
+    def lab(self, g, mk, side):
+        A, H, sp, to, a = g["away"], g["home"], num(g.get("spread")), num(g.get("total")), side == "a"
+        return (A if a else H) if mk == "ml" else f"{'Over' if a else 'Under'} {to:g}" if mk == "to" else f"{A if a else H} {nba.sgn(sp if a else -sp)}"
+
+    def rec(self, mk, code):
+        w, l, u, nd = self.tag_records().get((mk, code), (0, 0, 0.0, 0.0))
+        n = w + l
+        return w, l, u, nd / n if n else 0
+
+    def tag_table(self):
+        n = sum(g.get("away_final") not in (None, "") for g in self.games.values())
+        o = ""
+        for code, (nm, _) in NHL_TAGS.items():
+            o += f"<span class='l'><b>{nm}</b></span>"
+            for mk in NHL_COLS:
+                w, l, u, nd = self.rec(mk, code)
+                good = w + l >= FEW and 100 * w / (w + l) >= nd + CUSHION
+                o += f"<span class='c {'w' if good else 'g'}'>{w}-{l}<small>{u if abs(u) >= 0.05 else 0:+.1f}u</small></span>" if w + l else "<span class='c g'>\u2013</span>"
+        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>How the tags have done</h2><p class='sub'>{n} finished games since Dec 25, at the last price before puck drop. Green beat the win % its prices needed, over 30+ games. Tags never make a pick.</p>"
+                f"<div class='t' style='grid-template-columns:1.5fr 1fr 1fr 1fr'><span></span><b>Winner</b><b>Total</b><b>Puck line</b>{o}</div></section></div>")
+
+    def tag_boxes(self, g, mk):
+        """What each tag on this bet type saw, what it means, and how it has done."""
+        t = ""
+        for code, side, what in nhl_tags(g, self.by.get(g["game"], []), mk):
+            (nm, mean), (w, l, u, nd) = NHL_TAGS[code], self.rec(mk, code)
+            past = f"Past record {w}-{l} ({100 * w / (w + l):.0f}%), {u if abs(u) >= 0.05 else 0:+.1f} units" if w + l else "No past record yet"
+            t += f"<span><b>{E(nm)}: {E(self.lab(g, mk, side))}</b><br>{E(what[0].upper() + what[1:])}. {E(mean)}<br><b>{past}</b></span>"
+        return f"<div class='tg'>{t}</div>" if t else ""
 
     def system(self, c, line=None):
         """(won, lost, win % needed): our test plus every game since. For puck lines, at this number only."""
@@ -708,18 +806,11 @@ class Nhl:
                 f"<details><summary>Show all {len(L)} games</summary><div style='margin-top:12px'>{o}</div></details><a class='btn' href='../nhl1p.html'>First period results and backtest</a></section></div>")
 
     def tags(self, g, mk):
-        """The systems and the money tag that belong to this bet type."""
-        A, H, sp, to = g["away"], g["home"], num(g.get("spread")), num(g.get("total"))
-        lp, (b, y) = nhl.last_pcts(self.by.get(g["game"], [])), {"ml": ("mb", "mm"), "to": ("tb", "tm"), "pl": ("sb", "sm")}[mk]
+        """The systems that fit this bet type, then its tags."""
         S, o = [c for c, k, _ in nhl.systems_for(g) if k == mk], ""
         if S:
             o = f"<div class='sy'><span class='l'>Fits {len(S)} system{'' if len(S) == 1 else 's'}</span>{HEAD}" + "".join(f"<span><b>{c}</b> {E(NHL_SYS[c][0])}</span>{self.cells(c)}" for c in S) + "</div>"
-        if lp[b] is not None and lp[y] is not None and abs(lp[y] - lp[b]) >= 10:
-            a = lp[y] > lp[b]
-            who = {"ml": A if a else H, "to": ("Over" if a else "Under") + (f" {to:g}" if to is not None else ""), "pl": (A if a else H) + (f" {nba.sgn(sp if a else -sp)}" if sp is not None else "")}[mk]
-            r = self.G["money"][(mk, "gap")]
-            o += f"<div class='tg'>{tag(f'Money outweighs bets: {who}', (r.w, r.l), 'gap')}</div>"
-        return o
+        return o + self.tag_boxes(g, mk)
 
     def after(self, g):
         A, H, t = g["away"], g["home"], ""
@@ -786,7 +877,7 @@ class Nhl:
         body += ("<div class='list' style='margin-top:12px'><details class='gp'><summary>Does a bigger gap win more?</summary><div class='t'><span class='l'>Our chance above what the price needs</span><b>Record</b><b>Units</b>"
                  + "".join(f"<span class='l'><b>{n}</b></span><span class='c g'>{a}-{b}</span><span class='c g'>{x:+.0f}</span>" for n, a, b, x in GAPS)
                  + "</div><p>Past money line bets on every side our model liked, 1,855 games. With a real edge, the units would climb as the gap grows.</p></details></div>")
-        body += self.table() + self.period_list()
+        body += self.table() + self.tag_table() + self.period_list()
         if top:
             body += sec("Picks and system matches", "A match fits a winning system that still has fewer than 100 games.") + "<div class='list'>" + "".join(x[3] for x in sorted(top, key=lambda x: (not x[1], x[0]["tip_et"]))) + "</div>"
         days = {}
