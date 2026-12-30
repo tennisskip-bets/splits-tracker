@@ -2005,7 +2005,13 @@ class Slice:
         return w + l >= MIN_N and 100 * w / (w + l) >= self.need + CUSHION and all(sum(v) and 100 * v[0] / sum(v) >= self.need for v in y.values())
 
 
-def wbb_slices(G, this):
+W_DOGS = (("Under 5", 0, 5), ("5 to 9.5", 5, 10), ("10 to 14.5", 10, 15), ("15 to 19.5", 15, 20), ("20 to 29.5", 20, 30), ("30+", 30, 999))
+W_OVERS = (("Under 125", 0, 125), ("125 to 134.5", *OVERS), ("135 to 144.5", 135, 145), ("145 to 154.5", 145, 155), ("155+", 155, 999))
+N_DOGS = (("Under 3", 0, 3), ("3 to 5.5", 3, 6), ("6 to 8.5", 6, 9), ("9 to 11.5", 9, 12), ("12+", 12, 999))                    # NBA sizes, set on 2026-12-30 before looking at any result
+N_OVERS = (("Under 215", 0, 215), ("215 to 224.5", 215, 225), ("225 to 234.5", 225, 235), ("235+", 235, 999))
+
+
+def wbb_slices(G, this, dogs=W_DOGS, overs=W_OVERS, near=1):
     S, T = (lambda n, f: Slice(n, G, "s", f, this)), (lambda n, f: Slice(n, G, "t", f, this))
     off = lambda x: {"a": "h", "h": "a"}.get(x)
     dog = lambda g: None if not g["cs"] else "a" if g["cs"] > 0 else "h"
@@ -2014,19 +2020,17 @@ def wbb_slices(G, this):
     way = lambda x: "a" if x > 0 else "h" if x < 0 else None
     ours = lambda g: None if g["us"] is None else way(g["cs"] - g["us"])
     tot = lambda g: None if None in (g["ut"], g["ct"]) else way(g["ut"] - g["ct"])
-    inb = lambda x, a, b: a <= round(abs(x), 1) < b
+    inb = lambda x, a, b: a <= round(abs(x), near) < b
     far = lambda g: g["us"] is not None and abs(g["us"] - g["cs"]) >= 2
     D = (("Under 2 points off", 0, 2), ("2 to 3.9 points off", 2, 4), ("4 to 5.9 points off", 4, 6), ("6+ points off", 6, 999))
     return [
         ("Favorites and underdogs", "Against the closing spread.", [S("Underdogs", dog), S("Favorites", lambda g: off(dog(g))), S("Road teams", lambda g: "a"), S("Home teams", lambda g: "h"),
             S("Road underdogs", lambda g: "a" if g["cs"] > 0 else None), S("Home underdogs", lambda g: "h" if g["cs"] < 0 else None), S("Road favorites", lambda g: "a" if g["cs"] < 0 else None), S("Home favorites", lambda g: "h" if g["cs"] > 0 else None)]),
-        ("Underdogs, by size of spread", "Betting every underdog at the closing number.", [S(n, lambda g, a=a, b=b: dog(g) if inb(g["cs"], a, b) else None) for n, a, b in
-            (("Under 5", 0, 5), ("5 to 9.5", 5, 10), ("10 to 14.5", 10, 15), ("15 to 19.5", 15, 20), ("20 to 29.5", 20, 30), ("30+", 30, 999))]),
+        ("Underdogs, by size of spread", "Betting every underdog at the closing number.", [S(n, lambda g, a=a, b=b: dog(g) if inb(g["cs"], a, b) else None) for n, a, b in dogs]),
         ("Spread moves", "Betting the side the spread moved toward, open to close, at the closing number.", [S(n, lambda g, a=a, b=b: way(mv(g)) if inb(mv(g), a, b) else None) for n, a, b in
             (("Moved 0.5 to 1", .5, 1.5), ("Moved 1.5 to 2.5", 1.5, 3), ("Moved 3 to 4.5", 3, 5), ("Moved 5+", 5, 999))] + [
             S("Moved to the favorite", lambda g: way(mv(g)) if way(mv(g)) != dog(g) else None), S("Moved to the underdog", lambda g: way(mv(g)) if way(mv(g)) == dog(g) else None)]),
-        ("Overs, by size of total", "Betting every over at the closing number.", [T("All overs", lambda g: "a")] + [T(n, lambda g, a=a, b=b: "a" if g["ct"] is not None and a <= g["ct"] < b else None) for n, a, b in
-            (("Under 125", 0, 125), ("125 to 134.5", *OVERS), ("135 to 144.5", 135, 145), ("145 to 154.5", 145, 155), ("155+", 155, 999))]),
+        ("Overs, by size of total", "Betting every over at the closing number.", [T("All overs", lambda g: "a")] + [T(n, lambda g, a=a, b=b: "a" if g["ct"] is not None and a <= g["ct"] < b else None) for n, a, b in overs]),
         ("Total moves", "Betting the side the total moved toward.", [T(n, lambda g, a=a, b=b: way(mt(g)) if inb(mt(g), a, b) else None) for n, a, b in (("Moved 0.5 to 1.5", .5, 2), ("Moved 2 to 3.5", 2, 4), ("Moved 4+", 4, 999))] + [
             T("Went up, bet the over", lambda g: "a" if mt(g) > 0 else None), T("Went down, bet the under", lambda g: "h" if mt(g) < 0 else None)]),
         ("Our model, spread", "The side our model liked, by how far it was from the line.", [S(n, lambda g, a=a, b=b: ours(g) if ours(g) and inb(g["us"] - g["cs"], a, b) else None) for n, a, b in D]),
@@ -2087,6 +2091,100 @@ def wbb_report(now):
         b += f"<section class='card'><details class='gp'><summary>{E(h)}{f' \u00b7 {c} green' if c else ''}</summary><p class='sub' style='margin:10px 0'>{E(t)}</p>{head}{''.join(row(x) for x in X)}</div></details></section>"
     b += (f"</div><p class='foot'>Green needs {MIN_N}+ games, a win % at least {CUSHION:g} point above what the prices needed (about 52.4%), and a win % above that in past seasons and this one. Units are 1 per bet at the closing price. "
           "Totals before Dec 27, 2026 use 1.91, because their closing prices weren't saved. Our model's numbers before then come from replaying past games. You only know the full line move right before tip. <a href='ncaaw.html'>Back to NCAAW</a></p>")
+    return b.replace("<div class='sy'>", "<div class='sy rp'>")
+
+
+def nba_past():
+    """Every finished NBA game with a closing spread, last season and this one. Our numbers use only what was known before each game."""
+    our, out = {r["event_id"]: r for r in nba.read(nba.BACK)}, []
+    for f in (nba.HIST, nba.SEASON):
+        for r in nba.read(f):
+            a, h, line, o = num(r["away_score"]), num(r["home_score"]), num(r["spread_away"]), our.get(r["event_id"]) or {}
+            if None not in (a, h, line, num(r["total"])):
+                out.append({"d": r["date_et"], "tip": r["date_et"], "os": num(r["open_spread_away"]), "cs": line, "ot": num(r["open_total"]), "ct": num(r["total"]), "us": num(o.get("hm")), "ut": num(o.get("tot")),
+                            "pa": dec(r["spread_px_away"]), "ph": dec(r["spread_px_home"]), "po": dec(r["over_px"]), "pu": dec(r["under_px"]), "m": a - h, "t": a + h})
+    return out
+
+
+def against_bpi(N, P):
+    """Our model and ESPN BPI on the same finished games: records, misses, and what happened when they agreed or split."""
+    out = {"n": 0}
+    for mk in ("spread", "total"):
+        R = {k: [] for k in ("our", "bpi", "same", "split")}
+        miss = {k: [] for k in ("our", "bpi", "line")}
+        for g in nba.read(nba.GAMES):
+            s = N.done.get(g.get("event_id"))
+            o, b = (num(g.get(k + ("_hm" if mk == "spread" else "_tot"))) for k in ("our", "bpi"))
+            line = s and s["cs" if mk == "spread" else "ct"]
+            if None in (s, o, b, line):
+                continue
+            real = s["hs"] - s["as"] if mk == "spread" else s["hs"] + s["as"]
+            for k, v in (("our", o), ("bpi", b), ("line", line)):
+                miss[k].append(abs(v - real))
+            x, y = nba.lean_of(mk, o, line), nba.lean_of(mk, b, line)
+            for k, side in (("our", x), ("bpi", y), ("same", x if x == y else ""), ("split", x if x and y and x != y else "")):
+                if side:
+                    R[k].append(nba.result(mk, side, s))
+        out["n"] = max(out["n"], len(miss["our"]))
+        out[mk] = {**{k: (v.count(1), v.count(0)) for k, v in R.items()}, "miss": {k: sum(v) / max(len(v), 1) for k, v in miss.items()}}
+    games, out["picks"] = {g["game"]: g for g in nba.read(nba.GAMES)}, {"yes": [], "no": [], "none": []}
+    for r in P.values():
+        g = games.get(r["ref"]) or games.get(r["ref"].split("/")[0])
+        if r["sport"] != "NBA" or r["result"] not in ("won", "lost") or not g or num(g.get("bpi_hm")) is None:
+            continue
+        mk, line = r["bet"].lower(), num(r["line"])
+        if mk not in ("spread", "total"):
+            continue
+        side = nba.lean_of(mk, num(g["bpi_hm" if mk == "spread" else "bpi_tot"]), -line if mk == "spread" and r["side"] == "h" else line)
+        mine = {"a": "a", "h": "b"}[r["side"]] if mk == "spread" else {"a": "b", "h": "a"}[r["side"]]
+        out["picks"]["none" if not side else "yes" if side == mine else "no"].append(r["result"] == "won")
+    return out
+
+
+def nba_report(now, N, P):
+    G = nba_past()
+    this = f"{now.year if now.month >= 8 else now.year - 1}-08-01"
+    A = wbb_slices(G, this, N_DOGS, N_OVERS, 6)
+    L = [x for _, _, X in A for x in X if x.w + x.l]
+    top = sorted(((h, x) for h, _, X in A for x in X if x.green()), key=lambda x: -x[1].u)
+    head = "<div class='sy'><span></span><span class='h'>All</span><span class='h'>Units</span><span class='h'>Past<br>seasons</span><span class='h'>This<br>season</span>"
+
+    def box(v, ok=False):
+        n = sum(v)
+        return f"<span class='n {'w' if ok else 'g'}'>{100 * v[0] / n:.0f}%<small>{v[0]}-{v[1]}</small></span>" if n else "<span class='n g'>\u2013</span>"
+
+    def row(x, name=None, sub=""):
+        return f"<span><b>{E(name or x.name)}</b>{f'<small>{E(sub)}</small>' if sub else ''}</span>{box((x.w, x.l), x.green())}<span class='n g'>{x.u if abs(x.u) >= 0.5 else 0:+.0f}</span>{box(x.y[0])}{box(x.y[1])}"
+
+    def say(h, x):
+        a, b = SAY[h]
+        low = x.name if h in ("Favorites and underdogs", "Our model with the line move") else x.name[0].lower() + x.name[1:]
+        return row(x, a.format(low), b)
+    V, wl = against_bpi(N, P), lambda v: f"{v[0]}-{v[1]}"
+    pc = lambda v: cell(wl(v), f"{100 * v[0] / sum(v):.0f}%" if sum(v) >= FEW else "few games", "g") if sum(v) else cell("\u2013", "", "g")
+    w, l, u = tally(P, "NBA")
+    b = tiles((f"{w}-{l}", f"Our picks since version 2 started, {u:+.1f} units"), (f"{V['n']}", "Finished games with both our number and BPI's, since December 24"))
+    b += sec("Our model against ESPN BPI", "Same games, graded at the closing line.") + "<div class='list'>"
+    t = "".join(f"<span class='l'><b>{n}</b>{x}</span>{pc(V[k]['our'])}{pc(V[k]['bpi'])}" for k, n, x in (("spread", "Spread", "1+ point off the line"), ("total", "Total", "2+ points off the line")))
+    b += f"<section class='card'><h2>Who wins more bets</h2><div class='t'><span></span><b>Our model</b><b>ESPN BPI</b>{t}</div><p class='sub'>Every time a model leaned, not only our picks. Breaking even takes about 52%.</p></section>"
+    t = "".join(f"<span class='l'><b>{n}</b></span>" + "".join(cell(f"{V[k]['miss'][m]:.1f}", "", "w" if V[k]['miss'][m] == min(V[k]['miss'].values()) else "g") for m in ("our", "bpi", "line")) for k, n in (("spread", "Spread"), ("total", "Total")))
+    b += f"<section class='card'><h2>Who is closer</h2><div class='t q4'><span></span><b>Ours</b><b>BPI</b><b>Line</b>{t}</div><p class='sub'>Average points off the final result. Lower is better, and green is closest.</p></section>"
+    t = "".join(f"<span class='l'><b>{n}</b>{x}</span>{pc(V['spread'][k])}{pc(V['total'][k])}" for k, n, x in (("same", "They agree", "Both like this side"), ("split", "They split", "Our side's record")))
+    b += f"<section class='card'><h2>When they agree or split</h2><div class='t'><span></span><b>Spread</b><b>Total</b>{t}</div></section>"
+    t = "".join(f"<div class='row'><span><b>{n}</b></span><em>{sum(V['picks'][k])}-{len(V['picks'][k]) - sum(V['picks'][k])}</em></div>" for k, n in (("yes", "BPI liked our side"), ("no", "BPI liked the other side"), ("none", "BPI had no lean")))
+    b += f"<section class='card'><h2>Our picks, and what BPI said</h2><div>{t}</div></section></div>"
+    b += sec("Bets, money and line shifts", "The ScoresAndOdds tags, graded at the closing line since December 24.")
+    t = "".join(f"<span class='l'><b>{nba.TAGS[c][1]}</b>{x}</span>" + "".join(pc(split(N.tags[(mk, c)][0]) if (mk, c) in N.tags else (0, 0)) for mk in ("spread", "total"))
+                for c, x in (("reverse", "Line went against 60%+ of the money"), ("crowd", "Line went with 60%+ of the money"), ("gap", "Money % is 10+ above bets %"), ("fast", "Jumped within an hour"), ("big", "4.5+ spread or 6+ total")))
+    b += f"<div class='list'><section class='card'><div class='t'><span></span><b>Spread</b><b>Total</b>{t}</div><p class='sub'>Betting the side each tag points to. All under {MIN_N} games, so luck can explain any of this.</p></section></div>"
+    b += sec("Held up both seasons", f"{len(G):,} games since October 2025, most units first. These are leads to watch, not picks.")
+    b += f"<div class='list'><section class='card'>{head}{''.join(say(h, x) for h, x in top)}</div><p class='sub'>{len(top)} of {len(L)} slices. Luck alone would give about {by_luck(L):.0f}.</p></section></div>" if top else f"<div class='list'><div class='card'>None of the {len(L)} slices beat the price in both seasons. Luck alone would give about {by_luck(L):.0f}.</div></div>"
+    b += sec("Every slice", "Tap a group to open it. Percentages are wins at the closing number.") + "<div class='list'>"
+    for h, t, X in A:
+        c = sum(x.green() for x in X)
+        b += f"<section class='card'><details class='gp'><summary>{E(h)}{f' \u00b7 {c} green' if c else ''}</summary><p class='sub' style='margin:10px 0'>{E(t)}</p>{head}{''.join(row(x) for x in X)}</div></details></section>"
+    b += (f"</div><p class='foot'>Green needs {MIN_N}+ games, a win % at least {CUSHION:g} point above what the prices needed, and a win % above that in both seasons. Units are 1 per bet at the closing price. "
+          "Our model's numbers for most of these games come from replaying them. BPI has no replay, so its record starts December 24. You only know the full line move right before tip. <a href='nba.html'>Back to NBA</a></p>")
     return b.replace("<div class='sy'>", "<div class='sy rp'>")
 
 
@@ -2301,6 +2399,13 @@ def build(now):
     best = max((r[1][0] for r in b if sum(split(r[1][0])) >= MIN_N), key=lambda r: split(r)[0] / sum(split(r)), default="0-0")
     w, l = split(best)
     body = tiles((len(full), "Games with a line"), (npk, "Picks right now"), record_tile(P, "NBA"), (f"{100 * w / max(w + l, 1):.0f}%", f"Our best spread record by lean size, {best}"))
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        open(f"{OUT}/nba_report.html", "w", encoding="utf-8").write(shell("nba", "NBA report", "NBA report", "Our model against ESPN BPI, and which kinds of bets have paid.", nba_report(now, N, P), run))
+    except Exception as e:                                                                         # a report problem never stops the other pages
+        print("NBA report skipped:", repr(e)[:200])
+    if os.path.exists(f"{OUT}/nba_report.html"):
+        body += "<div class='list' style='margin-top:12px'><a class='btn' href='nba_report.html'>Results report</a></div>"
     body += sec("Picks first, then no bet", "Our model and ESPN BPI, side by side. Tap a bet type to switch the card.") + "<div class='list'>" + ("".join(h for _, _, h in order) or "<div class='card'>No games with a line right now.</div>") + "</div>"
     if wait:
         r = ""
