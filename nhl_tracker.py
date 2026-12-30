@@ -214,24 +214,54 @@ REG_URL = "https://api-web.nhle.com/v1/partner-game/US/now"
 
 def regulation_prices(now, games, note):
     j = requests.get(REG_URL, timeout=20).json()
-    by, n, seen = {str(g.get("game_id")): g for g in games.values() if g.get("game_id")}, 0, set()
+    L = j.get("games") or []
+    up = {k: g for k, g in games.items() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now}
+    n, matched = 0, 0
+
+    def find_game(x):
+        """By the league's game number, or by the two teams and a start within 12 hours."""
+        ids = {str(v).split(".")[0] for k, v in x.items() if k.lower() in ("gameid", "id", "game_id")}
+        g = next((g for g in up.values() if g.get("game_id") and str(g["game_id"]) in ids), None)
+        if g:
+            return g
+        code = lambda t: (lambda v: v.get("default") if isinstance(v, dict) else v)((x.get(t) or {}).get("abbrev"))
+        a, h = (m1.team_code(code(t) or "") for t in ("awayTeam", "homeTeam"))
+        for g in up.values():
+            if a and (g.get("away_code"), g.get("home_code")) == (a, h):
+                try:
+                    start = datetime.fromisoformat(str(x.get("startTimeUTC")).replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                if abs((start - nb.parse_time(g["tip_et"])).total_seconds()) <= 43200:
+                    return g
+        return None
 
     def price(team):
+        """American price to win in regulation. The feed lists the draw under the same name, marked in the qualifier. Values can be American or decimal."""
         for o in team.get("odds") or []:
-            seen.add(str(o.get("description")))
-            if o.get("description") == "MONEY_LINE_3_WAY":
-                v = num(str(o.get("value")).replace("+", ""))
-                return f"{v:+.0f}" if v is not None and abs(v) >= 100 else ""
+            if str(o.get("description")) != "MONEY_LINE_3_WAY" or "draw" in str(o.get("qualifier") or "").lower():
+                continue
+            t = str(o.get("value")).strip().upper().replace("+", "")
+            v = 100.0 if t in ("EVEN", "EV") else num(t)
+            if v is not None and 1 < v < 50:
+                v = (v - 1) * 100 if v >= 2 else -100 / (v - 1)
+            if v is not None and abs(v) >= 100:
+                return f"{v:+.0f}"
         return ""
-    for x in j.get("games") or []:
-        g = by.get(str(x.get("gameId") or x.get("gameid") or ""))
-        tip = nb.parse_time(g.get("tip_et")) if g else None
+    for x in L:
+        g = find_game(x)
+        if not g:
+            continue
+        matched += 1
         a, h = price(x.get("awayTeam") or {}), price(x.get("homeTeam") or {})
-        if g and tip and now < tip and a and h:
+        if a and h:
             g["reg_pa"], g["reg_ph"], g["reg_at"] = a, h, now.strftime("%Y-%m-%d %H:%M")
             n += 1
-    who = (j.get("bettingPartner") or {}).get("name") or "partner"
-    note.append(f"Regulation prices: saved {n} of {len(j.get('games') or [])} games from the NHL feed ({who})" + ("" if n else f". Bet types seen: {', '.join(sorted(seen)[:12]) or 'none'}"))
+    note.append(f"Regulation prices: saved {n}, matched {matched} of {len(L)} games in the NHL feed")
+    if L and not n:                                              # enough to see what changed, for one game
+        x = L[0]
+        q = [{k: o.get(k) for k in o} for o in (x.get("homeTeam") or {}).get("odds") or [] if "3_WAY" in str(o.get("description"))]
+        note.append(f"Regulation feed sample: keys {sorted(x)}, id {x.get('gameId')}, away {(x.get('awayTeam') or {}).get('abbrev')}, start {x.get('startTimeUTC')}, odds {q}"[:600])
 
 
 # First period from the sportsbook's own game total and money line: this season's average first period, moved by how far the total and the favorite are from normal.
