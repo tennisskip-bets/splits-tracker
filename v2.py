@@ -387,6 +387,19 @@ def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
             + "".join(panel(i, i == on, m, ch) for i, (m, ch) in enumerate(M)) + (f"<div class='more'>{after}</div>" if fold else after) + "</article>")
 
 
+def no_splits(M):
+    """Where a chart would go: say that bets and money aren't posted, and which tabs do have them."""
+    T = ("Spread", "Total", "Money line")
+    have = [t for t, (_, ch) in zip(T, M) if "% of money" in ch]
+    out = []
+    for t, (m, ch) in zip(T, M):
+        if not ch:
+            ch = (f"<div class='ch'><b style='display:block;font-size:15px'>No {t.lower()} bets or money</b>ScoresAndOdds {'didn' if FROZEN[0] else 'hasn'}\u2019t post{'' if FROZEN[0] else 'ed'} "
+                  + (f"{t.lower()} bets or money for this game. See the {' and '.join(have)} tab{'s' if len(have) > 1 else ''}.</div>" if have else f"any bets or money for this game{'' if FROZEN[0] else ' yet'}.</div>"))
+        out.append((m, ch))
+    return out
+
+
 def with_moves(M, html_):
     """Put the line movement table under the graph of every bet type that shows a number."""
     return [({**m, "mv": html_} if m.get("name") != "1st period" else m, ch) for m, ch in M]
@@ -1429,6 +1442,7 @@ class Men:
                 continue
             self.top_reads(slug, tip, M)
             self.model_tags(slug, tip, M)
+            M = no_splits(M)
             fits, codes = M[0][0]["fits"], set(M[0][0]["codes"] + M[1][0]["codes"])
             self.nfit += bool(fits)
             yes = any(m["yes"] for m, _ in M)
