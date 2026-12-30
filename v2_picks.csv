@@ -19,7 +19,7 @@ chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Nort
 2026-12-29_bulls-vs-hawks/401910211|Spread,2026-12-28 23:47,NBA,Bulls @ Hawks,Spread,a,Bulls +5.5,5.5,1.91,52.4,our model 116-85,2026-12-29 19:00,2026-12-29_bulls-vs-hawks/401910211,
 2026-12-29_grizzlies-vs-spurs/401910215|Spread,2026-12-29 00:32,NBA,Spurs @ Grizzlies,Spread,h,Grizzlies +4.5,4.5,1.94,51.5,our model 116-85,2026-12-29 20:00,2026-12-29_grizzlies-vs-spurs/401910215,
 2026-12-29_nets-vs-trail-blazers/401910217|Spread,2026-12-29 08:32,NBA,Nets @ Trail Blazers,Spread,a,Nets +7.5,7.5,1.94,51.5,our model 360-317,2026-12-29 22:00,2026-12-29_nets-vs-trail-blazers/401910217,
-2026-12-29_hurricanes-vs-penguins|Winner,2026-12-29 08:56,NHL,Hurricanes @ Penguins,Winner,a,Hurricanes to win,0,1.46,68.6,S1 76-32,2026-12-29 19:00,2026-12-29_hurricanes-vs-penguins,
+2026-12-29_hurricanes-vs-penguins|Winner,2026-12-29 08:56,NHL,Hurricanes @ Penguins,Winner,a,Hurricanes to win,0,1.46,68.6,S1 76-32,2026-12-29 19:00,2026-12-29_hurricanes-vs-penguins,won
 401921856|Spread,2026-12-29 09:32,NCAAW,Iowa @ Illinois,Spread,h,Illinois +4.5,4.5,1.93,51.9,our model 75-66,2026-12-29 13:00,401921856,lost
 401921859|Spread,2026-12-29 09:32,NCAAW,Purdue @ Penn State,Spread,h,Penn State +4.5,4.5,1.93,51.9,our model 176-146,2026-12-29 18:00,401921859,lost
 colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denver +14.5,14.5,1.93,51.9,S1 97-82,2026-12-29 20:00,colorado-vs-denver,
