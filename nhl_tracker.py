@@ -32,7 +32,7 @@ GF = ["game", "date", "slug", "away", "home", "away_code", "home_code", "game_id
       "m_lh", "m_la", "m_pa", "m_ph", "m_pa15", "m_ph15", "m_tot", "m_at",
       "g_away", "g_away_st", "g_home", "g_home_st", "g_away_usual", "g_home_usual",
       "away_final", "home_final", "last_period", "nda_ph", "nda_at",
-      "nda_gate", "nda_pick", "reg_pa", "reg_ph", "reg_at", "p1_o15", "p1_a", "p1_h", "p1_lam", "p1_at"]
+      "nda_gate", "nda_pick", "reg_pa", "reg_ph", "reg_at", "p1_o15", "p1_a", "p1_h", "p1_lam", "p1_at", "e_ml", "e_to", "e_pl"]
 LF = ["ts", "game", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
       "sb", "sm", "tb", "tm", "mb", "mm"]                 # b/m = bets/money % on the away team, or on the over
 NICK = {"ducks": "ANA", "bruins": "BOS", "sabres": "BUF", "hurricanes": "CAR", "blue jackets": "CBJ", "flames": "CGY",
@@ -262,6 +262,37 @@ def regulation_prices(now, games, note):
         x = L[0]
         q = [{k: o.get(k) for k in o} for o in (x.get("homeTeam") or {}).get("odds") or [] if "3_WAY" in str(o.get("description"))]
         note.append(f"Regulation feed sample: keys {sorted(x)}, id {x.get('gameId')}, away {(x.get('awayTeam') or {}).get('abbrev')}, start {x.get('startTimeUTC')}, odds {q}"[:600])
+
+
+# Early lines: the first time our chance is 1+ point above what a price needs, more than 12 hours before the start. One bet per game and bet type, saved once and never changed:
+# e_ml, e_to, e_pl = side|line|price|our chance|when. Rules fixed on 2026-12-30.
+EARLY_HOURS, EARLY_EDGE = 12, 1.0
+
+
+def early_edge(g, P, mk):
+    """(side, line, price, our chance %) for the better side of one bet type right now, if it beats its price by enough."""
+    v, best = model_view(g, P), None
+    if not v or mk not in v:
+        return None
+    for i, side in enumerate("ab"):
+        p, q = price_of(g, mk, side), v[mk][i]
+        if p and q is not None and 100 * q - 100 / p >= EARLY_EDGE and (not best or 100 * q - 100 / p > best[3] - 100 / best[2]):
+            best = (side, {"ml": "", "to": g.get("total"), "pl": g.get("spread")}[mk], p, 100 * q)
+    return best
+
+
+def early_lines(now, games, P, note):
+    n = 0
+    for g in games.values():
+        tip = nb.parse_time(g.get("tip_et"))
+        if not tip or (tip - now).total_seconds() <= EARLY_HOURS * 3600:
+            continue
+        for mk in ("ml", "to", "pl"):
+            x = None if g.get(f"e_{mk}") else early_edge(g, P, mk)
+            if x:
+                g[f"e_{mk}"] = f"{x[0]}|{x[1]}|{x[2]:.4f}|{x[3]:.1f}|{now:%Y-%m-%d %H:%M}"
+                n += 1
+    note.append(f"Early lines: {n} new")
 
 
 # First period from the sportsbook's own game total and money line: this season's average first period, moved by how far the total and the favorite are from normal.
@@ -1049,6 +1080,10 @@ def main(now=None):
         second_opinion(now, games, state, note)
     except Exception as e:
         note.append(f"Error reading NHL Daily Analytics: {str(e)[:120]}")
+    try:
+        early_lines(now, games, P, note)
+    except Exception as e:
+        note.append(f"Error in early lines: {type(e).__name__} {str(e)[:120]}")
     try:
         first_period(now, games, note)
     except Exception as e:

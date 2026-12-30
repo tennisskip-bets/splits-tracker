@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import math
 from datetime import datetime, timedelta
 
 import fairprice
@@ -673,6 +674,47 @@ def both_record(games, P):
     return w, l, u
 
 
+# Early lines test. nhl_tracker.py saves each bet the first time it qualifies. The first EARLY_N finished bets, graded at the early price, one decision:
+#   Passed: units per bet at least TEST_Z standard errors above zero. Turned down: no profit. Between is "Not proven". Line moves are shown but don't decide it.
+EARLY_N, NHL_BETS = 300, (("ml", "Winner"), ("to", "Total"), ("pl", "Puck line"))
+
+
+def early_bets(games):
+    """Every saved early bet, oldest first, with the last price before the start and the result."""
+    out = []
+    for g in games.values():
+        for mk, _ in NHL_BETS:
+            v = (g.get(f"e_{mk}") or "").split("|")
+            if len(v) != 5:
+                continue
+            side, line, p, me, at = v
+            then = {**g, **({"total": line} if mk == "to" else {"spread": line} if mk == "pl" else {})}
+            c, cur, move = nhl.price_of(g, mk, side), {"to": g.get("total"), "pl": g.get("spread")}.get(mk, ""), 0
+            if mk != "ml" and None not in (num(line), num(cur)) and num(line) != num(cur):
+                d = num(cur) - num(line)                                                    # over wants the total to rise; the road team wants its spread to fall
+                move = 1 if (d > 0) == ((side == "a") == (mk == "to")) else -1
+            elif c:
+                d = 1 / c - 1 / num(p)
+                move = 1 if d >= 0.005 else -1 if d <= -0.005 else 0
+            out.append({"g": g, "mk": mk, "side": side, "line": line, "p": num(p), "me": num(me), "at": at, "now": c, "cur": cur, "move": move, "won": nhl.outcome(then, mk, side)})
+    return sorted(out, key=lambda b: (b["at"], b["g"]["tip_et"], b["g"]["game"], b["mk"]))
+
+
+def early_stat(L):
+    L = [b for b in L if b["won"] is not None]
+    w, u = sum(b["won"] for b in L), [b["p"] - 1 if b["won"] else -1 for b in L]
+    return {"n": len(L), "w": int(w), "u": sum(u), "units": u, "for": sum(b["move"] > 0 for b in L), "against": sum(b["move"] < 0 for b in L)}
+
+
+def early_test(games):
+    r = early_stat([b for b in early_bets(games) if b["won"] is not None][:EARLY_N])
+    if r["n"] == EARLY_N:
+        m = r["u"] / EARLY_N
+        se = (sum((x - m) ** 2 for x in r["units"]) / (EARLY_N - 1) / EARLY_N) ** 0.5
+        r["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
+    return r
+
+
 def early_gate(G):
     """{game: 'a' or 'b'}: the same kind of gate from our own model, for one day's games. The day's biggest gaps between the teams, home ice taken out:
     within 70% of the biggest, at least 0.387, and at most 40% of the games. It agreed with theirs on 73 of its 127 games this season."""
@@ -839,6 +881,45 @@ class Nhl:
             self._both = both_record(self.games, self.P)
         return self._both
 
+    def early_name(self, g, mk, side, line):
+        x, team = num(line), g["away"] if side == "a" else g["home"]
+        return f"{team} to win" if mk == "ml" else f"{'Over' if side == 'a' else 'Under'} {x:g}" if mk == "to" else f"{team} {nba.sgn(x if side == 'a' else -x)}"
+
+    def early_note(self, g, mk):
+        """On a game card: we liked this at the first price, and that price has gone."""
+        b = next((b for b in early_bets({"": g}) if b["mk"] == mk), None)
+        if not b or b["move"] <= 0 or not b["now"]:
+            return ""
+        now = f"It's {b['now']:.2f} now." if mk == "ml" or num(b["line"]) == num(b["cur"]) else f"The line is {self.early_name(g, mk, b['side'], b['cur'])} now."
+        return (f"<div class='v ov'><b>Early price is gone</b>We liked {E(self.early_name(g, mk, b['side'], b['line']))} at {b['p']:.2f} when the line was fresh. {E(now)} Close to puck drop, our edge has usually been used up.</div>")
+
+    def early(self):
+        """Early lines: what qualifies now, how the prices have moved on upcoming games, and the record."""
+        B, now, live, day = early_bets(self.games), self.now, [], 86400
+        for g in self.up:
+            tip = nba.parse_time(g["tip_et"])
+            if (tip - now).total_seconds() > nhl.EARLY_HOURS * 3600:
+                live += [(g, mk, x) for mk, _ in NHL_BETS for x in [nhl.early_edge(g, self.P, mk)] if x]
+        live.sort(key=lambda z: -(z[2][3] - need(z[2][2])))
+        rows = "".join(f"<a class='row' href='#{E(g['game'])}'><span><b>{E(self.early_name(g, mk, x[0], x[1]))}</b><span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span><span>We say {x[3]:.0f}%, needs {need(x[2]):.0f}%</span></span>"
+                       f"<em>{x[2]:.2f}<span style='display:block;font-weight:400;font-size:13px'>take {math.ceil(10000 / (x[3] - nhl.EARLY_EDGE) - 1e-6) / 100:.2f}+</span></em></a>" for g, mk, x in live)
+        o = ("<section class='card' style='gap:10px'><h2>Early lines</h2><p class='sub'>More than 12 hours before puck drop, and our chance is at least 1 point above what the price needs. In testing, not picks.</p>"
+             + (f"<div>{rows}</div>" if rows else "<p>Nothing qualifies right now.</p>"))
+        ahead = [b for b in B if b["g"] in self.up and b["now"] and (nba.parse_time(b["g"]["tip_et"]) - now).total_seconds() < day]
+        if ahead:
+            say = {1: ("ok", "Our way"), -1: ("no", "Against us"), 0: ("", "Same")}
+            rows = "".join(f"<div class='row lg'><span><b>{E(self.early_name(b['g'], b['mk'], b['side'], b['line']))}</b><span>{E(b['g']['away'])} @ {E(b['g']['home'])}</span><span>{b['p']:.2f} \u2192 {b['now']:.2f}"
+                           + (f", line now {E(self.early_name(b['g'], b['mk'], b['side'], b['cur']))}" if b["mk"] != "ml" and num(b["line"]) != num(b["cur"]) else "") + f"</span></span><em class='{say[b['move']][0]}'>{say[b['move']][1]}</em></div>" for b in ahead)
+            o += f"<details><summary>Next 24 hours: did the line move our way?</summary><p class='sub' style='margin:10px 0'>The first price that qualified, and the price now. Moves under half a point of win chance count as the same.</p><div>{rows}</div></details>"
+        a = early_stat(B)
+        if a["n"]:
+            z, t = (lambda u: f"{u if abs(u) >= 0.05 else 0:+.1f}"), ""
+            for mk, name in NHL_BETS:
+                q = early_stat([b for b in B if b["mk"] == mk])
+                t += f"<span class='l'><b>{name}</b></span>" + (cell(f"{q['for']}-{q['against']}", "", "w" if q["for"] > q["against"] else "g") + cell(f"{q['w']}-{q['n'] - q['w']}", "", "g") + cell(z(q["u"]), "", "g") if q["n"] else "<span class='c g'>\u2013</span>" * 3)
+            o += f"<div class='t q4'><span class='l'>Since December 30</span><b>Our way / against</b><b>Record</b><b>Units</b>{t}</div>"
+        return ("<div class='list' style='margin-top:12px'>" + o + "<p class='sub'>Over the last two seasons, betting the opener came out about even (+35 units on 3,473 bets), and the same rule at the closing price lost 140 units.</p></section></div>")
+
     def gate_box(self, g):
         """The regulation test on one card: the gate-cleared team and price, or our own early guess before their update."""
         if not hasattr(self, "_early"):
@@ -958,6 +1039,9 @@ class Nhl:
             M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
             try:
                 M[0][0]["extra"] = M[0][0].get("extra", "") + self.gate_box(g)
+                if not FROZEN[0]:
+                    for (m, _), mk in zip(M, ("ml", "to", "pl")):
+                        m["extra"] = m.get("extra", "") + self.early_note(g, mk)
             except Exception as e:                                                                 # the test never stops the page
                 print("regulation test skipped:", repr(e)[:120])
             hits = [m for m, _ in M if m.get("match")]
@@ -969,6 +1053,10 @@ class Nhl:
         top, rest = [x for x in C if x[1] or x[2]], [x for x in C if not (x[1] or x[2])]
         npk, nm = sum(x[1] for x in C), sum(len(x[2]) for x in C)
         body = tiles((len(C), "Games ahead"), (npk, "Pick right now" if npk == 1 else "Picks right now"), (nm, "System match, not a pick yet" if nm == 1 else "System matches, not picks yet"), (f"{u:+.0f}", f"Units if you'd bet every money line our model liked, {w}-{l}. That's why it makes no picks"))
+        try:
+            body += f"<style>{RESULTS_CSS}</style>" + self.early()
+        except Exception as e:                                                                     # the test never stops the page
+            print("early lines skipped:", repr(e)[:160])
         body += ("<div class='list' style='margin-top:12px'><details class='gp'><summary>Does a bigger gap win more?</summary><div class='t'><span class='l'>Our chance above what the price needs</span><b>Record</b><b>Units</b>"
                  + "".join(f"<span class='l'><b>{n}</b></span><span class='c g'>{a}-{b}</span><span class='c g'>{x:+.0f}</span>" for n, a, b, x in GAPS)
                  + "</div><p>Past money line bets on every side our model liked, 1,855 games. With a real edge, the units would climb as the gap grows.</p></details></div>")
@@ -2060,7 +2148,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params())}
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H)}
 
 
 def model_body():
@@ -2100,6 +2188,18 @@ def model_body():
             b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
 
+    def early(r):
+        n, v = r["n"], r.get("verdict")
+        b = ("<div class='v'><b>Early lines</b>Bet the winner, total or puck line the first time our chance is 1+ point above the price, more than 12 hours before puck drop. Past openers came out about even over two seasons.</div>"
+             f"<div class='pb' role='img' aria-label='{n} of {EARLY_N} bets'><i style='width:{100 * n / EARLY_N:g}%'></i></div>")
+        if n:
+            b += f"<p><b>New bets: {r['w']}-{n - r['w']}</b>, {r['u'] if abs(r['u']) >= 0.05 else 0:+.1f} units. Lines moved our way {r['for']} times and against us {r['against']}.</p>"
+        if v:
+            b += f"<p><b>Result: {v}.</b> " + {"Passed": "Betting early made more than luck would likely explain.", "Not proven": "It made a little, but that could be luck.", "Turned down": "It didn't make money at the early price."}[v] + "</p>"
+        else:
+            b += f"<p><b>To pass:</b> it has to make money at the early price, by more than luck would likely explain.</p><p class='sub'>We decide once, at {EARLY_N} bets. Lines moving our way is a good sign but isn't enough. It makes no picks while it runs.</p>"
+        return _card("Test finished" if v else "Being tested now", f"{n} of {EARLY_N} bets", b)
+
     waiting = lambda what, why, note: _card("Up next", "Not started", f"<div class='v'><b>{what}</b>{why}</div><p class='sub'>{note}</p>")
     P=_page("nba","Spread: small sign of an edge",1,"Mixing in our spread came slightly closer than the line alone. Our total did not.",
      _card("How close we get","1,398 past games",_miss([("Spread","points off",("11.00","10.93","10.91")),("Total","points off",("14.83","14.48","14.50"))])+f"<p class='sub'>{MISS}</p>")
@@ -2122,7 +2222,7 @@ def model_body():
                      + "</div><p class='sub'>Miss score on our win chances. Lower is better, and a coin flip is 0.6931. Games through December 25. Last season form made little difference.</p>")
                + _card("When we say 55%, do they win 55%?", "", "<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"
                        + "".join(f"<span class='l'><b>{n}</b>{k} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for n, k, x, y in cal) + "</div><p class='sub'>From 1,855 past games. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
-               + gate(R["gate"])
+               + gate(R["gate"]) + early(R["early"])
                + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("First period from the total and money line", "Beat our old first-period number on over 1.5 in both seasons", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
                                                         ("Missing skaters", "Tested with who actually dressed, no reliable gain", "Turned down"), ("Rest, busy weeks and travel", "No reliable gain from any of the three", "Turned down"), ("Starting goalies", "Three versions, no reliable gain", "Turned down"),
                                                         ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down"),
@@ -2139,7 +2239,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"]])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"]])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
