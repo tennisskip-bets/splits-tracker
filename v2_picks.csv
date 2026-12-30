@@ -25,7 +25,7 @@ chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Nort
 colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denver +14.5,14.5,1.93,51.9,S1 97-82,2026-12-29 20:00,colorado-vs-denver,won
 401922063|Spread,2026-12-29 10:02,NCAAW,Washington @ Nebraska,Spread,a,Washington +5.5,5.5,1.98,50.5,our model 329-295,2026-12-29 20:00,401922063,won
 401922061|Spread,2026-12-29 12:32,NCAAW,Rutgers @ Indiana,Spread,h,Indiana -8.5,-8.5,1.93,51.9,our model 176-146,2026-12-29 19:00,401922061,won
-ohio-state-vs-oregon|Spread,2026-12-29 14:47,NCAAB,Oregon @ Ohio State,Spread,a,Oregon +9.5,9.5,1.91,52.4,"S5 58-43, conflict S2 S6",2026-12-30 16:00,ohio-state-vs-oregon,
+ohio-state-vs-oregon|Spread,2026-12-29 14:47,NCAAB,Oregon @ Ohio State,Spread,a,Oregon +9.5,9.5,1.91,52.4,"S5 58-43, conflict S2 S6",2026-12-30 16:00,ohio-state-vs-oregon,lost
 tennessee-tech-vs-wofford|Spread,2026-12-29 15:47,NCAAB,Tennessee Tech @ Wofford,Spread,h,Wofford +9.5,9.5,1.91,52.4,S1 98-82,2026-12-30 18:00,tennessee-tech-vs-wofford,
 dayton-vs-la-salle|Spread,2026-12-29 15:47,NCAAB,La Salle @ Dayton,Spread,a,La Salle +10.5,10.5,1.98,50.5,"S5 58-43, conflict S2 S6",2026-12-30 19:00,dayton-vs-la-salle,
 boston-university-vs-loyola-maryland|Spread,2026-12-29 16:47,NCAAB,Boston University @ Loyola Maryland,Spread,h,Loyola Maryland +10.5,10.5,1.94,51.5,S1 98-82,2026-12-30 14:00,boston-university-vs-loyola-maryland,won
@@ -48,3 +48,4 @@ louisiana-monroe-vs-old-dominion|Spread,2026-12-30 16:47,NCAAB,Louisiana-Monroe 
 missouri-state-vs-sam-houston|Spread,2026-12-30 16:47,NCAAB,Missouri State @ Sam Houston,Spread,a,Missouri State +14.5,14.5,1.96,51.0,"S1 102-85, conflict S6",2026-12-31 15:30,missouri-state-vs-sam-houston,
 long-beach-state-vs-uc-irvine|Spread,2026-12-30 16:47,NCAAB,UC Irvine @ Long Beach State,Spread,h,Long Beach State +9.5,9.5,1.98,50.5,S1 102-85,2026-12-31 18:00,long-beach-state-vs-uc-irvine,
 north-texas-vs-wichita-state|Spread,2026-12-30 16:47,NCAAB,North Texas @ Wichita State,Spread,a,North Texas +9.5,9.5,1.90,52.6,"S5 59-46, conflict S2 S6",2026-12-31 20:00,north-texas-vs-wichita-state,
+401922865|Spread,2026-12-30 18:17,NCAAW,Arizona State @ Colorado,Spread,a,Arizona State -1.5,-1.5,1.93,51.9,our model 178-148,2026-12-30 20:00,401922865,
