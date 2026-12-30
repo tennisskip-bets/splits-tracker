@@ -31,7 +31,8 @@ GF = ["game", "date", "slug", "away", "home", "away_code", "home_code", "game_id
       "open_spread", "spread", "spread_apx", "spread_hpx", "open_total", "total", "over_px", "under_px", "ml_a", "ml_h",
       "m_lh", "m_la", "m_pa", "m_ph", "m_pa15", "m_ph15", "m_tot", "m_at",
       "g_away", "g_away_st", "g_home", "g_home_st", "g_away_usual", "g_home_usual",
-      "away_final", "home_final", "last_period", "nda_ph", "nda_at"]
+      "away_final", "home_final", "last_period", "nda_ph", "nda_at",
+      "nda_gate", "nda_pick", "reg_pa", "reg_ph", "reg_at", "p1_o15", "p1_a", "p1_h", "p1_lam", "p1_at"]
 LF = ["ts", "game", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
       "sb", "sm", "tb", "tm", "mb", "mm"]                 # b/m = bets/money % on the away team, or on the over
 NICK = {"ducks": "ANA", "bruins": "BOS", "sabres": "BUF", "hurricanes": "CAR", "blue jackets": "CBJ", "flames": "CGY",
@@ -201,8 +202,68 @@ def second_opinion(now, games, state, note):
             continue
         if isinstance(p, (int, float)) and 0.02 < p < 0.98:
             g["nda_ph"], g["nda_at"] = f"{p:.4f}", state["nda_try"]
+            pick = {g["away_code"]: "a", g["home_code"]: "b"}.get(x.get("projected"), "")
+            g["nda_gate"], g["nda_pick"] = "" if not pick or not isinstance(x.get("gate_cleared"), bool) else str(int(x["gate_cleared"])), pick      # gate: one of the day's biggest rating gaps
             n += 1
     note.append(f"NHL Daily Analytics: saved {n} of {len(L)} games on its {j.get('date')} slate" + ("" if n or not L else ". Page opened but no upcoming game matched ours"))
+
+
+# Regulation (three-way) prices from the NHL's own odds feed, which carries its US betting partner's lines. Only the last one before the start is kept.
+REG_URL = "https://api-web.nhle.com/v1/partner-game/US/now"
+
+
+def regulation_prices(now, games, note):
+    j = requests.get(REG_URL, timeout=20).json()
+    by, n, seen = {str(g.get("game_id")): g for g in games.values() if g.get("game_id")}, 0, set()
+
+    def price(team):
+        for o in team.get("odds") or []:
+            seen.add(str(o.get("description")))
+            if o.get("description") == "MONEY_LINE_3_WAY":
+                v = num(str(o.get("value")).replace("+", ""))
+                return f"{v:+.0f}" if v is not None and abs(v) >= 100 else ""
+        return ""
+    for x in j.get("games") or []:
+        g = by.get(str(x.get("gameId") or x.get("gameid") or ""))
+        tip = nb.parse_time(g.get("tip_et")) if g else None
+        a, h = price(x.get("awayTeam") or {}), price(x.get("homeTeam") or {})
+        if g and tip and now < tip and a and h:
+            g["reg_pa"], g["reg_ph"], g["reg_at"] = a, h, now.strftime("%Y-%m-%d %H:%M")
+            n += 1
+    who = (j.get("bettingPartner") or {}).get("name") or "partner"
+    note.append(f"Regulation prices: saved {n} of {len(j.get('games') or [])} games from the NHL feed ({who})" + ("" if n else f". Bet types seen: {', '.join(sorted(seen)[:12]) or 'none'}"))
+
+
+# First period from the sportsbook's own game total and money line: this season's average first period, moved by how far the total and the favorite are from normal.
+# Fitted 2026-12-30 on 1,452 games (2025-26 and 2026-27). Checked by fitting on one season and testing on the other, both ways: over 1.5 beat our old number each time.
+P1_BASE, P1_TOTAL, P1_ML = 0.0226, 0.1436, 0.1442
+
+
+def first_period(now, games, note):
+    """Save each upcoming game's first period chances. They stop changing at the start, so they can be graded."""
+    up = [g for g in games.values() if nb.parse_time(g.get("tip_et")) and nb.parse_time(g["tip_et"]) > now]
+    if not up:
+        return
+    T, L, prior, _ = m1.live_state(m1.load_games(), now.date(), m1.current_season(now.date()))
+    f, n = m1.snapshot(T, L, prior, "", "", False, False), 0
+    for g in up:
+        a, h, t, o, u = price_of(g, "ml", "a"), price_of(g, "ml", "b"), num(g.get("total")), num(g.get("over_px")), num(g.get("under_px"))
+        mu = m1.implied_mean(t, o, u) if None not in (a, h, t, o, u) else None
+        if not mu:
+            continue
+        z, x = math.log(a / h) - 0.2, mu - 6.25
+        lh, la = f["Lh"] * math.exp(P1_BASE + P1_TOTAL * x + P1_ML * z), f["La"] * math.exp(P1_BASE + P1_TOTAL * x - P1_ML * z)
+        g.update(p1_o15=f"{m1.pois_over(lh + la)[1]:.4f}", p1_a=f"{1 - math.exp(-la):.4f}", p1_h=f"{1 - math.exp(-lh):.4f}", p1_lam=f"{lh + la:.3f}", p1_at=now.strftime("%Y-%m-%d %H:%M"))
+        n += 1
+    note.append(f"First period: priced {n} of {len(up)} games from the total and money line")
+
+
+def reg_result(g, side):
+    """1 if this side ('a' or 'b') won in regulation, 0 if not, None if the game isn't over."""
+    a, h = num(g.get("away_final")), num(g.get("home_final"))
+    if a is None or h is None or not g.get("last_period"):
+        return None
+    return int(g["last_period"] == "REG" and (a > h) == (side == "a"))
 
 
 def three_views(g, P):
@@ -958,6 +1019,14 @@ def main(now=None):
         second_opinion(now, games, state, note)
     except Exception as e:
         note.append(f"Error reading NHL Daily Analytics: {str(e)[:120]}")
+    try:
+        first_period(now, games, note)
+    except Exception as e:
+        note.append(f"Error in first period: {type(e).__name__} {str(e)[:120]}")
+    try:
+        regulation_prices(now, games, note)
+    except Exception as e:
+        note.append(f"Error reading regulation prices: {type(e).__name__} {str(e)[:120]}")
     nb.write(GAMES, GF, sorted(games.values(), key=lambda g: (g.get("tip_et", ""), g["game"])))
     nb.write(LOG, LF, log)
     nb.write(GLOG, GLF, glog)

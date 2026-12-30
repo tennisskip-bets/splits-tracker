@@ -861,28 +861,40 @@ class Nhl:
         return ""
 
     def period(self, g):
-        """First period over/under 1.5. No sportsbook prices are saved for it, so it shows our chance and the price worth taking."""
-        x = self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))
-        m = {"name": "1st period", "a": "Over 1.5", "h": "Under 1.5", "pa": None, "ph": None, "rows": [], "hd": "Our chance", "yes": False}
-        if not x:
-            return {**m, "pick": "No number yet", "st": "Waiting", "why": "Our first period model hasn't priced this game yet.", "hd": ""}
-        p, lo, hi = (100 * num(x[k]) for k in ("p_o15", "p_o05", "p_o25"))
-        want = lambda c: f"{int(100 * 100 / (c - CUSHION) + 0.9999) / 100:.2f}"
+        """First period chances from the sportsbook's own total and money line. A price check: we have no first period prices to grade bets with."""
+        o, a, h = (num(g.get(k)) for k in ("p1_o15", "p1_a", "p1_h"))
+        m = {"name": "1st period", "a": "Yes / over", "h": "No / under", "pa": None, "ph": None, "rows": [], "hd": "1st period", "yes": False}
+        if None in (o, a, h):
+            return {**m, "pick": "No number yet", "st": "Waiting", "why": "This needs the sportsbook's total and money line, and one of them isn't posted yet.", "hd": "", "a": "", "h": ""}
         two = lambda n, sub, c: (n, sub, cell(f"{c:.0f}%", f"fair {100 / c:.2f}", "g"), cell(f"{100 - c:.0f}%", f"fair {100 / (100 - c):.2f}", "g"))
-        m["rows"] = [two("1.5 goals", f"Expects {num(x['lam_final']):.1f}", p), two("0.5 goals", "Over or under", lo), two("2.5 goals", "Over or under", hi)]
-        n = len(self.fp_done)
-        live = f" So far overs have hit {100 * sum(y for _, y in self.fp_done) / n:.0f}% in {n} graded games, and we expected {100 * sum(q for q, _ in self.fp_done) / n:.0f}%." if n else ""
-        return {**m, "a": "Over", "h": "Under", "st": f"{p:.0f}% over", "pick": f"Over 1.5 goals: {p:.0f}%", "why": "We don't have sportsbook prices for the first period, so this can't be a pick. Compare it with your book." + live,
-                "till": f"Look for {want(p)} or better on the over 1.5, or {want(100 - p)} or better on the under."}
+        A, H, pa, ph, t = g["away"], g["home"], dec(g.get("ml_a")), dec(g.get("ml_h")), num(g.get("total"))
+        src = f" ({t:g}) and money line ({A if pa < ph else H} {min(pa, ph):.2f})" if None not in (pa, ph, t) else " and money line"
+        m["rows"] = [two("Over 1.5 goals", f"Expects {num(g['p1_lam']):.1f}", 100 * o), two(f"{A} score", "1 or more", 100 * a), two(f"{H} score", "1 or more", 100 * h),
+                     ("Over 0.5 goals", "Same every game", cell("83%", "fair 1.20", "g"), cell("17%", "fair 5.88", "g"))]
+        return {**m, "st": f"{100 * o:.0f}% over", "pick": "Price check, not a pick", "why": f"Built from the sportsbook's own total{src}. A better price than the fair one means the first period is out of line with the rest of the game."}
+
+    def period_live(self):
+        """(games, overs, our number's expected overs, the old number's) for finished games with both numbers saved before the start."""
+        L = []
+        for g in self.games.values():
+            x, o = self.fp.get((g["date"], g.get("away_code"), g.get("home_code"))), num(g.get("p1_o15"))
+            if x and o is not None and num(x.get("total_1p")) is not None:
+                L.append((num(x["total_1p"]) > 1.5, o, num(x["p_o15"])))
+        return len(L), *(sum(v[i] for v in L) for i in range(3))
 
     def period_list(self):
-        L = [(g, self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))) for g in self.up]
-        L = [(g, x) for g, x in L if x]
+        L = sorted((g for g in self.up if num(g.get("p1_o15")) is not None), key=lambda g: (g["date"], -num(g["p1_o15"])))
         if not L:
             return ""
-        o = "".join(f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{100 * num(x['p_o15']):.0f}% over<span style='display:block;font-weight:400;font-size:13px'>fair {1 / num(x['p_o15']):.2f} / {1 / (1 - num(x['p_o15'])):.2f}</span></em></a>" for g, x in L)
-        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>First period goals</h2><p class='sub'>Our chance of over 1.5, with fair prices for the over and the under.</p>"
-                f"<details><summary>Show all {len(L)} games</summary><div style='margin-top:12px'>{o}</div></details><a class='btn' href='../nhl1p.html'>First period results and backtest</a></section></div>")
+        o, first = "", L[0]["date"]
+        row = lambda g: (f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))} \u00b7 total {num(g['total']):g}</span></span>"
+                         f"<em>{100 * num(g['p1_o15']):.0f}% over<span style='display:block;font-weight:400;font-size:13px'>fair {1 / num(g['p1_o15']):.2f} / {1 / (1 - num(g['p1_o15'])):.2f}</span></em></a>")
+        a, b = "".join(row(g) for g in L if g["date"] == first), [g for g in L if g["date"] != first]
+        o = f"<div>{a}</div>" + (f"<details><summary>Show {len(b)} later game{'' if len(b) == 1 else 's'}</summary><div>{''.join(row(g) for g in b)}</div></details>" if b else "")
+        n, hit, new, old = self.period_live()
+        live = f"<p><b>Since December 30:</b> over 1.5 hit in {hit} of {n} games. This number expected {new:.1f}, and our old one expected {old:.1f}.{' Too early to read.' if n < FEW else ''}</p>" if n else ""
+        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>First period, over 1.5</h2><p class='sub'>Fair prices for the over and the under. A price check, not picks. In past games, the highest fifth went over 62% of the time and the lowest fifth 50%.</p>"
+                f"{o}{live}<a class='btn' href='../nhl1p.html'>Old number and backtest</a></section></div>")
 
     def tags(self, g, mk):
         """The systems that fit this bet type, then its tags."""
@@ -2111,7 +2123,7 @@ def model_body():
                + _card("When we say 55%, do they win 55%?", "", "<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"
                        + "".join(f"<span class='l'><b>{n}</b>{k} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for n, k, x, y in cal) + "</div><p class='sub'>From 1,855 past games. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
                + gate(R["gate"])
-               + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
+               + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("First period from the total and money line", "Beat our old first-period number on over 1.5 in both seasons", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
                                                         ("Missing skaters", "Tested with who actually dressed, no reliable gain", "Turned down"), ("Rest, busy weeks and travel", "No reliable gain from any of the three", "Turned down"), ("Starting goalies", "Three versions, no reliable gain", "Turned down"),
                                                         ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down"),
                                                         ("Both models like the same winner", f"{R['both'][0]}-{R['both'][1]} this season, {R['both'][2]:+.0f} units. Agreeing isn't an edge", "Turned down"),
