@@ -1,17 +1,17 @@
 {
  "season": "2026-12-29 17:15",
- "run": "2026-12-29 18:48",
+ "run": "2026-12-29 19:01",
  "note": [
-  "2026-12-29: 9 games before tip-off, splits for 9 (9 from their own pages)",
+  "2026-12-29: 6 games before tip-off, splits for 6 (6 from their own pages)",
   "2026-12-30: 6 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Tue 6:30 PM: 24 of 30 teams filed",
+  "NBA report Tue 6:45 PM: 24 of 30 teams filed",
   "Injuries: 1 status changes this run",
-  "ESPN BPI: saved for 15 of 15 games"
+  "ESPN BPI: saved for 12 of 12 games"
  ],
  "finished": 482,
- "log_rows": 1423,
+ "log_rows": 1428,
  "players": "2026-12-29",
- "espn_n": 111,
+ "espn_n": 110,
  "official_check": {
   "2026-11-19 warriors": "not submitted",
   "2026-11-19 grizzlies": "not submitted",
@@ -64,7 +64,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-29 18:30",
+ "official_last": "2026-12-29 18:45",
  "own_page": [
   "2026-12-29_76ers-vs-kings",
   "2026-12-29_bucks-vs-thunder",
