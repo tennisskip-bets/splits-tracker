@@ -38,7 +38,7 @@ INJF = ["ts", "team", "player", "was", "now", "espn_date", "game", "src"]
 INJC = ["game", "team", "player", "status", "src", "asof"]
 GF = ["game", "date", "slug", "away", "home", "event_id", "tip_et", "first_seen", "last_seen",
       "open_spread", "open_total", "spread", "spread_apx", "spread_hpx", "total", "over_px", "under_px", "ml_a", "ml_h",
-      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "our_adj", "our_if", "inj_a", "inj_h", "inj_sa", "inj_sh"]
+      "bpi_hm", "bpi_tot", "bpi_pa", "bpi_saved", "our_hm", "our_tot", "our_saved", "our_adj", "our_if", "inj_a", "inj_h", "inj_sa", "inj_sh", "e_to"]
 LF = ["ts", "game", "spread", "total", "ml_a", "ml_h", "sb", "sm", "tb", "tm", "mb", "mm"]   # b/m = bets/money % on away or over
 # ---- tag rules, fixed 2026-12-24 before any NBA splits were graded ----
 MOVE = {"spread": 1.0, "total": 1.5}
@@ -1340,6 +1340,34 @@ def build(now, games, log, S, back, note, injlog=(), ppg=None):
     return ours, bpi
 
 
+# Early totals: the first time our total is 4+ points off the sportsbook's, more than 12 hours before tip. Saved once per game and never changed:
+# e_to = side|total|price|our total|when, side 'a' = over, 'b' = under. Rules fixed on 2026-12-30.
+EARLY_HOURS, EARLY_GAP = 12, 4.0
+
+
+def early_total(g):
+    """(side, total, decimal price, our total) if our number is far enough off the total right now."""
+    line, mine = num(g.get("total")), num(g.get("our_tot"))
+    if line is None or mine is None or round(abs(mine - line), 1) < EARLY_GAP:
+        return None
+    side = "a" if mine > line else "b"
+    p = dec(g.get("over_px" if side == "a" else "under_px"))
+    return (side, line, float(p), mine) if p else None
+
+
+def early_totals(now, games, note):
+    n = 0
+    for g in games.values():
+        tip = parse_time(g.get("tip_et"))
+        if not tip or (tip - now).total_seconds() <= EARLY_HOURS * 3600 or g.get("e_to"):
+            continue
+        x = early_total(g)
+        if x:
+            g["e_to"] = f"{x[0]}|{x[1]:g}|{x[2]:.4f}|{x[3]:.1f}|{now:%Y-%m-%d %H:%M}"
+            n += 1
+    note.append(f"Early totals: {n} new")
+
+
 def main(now=None):
     now = now or datetime.now(ET)
     note = []
@@ -1358,6 +1386,10 @@ def main(now=None):
     track_injuries(now, games, injlog, state, ppg, note)
     write(INJLOG, INJF, injlog)
     project(now, games, rat, note, squads, S)
+    try:
+        early_totals(now, games, note)
+    except Exception as e:                                  # the test never stops the tracker
+        note.append(f"Error in early totals: {type(e).__name__} {str(e)[:120]}")
     for k in ("official", "official_day", "inj_since"):
         state.pop(k, None)
     write(GAMES, GF, sorted(games.values(), key=lambda g: g["game"]))

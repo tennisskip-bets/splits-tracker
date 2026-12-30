@@ -409,9 +409,10 @@ def with_moves(M, html_):
 class Nba:
     def __init__(self, now):
         self.now, S = now, nba.all_rows()
+        self.games = nba.read(nba.GAMES)
         self.done = {s["id"]: s for s in S}
         back = {r["event_id"]: r for r in nba.read(nba.BACK)}
-        games = nba.read(nba.GAMES)
+        games = self.games
         self.by, tags = {}, {}
         for r in nba.read(nba.LOG):
             self.by.setdefault(r["game"], []).append(r)
@@ -454,6 +455,34 @@ class Nba:
                 break
             best, x = x, x + step
         return best
+
+    def early(self):
+        """Early totals: what qualifies now, how the totals have moved, and the record."""
+        B, now, name = nba_early_bets(self.games, self.done), self.now, lambda s, x: f"{'Over' if s == 'a' else 'Under'} {x:g}"
+        left, rows = lambda g: (nba.parse_time(g["tip_et"]) - now).total_seconds(), ""
+        live = [(g, x) for g in self.up if left(g) > nba.EARLY_HOURS * 3600 for x in [nba.early_total(g)] if x]
+        for g, (side, line, p, mine) in sorted(live, key=lambda z: -abs(z[1][3] - z[1][1])):
+            worst = f"up to {math.floor((mine - nba.EARLY_GAP) * 2) / 2:g}" if side == "a" else f"down to {math.ceil((mine + nba.EARLY_GAP) * 2) / 2:g}"
+            rows += (f"<a class='row' href='#{E(g['game'])}'><span><b>{name(side, line)}</b><span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span><span>We say {mine:.1f}</span></span>"
+                     f"<em>{p:.2f}<span style='display:block;font-weight:400;font-size:13px'>take {worst}</span></em></a>")
+        o = ("<section class='card' style='gap:10px'><h2>Early totals</h2><p class='sub'>More than 12 hours before tip, and our number is 4+ points off the total. In testing, not picks.</p>"
+             + (f"<div>{rows}</div>" if rows else "<p>Nothing qualifies right now. Totals usually post the evening before.</p>"))
+        say, rows = {1: ("ok", "Our way"), -1: ("no", "Against us"), 0: ("", "Same")}, ""
+        for b in (b for b in B if b["g"] in self.up and b["cur"] is not None):
+            rows += f"<div class='row lg'><span><b>{name(b['side'], b['line'])}</b><span>{E(b['g']['away'])} @ {E(b['g']['home'])}</span><span>{b['line']:g} \u2192 {b['cur']:g}</span></span><em class='{say[b['move']][0]}'>{say[b['move']][1]}</em></div>"
+        if rows:
+            o += f"<details><summary>Did the total move our way?</summary><p class='sub' style='margin:10px 0'>The first total that qualified, and the total now.</p><div>{rows}</div></details>"
+        a = early_stat(B)
+        if a["n"]:
+            o += (f"<div class='t q4'><span class='l'>Since December 30</span><b>Our way / against</b><b>Record</b><b>Units</b><span class='l'><b>Early totals</b></span>{cell(f'{a["for"]}-{a["against"]}', '', 'g')}{cell(f'{a["w"]}-{a["n"] - a["w"]}', '', 'g')}"
+                  f"{cell(f'{a["u"] if abs(a["u"]) >= 0.05 else 0:+.1f}', '', 'g')}</div>")
+        return f"<style>{RESULTS_CSS}</style><div class='list' style='margin-top:12px'>{o}<p class='sub'>At past opening totals this went 236-190 (55%), which could still be luck. The total moved our way 244 times and against us 135.</p></section></div>"
+
+    def early_note(self, g):
+        b = next(iter(nba_early_bets([g], {})), None)
+        if FROZEN[0] or not b or b["move"] <= 0:
+            return ""
+        return f"<div class='v ov'><b>Early total is gone</b>We liked {'Over' if b['side'] == 'a' else 'Under'} {b['line']:g} when the total was fresh. It's {b['cur']:g} now, and our total hasn't beaten late numbers.</div>"
 
     def lines(self, g, mk, P):
         """Spread or total. Side 'a' is away or over, 'h' is home or under."""
@@ -553,7 +582,7 @@ class Nba:
             who = nba.tag_side(g, mk, side) + ("" if v is None else f" {v:g}" if mk == "total" else f" {nba.sgn(v if side == 'a' else -v)}")
             T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None, code)
         T = {k: f"<div class='tg'>{v}</div>" if v else "" for k, v in T.items()}
-        return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), ({**self.lines(g, "total", P), "tags": T["total"]}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
+        return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), ({**(m := self.lines(g, "total", P)), "tags": T["total"], "extra": m.get("extra", "") + self.early_note(g)}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
                 (self.money(g), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls))]
 
     def after(self, g):
@@ -724,6 +753,34 @@ def early_test(games):
     if r["n"] == EARLY_N:
         m = r["u"] / EARLY_N
         se = (sum((x - m) ** 2 for x in r["units"]) / (EARLY_N - 1) / EARLY_N) ** 0.5
+        r["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
+    return r
+
+
+# NBA early totals test. nba_tracker.py saves each bet the first time it qualifies. The first ETOT_N finished bets, graded at that total and price, one decision, same pass rule as the NHL test.
+ETOT_N = 200
+
+
+def nba_early_bets(games, done):
+    """Every saved early total, oldest first, with the total now (or at tip) and the result."""
+    out = []
+    for g in games:
+        v = (g.get("e_to") or "").split("|")
+        if len(v) != 5:
+            continue
+        line, cur, s = num(v[1]), num(g.get("total")), done.get(g.get("event_id"))
+        d = 0 if cur is None else (cur - line) * (1 if v[0] == "a" else -1)
+        x = None if not s else (s["as"] + s["hs"] - line) * (1 if v[0] == "a" else -1)
+        out.append({"g": g, "side": v[0], "line": line, "p": num(v[2]), "me": num(v[3]), "at": v[4], "cur": cur, "move": (d > 0) - (d < 0), "won": None if not x else int(x > 0)})
+    return sorted(out, key=lambda b: (b["at"], b["g"]["tip_et"], b["g"]["game"]))
+
+
+def decide_early(L, N):
+    """The first N finished bets. Passed: units per bet at least TEST_Z standard errors above zero. Turned down: no profit."""
+    r = early_stat([b for b in L if b["won"] is not None][:N])
+    if r["n"] == N:
+        m = r["u"] / N
+        se = (sum((x - m) ** 2 for x in r["units"]) / (N - 1) / N) ** 0.5
         r["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
     return r
 
@@ -2432,6 +2489,60 @@ def nhl_report(N, P):
                 "A price move is measured in points of win chance, and you only know the full move right before puck drop. <a href='nhl.html'>Back to NHL</a></p>")
 
 
+# ---- Model book: every model, what goes in it, and how it scored. A checkup, not a live page: the numbers were worked out on BOOK_DAY.
+# Update them (and the day) whenever a model changes. Spreads and totals use a normal curve, the NHL a score grid, aces a negative binomial.
+BOOK_DAY = "December 30, 2026"
+
+
+def model_book():
+    def score(rows,line="The line"):
+        h=f"<div class='t q4'><span class='l'>Log loss, Brier under it</span><b>Ours</b><b>{line}</b><b>Verdict</b>"
+        for n,k,a,ab,b,bb,v in rows:
+            g=a is not None and b is not None
+            h+=f"<span class='l'><b>{n}</b>{k}</span>"+cell(f"{a:.3f}",f"{ab:.3f}","w" if a<b else "g")+cell(f"{b:.3f}",f"{bb:.3f}","w" if b<a else "g")+cell(v,"","g").replace("class='c g'","class='c g' style='font-size:12.5px;font-weight:600;line-height:1.2;padding:4px'")
+        return h+"</div>"
+    T={"k":("In use, proven","ok"),"n":("In use, no proof",""),"d":("Duplicate",""),"o":("Left out","no"),"m":("Helps a little","")}
+    def vars_(L): return "<div>"+"".join(f"<div class='row lg'><span><b>{n}</b><span>{s}</span></span><em class='{T[t][1]}'>{T[t][0]}</em></div>" for n,s,t in L)+"</div>"
+    def sport(k,h,how,tab,note,V,vn,nx):
+        return (f"<div class='sp' data-s='{k}'>"+sec(h,how)+"<div class='list'><section class='card'><h2>How good are the chances?</h2>"+tab+f"<p class='sub'>{note}</p></section>"
+          f"<section class='card'><h2>What goes in</h2>"+V+(f"<p class='sub'>{vn}</p>" if vn else "")+"</section>"
+          f"<section class='card'><h2>What to change</h2><p>{nx}</p></section></div></div>")
+    P="p under 0.001"
+    B=sport("nba","NBA","Team ratings from a weighted regression on points, turned into chances with a normal curve.",
+     score([("Winner","1,406 games",.590,.202,.582,.200,"No edge"),("Spread","1,402 games",.699,.252,.693,.250,"Not proven"),("Total","1,402 games",.709,.258,.693,.250,"No edge")]),
+     "October 2025 to now. On the spread, our number may add something to the line (p 0.06). On the total it adds nothing (p 0.76). ESPN BPI has only 38 games, too few to score.",
+     vars_([("Team offense",P,"k"),("Team defense",P,"k"),("Home court",P,"k"),("Players missing, spread",P,"k"),("Players missing, total","p 0.16","n"),("Back-to-back games","p 0.28, and removing it changes almost nothing","n"),("Extra days of rest","p 0.98","o")]),
+     "Players missing looks a bit better than it would live, because past games use who really played. Shooting luck and overtime are taken out inside the ratings, and were checked when those were built.",
+     "Pull our chances toward the line, which fixes the overconfidence. Drop the back-to-back points unless new games support them.")
+    B+=sport("ncaab","NCAAB","Points per possession, pace and last season's roster, blended with a simple score rating. A normal curve turns it into chances.",
+     score([("Winner","744 games",.472,.159,.461,.154,"No edge"),("Spread","973 games",.711,.259,.693,.250,"No edge"),("Total","973 games",.709,.258,.693,.250,"No edge")]),
+     "This season only, and no settings were chosen on these games. The line is better on all three (p 0.02 or lower). WarrenNolan (0.727 spread, 0.735 total) and Haslametrics (0.724, 0.725) are farther off than ours.",
+     vars_([("Team efficiency",P,"k"),("Home court",P,"k"),("Players who sat out","p 0.01","k"),("Simple score rating, spread","p 0.47. It says the same thing as efficiency","d"),("Pace, total",P,"k"),("Efficiency, total","p 0.004","k"),("Simple score rating, total","p 0.004","k")]),"",
+     "Test the spread without the simple score rating. Keep making picks from your systems, not from this model.")
+    B+=sport("ncaaw","NCAAW","Same method as the men's, with its own settings chosen on two earlier seasons.",
+     score([("Winner","1,196 games",.329,.108,.334,.110,"Not proven"),("Spread","1,195 games",.697,.251,.693,.250,"Adds to the line"),("Total","1,179 games",.698,.252,.693,.250,"No edge")]),
+     "Our spread alone doesn't beat the line, but mixing it in helps (p 0.004, or 0.04 after allowing for the 11 checks here). This season alone isn't proof yet (p 0.40). Winner is compared with chances worked out from the closing spread, because few prices were saved.",
+     vars_([("Team efficiency",P,"k"),("Home court",P,"k"),("Players who sat out","p 0.005","k"),("Simple score rating, spread","p 0.03, mostly the same as efficiency","m"),("Pace, total",P,"k"),("Efficiency, total","p 0.005","k"),("Simple score rating, total",P,"k")]),"",
+     "Best sign of an edge we have. Keep the mixing test running, at about 40% ours and 60% the line.")
+    B+=sport("nhl","NHL","Expected goals for each team, then a Poisson score grid for every bet type.",
+     score([("Winner","1,557 games",.681,.244,.675,.241,"No edge"),("Total","1,534 games",.701,.252,.689,.248,"No edge"),("Puck line","1,554 games",.632,.220,.629,.219,"No edge"),("1st period","Over 1.5",.685,.246,.693,.250,"Beats average")]),
+     "October 2025 to now, against DraftKings. The first period has no saved prices, so it's compared with the league average (p 0.07). NHL Daily Analytics scores 0.664 to our 0.663 on 617 games this season.",
+     vars_([("Back-to-back games",P,"k"),("Last 10 games, shot quality","p 0.001","k"),("Expected goals, winner","p 0.02","k"),("Expected goals, total",P,"k"),("Actual goals, winner","p 0.16. Most of it is already in expected goals","m"),("Actual goals, total","p 0.85","n"),("Starting goalie","p 1.0 winner, 0.07 total","o"),("Sportsbook total, 1st period",P,"k"),("Size of the favorite, 1st period","p 0.32","n")]),"",
+     "Test a total that uses more expected goals and fewer actual goals. First tries gained very little.")
+    B+=sport("tennis","Tennis aces","Ace rate per serve point, times how long the match should last. A negative binomial gives the chances.",
+     score([("Women","2,030 lines",.625,.218,.679,.243,"Beats average"),("Men","2,232 lines",.597,.206,.680,.243,"Beats average")],"Own average"),
+     "2025 on. The line here is each player's own average, not a sportsbook number, so this doesn't show a betting edge.",
+     vars_([("Server's ace rate",P,"k"),("Opponent's return",P,"k"),("Venue and surface",P,"k")]),"All three also come out close to the size they should be, which is what a well-built model looks like.",
+     "Score it against real ace lines once play starts in January.")
+    sw="<div class='sw' role='group' aria-label='Sport'>"+"".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k,n in(("nba","NBA"),("ncaab","NCAAB"),("ncaaw","NCAAW"),("nhl","NHL"),("tennis","Tennis")))+"</div>"
+    js="<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>"
+    rd=("<div class='list' style='margin-top:12px'><section class='card'><h2>How to read this</h2><div><div class='row'><span><b>Log loss and Brier</b><span>How far off our chances were. Lower is better. A coin flip scores 0.693 and 0.250. Compare across a row, not between bet types.</span></span></div>"
+     "<div class='row'><span><b>p</b><span>How often luck alone would look this strong. Under 0.05 counts as significant.</span></span></div></div></section></div>")
+    rules=sec("Rules for changing a model")+"<div class='list'><section class='card'><div>"+"".join(f"<div class='row'><span><b>{a}</b><span>{b}</span></span></div>" for a,b in(("1. Reason first","Say why it should matter before testing."),("2. It has to be significant","p under 0.05, in the same direction every season, and not a copy of something already in."),("3. It has to help on games it hasn't seen","Lower log loss on a season that wasn't used to build it."),("4. To make picks, it has to add to the line","Being accurate isn't enough. It has to know something the price doesn't."),("5. Allow for how many things we try","The more ideas we test, the stronger the proof has to be.")))+"</div></section></div>"
+    top=tiles(("1 of 11","Bet types tested against prices where we add something to the line: women's spread"),("5","Sports, each bet type scored the same way"))
+    return f"<style>{RESULTS_CSS}{MODEL_CSS}.sw{{margin-top:14px}}</style>" + top + rd + sw + B + rules + js + f"<p class='foot'>Worked out on {BOOK_DAY}. These numbers stay put until the next checkup, or until a model changes. <a href='model.html'>Back to Our models</a></p>"
+
+
 # ---- Model page: what works, what is being tested, what was turned down
 # Rules for the tests, fixed on 2026-12-29 before any game counted. Don't change them while a test is running.
 #   Change tested: 25% our spread and 75% the line. The model and the picks stay as they are while it runs.
@@ -2505,7 +2616,8 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H)}
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H),
+            "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
 def model_body():
@@ -2545,6 +2657,18 @@ def model_body():
             b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
 
+    def etot(r):
+        n, v = r["n"], r.get("verdict")
+        b = ("<div class='v'><b>Early totals</b>Bet the total the first time our number is 4+ points off it, more than 12 hours before tip. At past opening totals this went 236-190.</div>"
+             f"<div class='pb' role='img' aria-label='{n} of {ETOT_N} bets'><i style='width:{100 * n / ETOT_N:g}%'></i></div>")
+        if n:
+            b += f"<p><b>New bets: {r['w']}-{n - r['w']}</b>, {r['u'] if abs(r['u']) >= 0.05 else 0:+.1f} units. Totals moved our way {r['for']} times and against us {r['against']}.</p>"
+        if v:
+            b += f"<p><b>Result: {v}.</b> " + {"Passed": "Betting early made more than luck would likely explain.", "Not proven": "It made a little, but that could be luck.", "Turned down": "It didn't make money at the early total."}[v] + "</p>"
+        else:
+            b += f"<p><b>To pass:</b> it has to make money at the early total, by more than luck would likely explain.</p><p class='sub'>We decide once, at {ETOT_N} bets. It makes no picks while it runs.</p>"
+        return _card("Test finished" if v else "Being tested now", f"{n} of {ETOT_N} bets", b)
+
     def early(r):
         n, v = r["n"], r.get("verdict")
         b = ("<div class='v'><b>Early lines</b>Bet the winner, total or puck line the first time our chance is 1+ point above the price, more than 12 hours before puck drop. Past openers came out about even over two seasons.</div>"
@@ -2560,7 +2684,9 @@ def model_body():
     waiting = lambda what, why, note: _card("Up next", "Not started", f"<div class='v'><b>{what}</b>{why}</div><p class='sub'>{note}</p>")
     P=_page("nba","Spread: small sign of an edge",1,"Mixing in our spread came slightly closer than the line alone. Our total did not.",
      _card("How close we get","1,398 past games",_miss([("Spread","points off",("11.00","10.93","10.91")),("Total","points off",("14.83","14.48","14.50"))])+f"<p class='sub'>{MISS}</p>")
-     +live(R["nba"])
+     +live(R["nba"]) + etot(R["etot"])
+     +_card("Making our total better","1,410 games","<div class='t q4'><span class='l'>Average miss</span><b>Ours</b><b>Opening</b><b>Closing</b><span class='l'><b>Total</b>points off</span><span class='c g'>14.9</span><span class='c g'>14.8</span><span class='c w'>14.5</span></div><p class='sub'>One idea at a time. It has to lower our miss on past seasons first, then on new games.</p>"
+       +_log([("Referees","Some crews call more fouls","Next"),("Expected minutes","Who will really play, and how long","Waiting"),("Late scratches","How far the total should move for each player","Waiting"),("More or less weight on recent games","Five versions, no real gain","Turned down"),("Pulling teams closer to average","Three versions, no real gain","Turned down"),("League-wide scoring changes","Three versions, no real gain","Turned down"),("Pace apart from efficiency","Three versions, no real gain","Turned down")]))
      +_card("Changes we've tried","",_log([("Back-to-back games","Takes 1.5 points off a team that played last night","In use"),("Who is out","Adjusts for injured players","In use"),("Our total against the line","Missed by more than the line, even when mixed","Turned down")])))
     P+=_page("ncaab","No edge over the line yet",0,"None of the three models beat the line on the spread or the total. Picks here come only from your systems.",
      _card("How close we get","Spread",_miss([("Our model","989 games",("9.24","9.02","9.04")),("Warren Nolan","900 games",("9.54","9.10","9.11")),("Haslametrics","881 games",("9.57","9.15","9.17"))])+f"<p class='sub'>{MISS} Games differ by model, so compare across each row.</p>")
@@ -2596,8 +2722,8 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"]])
-    return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + sw + P
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"]])
+    return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + "<div class='list' style='margin-top:12px'><a class='btn' href='model_book.html'>Model book: log loss, Brier and what goes in</a></div>" + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
 
@@ -2650,6 +2776,10 @@ def build(now):
         print("NBA report skipped:", repr(e)[:200])
     if os.path.exists(f"{OUT}/nba_report.html"):
         body += "<div class='list' style='margin-top:12px'><a class='btn' href='nba_report.html'>Results report</a></div>"
+    try:
+        body += N.early()
+    except Exception as e:                                                                         # the test never stops the page
+        print("early totals skipped:", repr(e)[:160])
     body += sec("Picks first, then no bet", "Our model and ESPN BPI, side by side. Tap a bet type to switch the card.") + "<div class='list'>" + ("".join(h for _, _, h in order) or "<div class='card'>No games with a line right now.</div>") + "</div>"
     if wait:
         r = ""
@@ -2675,6 +2805,7 @@ def build(now):
             open(f"{OUT}/ncaaw_report.html", "w", encoding="utf-8").write(shell("ncaaw", "Women's report", "Women's report", "Which kinds of bets have paid, by slice.", wbb_report(now), run))
         except Exception as e:                                                                     # a report problem never stops the other pages
             print("women's report skipped:", repr(e)[:200])
+        open(f"{OUT}/model_book.html", "w", encoding="utf-8").write(shell("model", "Model book", "Model book", "Every model we run, what goes in it, and how well it holds up.", model_book(), run))
         open(f"{OUT}/model.html", "w", encoding="utf-8").write(shell("model", "Our models", "Our models", "What works, what we're testing, and what we turned down.", model_body(), run))
     except Exception as e:
         print("model page skipped:", repr(e)[:200])
