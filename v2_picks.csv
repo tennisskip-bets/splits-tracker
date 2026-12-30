@@ -12,13 +12,13 @@ central-arkansas-vs-stetson|Spread,2026-12-28 16:12,NCAAB,Stetson @ Central Arka
 401918269|Spread,2026-12-28 18:29,NCAAW,Notre Dame @ Pittsburgh,Spread,a,Notre Dame -21.5,-21.5,1.91,52.4,our model 175-144,2026-12-28 19:00,401918269,lost
 2026-12-28_pelicans-vs-raptors/401910207|Spread,2026-12-28 18:51,NBA,Pelicans @ Raptors,Spread,a,Pelicans +4.5,4.5,1.92,52.2,our model 360-316,2026-12-28 19:30,2026-12-28_pelicans-vs-raptors/401910207,lost
 401913926|Spread,2026-12-28 19:33,NCAAW,Harvard @ Texas,Spread,a,Harvard +33.5,33.5,1.93,51.9,our model 175-144,2026-12-28 20:00,401913926,won
-2026-12-29_76ers-vs-kings/401910218|Spread,2026-12-28 20:14,NBA,76ers @ Kings,Spread,h,Kings +9.5,9.5,1.91,52.4,our model 116-85,2026-12-29 22:00,2026-12-29_76ers-vs-kings/401910218,
+2026-12-29_76ers-vs-kings/401910218|Spread,2026-12-28 20:14,NBA,76ers @ Kings,Spread,h,Kings +9.5,9.5,1.91,52.4,our model 116-85,2026-12-29 22:00,2026-12-29_76ers-vs-kings/401910218,lost
 brown-vs-maine|Spread,2026-12-28 20:47,NCAAB,Maine @ Brown,Spread,a,Maine +10.5,10.5,1.86,53.7,S5 58-43,2026-12-29 18:00,brown-vs-maine,lost
-2026-12-29_lakers-vs-rockets/401910219|Spread,2026-12-28 21:29,NBA,Rockets @ Lakers,Spread,a,Rockets -2.5,-2.5,1.95,51.2,our model 360-316,2026-12-29 22:30,2026-12-29_lakers-vs-rockets/401910219,
+2026-12-29_lakers-vs-rockets/401910219|Spread,2026-12-28 21:29,NBA,Rockets @ Lakers,Spread,a,Rockets -2.5,-2.5,1.95,51.2,our model 360-316,2026-12-29 22:30,2026-12-29_lakers-vs-rockets/401910219,lost
 chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Northwestern,Spread,a,Chicago State +13.5,13.5,1.96,51.0,S1 97-82,2026-12-29 20:00,chicago-state-vs-northwestern,lost
 2026-12-29_bulls-vs-hawks/401910211|Spread,2026-12-28 23:47,NBA,Bulls @ Hawks,Spread,a,Bulls +5.5,5.5,1.91,52.4,our model 116-85,2026-12-29 19:00,2026-12-29_bulls-vs-hawks/401910211,won
 2026-12-29_grizzlies-vs-spurs/401910215|Spread,2026-12-29 00:32,NBA,Spurs @ Grizzlies,Spread,h,Grizzlies +4.5,4.5,1.94,51.5,our model 116-85,2026-12-29 20:00,2026-12-29_grizzlies-vs-spurs/401910215,lost
-2026-12-29_nets-vs-trail-blazers/401910217|Spread,2026-12-29 08:32,NBA,Nets @ Trail Blazers,Spread,a,Nets +7.5,7.5,1.94,51.5,our model 360-317,2026-12-29 22:00,2026-12-29_nets-vs-trail-blazers/401910217,
+2026-12-29_nets-vs-trail-blazers/401910217|Spread,2026-12-29 08:32,NBA,Nets @ Trail Blazers,Spread,a,Nets +7.5,7.5,1.94,51.5,our model 360-317,2026-12-29 22:00,2026-12-29_nets-vs-trail-blazers/401910217,lost
 2026-12-29_hurricanes-vs-penguins|Winner,2026-12-29 08:56,NHL,Hurricanes @ Penguins,Winner,a,Hurricanes to win,0,1.46,68.6,S1 76-32,2026-12-29 19:00,2026-12-29_hurricanes-vs-penguins,won
 401921856|Spread,2026-12-29 09:32,NCAAW,Iowa @ Illinois,Spread,h,Illinois +4.5,4.5,1.93,51.9,our model 75-66,2026-12-29 13:00,401921856,lost
 401921859|Spread,2026-12-29 09:32,NCAAW,Purdue @ Penn State,Spread,h,Penn State +4.5,4.5,1.93,51.9,our model 176-146,2026-12-29 18:00,401921859,lost
@@ -34,3 +34,4 @@ morehead-state-vs-tennessee-martin|Spread,2026-12-29 16:47,NCAAB,Morehead State 
 cleveland-state-vs-wright-state|Spread,2026-12-29 17:47,NCAAB,Wright State @ Cleveland State,Spread,h,Cleveland State +10.5,10.5,1.89,52.8,S1 98-82,2026-12-30 19:00,cleveland-state-vs-wright-state,
 2026-12-30_jazz-vs-knicks/401910224|Spread,2026-12-30 01:33,NBA,Knicks @ Jazz,Spread,h,Jazz +5.5,5.5,1.93,51.9,our model 116-85,2026-12-30 21:00,2026-12-30_jazz-vs-knicks/401910224,
 george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,Spread,a,Richmond +9.5,9.5,1.85,54.1,"S5 59-46, conflict S2 S6",2026-12-30 19:00,george-mason-vs-richmond,
+2026-12-30_76ers-vs-suns/401910223|Spread,2026-12-30 02:18,NBA,76ers @ Suns,Spread,a,76ers +4.5,4.5,1.86,53.7,our model 116-86,2026-12-30 21:00,2026-12-30_76ers-vs-suns/401910223,
