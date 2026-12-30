@@ -1,47 +1,38 @@
-Women's college basketball check, 2026-12-29 03:52 PM ET
+Women's college basketball check, 2026-12-29 08:57 PM ET
   basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
-  basketball_ncaaw: 208 games; by day Dec 29 25, Dec 30 44, Dec 31 57, Jan 01 16, Jan 02 66
-    kalshi: totals 392, spreads 312, h2h 202
-    heritage: spreads 10, totals 7, h2h 5
-    ballybet: spreads 7, totals 7, h2h 6
-    betparx: spreads 7, totals 7, h2h 6
-    unibet: spreads 7, totals 7, h2h 6
-    rebet: totals 11, spreads 5, h2h 4
-    betrivers: spreads 7, totals 7, h2h 5
-    draftkings: h2h 6, spreads 6, totals 6
-    fanduel: spreads 6, totals 6, h2h 4
-    jazzsports: totals 6, spreads 6, h2h 4
-    betonlineag: spreads 4, totals 4, h2h 2
-    lowvig: spreads 4, totals 4, h2h 2
-    names look like: Tarleton St. @ North Florida; Marist @ Mount St. Mary's; Howard @ Chicago St.
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
+  basketball_ncaaw: 227 games; by day Dec 29 8, Dec 30 47, Dec 31 57, Jan 01 16, Jan 02 99
+    kalshi: totals 571, spreads 418, h2h 220
+    betparx: spreads 4, totals 3, h2h 2
+    unibet: spreads 4, totals 3, h2h 2
+    ballybet: spreads 3, h2h 2, totals 2
+    betrivers: spreads 3, totals 2, h2h 1
+    draftkings: spreads 2, totals 2, h2h 1
+    fanduel: h2h 1, spreads 1, totals 1
+    names look like: Tarleton St. @ North Florida; Furman @ UNC Greensboro; Oregon State Beavers @ Columbia Lions
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
   basketball_greece_a1_women: 0 games; by day none
-  basketball_wncaab: 208 games; by day Dec 29 25, Dec 30 44, Dec 31 57, Jan 01 16, Jan 02 66
-    kalshi: totals 392, spreads 312, h2h 202
-    heritage: spreads 10, totals 7, h2h 5
-    ballybet: spreads 7, totals 7, h2h 6
-    betparx: spreads 7, totals 7, h2h 6
-    unibet: spreads 7, totals 7, h2h 6
-    rebet: totals 11, spreads 5, h2h 4
-    betrivers: spreads 7, totals 7, h2h 5
-    draftkings: h2h 6, spreads 6, totals 6
-    fanduel: spreads 6, totals 6, h2h 4
-    jazzsports: totals 6, spreads 6, h2h 4
-    betonlineag: spreads 4, totals 4, h2h 2
-    lowvig: spreads 4, totals 4, h2h 2
-    names look like: Tarleton St. @ North Florida; Marist @ Mount St. Mary's; Howard @ Chicago St.
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
+  basketball_wncaab: 227 games; by day Dec 29 8, Dec 30 47, Dec 31 57, Jan 01 16, Jan 02 99
+    kalshi: totals 571, spreads 418, h2h 220
+    betparx: spreads 4, totals 3, h2h 2
+    unibet: spreads 4, totals 3, h2h 2
+    ballybet: spreads 3, h2h 2, totals 2
+    betrivers: spreads 3, totals 2, h2h 1
+    draftkings: spreads 2, totals 2, h2h 1
+    fanduel: h2h 1, spreads 1, totals 1
+    names look like: Tarleton St. @ North Florida; Furman @ UNC Greensboro; Oregon State Beavers @ Columbia Lions
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-PropLine tennis check, 2026-12-29 03:52 PM ET
-The key works. Requests left today: 972
+PropLine tennis check, 2026-12-29 08:57 PM ET
+The key works. Requests left today: 993
 
-Matches listed: 178
-  UTR: 67
-  ITF: 65
-  not labelled: 25
-  Team: 19
+Matches listed: 179
+  ITF: 66
+  UTR: 62
+  not labelled: 27
+  Team: 21
   Exhibition: 2
-Tournaments: ? [not labelled] 25; United Cup [Team] 13; UTR Men Newport Beach USA [UTR] 12; UTR Women Waco USA [UTR] 10; M25 Marrakech [ITF] 9; UTR Men Craigieburn AUS [UTR] 7; United Cup - H2H [Team] 6; ITF Men Indonesia [ITF] 5; UTR Women Kawaguchi JPN [UTR] 5; ITF M25 Bali [ITF] 5; ITF W35 Pune [ITF] 5; ITF Women Monastir [ITF] 5
+  doubles: 1
+Tournaments: ? [not labelled] 27; United Cup [Team] 13; UTR Men Philadelphia USA [UTR] 12; UTR Men Newport Beach USA [UTR] 12; M25 Marrakech [ITF] 9; UTR Men Craigieburn AUS [UTR] 7; United Cup - H2H [Team] 6; UTR Women Kawaguchi JPN [UTR] 5; ITF Men Indonesia [ITF] 5; ITF M25 Bali [ITF] 5; ITF W35 Pune [ITF] 5; ITF Women Monastir [ITF] 5
 
 player_aces: posted on 2 matches
   tours: Team 2
@@ -52,17 +43,18 @@ total_aces: posted on 0 matches
 
 player_double_faults: posted on 0 matches
 
-player_games_won: posted on 62 matches
-  tours: ITF 26; UTR 22; Team 12; Exhibition 2
-  pinnacle: 40 matches, women's tour 0, sides Over, Under
-  fanatics (US): 31 matches, women's tour 0, sides Over, Under
-  bovada (US): 23 matches, women's tour 0, sides Over, Under
-  draftkings (US): 12 matches, women's tour 0, sides Over, Under
+player_games_won: posted on 80 matches
+  tours: ITF 39; UTR 25; Team 14; Exhibition 2
+  pinnacle: 54 matches, women's tour 0, sides Over, Under
+  fanatics (US): 33 matches, women's tour 0, sides Over, Under
+  bovada (US): 22 matches, women's tour 0, sides Over, Under
+  draftkings (US): 14 matches, women's tour 0, sides Over, Under
   hardrock (US): 11 matches, women's tour 0, sides Over, Under
-  unibet: 7 matches, women's tour 0, sides Over, Under
-  betparx: 5 matches, women's tour 0, sides Over, Under
-  smarkets: 4 matches, women's tour 0, sides Over, Under
+  unibet: 10 matches, women's tour 0, sides Over, Under
+  smarkets: 9 matches, women's tour 0, sides Over, Under
+  betparx: 8 matches, women's tour 0, sides Over, Under
+  betrivers (US): 6 matches, women's tour 0, sides Over, Under
   prizepicks (US): 4 matches, women's tour 0, sides Over
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 968
+Requests left today: 989
