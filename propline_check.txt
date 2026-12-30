@@ -1,70 +1,71 @@
-Women's college basketball check, 2026-12-30 08:00 AM ET
+Women's college basketball check, 2026-12-30 03:19 PM ET
   basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
-  basketball_ncaaw: 221 games; by day Dec 30 48, Dec 31 57, Jan 01 16, Jan 02 100
-    kalshi: totals 550, spreads 476, h2h 217
-    rebet: totals 15, h2h 5, spreads 5
-    heritage: totals 11, spreads 8, h2h 5
-    betonlineag: spreads 4, totals 4, h2h 3
-    lowvig: spreads 4, totals 4, h2h 3
-    betrivers: h2h 3, spreads 3, totals 3
-    unibet: h2h 3, spreads 3, totals 3
-    fanduel: h2h 3, spreads 3, totals 3
-    betparx: h2h 2, spreads 2, totals 2
-    jazzsports: h2h 2, spreads 2, totals 2
-    draftkings: h2h 2, spreads 2, totals 2
-    ballybet: h2h 1, spreads 1, totals 1
-    names look like: Dayton @ George Mason; Lafayette @ Navy; Charlotte @ Temple
+  basketball_ncaaw: 253 games; by day Dec 30 44, Dec 31 62, Jan 01 16, Jan 02 99, Jan 03 32
+    kalshi: totals 941, spreads 765, h2h 245
+    rebet: totals 36, spreads 12, h2h 11
+    heritage: totals 20, spreads 15, h2h 8
+    draftkings: h2h 9, spreads 9, totals 9
+    fanduel: h2h 8, spreads 8, totals 8
+    jazzsports: totals 9, spreads 8, h2h 7
+    betparx: spreads 8, totals 8, h2h 7
+    unibet: spreads 8, totals 8, h2h 7
+    betonlineag: spreads 8, totals 8, h2h 6
+    lowvig: spreads 8, totals 8, h2h 6
+    betrivers: h2h 7, spreads 7, totals 7
+    ballybet: spreads 7, totals 7, h2h 6
+    names look like: Bucknell @ Colgate; Presbyterian Blue Hose @ Longwood Lancers; American @ Lehigh
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
   basketball_greece_a1_women: 0 games; by day none
-  basketball_wncaab: 221 games; by day Dec 30 48, Dec 31 57, Jan 01 16, Jan 02 100
-    kalshi: totals 550, spreads 476, h2h 217
-    rebet: totals 15, h2h 5, spreads 5
-    heritage: totals 11, spreads 8, h2h 5
-    betonlineag: spreads 4, totals 4, h2h 3
-    lowvig: spreads 4, totals 4, h2h 3
-    betrivers: h2h 3, spreads 3, totals 3
-    unibet: h2h 3, spreads 3, totals 3
-    fanduel: h2h 3, spreads 3, totals 3
-    betparx: h2h 2, spreads 2, totals 2
-    jazzsports: h2h 2, spreads 2, totals 2
-    draftkings: h2h 2, spreads 2, totals 2
-    ballybet: h2h 1, spreads 1, totals 1
-    names look like: Dayton @ George Mason; Lafayette @ Navy; Charlotte @ Temple
+  basketball_wncaab: 253 games; by day Dec 30 44, Dec 31 62, Jan 01 16, Jan 02 99, Jan 03 32
+    kalshi: totals 941, spreads 765, h2h 245
+    rebet: totals 36, spreads 12, h2h 11
+    heritage: totals 20, spreads 15, h2h 8
+    draftkings: h2h 9, spreads 9, totals 9
+    fanduel: h2h 8, spreads 8, totals 8
+    jazzsports: totals 9, spreads 8, h2h 7
+    betparx: spreads 8, totals 8, h2h 7
+    unibet: spreads 8, totals 8, h2h 7
+    betonlineag: spreads 8, totals 8, h2h 6
+    lowvig: spreads 8, totals 8, h2h 6
+    betrivers: h2h 7, spreads 7, totals 7
+    ballybet: spreads 7, totals 7, h2h 6
+    names look like: Bucknell @ Colgate; Presbyterian Blue Hose @ Longwood Lancers; American @ Lehigh
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-PropLine tennis check, 2026-12-30 08:00 AM ET
-The key works. Requests left today: 976
+PropLine tennis check, 2026-12-30 03:19 PM ET
+The key works. Requests left today: 959
 
-Matches listed: 162
-  UTR: 62
-  ITF: 52
-  not labelled: 21
+Matches listed: 143
+  UTR: 57
+  ITF: 42
   Team: 21
+  not labelled: 18
   doubles: 4
-  Exhibition: 2
-Tournaments: ? [not labelled] 21; United Cup [Team] 13; UTR Men Philadelphia USA [UTR] 11; M25 Marrakech [ITF] 9; ITF Men Bali [ITF] 9; UTR Men Newport Beach USA [UTR] 7; United Cup - H2H [Team] 6; UTR Women Kawaguchi JPN [UTR] 5; UTR Men Kawaguchi JPN [UTR] 5; ITF Men Marrakech [ITF] 4; UTR Pro Series (M) [UTR] 4; UTR PTT Waco Women 01 [UTR] 4
+  Exhibition: 1
+Tournaments: ? [not labelled] 18; United Cup [Team] 13; ITF Men Bali [ITF] 9; UTR Men Philadelphia USA [UTR] 8; UTR Men Newport Beach USA [UTR] 8; ITF Men Marrakech [ITF] 6; United Cup - H2H [Team] 6; UTR Women Kawaguchi JPN [UTR] 5; UTR Men Kawaguchi JPN [UTR] 5; UTR Women Waco USA [UTR] 5; UTR PTT Waco Women 01 [UTR] 4; UTR PTT Melbourne Men 01 [UTR] 4
 
-player_aces: posted on 4 matches
-  tours: Team 4
-  prizepicks (US): 4 matches, women's tour 0, sides Over
+player_aces: posted on 10 matches
+  tours: Team 10
+  prizepicks (US): 10 matches, women's tour 0, sides Over
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
 total_aces: posted on 0 matches
 
 player_double_faults: posted on 0 matches
 
-player_games_won: posted on 46 matches
-  tours: ITF 24; Team 14; UTR 6; Exhibition 2
+player_games_won: posted on 59 matches
+  tours: UTR 25; ITF 19; Team 14; Exhibition 1
+  fanatics (US): 32 matches, women's tour 0, sides Over, Under
   pinnacle: 31 matches, women's tour 0, sides Over, Under
-  hardrock (US): 23 matches, women's tour 0, sides Over, Under
-  fanatics (US): 20 matches, women's tour 0, sides Over, Under
-  unibet: 18 matches, women's tour 0, sides Over, Under
+  bovada (US): 22 matches, women's tour 0, sides Over, Under
+  hardrock (US): 17 matches, women's tour 0, sides Over, Under
+  unibet: 17 matches, women's tour 0, sides Over, Under
   betparx: 16 matches, women's tour 0, sides Over, Under
-  bovada (US): 16 matches, women's tour 0, sides Over, Under
-  betrivers (US): 15 matches, women's tour 0, sides Over, Under
+  betrivers (US): 14 matches, women's tour 0, sides Over, Under
   draftkings (US): 14 matches, women's tour 0, sides Over, Under
   ballybet: 12 matches, women's tour 0, sides Over, Under
-  prizepicks (US): 6 matches, women's tour 0, sides Over, Under
+  smarkets: 10 matches, women's tour 0, sides Over, Under
+  prizepicks (US): 10 matches, women's tour 0, sides Over, Under
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 972
+Requests left today: 955
