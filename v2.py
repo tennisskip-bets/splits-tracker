@@ -934,6 +934,26 @@ class Nhl:
             o += f"<div class='t q4'><span class='l'>Since December 30</span><b>Our way / against</b><b>Record</b><b>Units</b>{t}</div>"
         return ("<div class='list' style='margin-top:12px'>" + o + "<p class='sub'>Over the last two seasons, betting the opener came out about even (+35 units on 3,473 bets), and the same rule at the closing price lost 140 units.</p></section></div>")
 
+    def gate_list(self):
+        """Near the top of the page: which teams cleared the gate, or may."""
+        rows, may = "", ""
+        for g in self.up:
+            x = self.gate_box(g)
+            if not x:
+                continue
+            sure = g.get("nda_gate") == "1"
+            one = (g["nda_pick"] if sure else self._early[g["game"]]) == "a"
+            p, team = dec(g.get("reg_pa" if one else "reg_ph")), g["away"] if one else g["home"]
+            sub = f"<span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span>"
+            if sure:
+                rows += f"<a class='row' href='#{E(g['game'])}'><span><b>{E(team)} in regulation</b>{sub}<span>{f'Needs {need(p):.0f}%' if p else 'No price yet'}</span></span><em>{f'{p:.2f}' if p else ''}</em></a>"
+            else:
+                may += f"<a class='row' href='#{E(g['game'])}'><span><b>{E(team)}</b>{sub}</span><em style='font-size:14px;font-weight:500'>May clear</em></a>"
+        r, (w, l) = gate_test(self.games), GATE_PAST
+        return ("<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>Cleared the gate</h2><p class='sub'>NHL Daily Analytics' biggest rating gaps, bet to win in regulation. In testing, not picks.</p>"
+                + (f"<div>{rows}{may}</div>" if rows or may else "<p>No upcoming game has cleared yet. It updates around 10 AM ET on game day.</p>")
+                + f"<p class='sub'>Past teams went {w}-{l} ({100 * w / (w + l):.0f}%). New games: {r['w']}-{r['n'] - r['w']}, {r['u'] if abs(r['u']) >= 0.05 else 0:+.1f} units, {r['n']} of {GATE_N}.</p></section></div>")
+
     def gate_box(self, g):
         """The regulation test on one card: the gate-cleared team and price, or our own early guess before their update."""
         if not hasattr(self, "_early"):
@@ -1067,6 +1087,16 @@ class Nhl:
         top, rest = [x for x in C if x[1] or x[2]], [x for x in C if not (x[1] or x[2])]
         npk, nm = sum(x[1] for x in C), sum(len(x[2]) for x in C)
         body = tiles((len(C), "Games ahead"), (npk, "Pick right now" if npk == 1 else "Picks right now"), (nm, "System match, not a pick yet" if nm == 1 else "System matches, not picks yet"), (f"{u:+.0f}", f"Units if you'd bet every money line our model liked, {w}-{l}. That's why it makes no picks"))
+        try:
+            open(f"{OUT}/nhl_report.html", "w", encoding="utf-8").write(shell("nhl", "NHL report", "NHL report", "Our model, NHL Daily Analytics, the tags, and which kinds of bets have paid.", nhl_report(self, P), run))
+        except Exception as e:                                                                     # a report problem never stops the page
+            print("NHL report skipped:", repr(e)[:200])
+        if os.path.exists(f"{OUT}/nhl_report.html"):
+            body += "<div class='list' style='margin-top:12px'><a class='btn' href='nhl_report.html'>Results report</a></div>"
+        try:
+            body += self.gate_list()
+        except Exception as e:
+            print("gate list skipped:", repr(e)[:160])
         try:
             body += f"<style>{RESULTS_CSS}</style>" + self.early()
         except Exception as e:                                                                     # the test never stops the page
@@ -2186,6 +2216,220 @@ def nba_report(now, N, P):
     b += (f"</div><p class='foot'>Green needs {MIN_N}+ games, a win % at least {CUSHION:g} point above what the prices needed, and a win % above that in both seasons. Units are 1 per bet at the closing price. "
           "Our model's numbers for most of these games come from replaying them. BPI has no replay, so its record starts December 24. You only know the full line move right before tip. <a href='nba.html'>Back to NBA</a></p>")
     return b.replace("<div class='sy'>", "<div class='sy rp'>")
+
+
+# Two past seasons, 2,624 games from October 2024 to April 2026. Only our own results are kept here: (won, lost, units, needs summed) for 2024-25, then 2025-26.
+NHL_PAST = {"Winner, by team|Favorites": (790, 498, -30.6, 80909.9, 708, 569, -108.1, 77291.6),
+            "Winner, by team|Underdogs": (498, 790, -82.4, 53032.7, 569, 708, 24.3, 55820.8),
+            "Winner, by team|Road favorites": (279, 213, -35, 30099.5, 249, 209, -33, 26895.4),
+            "Winner, by team|Home favorites": (511, 285, 4.5, 50810.4, 459, 360, -75.1, 50396.2),
+            "Winner, by team|Road underdogs": (285, 511, -91.3, 31976, 360, 459, 21.7, 34955.7),
+            "Winner, by team|Home underdogs": (213, 279, 8.9, 21056.7, 209, 249, 2.6, 20865.2),
+            "Winner, by price|1.01 to 1.49": (221, 86, -2.3, 22257.9, 115, 55, -9.9, 12186.6),
+            "Winner, by price|1.50 to 1.74": (419, 283, -21.6, 43284.4, 375, 301, -64.1, 41438.7),
+            "Winner, by price|1.75 to 1.99": (154, 149, -21.5, 16543, 239, 227, -26.6, 25367.1),
+            "Winner, by price|2.00 to 2.24": (160, 195, -19.9, 16940.1, 248, 285, -10.5, 25248.4),
+            "Winner, by price|2.25 to 2.74": (224, 342, -19.9, 23296.9, 206, 248, 46.4, 18613.6),
+            "Winner, by price|2.75 or more": (85, 219, -36.2, 9568.9, 46, 104, -6.3, 4785.8),
+            "Winner price moves|Moved 0.5 to 1.9 points": (285, 224, 7.9, 27854.8, 258, 207, 24.3, 24818.9),
+            "Winner price moves|Moved 2 to 3.9 points": (208, 170, -14.3, 21802.1, 233, 191, 11.6, 22944.3),
+            "Winner price moves|Moved 4+ points": (144, 110, -6.8, 14814.9, 127, 135, -35.5, 14603.4),
+            "Winner price moves|Moved to the favorite": (455, 270, -12.6, 46280.9, 377, 274, -35.8, 39805.9),
+            "Winner price moves|Moved to the underdog": (172, 224, 0.3, 17143.1, 224, 247, 32.8, 21041.5),
+            "Totals|All overs": (630, 682, -105.5, 68537.4, 666, 642, -39.8, 68737.9),
+            "Totals|All unders": (682, 630, -4.1, 68457.1, 642, 666, -69.7, 67832.8),
+            "Totals|Over 5.5": (359, 341, -35.2, 37883.3, 293, 268, -26.4, 30793.6),
+            "Totals|Over 6.5": (271, 341, -70.3, 30654.1, 373, 373, -12.4, 37902.7),
+            "Totals|Under 5.5": (341, 359, -21.2, 35222.4, 268, 293, -18.1, 27766.6),
+            "Totals|Under 6.5": (341, 271, 17.1, 33234.7, 373, 373, -52.2, 40003.8),
+            "Total moves|Went up, bet the over": (73, 79, -1.8, 7357.9, 111, 96, 19.8, 10112.9),
+            "Total moves|Went down, bet the under": (36, 43, -4.1, 3778, 71, 71, 5.3, 6862.4),
+            "Total moves|Same number, bet the price move": (447, 422, -19.1, 45844.8, 400, 384, -31.9, 41612.1),
+            "Puck line|Favorites -1.5": (514, 798, -32.4, 53102.6, 426, 882, -200.5, 49858.7),
+            "Puck line|Underdogs +1.5": (798, 514, -71.4, 84783.3, 882, 426, 17.7, 86812.5),
+            "Puck line|Road favorites -1.5": (179, 322, -38.4, 19566.7, 147, 316, -58.6, 16824.6),
+            "Puck line|Home favorites -1.5": (335, 476, 6, 33535.8, 279, 566, -141.8, 33034),
+            "Puck line|Road underdogs +1.5": (476, 335, -60.1, 51636.3, 566, 279, 17.8, 55226),
+            "Puck line|Home underdogs +1.5": (322, 179, -11.3, 33147.1, 316, 147, -0.1, 31586.5),
+            "Our model, winner|1 to 1.9 points better": (55, 83, -19.8, 6305.3, 70, 77, 6.5, 6837.6),
+            "Our model, winner|2 to 4.9 points better": (153, 209, -0.2, 15389.4, 155, 186, 8.6, 15106.8),
+            "Our model, winner|5+ points better": (146, 263, -23.7, 15299.7, 99, 144, 6.5, 9602.7),
+            "Our model, total|1 to 1.9 points better": (83, 85, -12, 8936.9, 79, 83, -14.2, 8633.4),
+            "Our model, total|2 to 4.9 points better": (139, 133, -9.4, 14446.4, 147, 152, -21.8, 15716.3),
+            "Our model, total|5+ points better": (47, 42, 5, 4494.8, 30, 41, -11, 3533.2),
+            "Our model, puck line|1 to 1.9 points better": (67, 72, -24.1, 8057, 81, 68, -7.3, 8171.8),
+            "Our model, puck line|2 to 4.9 points better": (152, 123, -17.6, 15971.1, 135, 117, -10.2, 13935.3),
+            "Our model, puck line|5+ points better": (122, 92, 4.2, 11969.8, 75, 61, -3.7, 7324.5),
+            "Our model with the price move|Price moved our way": (92, 123, -0, 9242.9, 99, 104, 23.5, 8889.4),
+            "Our model with the price move|Price moved against us": (219, 369, -47.8, 23576.3, 189, 250, -0.5, 18828.6),
+            "Our model with the price move|Price didn't move": (43, 63, 4.1, 4175.1, 36, 53, -1.4, 3829.1)}
+
+
+# ---- NHL results report: every kind of bet, graded at the last price before puck drop
+def nhl_slices(G):
+    """[(group, what it means, [(slice, wins, losses, units, needs summed)])]. Kinds and sizes were fixed on 2026-12-30, before any result was looked at.
+    G: games as {open, close: {ml: (road, home), to: (over, under, total), pl: (road, home, road's puck line)}, me: our chances, res: {ml, to, pl: did side 0 win, None = push}}."""
+    dog = lambda c: None if c[0] == c[1] else int(c[1] > c[0])                                    # 0 = road team, 1 = home team
+
+    def moved(g, mk):
+        """(side the price moved to, points of win chance). A total that changed counts by its number."""
+        o, c = g["open"].get(mk), g["close"].get(mk)
+        if not o or not c:
+            return None, None
+        if mk == "to" and o[2] != c[2]:
+            return int(c[2] < o[2]), 9.0
+        d = 100 * (1 / c[0] / (1 / c[0] + 1 / c[1]) - 1 / o[0] / (1 / o[0] + 1 / o[1]))
+        return (None, 0.0) if abs(d) < 0.5 else (int(d < 0), abs(d))
+
+    def likes(g, mk):
+        c, m = g["close"].get(mk), g["me"].get(mk)
+        if not c or not m:
+            return None, 0
+        e = [100 * m[i] - need(c[i]) for i in (0, 1)]
+        i = int(e[1] > e[0])
+        return (i, e[i]) if e[i] >= CUSHION else (None, 0)
+
+    def S(name, mk, side):
+        w = l = 0
+        u = n = 0.0
+        for g in G:
+            c, r = g["close"].get(mk), g["res"].get(mk)
+            if not c or r is None:
+                continue
+            i = side(g, c)
+            if i is None:
+                continue
+            won = r == (i == 0)
+            w, l, u, n = w + won, l + (not won), u + (c[i] - 1 if won else -1), n + need(c[i])
+        return name, w, l, u, n
+    inb = lambda x, a, b: x is not None and a <= x < b
+    fav = lambda c: None if dog(c) is None else 1 - dog(c)
+    only = lambda i, ok: i if ok else None
+    band = lambda a, b: lambda g, c: next((i for i in (0, 1) if a <= round(c[i], 2) < b), None)
+    B = (("1.01 to 1.49", 1, 1.5), ("1.50 to 1.74", 1.5, 1.75), ("1.75 to 1.99", 1.75, 2), ("2.00 to 2.24", 2, 2.25), ("2.25 to 2.74", 2.25, 2.75), ("2.75 or more", 2.75, 99))
+    E3 = (("1 to 1.9 points better", 1, 2), ("2 to 4.9 points better", 2, 5), ("5+ points better", 5, 99))
+    ours = lambda mk, a, b: lambda g, c: (lambda x: x[0] if x[0] is not None and a <= x[1] < b else None)(likes(g, mk))
+    withit = lambda f: lambda g, c: (lambda x, m: x[0] if x[0] is not None and m[1] is not None and f(x[0], m[0]) else None)(likes(g, "ml"), moved(g, "ml"))
+    return [
+        ("Winner, by team", "Betting every team of this kind to win.", [S("Favorites", "ml", lambda g, c: fav(c)), S("Underdogs", "ml", lambda g, c: dog(c)), S("Road favorites", "ml", lambda g, c: only(0, fav(c) == 0)), S("Home favorites", "ml", lambda g, c: only(1, fav(c) == 1)),
+            S("Road underdogs", "ml", lambda g, c: only(0, dog(c) == 0)), S("Home underdogs", "ml", lambda g, c: only(1, dog(c) == 1))]),
+        ("Winner, by price", "Betting every team at this price to win.", [S(n, "ml", band(a, b)) for n, a, b in B]),
+        ("Winner price moves", "Betting the team the price moved toward, first price to last.", [S(n, "ml", lambda g, c, a=a, b=b: moved(g, "ml")[0] if inb(moved(g, "ml")[1], a, b) else None) for n, a, b in
+            (("Moved 0.5 to 1.9 points", .5, 2), ("Moved 2 to 3.9 points", 2, 4), ("Moved 4+ points", 4, 99))] + [S("Moved to the favorite", "ml", lambda g, c: (lambda m: m if m is not None and m == fav(c) else None)(moved(g, "ml")[0])),
+            S("Moved to the underdog", "ml", lambda g, c: (lambda m: m if m is not None and m == dog(c) else None)(moved(g, "ml")[0]))]),
+        ("Totals", "Betting the over, unless it says under.", [S("All overs", "to", lambda g, c: 0), S("All unders", "to", lambda g, c: 1)] + [S(f"Over {n}", "to", lambda g, c, a=a, b=b: only(0, a <= c[2] < b)) for n, a, b in (("5.5", 5.5, 6), ("6.5", 6.5, 7))]
+            + [S(f"Under {n}", "to", lambda g, c, a=a, b=b: only(1, a <= c[2] < b)) for n, a, b in (("5.5", 5.5, 6), ("6.5", 6.5, 7))]),
+        ("Total moves", "First number to last number.", [S("Went up, bet the over", "to", lambda g, c: only(0, bool(g["open"].get("to")) and c[2] > g["open"]["to"][2])), S("Went down, bet the under", "to", lambda g, c: only(1, bool(g["open"].get("to")) and c[2] < g["open"]["to"][2])),
+            S("Same number, bet the price move", "to", lambda g, c: moved(g, "to")[0] if g["open"].get("to") and c[2] == g["open"]["to"][2] else None)]),
+        ("Puck line", "At the main 1.5.", [S("Favorites -1.5", "pl", lambda g, c: int(c[2] > 0)), S("Underdogs +1.5", "pl", lambda g, c: int(c[2] < 0)), S("Road favorites -1.5", "pl", lambda g, c: only(0, c[2] < 0)), S("Home favorites -1.5", "pl", lambda g, c: only(1, c[2] > 0)),
+            S("Road underdogs +1.5", "pl", lambda g, c: only(0, c[2] > 0)), S("Home underdogs +1.5", "pl", lambda g, c: only(1, c[2] < 0))]),
+        *[(f"Our model, {nm}", "The side our model liked, by how far its chance was above what the price needed.", [S(n, mk, ours(mk, a, b)) for n, a, b in E3]) for mk, nm in (("ml", "winner"), ("to", "total"), ("pl", "puck line"))],
+        ("Our model with the price move", "Winner bets our model liked at the last price.", [S("Price moved our way", "ml", withit(lambda i, m: m == i)), S("Price moved against us", "ml", withit(lambda i, m: m is not None and m != i)), S("Price didn't move", "ml", withit(lambda i, m: m is None))])]
+
+
+def nhl_now(N):
+    """This season's finished games in the shape nhl_slices reads: first saved price, last price before puck drop, our chances, results."""
+    out = []
+    for g in N.games.values():
+        if nhl.outcome(g, "ml", "a") is None or not N.by.get(g["game"]):
+            continue
+        first, o, c = N.by[g["game"]], {}, {}
+        for mk, cols in (("ml", ("ml_a", "ml_h")), ("to", ("over_px", "under_px", "total")), ("pl", ("spread_apx", "spread_hpx", "spread"))):
+            for box, rows in ((o, first), (c, [g])):
+                x = next((x for x in rows if all(num(x.get(k)) is not None for k in cols)), None)
+                if x:
+                    box[mk] = (dec(x[cols[0]]), dec(x[cols[1]]), *(num(x[k]) for k in cols[2:]))
+        v = nhl.model_view(g, N.P) or {}
+        res = {mk: (lambda x: None if x is None else x == 1)(nhl.outcome(g, mk, "a")) for mk in ("ml", "to", "pl")}
+        out.append({"open": o, "close": c, "me": {k: v[k] for k in ("ml", "to", "pl") if v.get(k)}, "res": res})
+    return out
+
+
+class Kind(Slice):
+    """One slice: two past seasons plus this one. Green needs the usual 100+ games and margin, and both past seasons above the price."""
+    def __init__(self, name, a, live):
+        _, w, l, u, n = live
+        self.name, self.y, self.now = name, {0: list(a[:2]), 1: list(a[4:6])}, (w, l)
+        self.w, self.l, self.u = a[0] + a[4] + w, a[1] + a[5] + l, a[2] + a[6] + u
+        self.need = (a[3] + a[7] + n) / max(self.w + self.l, 1)
+
+    def green(self, y=None):
+        return (y is not None or self.u > 0) and super().green(y)
+
+
+def nhl_luck(L, runs=400):
+    """How many slices would turn green if the prices were fair, before the sportsbook's cut."""
+    import random
+    R, c = random.Random(1), 0
+    for _ in range(runs):
+        for x in L:
+            q = x.need / 100 * 0.957
+            c += x.green({k: (lambda w, n: [w, n - w])(min(max(round(R.gauss(sum(v) * q, (sum(v) * q * (1 - q)) ** 0.5)), 0), sum(v)), sum(v)) for k, v in x.y.items()})
+    return c / runs
+
+
+def nhl_vs(N):
+    """Our model and NHL Daily Analytics on the same finished games, winner bets only."""
+    R = {k: [0, 0, 0.0] for k in ("our", "nda", "split")}
+    ok, n = {"our": 0, "nda": 0, "fav": 0}, 0
+    for g in N.games.values():
+        t, v, a, h, x = num(g.get("nda_ph")), nhl.model_view(g, N.P), dec(g.get("ml_a")), dec(g.get("ml_h")), nhl.outcome(g, "ml", "b")
+        if None in (t, a, h, x) or not v:
+            continue
+        n += 1
+        pick = {}
+        for k, c in (("our", v["ml"][1]), ("nda", t)):
+            ok[k] += (c > 0.5) == (x == 1)
+            for i, chance, price, won in ((0, 1 - c, a, 1 - x), (1, c, h, x)):
+                if 100 * chance - need(price) >= CUSHION:
+                    pick[k] = i
+                    R[k][0 if won else 1] += 1
+                    R[k][2] += price - 1 if won else -1
+        if len(pick) == 2 and pick["our"] != pick["nda"]:
+            won = (x == 1) == (pick["our"] == 1)
+            R["split"][0 if won else 1] += 1
+            R["split"][2] += (h if pick["our"] else a) - 1 if won else -1
+        ok["fav"] += (h < a) == (x == 1)
+    return n, R, ok
+
+
+def nhl_report(N, P):
+    n, R, ok = nhl_vs(N)
+    u_ = lambda x: f"{x if abs(x) >= 0.05 else 0:+.1f}u"
+    c3 = lambda v: cell(f"{v[0]}-{v[1]}", u_(v[2]), "g") if v[0] + v[1] else cell("\u2013", "", "g")
+    w, l, u = tally(P, "NHL")
+    T = test_games()
+    b = tiles((f"{w}-{l}", f"Our picks since version 2 started, {u:+.1f} units"), (f"{n}", "Finished games with both our number and NHL Daily Analytics'"))
+    b += sec("Our model against NHL Daily Analytics", "Same games, winner bets only. They don't publish a total or puck line.") + "<div class='list'>"
+    b += (f"<section class='card'><h2>Who does better</h2><div class='t q4'><span></span><b>Ours</b><b>Theirs</b><b>Favorite</b><span class='l'><b>Bets</b>1+ point above the price</span>{c3(R['our'])}{c3(R['nda'])}{cell(chr(8211), '', 'g')}"
+          f"<span class='l'><b>Picked the winner</b></span>" + "".join(cell(f"{ok[k]}", f"of {n}", "g") for k in ("our", "nda", "fav")) + "</div><p class='sub'>Few games so far. Over 617 replayed games this season, the two models were about equally accurate, and the betting line beat both.</p></section>")
+    bw, bl, bu = N.both()
+    b += f"<section class='card'><h2>When they agree or split</h2><div><div class='row'><span><b>Both like a team at the price</b><span>All season</span></span><em>{bw}-{bl}, {bu:+.0f}u</em></div><div class='row'><span><b>They like opposite teams</b><span>Our side's record</span></span><em>{R['split'][0]}-{R['split'][1]}{', ' + u_(R['split'][2]) if sum(R['split'][:2]) else ''}</em></div></div></section>"
+    G = N.G["model_all"]
+    b += "<section class='card'><h2>Our model by bet type</h2><div class='t'><span></span><b>Record</b><b>Units</b>" + "".join(f"<span class='l'><b>{nm}</b></span>{cell(f'{G[mk].w}-{G[mk].l}', '', 'g')}{cell(u_(G[mk].units), '', 'g')}" for mk, nm in NHL_BETS) + "</div><p class='sub'>Every time our chance beat what the last price needed, by any amount, since December 25. These aren't picks.</p></section></div>"
+    b += sec("Being tested now", "New games only, from December 30.") + "<div class='list'><section class='card'><div>"
+    for nm, x, top in (("Cleared the gate, win in regulation", T["gate"], GATE_N), ("Early lines", T["early"], EARLY_N)):
+        b += f"<div class='row'><span><b>{nm}</b><span>{x['n']} of {top}{' bets' if top == EARLY_N else ' games'}</span></span><em>{x['w']}-{x['n'] - x['w']}, {u_(x['u'])}</em></div>"
+    b += "</div></section></div>" + sec("Bets, money and price shifts", "The ScoresAndOdds tags.") + N.tag_table().replace("<div class='list' style='margin-top:12px'>", "<div class='list'>")
+    live = {f"{h}|{x[0]}": x for h, _, X in nhl_slices(nhl_now(N)) for x in X}
+    A = [(h, t, [Kind(x[0], NHL_PAST[f"{h}|{x[0]}"], live[f"{h}|{x[0]}"]) for x in X]) for h, t, X in nhl_slices([])]
+    L = [x for _, _, X in A for x in X]
+    top = sorted(((h, x) for h, _, X in A for x in X if x.green()), key=lambda x: -x[1].u)
+    head = "<div class='sy rp' style='grid-template-columns:minmax(0,1fr) 57px 36px 57px 42px'><span></span><span class='h'>All</span><span class='h'>Units</span><span class='h'>Past<br>seasons</span><span class='h'>This<br>season</span>"
+
+    def box(v, good=False):
+        k = sum(v)
+        return f"<span class='n {'w' if good else 'g'}'>{100 * v[0] / k:.0f}%<small>{v[0]}-{v[1]}</small></span>" if k else "<span class='n g'>\u2013</span>"
+    row = lambda x, sub="": f"<span><b>{E(x.name)}</b><small>{E(sub + ', ' if sub else '')}needs {x.need:.0f}%</small></span>{box((x.w, x.l), x.green())}<span class='n g'>{x.u if abs(x.u) >= 0.5 else 0:+.0f}</span>{box([x.y[0][i] + x.y[1][i] for i in (0, 1)])}{box(x.now)}"
+    b += sec("Held up both past seasons", "2,624 games from the last two seasons, plus this season since December 25. Leads to watch, not picks.")
+    luck = f"{len(top)} of {len(L)} slices. Luck alone would give about {nhl_luck(L):.0f}."
+    b += f"<div class='list'><section class='card'>{head}{''.join(row(x, h) for h, x in top)}</div><p class='sub'>{luck}</p></section></div>" if top else f"<div class='list'><div class='card'>None right now. {luck}</div></div>"
+    b += sec("Every slice", "Tap a group to open it. NHL prices vary a lot, so compare the win % with what each one needs.") + "<div class='list'>"
+    for h, t, X in A:
+        c = sum(x.green() for x in X)
+        b += f"<section class='card'><details class='gp'><summary>{E(h)}{f' \u00b7 {c} green' if c else ''}</summary><p class='sub' style='margin:10px 0'>{E(t)}</p>{head}{''.join(row(x) for x in X)}</div></details></section>"
+    return b + (f"</div><p class='foot'>Green needs {MIN_N}+ games, a win % at least {CUSHION:g} point above what the prices needed, and both past seasons above it. Units are 1 per bet at the last price before puck drop. Past seasons come from replaying our model, without recent form. "
+                "A price move is measured in points of win chance, and you only know the full move right before puck drop. <a href='nhl.html'>Back to NHL</a></p>")
 
 
 # ---- Model page: what works, what is being tested, what was turned down
