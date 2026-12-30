@@ -50,7 +50,7 @@ details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
 .more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.mv h4{margin:0 0 6px;font-size:15px}.m4{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.15fr);gap:4px;align-items:center;font-size:14px;line-height:1.25}.m4 i{font-style:normal;font-size:12px;color:#4a5750;text-align:center}.m4 small{display:block;font-size:12px;color:#4a5750}.m4 .n{border-radius:8px;min-height:40px;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}.m4 .n:nth-child(4n){font-size:13px;overflow-wrap:anywhere}.m4 .sh{background:#12261f;color:#c9f26b}
-.hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.hs th,.hs td{padding:8px 3px;text-align:center;border-bottom:1px solid #d5dbd6}.hs th{font-size:12px;line-height:1.2;color:#14211b}.hs th:first-child,.hs td:first-child{text-align:left;padding-left:0}.hs td:first-child{white-space:nowrap;color:#4a5750}.hs .mvd{background:#dcf59f;font-weight:700}.hs p{font-size:13px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.sth{padding:16px 0 0}.sth[hidden]{display:none}.lk{background:#eef7d2}.lk .row{padding:8px 0}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+.hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.hs th,.hs td{padding:8px 3px;text-align:center;border-bottom:1px solid #d5dbd6}.hs th{font-size:12px;line-height:1.2;color:#14211b}.hs th:first-child,.hs td:first-child{text-align:left;padding-left:0}.hs td:first-child{white-space:nowrap;color:#4a5750}.hs .mvd{background:#dcf59f;font-weight:700}.hs p{font-size:13px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.sy>span>small{display:block;color:#4a5750;font-size:12px;font-weight:400}.q4{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}.rp{grid-template-columns:minmax(0,1fr) 50px 36px 50px 50px}.sy.rp .n small{font-size:10.5px;white-space:nowrap}.sth{padding:16px 0 0}.sth[hidden]{display:none}.lk{background:#eef7d2}.lk .row,.ov .row{padding:8px 0}.ov{background:#fff;border:1.5px solid #2f8f63}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
 JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0;p.querySelectorAll('.sth').forEach(function(h){h.hidden=![].some.call(p.querySelectorAll('.games .card'),function(c){return!c.hidden&&c.dataset.k.indexOf('started')>=0})})}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
@@ -1380,6 +1380,24 @@ class Women:
             why = f"Our model likes {lab(side)}, but leans this size win {100 * w / (w + l):.0f}% and {price:.2f} needs {need(price):.0f}%."
         return {**m, "why": why}, ch
 
+    def tests(self, r, mk):
+        """The slices being tested that this game fits right now, with the record of each."""
+        if not hasattr(self, "_pt"):
+            try:
+                self._pt = past_tests()
+            except Exception as e:
+                print("women's tests skipped:", repr(e)[:120])
+                self._pt = {}
+        g, t = {"os": num(r["open_spread"]), "cs": num(r["spread"]), "ct": num(r["total"]), "us": num(r["our_spread"])}, ""
+        for code, side in fits_tests(g):
+            if WTESTS[code][1] != mk[0] or code not in self._pt:
+                continue
+            (w, l), p = self._pt[code], dec(r[{"sa": "px_away", "sh": "px_home", "ta": "px_over", "th": "px_under"}[mk[0] + side]])
+            what = f"Over {g['ct']:g}" if mk == "total" else f"{r['away']} {nba.sgn(g['cs'])}" if side == "a" else f"{r['home']} {nba.sgn(-g['cs'])}"
+            low = "" if not p else f" at {p:.2f}" + (f", under the {OV_PRICE:.2f} we want" if p < OV_PRICE else "")
+            t += f"<span><b>In testing: {E(what)}{low}</b><br>{E(WTESTS[code][0])}. {E(WTESTS[code][4])}<br><b>Past record {w}-{l} ({100 * w / max(w + l, 1):.0f}%). Not a pick yet</b></span>"
+        return f"<div class='tg'>{t}</div>" if t else ""
+
     def cards(self, P):
         out, wait = [], []
         for r in self.up:
@@ -1389,9 +1407,11 @@ class Women:
                 continue
             A, H, tip = r["away"], r["home"], datetime.fromisoformat(r["tip"])
             M = [self.lines(r, "spread", P), self.lines(r, "total", P), (money_line(A, H, dec(r["ml_away"]), dec(r["ml_home"]), fairprice.above(num(r["our_spread"]), 0, self.fair)), "")]
+            T = [self.tests(r, "spread"), self.tests(r, "total")]
+            M = [({**m, "tags": t}, ch) for (m, ch), t in zip(M, T + [""])]
             miss = "".join(f"<p><b>{E(n)}:</b> we took {num(v):.1f} points off because a regular missed the last game. If she's back, our number is too low on them.</p>" for n, v in ((A, r["out_away"]), (H, r["out_home"])) if (num(v) or 0) >= 1)
             out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), with_moves(M, moves(A, H, *((num(r[f"{'open' if num(r['open_' + k]) is not None else 'first'}_{k}"]), num(r[k]), "Open" if num(r["open_" + k]) is not None else "First seen") for k in ("spread", "total")))),
-                        f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>", "", ["all", "line"] + ["pick"] * any(m["yes"] for m, _ in M), (tip.astimezone(ET).date() - self.now.date()).days)))
+                        f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>", "", ["all", "line"] + ["pick"] * any(m["yes"] for m, _ in M) + ["test"] * any(T), (tip.astimezone(ET).date() - self.now.date()).days)))
         return out, wait
 
     def look(self, r):
@@ -1432,7 +1452,14 @@ class Women:
                    + "</div>Works with any book or exchange, using the price after fees. Outside these numbers, it's no bet.</div>")
         else:
             top = "<div class='v'><b>No line yet</b>No number would make this a pick right now.</div>"
-        k = "all started" if late else "all wait"
+        t_, v_, box = num(r["our_total"]), num(r["our_spread"]), ""
+        if t_ is not None and OVERS[0] - 3 <= t_ < OVERS[1] + 3:                                     # our total is about 3 points from the line on average
+            box += f"<div class='row'><span><b>Over {OVERS[0]} to {OVERS[1] - 0.5:g}</b><span>We expect a total near {t_:.0f}</span></span><em>{OV_PRICE:.2f}+</em></div>"
+        if v_ is not None and v_ < 0:
+            box += f"<div class='row'><span><b>{E(H)} plus any points</b><span>Home underdog. We have {E(nba.by_text(A, H, v_))}</span></span><em>{OV_PRICE:.2f}+</em></div>"
+        if box and not late:
+            top += f"<div class='v ov'><b>In testing, not a pick</b><div>{box}</div>The line move tests need a line, so check the Kalshi page for those.</div>"
+        k = "all started" if late else "all wait" + " test" * bool(box)
         return (f"<article class='card' id='g{r['event_id']}' data-n='{E(name.lower())}' data-k='{k}' data-day='{0 if late else (t.date() - self.now.date()).days}'><div class='hd'><h3>{E(name)}</h3><span>{f'Started {t:%-I:%M %p}' if late else nba.t12(t)}</span></div>"
                 f"{top}<div class='t'><span></span><b>Winner</b><b>Total</b>{rows}</div><a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi line and money (private)</a></article>")
 
@@ -1449,13 +1476,20 @@ class Women:
                 c += cell(f"{100 * w / (w + l):.0f}%" if w + l else "\u2013", f"{w}-{l}", "w" if clears(w, l, 1.91) else "g")
             rows += f"<span class='l'><b>{nm} points off</b></span>{c}"
         b += f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How our model has done</h2><p class='sub'>By how far we were from the closing line. Mostly from replaying past games, so the live record matters more.</p></div><div class='t'><span></span><b>Spread</b><b>Total</b>{rows}</div></section></div>"
+        b += "<div class='list' style='margin-top:12px'><a class='btn' href='ncaaw_report.html'>Results report</a></div>"
         L = [h for _, _, h in sorted(C, key=lambda x: (not x[1], x[0]))]
         near = sorted({r["date"] for r in W})[:3]
         L += [self.waiting(r) for r in W if r["date"] in near]
         b += sec("Games", "Picks first, then games with a line, then games still waiting on one, by start time.")
-        b += finder((("all", "All"), ("pick", "Picks"), ("line", "Has a line"), ("wait", "No line yet")), self.now, "".join(L) or "<div class='card' data-n='' data-k='all' data-day=''>No games posted right now.</div>", late=late)
+        b += finder((("all", "All"), ("pick", "Picks"), ("line", "Has a line"), ("wait", "No line yet"), ("test", "In testing")), self.now, "".join(L) or "<div class='card' data-n='' data-k='all' data-day=''>No games posted right now.</div>", late=late)
         # the private page checks the same rule at its own prices
         rule = {"min": MIN_N, "cushion": CUSHION, **{mk: [[lo, hi, *self.band(mk, "our", lo + 0.05)] for _, lo, hi in self.wt.BANDS] for mk in ("spread", "total")}}
+        try:
+            pt = past_tests()
+            rule["overs"] = [*OVERS, *pt["overs"], OV_PRICE]                                         # an older Kalshi script reads this one
+            rule["tests"] = {"price": OV_PRICE, "range": OVERS, **pt}
+        except Exception as e:
+            print("women's tests skipped:", repr(e)[:120])
         b += f"<!--bars {__import__('json').dumps(rule)}-->"
         return b
 
@@ -1582,6 +1616,168 @@ def ahead(file, tip, done=lambda r: False, parse=nba.parse_time, now=None):
         return []
 
 
+# ---- women's results report: every kind of bet, graded at the closing number
+OVERS = (125, 135)             # the total range being tested: 125 to 134.5
+OV_PRICE = 1.87                # lowest price worth taking while a slice is being tested, after any fee
+# Four slices from the report are being tested on new games. Names, rules and sizes were fixed on 2026-12-29, before any game counted. Don't change them while a test runs.
+#   {code: (name, bet type, games until the one decision, slice name in the report, what it means)}. Each uses the last sportsbook line and price before tip.
+#   Passed: win % above what the prices needed by at least TEST_Z standard errors. Turned down: at or below what they needed. Between is "Not proven".
+OV_START = "2026-12-30"
+WTESTS = {"overs": ("Overs, total 125 to 134.5", "t", 200, "125 to 134.5", "Bet the over when the total is 125 to 134.5."),
+          "way": ("We like it, line moved our way", "s", 100, "Line moved our way", "Our number is 2+ points off the spread, and the spread has moved toward the side we like."),
+          "move": ("Spread moved 1.5 to 2.5", "s", 100, "Moved 1.5 to 2.5", "Bet the side the spread moved toward. Moves of 3 to 4.5 lost money, so it can stop fitting before tip."),
+          "hdog": ("Home underdogs", "s", 300, "Home underdogs", "Bet the home team when it's getting points.")}
+
+
+def fits_tests(g):
+    """[(code, side)] of the tests one game fits. g: os and cs = opening and current spread (road team), ct = total, us = our spread."""
+    out, cs, ct = [], g["cs"], g["ct"]
+    if ct is not None and OVERS[0] <= ct < OVERS[1]:
+        out.append(("overs", "a"))
+    if cs is None:
+        return out
+    d = 0 if g["os"] is None else g["os"] - cs                                                       # plus = the spread moved toward the road team
+    to = "a" if d > 0 else "h" if d < 0 else None
+    if to and g["us"] is not None and abs(g["us"] - cs) >= 2 and to == ("a" if cs > g["us"] else "h"):
+        out.append(("way", to))
+    if 1.5 <= round(abs(d), 1) < 3:
+        out.append(("move", to))
+    if cs < 0:
+        out.append(("hdog", "h"))
+    return out
+
+
+def past_tests():
+    """{code: (won, lost)} over every past game, from the same slices the report shows."""
+    X = {x.name: x for _, _, L in wbb_slices(wbb_past(), "2026-08-01") for x in L}
+    return {k: (X[v[3]].w, X[v[3]].l) for k, v in WTESTS.items()}
+
+
+def wbb_past():
+    """Every finished women's game with a closing spread: the replayed history plus the live tracker."""
+    out, seen = [], set()
+    for file, cs, ct, pa, ph in (("wbb_history.csv", "close_spread", "close_total", "px_close_away", "px_close_home"), ("wbb_games.csv", "spread", "total", "px_away", "px_home")):
+        for r in nba.read(file):
+            a, h, line = num(r["away_score"]), num(r["home_score"]), num(r[cs])
+            if None in (a, h, line) or r["event_id"] in seen:
+                continue
+            seen.add(r["event_id"])
+            out.append({"d": r["date"], "tip": r.get("tip") or r["date"], "os": num(r["open_spread"]), "cs": line, "ot": num(r["open_total"]), "ct": num(r[ct]), "us": num(r["our_spread"]), "ut": num(r["our_total"]),
+                        "pa": dec(r[pa]), "ph": dec(r[ph]), "po": dec(r.get("px_over")), "pu": dec(r.get("px_under")), "m": a - h, "t": a + h})
+    return out
+
+
+class Slice:
+    """One kind of bet. side(g) gives 'a' (road team or over), 'h' (home team or under) or None."""
+    def __init__(self, name, G, mk, side, this):
+        self.name, self.u, self.need, self.y = name, 0.0, 0.0, {0: [0, 0], 1: [0, 0]}
+        for g in G:
+            s, line = side(g), g["cs" if mk == "s" else "ct"]
+            if not s or line is None:
+                continue
+            x = g["m"] + line if mk == "s" else g["t"] - line
+            if not x:
+                continue
+            p = (g["pa" if s == "a" else "ph"] if mk == "s" else g["po" if s == "a" else "pu"]) or 1.91
+            won = (x > 0) == (s == "a")
+            self.y[int(g["d"] >= this)][0 if won else 1] += 1
+            self.u += p - 1 if won else -1
+            self.need += need(p)
+        self.w, self.l = (self.y[0][i] + self.y[1][i] for i in (0, 1))
+        self.need /= max(self.w + self.l, 1)
+
+    def green(self, y=None):
+        """100+ games, 1+ point above what the prices needed, and above it in both seasons."""
+        y = y or self.y
+        w, l = (y[0][i] + y[1][i] for i in (0, 1))
+        return w + l >= MIN_N and 100 * w / (w + l) >= self.need + CUSHION and all(sum(v) and 100 * v[0] / sum(v) >= self.need for v in y.values())
+
+
+def wbb_slices(G, this):
+    S, T = (lambda n, f: Slice(n, G, "s", f, this)), (lambda n, f: Slice(n, G, "t", f, this))
+    off = lambda x: {"a": "h", "h": "a"}.get(x)
+    dog = lambda g: None if not g["cs"] else "a" if g["cs"] > 0 else "h"
+    mv = lambda g: 0 if g["os"] is None else g["os"] - g["cs"]                                      # plus = toward the road team
+    mt = lambda g: 0 if None in (g["ot"], g["ct"]) else g["ct"] - g["ot"]
+    way = lambda x: "a" if x > 0 else "h" if x < 0 else None
+    ours = lambda g: None if g["us"] is None else way(g["cs"] - g["us"])
+    tot = lambda g: None if None in (g["ut"], g["ct"]) else way(g["ut"] - g["ct"])
+    inb = lambda x, a, b: a <= round(abs(x), 1) < b
+    far = lambda g: g["us"] is not None and abs(g["us"] - g["cs"]) >= 2
+    D = (("Under 2 points off", 0, 2), ("2 to 3.9 points off", 2, 4), ("4 to 5.9 points off", 4, 6), ("6+ points off", 6, 999))
+    return [
+        ("Favorites and underdogs", "Against the closing spread.", [S("Underdogs", dog), S("Favorites", lambda g: off(dog(g))), S("Road teams", lambda g: "a"), S("Home teams", lambda g: "h"),
+            S("Road underdogs", lambda g: "a" if g["cs"] > 0 else None), S("Home underdogs", lambda g: "h" if g["cs"] < 0 else None), S("Road favorites", lambda g: "a" if g["cs"] < 0 else None), S("Home favorites", lambda g: "h" if g["cs"] > 0 else None)]),
+        ("Underdogs, by size of spread", "Betting every underdog at the closing number.", [S(n, lambda g, a=a, b=b: dog(g) if inb(g["cs"], a, b) else None) for n, a, b in
+            (("Under 5", 0, 5), ("5 to 9.5", 5, 10), ("10 to 14.5", 10, 15), ("15 to 19.5", 15, 20), ("20 to 29.5", 20, 30), ("30+", 30, 999))]),
+        ("Spread moves", "Betting the side the spread moved toward, open to close, at the closing number.", [S(n, lambda g, a=a, b=b: way(mv(g)) if inb(mv(g), a, b) else None) for n, a, b in
+            (("Moved 0.5 to 1", .5, 1.5), ("Moved 1.5 to 2.5", 1.5, 3), ("Moved 3 to 4.5", 3, 5), ("Moved 5+", 5, 999))] + [
+            S("Moved to the favorite", lambda g: way(mv(g)) if way(mv(g)) != dog(g) else None), S("Moved to the underdog", lambda g: way(mv(g)) if way(mv(g)) == dog(g) else None)]),
+        ("Overs, by size of total", "Betting every over at the closing number.", [T("All overs", lambda g: "a")] + [T(n, lambda g, a=a, b=b: "a" if g["ct"] is not None and a <= g["ct"] < b else None) for n, a, b in
+            (("Under 125", 0, 125), ("125 to 134.5", *OVERS), ("135 to 144.5", 135, 145), ("145 to 154.5", 145, 155), ("155+", 155, 999))]),
+        ("Total moves", "Betting the side the total moved toward.", [T(n, lambda g, a=a, b=b: way(mt(g)) if inb(mt(g), a, b) else None) for n, a, b in (("Moved 0.5 to 1.5", .5, 2), ("Moved 2 to 3.5", 2, 4), ("Moved 4+", 4, 999))] + [
+            T("Went up, bet the over", lambda g: "a" if mt(g) > 0 else None), T("Went down, bet the under", lambda g: "h" if mt(g) < 0 else None)]),
+        ("Our model, spread", "The side our model liked, by how far it was from the line.", [S(n, lambda g, a=a, b=b: ours(g) if ours(g) and inb(g["us"] - g["cs"], a, b) else None) for n, a, b in D]),
+        ("Our model with the line move", "Only games where we were 2+ points off.", [S(n, lambda g, c=c: ours(g) if far(g) and c(g) else None) for n, c in
+            (("We like the underdog", lambda g: ours(g) == dog(g)), ("We like the favorite", lambda g: ours(g) != dog(g)), ("Line moved our way", lambda g: way(mv(g)) == ours(g)), ("Line moved against us", lambda g: way(mv(g)) == off(ours(g))), ("Line didn't move", lambda g: g["os"] is not None and not mv(g)))]),
+        ("Our model, total", "The over or under our model liked, by how far it was from the total.", [T(n, lambda g, a=a, b=b: tot(g) if tot(g) and inb(g["ut"] - g["ct"], a, b) else None) for n, a, b in D])]
+
+
+def by_luck(L, runs=150):
+    """How many of these would turn green if every bet were a coin flip."""
+    import random
+    R, c = random.Random(1), 0
+    for _ in range(runs):
+        for x in L:
+            y = {}
+            for k, v in x.y.items():
+                w = R.getrandbits(sum(v)).bit_count() if sum(v) else 0
+                y[k] = [w, sum(v) - w]
+            c += x.green(y)
+    return c / runs
+
+
+SAY = {"Overs, by size of total": ("Overs, total {}", ""), "Underdogs, by size of spread": ("Underdogs, {} points", "Spread"), "Favorites and underdogs": ("{}", "Spread"), "Spread moves": ("Spread {}", "Bet the side it moved to"),
+       "Total moves": ("Total {}", "Bet the side it moved to"), "Our model, spread": ("Our side, {}", "Spread"), "Our model with the line move": ("{}", "We were 2+ points off the spread"), "Our model, total": ("Our side, {}", "Total")}
+
+
+def wbb_report(now):
+    G = wbb_past()
+    this = f"{now.year if now.month >= 8 else now.year - 1}-08-01"
+    A = wbb_slices(G, this)
+    L = [x for _, _, X in A for x in X if x.w + x.l]
+    top = sorted(((h, x) for h, _, X in A for x in X if x.green()), key=lambda x: -x[1].u)
+    head = "<div class='sy'><span></span><span class='h'>All</span><span class='h'>Units</span><span class='h'>Past<br>seasons</span><span class='h'>This<br>season</span>"
+
+    def box(v, ok=False):
+        n = sum(v)
+        return f"<span class='n {'w' if ok else 'g'}'>{100 * v[0] / n:.0f}%<small>{v[0]}-{v[1]}</small></span>" if n else "<span class='n g'>\u2013</span>"
+
+    def row(x, name=None, sub=""):
+        return f"<span><b>{E(name or x.name)}</b>{f'<small>{E(sub)}</small>' if sub else ''}</span>{box((x.w, x.l), x.green())}<span class='n g'>{x.u if abs(x.u) >= 0.5 else 0:+.0f}</span>{box(x.y[0])}{box(x.y[1])}"
+
+    def say(h, x):
+        a, b = SAY[h]
+        low = x.name if h in ("Favorites and underdogs", "Our model with the line move") else x.name[0].lower() + x.name[1:]
+        return row(x, a.format(low), b)
+    b = tiles((f"{len(G):,}", f"Games with a closing spread, since {datetime.strptime(min(g['d'] for g in G), '%Y-%m-%d'):%b %-d, %Y}"),
+              (f"{len(top)} of {len(L)}", f"Slices that beat the price in past seasons and this one. Luck alone would give about {by_luck(L):.0f}"))
+    b += sec("Held up both times", "Most units first. These are leads to watch, not picks.")
+    b += f"<div class='list'><section class='card'>{head}{''.join(say(h, x) for h, x in top)}</div></section></div>" if top else "<div class='list'><div class='card'>Nothing right now.</div></div>"
+    ours = next(x for h, _, X in A if h == "Our model, spread" for x in X if x.name.startswith("2 to"))
+    (w0, l0), (w1, l1) = ours.y[0], ours.y[1]
+    b += (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Our picks, checked</h2><p>Leans of 2 to 3.9 points are {w0}-{l0} in past seasons and {w1}-{l1} this season."
+          + (" This season is below what the price needs, so watch this one." if w1 + l1 and 100 * w1 / (w1 + l1) < ours.need else " This season is above what the price needs.") + "</p></section></div>")
+    b += "<div class='list' style='margin-top:12px'>" + slice_card(slice_tests(), "report").replace("<h3>", "<h2>").replace("</h3>", "</h2>") + "</div>"
+    b += sec("Every slice", "Tap a group to open it. Percentages are wins at the closing number.") + "<div class='list'>"
+    for h, t, X in A:
+        c = sum(x.green() for x in X)
+        b += f"<section class='card'><details class='gp'><summary>{E(h)}{f' \u00b7 {c} green' if c else ''}</summary><p class='sub' style='margin:10px 0'>{E(t)}</p>{head}{''.join(row(x) for x in X)}</div></details></section>"
+    b += (f"</div><p class='foot'>Green needs {MIN_N}+ games, a win % at least {CUSHION:g} point above what the prices needed (about 52.4%), and a win % above that in past seasons and this one. Units are 1 per bet at the closing price. "
+          "Totals before Dec 27, 2026 use 1.91, because their closing prices weren't saved. Our model's numbers before then come from replaying past games. You only know the full line move right before tip. <a href='ncaaw.html'>Back to NCAAW</a></p>")
+    return b.replace("<div class='sy'>", "<div class='sy rp'>")
+
+
 # ---- Model page: what works, what is being tested, what was turned down
 # Rules for the tests, fixed on 2026-12-29 before any game counted. Don't change them while a test is running.
 #   Change tested: 25% our spread and 75% the line. The model and the picks stay as they are while it runs.
@@ -1612,6 +1808,39 @@ def run_test(L):
     return out
 
 
+def slice_tests():
+    """New games only, from OV_START: {code: n, w, u, need, bar, verdict}."""
+    G, out = [g for g in sorted(wbb_past(), key=lambda g: g["tip"]) if g["d"] >= OV_START], {}
+    for code, (_, mk, size, _, _) in WTESTS.items():
+        L = []
+        for g in G:
+            side = dict(fits_tests(g)).get(code)
+            x = (g["m"] + g["cs"] if mk == "s" else g["t"] - g["ct"]) if side else 0
+            if x and len(L) < size:
+                L.append(((x > 0) == (side == "a"), (g[{"sa": "pa", "sh": "ph", "ta": "po", "th": "pu"}[mk + side]]) or 1.91))
+        n, w = len(L), sum(a for a, _ in L)
+        nd = sum(need(p) for _, p in L) / n if n else 52.4
+        r = out[code] = {"n": n, "w": w, "u": sum(p - 1 if a else -1 for a, p in L), "need": nd, "bar": nd + TEST_Z * 50 / size ** 0.5}
+        if n == size:
+            r["verdict"] = "Turned down" if 100 * w / n <= nd else "Passed" if 100 * w / n >= r["bar"] else "Not proven"
+    return out
+
+
+def slice_card(R, page):
+    """One card for the four tests, on the Model page and on the report."""
+    P, rows = past_tests(), ""
+    for code, (name, _, size, _, _) in WTESTS.items():
+        r, (w, l) = R[code], P[code]
+        new = f"{r['w']}-{r['n'] - r['w']}" if r["n"] else "0-0"
+        rows += (f"<span class='l'><b>{E(name)}</b>{r.get('verdict') or f'needs about {r['bar']:.0f}%'}</span>" + cell(new, f"{r['u'] if abs(r['u']) >= 0.05 else 0:+.1f}u", "w" if r.get("verdict") == "Passed" else "g")
+                 + cell(f"{r['n']}", f"of {size}", "g") + cell(f"{100 * w / max(w + l, 1):.0f}%", f"{w}-{l}", "g"))
+    done = sum("verdict" in r for r in R.values())
+    return ("<div class='card'><div class='hd'><h3>Four bets being tested</h3><span>New games only</span></div><div class='v'><b>Do the best slices hold up?</b>These did well in past games. Now each one has to do it again in games from December 30 on.</div>"
+            f"<div class='t q4'><span></span><b>New</b><b>Games</b><b>All games</b>{rows}</div>"
+            f"<p class='sub'>{f'{done} of {len(WTESTS)} decided. ' if done else ''}Each is decided once, when it reaches its number of games. They were the best of 44 slices, so some of the past record is probably luck. No picks come from these while they're being tested."
+            + (" <a href='ncaaw_report.html'>See the full report</a>" if page == "model" else "") + "</p></div>")
+
+
 def test_games():
     """The new games in each running test, from numbers saved before tip."""
     done = {s["id"]: s for s in nba.all_rows()}
@@ -1621,7 +1850,7 @@ def test_games():
         a, h = num(r["away_score"]), num(r["home_score"])
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
-    return {"nba": run_test(N), "ncaaw": run_test(W)}
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests()}
 
 
 def model_body():
@@ -1662,6 +1891,7 @@ def model_body():
     P+=_page("ncaaw","Spread: our best sign of an edge",1,"Mixing in our spread came closer than the line alone, by the clearest margin of any sport. The total is not proven.",
      _card("How close we get","Past games",_miss([("Spread","1,187 games",("9.99","9.94","9.89")),("Total","1,170 games",("12.59","12.50","12.49"))])+f"<p class='sub'>{MISS}</p>")
      +live(R["ncaaw"])
+     +slice_card(R["slices"], "model")
      +_card("Changes we've tried","",_log([("Our own women's settings","Chosen on two past seasons, with no betting lines used","In use"),("Mixing our total with the line","The gain was too small to rule out luck","Not proven")])))
     cal = [("30 to 40%", 466, 36.4, 34.8), ("40 to 45%", 564, 42.8, 46.1), ("45 to 50%", 749, 47.5, 50.5), ("50 to 55%", 749, 52.5, 49.5), ("55 to 60%", 564, 57.2, 53.9), ("60 to 70%", 466, 63.6, 65.2)]
     err = [("Our old model", "0.6676", ""), ("Ours with recent form", "0.6604", "w"), ("The market", "0.6544", "")]
@@ -1684,7 +1914,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in R.values())
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values()])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
@@ -1752,6 +1982,10 @@ def build(now):
     if ten:
         open(f"{OUT}/tennis.html", "w", encoding="utf-8").write(shell("tennis", "Tennis", "Tennis aces", ten.sub(), ten.body(TC, started(ten, P, "Tennis", lambda C: [h for _, h in C])) + foot("tennis.html", "Tennis"), run))
     try:
+        try:
+            open(f"{OUT}/ncaaw_report.html", "w", encoding="utf-8").write(shell("ncaaw", "Women's report", "Women's report", "Which kinds of bets have paid, by slice.", wbb_report(now), run))
+        except Exception as e:                                                                     # a report problem never stops the other pages
+            print("women's report skipped:", repr(e)[:200])
         open(f"{OUT}/model.html", "w", encoding="utf-8").write(shell("model", "Our models", "Our models", "What works, what we're testing, and what we turned down.", model_body(), run))
     except Exception as e:
         print("model page skipped:", repr(e)[:200])
