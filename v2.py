@@ -845,6 +845,7 @@ class Nhl:
             if nd and w + l >= FEW and p >= N[i] + CUSHION:
                 return {**m, "match": True, "st": f"{c} match", "pick": f"{c} match: {lab[i]} at {price:.2f}", "why": f"This system wins {p:.0f}% ({w}-{l}), at prices that needed {nd}% on average. This one needs {N[i]:.0f}%.{other}",
                         "till": f"Not a pick yet: it has {w + l} of the {MIN_N} games our rule asks for."}
+            m["st"] = f"Fits {c}"                                                              # the button only: the verdict stays No bet
             extra = (f"It fits {c}, but it has no past games at this number." if not w + l else f"It fits {c}, but that is only {w + l} games{' at this number' if mk == 'pl' else ''} ({w}-{l})." if w + l < FEW else f"It fits {c}, which wins {p:.0f}% ({w}-{l}), but {price:.2f} needs {N[i]:.0f}%.")
         # then the models
         w, l, u = self.model_record(mk)
@@ -872,7 +873,7 @@ class Nhl:
             why = "Neither model beats the price on either team." if theirs else "Our chance doesn't beat what either price needs."
         old = P.get(f"{g['game']}|{name}")
         if old:
-            m.update(pick="No bet now", st="No bet now")
+            m.update(pick="No bet now", st=m["st"] if m["st"].startswith("Fits") else "No bet now")
             extra = f"{old['pick']} at {old['price']} was a pick at {nba.t12(datetime.strptime(old['seen'], '%Y-%m-%d %H:%M'))}. {extra}"
         return {**m, "why": f"{extra} {why}".strip()}
 
