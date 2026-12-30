@@ -1601,7 +1601,7 @@ def history(P, sport=None):
     rec = lambda X: f"{sum(r['result'] == 'won' for r in X)}-{sum(r['result'] == 'lost' for r in X)}"
     note = f" Regular picks {rec([r for r in G if r not in wk])}, weaker picks {rec(wk)}." if G else ""
     return sec("Past picks", "Graded at the number shown when each pick first appeared." + note) + "<div class='list'><div class='card' style='gap:0'>" + "".join(
-        f"<div class='row'><span><b>{E(r['pick'])}</b> at {r['price']}<span>{E(r['game'])}{', weaker pick' if CLASH in r['why'] else ''}</span></span><em>{r['result'].capitalize()}</em></div>" for r in L) + "</div></div>"
+        f"<div class='row'><span><b>{E(r['pick'])}</b> at {r['price']}<span>{E(r['game'])}{', weaker pick' if CLASH in r['why'] else ''}</span></span><em>{r['result'].capitalize()}</em></div>" for r in L) + "<a class='btn' style='margin-top:12px' href='results.html'>All results</a></div></div>"
 
 
 RULE = f"A pick needs at least {MIN_N} past games and a win % at least {CUSHION:g} point above what the price needs. Past results don't promise future ones."
@@ -1614,6 +1614,120 @@ def ahead(file, tip, done=lambda r: False, parse=nba.parse_time, now=None):
     except Exception as e:
         print(file, "skipped:", repr(e)[:120])
         return []
+
+
+# ---- Results page: every pick, then how often our projected winner won
+RESULTS_CSS = ".lg em{font-size:12.5px;border-radius:8px;padding:5px 9px;background:#e3e7e4}.lg em.ok{background:#dcf59f}.lg em.no{background:#fff;box-shadow:inset 0 0 0 1px #b9c4bd}.lg{align-items:flex-start}"
+# NHL winners from Oct through Dec 22, 2026, replayed with our current model: season, games, ours right, favorite right, times we picked against the favorite, right on those.
+NHL_BASE = (2026, 592, 358, 362, 96, 46)
+
+
+def winners(now, done, hockey):
+    """[(sport, games, ours right, favorite right, against, right against)] this season, from our spread or win chance against the last line before the start."""
+    y = now.year if now.month >= 8 else now.year - 1
+    this, out = f"{y}-08-01", []
+
+    def add(sport, L, base=(0, 0, 0, 0, 0)):
+        """L: (we like the road team, the line likes the road team, the road team won)."""
+        X = [len(L), sum(o == w for o, f, w in L), sum(f == w for o, f, w in L), sum(o != f for o, f, w in L), sum(o != f and o == w for o, f, w in L)]
+        X = [a + b for a, b in zip(X, base)]
+        if X[0]:
+            out.append((sport, *X))
+    away = lambda a, b, m: (a < 0, b < 0, m > 0) if None not in (a, b, m) and a and b and m else None      # both as the road team's spread, m = road margin
+
+    def nba_():
+        s = [(num(r["hm"]), done.get(r["event_id"])) for r in nba.read(nba.BACK) if r["date"] >= this]
+        add("NBA", [x for x in (away(h, g.get("cs"), g["as"] - g["hs"]) for h, g in s if g) if x])
+
+    def men_():
+        res, bk = ({r["slug"]: r for r in nba.read(f)} for f in ("results.csv", "booklines.csv"))
+        L = []
+        for r in nba.read("ncaab_model_log.csv"):
+            g = res.get(r["slug"])
+            if g and r["date"] >= this and None not in (num(g["away_score"]), num(g["home_score"])):
+                L.append(away(num(r["spread"]), num((bk.get(r["slug"]) or {}).get("line_away")), num(g["away_score"]) - num(g["home_score"])))
+        add("NCAAB", [x for x in L if x])
+
+    def nhl_():
+        P, L = nhl.nm.params(), []
+        for g in hockey.values():
+            v, a, h = nhl.model_view(g, P), dec(g.get("ml_a")), dec(g.get("ml_h"))
+            x = nhl.outcome(g, "ml", "a")
+            if v and a and h and a != h and x is not None and g["date"] >= this:
+                L.append((v["ml"][0] > 0.5, a < h, x == 1))
+        add("NHL", L, NHL_BASE[1:] if NHL_BASE[0] == y else (0, 0, 0, 0, 0))
+    for name, f in (("NBA", nba_), ("NCAAB", men_), ("NCAAW", lambda: add("NCAAW", [x for x in (away(g["us"], g["cs"], g["m"]) for g in wbb_past() if g["d"] >= this) if x])), ("NHL", nhl_)):
+        try:
+            f()
+        except Exception as e:
+            print("winners,", name, "skipped:", repr(e)[:120])
+    return out
+
+
+def results_page(P, now, done, hockey):
+    wbb, col = ({r[k]: r for r in nba.read(f)} for f, k in (("wbb_games.csv", "event_id"), ("results.csv", "slug")))
+
+    def final(r):
+        """'Virginia 74, Clemson 65', or just the game if the score isn't saved."""
+        g = r["game"].split(" @ ")
+        if r["sport"] == "NBA":
+            x = done.get(r["ref"].split("/")[-1])
+            v = (x["as"], x["hs"]) if x else (None, None)
+        else:
+            x = {"NHL": hockey, "NCAAW": wbb}.get(r["sport"], col).get(r["ref"]) or {}
+            v = tuple(num(x.get(k)) for k in (("away_final", "home_final") if r["sport"] == "NHL" else ("away_score", "home_score")))
+        return f"{g[0]} {v[0]:g}, {g[1]} {v[1]:g}" if len(g) == 2 and None not in v else r["game"]
+
+    def stat(X):
+        X = [r for r in X if r["result"] in ("won", "lost")]
+        w = sum(r["result"] == "won" for r in X)
+        return w, len(X) - w, sum(float(r["price"]) - 1 if r["result"] == "won" else -1 for r in X), sum(need(float(r["price"])) for r in X) / max(len(X), 1)
+
+    def edge(r):
+        """How far the past win % behind this pick was above what its price needed."""
+        m = re.search(r"(\d+)-(\d+)", r["why"])
+        return 100 * int(m[1]) / (int(m[1]) + int(m[2])) - need(float(r["price"])) if m and int(m[1]) + int(m[2]) else None
+    z = lambda u: f"{u if abs(u) >= 0.05 else 0:+.1f}"
+
+    def table(rows, first=""):
+        o = ""
+        for name, X in rows:
+            w, l, u, nd = stat(X)
+            o += f"<span class='l'><b>{E(name)}</b></span>" + (cell(f"{w}-{l}", "", "g") + cell(f"{100 * w / (w + l):.0f}%", f"need {nd:.0f}%", "g") + cell(z(u), "", "g") if w + l else "<span class='c g'>\u2013</span>" * 3)
+        return f"<div class='t q4'><span class='l'>{first}</span><b>Record</b><b>Win %</b><b>Units</b>{o}</div>"
+    L = sorted((r for r in P.values() if r["result"]), key=lambda r: r["tip"], reverse=True)
+    open_ = len(P) - len(L)
+    w, l, u, nd = stat(L)
+    n = w + l
+    S = winners(now, done, hockey)
+    g, ours, fav, ag, ok = (sum(x[i] for x in S) for i in range(1, 6))
+    b = tiles((f"{w}-{l}", "Picks graded since December 28" + (f", {open_} still open" if open_ else "")), (f"{z(u)}", "Units, betting 1 on every pick"),
+              (f"{100 * w / n:.0f}%" if n else "\u2013", f"Picks won. Their prices needed {nd:.0f}%" if n else "Picks won"),
+              (f"{100 * ours / g:.0f}%" if g else "\u2013", f"Games where our projected winner won, {ours:,} of {g:,} this season"))
+    if n:
+        up, luck = 100 * w / n - nd, 165 * (0.25 / n) ** 0.5
+        lead = "Ahead of the prices" if up > 0 else "Behind the prices" if up < 0 else "Even with the prices"
+        say = (f"<b>{lead} so far, but it's too early to trust.</b> {n} graded picks is mostly luck. Look again at {MIN_N}." if n < MIN_N else
+               f"<b>{lead} by {abs(up):.0f} point{'' if round(abs(up)) == 1 else 's'} over {n:,} picks.</b> " + ("That's more than luck would likely explain." if abs(up) >= luck else "That could still be luck."))
+        b += f"<div class='list' style='margin-top:12px'><div class='card'><p>{say}</p></div></div>"
+    days = {}
+    for r in L:
+        days.setdefault(r["tip"][:10], []).append(r)
+    b += "<div class='list' style='margin-top:12px'>"
+    for i, (d, X) in enumerate(list(days.items())[:14]):
+        a = stat(X)
+        rows = "".join(f"<div class='row lg'><span><b>{E(r['pick'])}</b> at {r['price']}<span>{E(final(r))} \u00b7 {r['sport']}</span></span><em class='{ {'won': 'ok', 'lost': 'no'}.get(r['result'], '')}'>{r['result'].capitalize()}</em></div>" for r in X)
+        rows = f"<div>{rows}</div>" if i == 0 else f"<details><summary>Show {len(X)} pick{'' if len(X) == 1 else 's'}</summary><div>{rows}</div></details>"
+        b += f"<section class='card' style='gap:6px'><div class='hd'><h2>{datetime.strptime(d, '%Y-%m-%d'):%A, %B %-d}</h2><span>{a[0]}-{a[1]}, {z(a[2])} units</span></div>{rows}</section>"
+    b += f"<section class='card'><h2>By sport</h2>{table([(s_, [r for r in L if r['sport'] == s_]) for s_ in ('NBA', 'NCAAB', 'NCAAW', 'NHL')])}</section>"
+    G = [(r, edge(r)) for r in L]
+    b += (f"<section class='card'><div><h2>By strength</h2><p class='sub'>How far the past win % was above what the price needed, when the pick was made.</p></div>"
+          + table([(t, [r for r, x in G if x is not None and lo <= x < hi]) for t, lo, hi in (("3+ points", 3, 999), ("2 to 2.9 points", 2, 3), ("Under 2 points", -999, 2))], "Above the price") + "</section>")
+    if g:
+        rows = "".join(f"<span class='l'><b>{s_}</b>{k:,} games</span>" + cell(f"{100 * o / k:.0f}%", "", "w" if o > f else "g") + cell(f"{100 * f / k:.0f}%", "", "w" if f > o else "g") for s_, k, o, f, _, _ in S)
+        b += (f"<section class='card'><div><h2>Who wins the game</h2><p class='sub'>How often our projected winner won this season, next to the betting favorite. Winning more games doesn't mean the bets paid.</p></div>"
+              f"<div class='t'><span></span><b>Our model</b><b>Favorite</b>{rows}</div>" + (f"<p>We picked against the favorite {ag:,} times and were right {ok:,} times ({100 * ok / ag:.0f}%).</p>" if ag else "") + "</section>")
+    return b + "</div><p class='foot'>Every pick is graded at the number and price shown when it first appeared. Tennis has no picks yet. Our model's winners include replayed past games. NCAAB counts from November 27, 2026. <a href='index.html'>Back to Home</a></p>"
 
 
 # ---- women's results report: every kind of bet, graded at the closing number
@@ -1998,6 +2112,7 @@ def build(now):
          ("ncaab.html", "NCAAB", "Couldn't load this time" if cn is None else f"{cn} games with a line, {men.nfit} fit a system", f"{len(col)} pick{'' if len(col) == 1 else 's'}"),
          ("ncaaw.html", "NCAAW", f"{len(WC)} game{'' if len(WC) == 1 else 's'} with a line, {len(WW)} waiting", f"{len(wom)} pick{'' if len(wom) == 1 else 's'}"), ("nhl.html", "NHL", when([nba.parse_time(x[0]["tip_et"]) for x in ice]), f"{nice} pick{'' if nice == 1 else 's'}" + (f", {len(hits)} match{'' if len(hits) == 1 else 'es'}" if hits else "")), ("tennis.html", "Tennis", when([x[0] for x in ten.up]) if ten else "Couldn't load this time", f"{len(TC)} match{'' if len(TC) == 1 else 'es'}")]
     body = tiles((total, "Pick right now" if total == 1 else "Picks right now"), (len(N.up) + (cn or 0) + len(WC) + len(ice), "Games ahead, tennis not counted"), record_tile(P), (nba.t12(cards[0][0], "%-I:%M %p") if cards else "\u2013", f"First pick starts, {cards[0][0]:%A}" if cards else "No pick to start"))
+    body += "<div class='list' style='margin-top:12px'><a class='btn' href='results.html'>Results</a></div>"
     body += sec("Soonest first", "Only bets that clear our bar, today and tomorrow. Tennis leans stay on the Tennis page until they have a record.") + "<div class='list'>" + ("".join(h for _, h in cards) or "<div class='card'>Nothing clears the bar right now. That's normal, and it means no bet.</div>") + "</div>"
     if hits:
         body += sec("System matches", "These fit a winning system that still has fewer than 100 games, so they aren't picks yet.") + "<div class='list'><div class='card' style='gap:0'>" + "".join(
@@ -2005,6 +2120,11 @@ def build(now):
     body += sec("Every sport") + "<div class='list'><div class='card' style='gap:0'>" + "".join(f"<a class='row' href='{u}'><span><b>{n}</b><span>{s}</span></span><em>{x}</em></a>" for u, n, s, x in R) + "</div></div>"
     body += history(P) + f"<p class='foot'>{RULE}</p>"
     open(f"{OUT}/index.html", "w", encoding="utf-8").write(shell("home", "Picks", "Picks right now", sub, body, run))
+    try:
+        page = f"<style>{RESULTS_CSS}</style>" + results_page(P, now, N.done, {g["game"]: g for g in nba.read(nhl.GAMES)})
+        open(f"{OUT}/results.html", "w", encoding="utf-8").write(shell("home", "Results", "Results", "Every pick, every sport, in one place.", page, run))
+    except Exception as e:                                                                         # a problem here never stops the other pages
+        print("results page skipped:", repr(e)[:200])
     with open(PICKS, "w", newline="", encoding="utf-8") as f:
         W = csv.DictWriter(f, PF)
         W.writeheader()
