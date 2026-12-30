@@ -22,7 +22,7 @@ chicago-state-vs-northwestern|Spread,2026-12-28 21:47,NCAAB,Chicago State @ Nort
 2026-12-29_hurricanes-vs-penguins|Winner,2026-12-29 08:56,NHL,Hurricanes @ Penguins,Winner,a,Hurricanes to win,0,1.46,68.6,S1 76-32,2026-12-29 19:00,2026-12-29_hurricanes-vs-penguins,won
 401921856|Spread,2026-12-29 09:32,NCAAW,Iowa @ Illinois,Spread,h,Illinois +4.5,4.5,1.93,51.9,our model 75-66,2026-12-29 13:00,401921856,lost
 401921859|Spread,2026-12-29 09:32,NCAAW,Purdue @ Penn State,Spread,h,Penn State +4.5,4.5,1.93,51.9,our model 176-146,2026-12-29 18:00,401921859,lost
-colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denver +14.5,14.5,1.93,51.9,S1 97-82,2026-12-29 20:00,colorado-vs-denver,
+colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denver +14.5,14.5,1.93,51.9,S1 97-82,2026-12-29 20:00,colorado-vs-denver,won
 401922063|Spread,2026-12-29 10:02,NCAAW,Washington @ Nebraska,Spread,a,Washington +5.5,5.5,1.98,50.5,our model 329-295,2026-12-29 20:00,401922063,won
 401922061|Spread,2026-12-29 12:32,NCAAW,Rutgers @ Indiana,Spread,h,Indiana -8.5,-8.5,1.93,51.9,our model 176-146,2026-12-29 19:00,401922061,won
 ohio-state-vs-oregon|Spread,2026-12-29 14:47,NCAAB,Oregon @ Ohio State,Spread,a,Oregon +9.5,9.5,1.91,52.4,"S5 58-43, conflict S2 S6",2026-12-30 16:00,ohio-state-vs-oregon,
