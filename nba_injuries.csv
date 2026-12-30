@@ -1,20 +1,13 @@
 game,team,player,status,src,asof
-2026-12-29_lakers-vs-rockets,Lakers,,,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Lakers,Adou Thiero,Available,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Lakers,Cameron Carr,Out,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Lakers,Luka Doncic,Available,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Lakers,Quentin Grimes,Available,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Rockets,,,NBA,2026-12-29 22:15:00
-2026-12-29_lakers-vs-rockets,Rockets,Tari Eason,Out,NBA,2026-12-29 22:15:00
-2026-12-30_76ers-vs-suns,76ers,,,ESPN,2026-12-29 22:29:03
-2026-12-30_76ers-vs-suns,76ers,Ariel Hukporti,Out,ESPN,2026-12-29 22:29:03
-2026-12-30_76ers-vs-suns,76ers,Jaylen Brown,Out,ESPN,2026-12-29 22:29:03
+2026-12-30_76ers-vs-suns,76ers,,,ESPN,2026-12-29 22:31:40
+2026-12-30_76ers-vs-suns,76ers,Ariel Hukporti,Out,ESPN,2026-12-29 22:31:40
+2026-12-30_76ers-vs-suns,76ers,Jaylen Brown,Out,ESPN,2026-12-29 22:31:40
 2026-12-30_76ers-vs-suns,Suns,,,NBA,2026-12-29 22:15:00
 2026-12-30_76ers-vs-suns,Suns,Dillon Brooks,Out,NBA,2026-12-29 22:15:00
 2026-12-30_76ers-vs-suns,Suns,Koa Peat,Out,NBA,2026-12-29 22:15:00
 2026-12-30_76ers-vs-suns,Suns,Mark Williams,Out,NBA,2026-12-29 22:15:00
-2026-12-30_bulls-vs-celtics,Bulls,,,ESPN,2026-12-29 22:29:03
-2026-12-30_bulls-vs-celtics,Bulls,Jalen Smith,Out,ESPN,2026-12-29 22:29:03
+2026-12-30_bulls-vs-celtics,Bulls,,,ESPN,2026-12-29 22:31:40
+2026-12-30_bulls-vs-celtics,Bulls,Jalen Smith,Out,ESPN,2026-12-29 22:31:40
 2026-12-30_bulls-vs-celtics,Celtics,,,NBA,2026-12-29 22:15:00
 2026-12-30_bulls-vs-celtics,Celtics,Devin Carter,Questionable,NBA,2026-12-29 22:15:00
 2026-12-30_jazz-vs-knicks,Jazz,,,NBA,2026-12-29 22:15:00
@@ -46,8 +39,8 @@ game,team,player,status,src,asof
 2026-12-30_raptors-vs-wizards,Wizards,Kyshawn George,Questionable,NBA,2026-12-29 22:15:00
 2026-12-30_raptors-vs-wizards,Wizards,Tristan Vukcevic,Out,NBA,2026-12-29 22:15:00
 2026-12-30_raptors-vs-wizards,Wizards,Will Riley,Questionable,NBA,2026-12-29 22:15:00
-2026-12-30_rockets-vs-warriors,Rockets,,,ESPN,2026-12-29 22:29:03
-2026-12-30_rockets-vs-warriors,Rockets,Tari Eason,Out,ESPN,2026-12-29 22:29:03
+2026-12-30_rockets-vs-warriors,Rockets,,,ESPN,2026-12-29 22:31:40
+2026-12-30_rockets-vs-warriors,Rockets,Tari Eason,Out,ESPN,2026-12-29 22:31:40
 2026-12-30_rockets-vs-warriors,Warriors,,,NBA,2026-12-29 22:15:00
 2026-12-30_rockets-vs-warriors,Warriors,De'Anthony Melton,Out,NBA,2026-12-29 22:15:00
 2026-12-30_rockets-vs-warriors,Warriors,Draymond Green,Out,NBA,2026-12-29 22:15:00
