@@ -6,17 +6,18 @@
   "2026-12-30_kings-vs-maple-leafs",
   "2026-12-30_panthers-vs-sabres"
  ],
- "run": "2026-12-30 11:02",
+ "run": "2026-12-30 11:15",
  "note": [
   "2026-12-30: 5 games before puck drop, splits for 5 (5 from their own pages)",
   "2026-12-31: 8 games before puck drop, splits for 0 (0 from their own pages)",
   "Starting goalies posted for 13 games",
-  "Injuries: 104 listed league-wide",
+  "Injuries: 91 listed league-wide",
   "Our model priced 13 games (628 games played this season)",
+  "NHL Daily Analytics: saved 5 of 5 games on its 2026-12-30 slate",
   "First period: priced 12 of 13 games from the total and money line",
   "Regulation prices: saved 0, matched 0 of 11 games in the NHL feed",
   "Regulation feed sample: keys ['awayTeam', 'gameId', 'gameType', 'homeTeam', 'startTimeUTC'], id 2026020626, away CBJ, start 2026-12-30T00:00:00Z, odds [{'description': 'MONEY_LINE_3_WAY', 'value': 2200.0, 'qualifier': ''}, {'description': 'MONEY_LINE_3_WAY', 'value': 500.0, 'qualifier': 'Draw'}]"
  ],
  "players": "2026-12-30",
- "nda_try": "2026-12-30 10:15"
+ "nda_try": "2026-12-30 11:15"
 }
