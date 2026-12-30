@@ -17,14 +17,15 @@
   "2026-12-30_kings-vs-maple-leafs",
   "2026-12-30_panthers-vs-sabres"
  ],
- "run": "2026-12-29 21:00",
+ "run": "2026-12-29 21:15",
  "note": [
   "2026-12-29: 2 games before puck drop, splits for 2 (2 from their own pages)",
   "2026-12-30: 5 games before puck drop, splits for 5 (5 from their own pages)",
   "Starting goalies posted for 7 games",
-  "Injuries: 90 listed league-wide",
-  "Our model priced 7 games (617 games played this season)"
+  "Injuries: 103 listed league-wide",
+  "Our model priced 7 games (617 games played this season)",
+  "NHL Daily Analytics: saved 2 of 11 games on its 2026-12-29 slate"
  ],
  "players": "2026-12-29",
- "nda_try": "2026-12-29 20:15"
+ "nda_try": "2026-12-29 21:15"
 }
