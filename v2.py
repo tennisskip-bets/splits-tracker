@@ -930,6 +930,33 @@ def gate_test(games):
     return out
 
 
+# Over 6.5 when it's juiced: the total is 6.5 and the over has the lower price (1+ point past even, margin taken out), bet the over. Rules fixed on 2026-12-31.
+#   New games from OVER_START at the last total and price saved before the start, one decision at OVER_N bets. OVER_PAST: (record, units) on 1,457 games from October 2025 to December 2026.
+OVER_START, OVER_N, OVER_PAST = "2027-01-01", 150, {"all": (108, 65, 20.8), "2025": (70, 40, 15.9), "2026": (38, 25, 4.9)}
+STRONG, STRONG_N, STRONG_PAST = 61, 100, (48, 4)             # "Strong over 1.5": our chance of 2+ first period goals, rounded, and how over 0.5 did in past games like that
+
+
+def over_fit(g):
+    """The over's price when this game fits the test, otherwise None."""
+    o, u = dec(g.get("over_px")), dec(g.get("under_px"))
+    return o if num(g.get("total")) == 6.5 and o and u and g["date"] >= OVER_START and juiced(o, u)[0] == "a" else None
+
+
+def over_test(games):
+    L = []
+    for g in sorted(games.values(), key=lambda g: (g.get("tip_et", ""), g["game"])):
+        a, h, o = num(g.get("away_final")), num(g.get("home_final")), over_fit(g)
+        if o and a is not None and h is not None:
+            L.append(o - 1 if a + h > 6.5 else -1)
+    L = L[:OVER_N]
+    out = {"n": len(L), "w": sum(x > 0 for x in L), "u": sum(L)}
+    if len(L) == OVER_N:
+        m = sum(L) / OVER_N
+        se = (sum((x - m) ** 2 for x in L) / (OVER_N - 1) / OVER_N) ** 0.5
+        out["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
+    return out
+
+
 def both_record(games, P):
     """How it has gone when both models beat the winner price on the same team by our usual margin."""
     w, l, u = BOTH_PAST
@@ -1287,6 +1314,24 @@ class Nhl:
                 L.append((num(x["total_1p"]) > 1.5, o, num(x["p_o15"])))
         return len(L), *(sum(v[i] for v in L) for i in range(3))
 
+    def over_box(self, g):
+        """The over 6.5 test on one card's Total tab."""
+        p, (w, l, _) = over_fit(g), OVER_PAST["all"]
+        return "" if not p else (f"<div class='v ov'><b>In testing, not a pick</b><div class='row' style='border:0;padding:6px 0'><span><b>Over 6.5</b><span>Juiced over, needs {need(p):.0f}%</span></span><em>{p:.2f}</em></div>"
+                                 f"The total is 6.5 and the over has the lower price. Before January 1, the over went {wp((w, l))} in games like this.</div>")
+
+    def over_list(self):
+        try:
+            rows = "".join(f"<a class='row' href='#{E(g['game'])}'><span><b>Over 6.5</b><span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span></span><em>{over_fit(g):.2f}</em></a>" for g in self.up if over_fit(g))
+            t, (w, l, u) = over_test(self.games), OVER_PAST["all"]
+            new = f"{wp((t['w'], t['n'] - t['w']))}, {t['u'] if abs(t['u']) >= 0.05 else 0:+.1f} units" if t["n"] else "none finished yet"
+            end = f"Test result: {t['verdict']}." if "verdict" in t else f"{t['n']} of {OVER_N}."
+            return ("<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>Over 6.5 when it's juiced</h2><p class='sub'>The total is 6.5 and the over has the lower price. In testing, not picks.</p>"
+                    + (f"<div>{rows}</div>" if rows else "<p>No game fits right now.</p>") + f"<p class='sub'>Past games: {wp((w, l))}, {u:+.1f} units. New games: {new}, {end}</p></section></div>")
+        except Exception as e:                                                                     # the test never stops the page
+            print("over 6.5 test skipped:", repr(e)[:120])
+            return ""
+
     def goals(self):
         try:
             return self.goal_list()
@@ -1302,17 +1347,22 @@ class Nhl:
 
         def row(g):
             p = one_goal(num(g["p1_lam"]))
-            return (f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))} \u00b7 total {num(g['total']):g}</span></span>"
-                    f"<em>{take_at(p):.2f} or better<span style='display:block;font-weight:400;font-size:13px'>{100 * p:.0f}% chance</span></em></a>")
+            two = round(100 * (num(g.get("p1_o15")) or 0))
+            mark = "<span style='color:#1a5a3e;font-weight:700'>Strong over 1.5</span>" if two >= STRONG else ""
+            return (f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))} \u00b7 total {num(g['total']):g}</span>{mark}</span>"
+                    f"<em>{take_at(p):.2f} or better<span style='display:block;font-weight:400;font-size:13px'>1+ goal {100 * p:.0f}% \u00b7 2+ {two}%</span></em></a>")
         a, b = "".join(row(g) for g in L if g["date"] == L[0]["date"]), [g for g in L if g["date"] != L[0]["date"]]
         o = f"<div>{a}</div>" + (f"<details><summary>Show {len(b)} later game{'' if len(b) == 1 else 's'}</summary><div>{''.join(row(g) for g in b)}</div></details>" if b else "")
         o += "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:6px'>" + "".join(f"<span style='background:#edf0ed;border-radius:8px;padding:8px 2px;text-align:center;font-weight:700'>{p:.2f}<span style='display:block;font-weight:400;font-size:12px'>needs {need(p):.0f}%</span></span>" for p in (1.14, 1.16, 1.18, 1.20)) + "</div>"
-        D = [(num(x["total_1p"]) > 0, one_goal(num(g["p1_lam"]))) for g in self.games.values() if g["date"] >= P05_START and num(g.get("p1_lam"))
+        D = [(num(x["total_1p"]) > 0, one_goal(num(g["p1_lam"])), round(100 * (num(g.get("p1_o15")) or 0)) >= STRONG) for g in self.games.values() if g["date"] >= P05_START and num(g.get("p1_lam"))
              for x in [self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))] if x and num(x.get("total_1p")) is not None]
-        n, hit = len(D), sum(x for x, _ in D)
-        live = (f"a goal came in {hit} of {n} game{'' if n == 1 else 's'} ({100 * hit / n:.0f}%). This number expected {sum(p for _, p in D):.1f}.{' Too early to read.' if n < FEW else ''}" if n else "no games finished yet.")
+        n, hit = len(D), sum(x[0] for x in D)
+        T, (sw, sl) = [x[0] for x in D if x[2]][:STRONG_N], STRONG_PAST
+        live = (f"a goal came in {hit} of {n} game{'' if n == 1 else 's'} ({100 * hit / n:.0f}%). This number expected {sum(x[1] for x in D):.1f}.{' Too early to read.' if n < FEW else ''}" if n else "no games finished yet.")
         return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>First period, over 0.5</h2><p class='sub'>The lowest price worth taking for a goal in the first period. A price check, not picks.</p>{o}"
-                f"<p class='sub'>What a price needs to break even. About 83% of all games since 2023 had a first-period goal.</p><p><b>Since December 31:</b> {live}</p></section></div>")
+                f"<p class='sub'>What a price needs to break even. About 83% of all games since 2023 had a first-period goal.</p><p><b>Since December 31:</b> {live}</p>"
+                f"<p><b>Strong over 1.5</b> means {STRONG}% or higher for 2+ goals. Over 0.5 went {wp((sw, sl))} in past games like that. That's too few to trust, so it doesn't change the price yet. "
+                f"New games: {f'{sum(T)}-{len(T) - sum(T)}, ' if T else ''}{len(T)} of {STRONG_N}.</p></section></div>")
 
     def period_list(self):
         L = sorted((g for g in self.up if num(g.get("p1_o15")) is not None), key=lambda g: (g["date"], -num(g["p1_o15"])))
@@ -1390,6 +1440,7 @@ class Nhl:
             M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
             try:
                 M[0][0]["extra"] = M[0][0].get("extra", "") + self.gate_box(g)
+                M[1][0]["extra"] = M[1][0].get("extra", "") + ("" if FROZEN[0] else self.over_box(g))
                 if not FROZEN[0]:
                     for (m, _), mk in zip(M, ("ml", "to", "pl")):
                         m["extra"] = m.get("extra", "") + self.early_note(g, mk)
@@ -1421,7 +1472,7 @@ class Nhl:
         body += ("<div class='list' style='margin-top:12px'><details class='gp'><summary>Does a bigger gap win more?</summary><div class='t'><span class='l'>Our chance above what the price needs</span><b>Record</b><b>Units</b>"
                  + "".join(f"<span class='l'><b>{n}</b></span><span class='c g'>{a}-{b}</span><span class='c g'>{x:+.0f}</span>" for n, a, b, x in GAPS)
                  + "</div><p>Past money line bets on every side our model liked, 1,855 games. With a real edge, the units would climb as the gap grows.</p></details></div>")
-        body += self.table() + self.tag_table() + self.goals() + self.period_list()
+        body += self.table() + self.tag_table() + self.over_list() + self.goals() + self.period_list()
         if top:
             body += sec("Picks and system matches", "A match fits a winning system that still has fewer than 100 games.") + "<div class='list'>" + "".join(x[3] for x in sorted(top, key=lambda x: (not x[1], x[0]["tip_et"]))) + "</div>"
         days = {}
@@ -3030,7 +3081,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(),
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(), "over": over_test(H),
             "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
@@ -3070,6 +3121,16 @@ def model_body():
         else:
             b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
+
+    def over(r):
+        n, v = r["n"], r.get("verdict")
+        rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>{cell(f'{x[0]}-{x[1]}', f'{x[2]:+.1f}u' if sum(x[:2]) else '', 'g')}{cell(f'{100 * x[0] / sum(x[:2]):.0f}%' if sum(x[:2]) else chr(8211), '', 'g')}"
+                       for a, b, x in (("Past games", "Before January 1", OVER_PAST["all"]), ("2025\u201326", "", OVER_PAST["2025"]), ("2026\u201327", "Before January 1", OVER_PAST["2026"]), ("New games", "From January 1", (r["w"], n - r["w"], r["u"]))))
+        b = ("<div class='v'><b>Over 6.5 when it's juiced</b>When the total is 6.5 and the over has the lower price, bet the over.</div>" + f"<div class='pb' role='img' aria-label='{n} of {OVER_N} bets'><i style='width:{100 * n / OVER_N:g}%'></i></div>"
+             f"<div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
+        b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It made more than luck would likely explain.", "Not proven": "It made a little, but that could be luck.", "Turned down": "It didn't make money on new games."}[v] + "</p>" if v else
+              "<p><b>To pass:</b> the new games have to make money by more than luck would likely explain. That's roughly 63% or better.</p>")
+        return _card("Test finished" if v else "Being tested now", f"{n} of {OVER_N} bets", b + f"<p class='sub'>Decided once, at {OVER_N} new bets, at the last total and price before the start. We found this while looking at something else, and the same idea at 5.5 lost 16.6 units, so some of the past record is probably luck.</p>")
 
     def fade(r):
         n, v = r["n"], r.get("verdict")
@@ -3144,7 +3205,7 @@ def model_body():
                      + "</div><p class='sub'>Miss score on our win chances. Lower is better, and a coin flip is 0.6931. Games through December 25. Last season form made little difference.</p>")
                + _card("When we say 55%, do they win 55%?", "", "<div class='t'><span class='l c0'>Our win chance</span><span class='l c0'>We said</span><span class='l c0'>They won</span>"
                        + "".join(f"<span class='l'><b>{n}</b>{k} teams</span><span class='c g'>{x}%</span><span class='c g'>{y}%</span>" for n, k, x, y in cal) + "</div><p class='sub'>From 1,855 past games. Close numbers mean the percentages can be trusted. They don't mean a bet is profitable.</p>")
-               + gate(R["gate"]) + early(R["early"])
+               + gate(R["gate"]) + over(R["over"]) + early(R["early"])
                + _card("Changes we've tried", "", _log([("Recent form", "Shot quality over the last 10 games. Added December 29", "In use"), ("First period from the total and money line", "Beat our old first-period number on over 1.5 in both seasons", "In use"), ("Back-to-back games", "Lowers scoring for the tired team, raises it for the opponent", "In use"), ("Expected goals", "Half goals, half shot quality", "In use"),
                                                         ("Missing skaters", "Tested with who actually dressed, no reliable gain", "Turned down"), ("Rest, busy weeks and travel", "No reliable gain from any of the three", "Turned down"), ("Starting goalies", "Three versions, no reliable gain", "Turned down"),
                                                         ("Mixing our win chance with the market", "The market did better alone", "Turned down"), ("Betting every money line we liked", "584-708, down 63 units", "Turned down"),
@@ -3161,7 +3222,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"], R["fade"]])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"], R["fade"], R["over"]])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + "<div class='list' style='margin-top:12px'><a class='btn' href='model_book.html'>Model book: log loss, Brier and what goes in</a></div>" + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
