@@ -4571,3 +4571,8 @@ game_id,season,home,away,h_xg1,a_xg1,h_xgf,a_xgf,h_start,a_start
 2026020634,2026,UTA,NJD,0.679,0.974,3.954,1.872,Karel Vejmelka,Connor Hellebuyck
 2026020635,2026,SEA,PHI,0.748,0.710,3.245,2.665,Philipp Grubauer,Dan Vladar
 2026020636,2026,ANA,TOR,0.609,1.369,2.982,4.091,Lukas Dostal,Anthony Stolarz
+2026020637,2026,NYI,WSH,0.953,1.066,3.113,4.932,Ilya Sorokin,Logan Thompson
+2026020638,2026,FLA,BUF,0.995,2.218,3.638,3.397,Jacob Markstrom,Ukko-Pekka Luukkonen
+2026020639,2026,BOS,EDM,1.103,0.860,3.408,3.210,Michael DiPietro,Devon Levi
+2026020640,2026,VAN,SEA,1.118,0.665,3.173,3.206,Leevi Merilinen,Joey Daccord
+2026020641,2026,LAK,TOR,0.513,1.052,3.140,2.987,Anton Forsberg,Sergei Bobrovsky
