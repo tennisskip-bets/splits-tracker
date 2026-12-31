@@ -27,13 +27,13 @@ colorado-vs-denver|Spread,2026-12-29 09:47,NCAAB,Denver @ Colorado,Spread,a,Denv
 401922061|Spread,2026-12-29 12:32,NCAAW,Rutgers @ Indiana,Spread,h,Indiana -8.5,-8.5,1.93,51.9,our model 176-146,2026-12-29 19:00,401922061,won
 ohio-state-vs-oregon|Spread,2026-12-29 14:47,NCAAB,Oregon @ Ohio State,Spread,a,Oregon +9.5,9.5,1.91,52.4,"S5 58-43, conflict S2 S6",2026-12-30 16:00,ohio-state-vs-oregon,lost
 tennessee-tech-vs-wofford|Spread,2026-12-29 15:47,NCAAB,Tennessee Tech @ Wofford,Spread,h,Wofford +9.5,9.5,1.91,52.4,S1 98-82,2026-12-30 18:00,tennessee-tech-vs-wofford,won
-dayton-vs-la-salle|Spread,2026-12-29 15:47,NCAAB,La Salle @ Dayton,Spread,a,La Salle +10.5,10.5,1.98,50.5,"S5 58-43, conflict S2 S6",2026-12-30 19:00,dayton-vs-la-salle,
+dayton-vs-la-salle|Spread,2026-12-29 15:47,NCAAB,La Salle @ Dayton,Spread,a,La Salle +10.5,10.5,1.98,50.5,"S5 58-43, conflict S2 S6",2026-12-30 19:00,dayton-vs-la-salle,lost
 boston-university-vs-loyola-maryland|Spread,2026-12-29 16:47,NCAAB,Boston University @ Loyola Maryland,Spread,h,Loyola Maryland +10.5,10.5,1.94,51.5,S1 98-82,2026-12-30 14:00,boston-university-vs-loyola-maryland,won
 colorado-state-vs-wisconsin|Spread,2026-12-29 16:47,NCAAB,Colorado State @ Wisconsin,Spread,a,Colorado State +9.5,9.5,1.97,50.7,S5 58-43,2026-12-30 20:00,colorado-state-vs-wisconsin,
 morehead-state-vs-tennessee-martin|Spread,2026-12-29 16:47,NCAAB,Morehead State @ Tennessee-Martin,Spread,a,Morehead State +11.5,11.5,1.88,53.1,"S5 58-43, conflict S2 S6",2026-12-30 21:00,morehead-state-vs-tennessee-martin,
-cleveland-state-vs-wright-state|Spread,2026-12-29 17:47,NCAAB,Wright State @ Cleveland State,Spread,h,Cleveland State +10.5,10.5,1.89,52.8,S1 98-82,2026-12-30 19:00,cleveland-state-vs-wright-state,
+cleveland-state-vs-wright-state|Spread,2026-12-29 17:47,NCAAB,Wright State @ Cleveland State,Spread,h,Cleveland State +10.5,10.5,1.89,52.8,S1 98-82,2026-12-30 19:00,cleveland-state-vs-wright-state,lost
 2026-12-30_jazz-vs-knicks/401910224|Spread,2026-12-30 01:33,NBA,Knicks @ Jazz,Spread,h,Jazz +5.5,5.5,1.93,51.9,our model 116-85,2026-12-30 21:00,2026-12-30_jazz-vs-knicks/401910224,
-george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,Spread,a,Richmond +9.5,9.5,1.85,54.1,"S5 59-46, conflict S2 S6",2026-12-30 19:00,george-mason-vs-richmond,
+george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,Spread,a,Richmond +9.5,9.5,1.85,54.1,"S5 59-46, conflict S2 S6",2026-12-30 19:00,george-mason-vs-richmond,lost
 2026-12-30_76ers-vs-suns/401910223|Spread,2026-12-30 02:18,NBA,76ers @ Suns,Spread,a,76ers +4.5,4.5,1.86,53.7,our model 116-86,2026-12-30 21:00,2026-12-30_76ers-vs-suns/401910223,
 2026-12-30_bulls-vs-celtics/401910222|Spread,2026-12-30 08:02,NBA,Celtics @ Bulls,Spread,h,Bulls +12.5,12.5,1.88,53.3,our model 116-86,2026-12-30 20:00,2026-12-30_bulls-vs-celtics/401910222,
 401922868|Spread,2026-12-30 08:02,NCAAW,Kansas @ West Virginia,Spread,h,West Virginia -13.5,-13.5,1.95,51.2,our model 330-297,2026-12-30 19:00,401922868,
