@@ -421,6 +421,30 @@ def chip(name, w, l, title, text, dark=False, parts="", kind_=""):
     return f"<button type='button' class='{'k' if dark else 'gd' if good else ''}' aria-expanded='false' data-x=\"{html.escape(info, quote=True)}\">{E(name)} <b>{v}</b></button>"
 
 
+def fast_kind(first, x0, x1, now):
+    """A jump that took the number past its open, one that only won back ground, or one that didn't last."""
+    d, net = x1 - x0, now - first
+    return "Fast move" if net * d > 0 else "Bounced back" if (x0 - first) * d < 0 else "Fast move faded"
+
+
+def fast_words(total, side_a, first, x0, x1, now, at, who, is_open):
+    """What happened, in plain words. The numbers are the away team's spread or the total; a spread is said from the side's own view."""
+    k, z = fast_kind(first, x0, x1, now), 1 if total or side_a else -1
+    f = (lambda x: f"{x:g}") if total else (lambda x: nba.sgn(z * x))
+    far, was = abs(now - first), "opened at" if is_open else "was first seen at"
+    base = "open" if is_open else "first number we saw"
+    out = f"{'The total' if total else E(who)} {'went' if not total else 'jumped' if x1 > x0 else 'fell'} from {f(x0)} to {f(x1)} at {at}"
+    side = "the over" if x1 > x0 else "the under"
+    if k == "Fast move":
+        return k, out + f". {'It' if total else 'The line'} {was} {f(first)} and it's {f(now)} now, " + (f"so it's {far:g} {'above' if now > first else 'below'} the {base}." if total else f"so the line has moved {far:g} toward them.")
+    if total:
+        spot = ("back at " if not far else f"{far:g} {'above' if now > first else 'below'} ") + (f"the {f(first)} open" if is_open else f"{f(first)}, the {base}")
+        mid = f", but it had already {'dropped' if x1 > x0 else 'gone up'} {abs(x0 - first):g}. " if k == "Bounced back" else ", but it didn't last. "
+        return k, out + mid + f"It's now {spot}, so this isn't a fresh push to {side}."
+    mid = f", but the line had already moved {abs(x0 - first):g} the other way. " if k == "Bounced back" else ", but it didn't last. "
+    return k, out + mid + f"{'It' if total else 'The line'} {was} {f(first)} and it's {f(now)} now, so this isn't a fresh push to them."
+
+
 def tag(words, r, code=""):
     """One tag: what is happening, what it means, then how that has done before. r = (wins, losses) or None."""
     if code in MEAN:
@@ -741,12 +765,27 @@ class Nba:
         return moves(g["away"], g["home"], (s, num(g.get("spread")), sl), (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))),
                      ju=[juice_row("NBA", g["game"], k, num(g.get(k)), g["away"], g["home"]) for k in ("spread", "total")])
 
+    def fast_box(self, g, rows, mk, side, rec):
+        T = [(nba.when(r["ts"]), num(r[mk])) for r in rows if num(r[mk]) is not None]
+        (t1, a), (t2, b) = max((((x, y) for i, x in enumerate(T) for y in T[i + 1:] if y[0] - x[0] <= timedelta(minutes=60))), key=lambda z: abs(z[1][1] - z[0][1]))
+        op = num(g.get("open_" + mk))
+        who = nba.tag_side(g, mk, side)
+        k, say = fast_words(mk == "total", side == "a", op if op is not None else T[0][1], a, b, T[-1][1], nba.t12(t2), who, op is not None)
+        w, l = rec
+        return f"<span><b>{k}: {E(who)}</b><br>{say}<br><b>{f'Record of all fast moves {w}-{l} ({100 * w / (w + l):.0f}%)' if w + l else 'No past record yet'}</b>{'. Too few games to split it.' if w + l else ''}</span>"
+
     def markets(self, g, P):
         rows, A, H, ls = self.by.get(g["game"], []), g["away"], g["home"], g.get("last_seen")
         T = {"spread": "", "total": ""}
         for mk, code, side in nba.tags_for(g, rows):
             x = self.tags.get((mk, code))
             v = num(g.get(mk))
+            if code == "fast":
+                try:
+                    T[mk] += self.fast_box(g, rows, mk, side, split(x[0]) if x else (0, 0))
+                    continue
+                except Exception as e:                                                             # the plain tag shows instead
+                    print("fast move words skipped:", repr(e)[:120])
             who = nba.tag_side(g, mk, side) + ("" if v is None else f" {v:g}" if mk == "total" else f" {nba.sgn(v if side == 'a' else -v)}")
             T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None, code)
         T = {k: f"<div class='tg'>{v}</div>" if v else "" for k, v in T.items()}
@@ -835,10 +874,16 @@ def nhl_tags(g, rows, mk):
     if b is not None and m is not None and abs(m - b) >= 10:
         a = m > b
         out.append(("gap", "a" if a else "b", f"{m if a else 100 - m:.0f}% of money, {b if a else 100 - b:.0f}% of bets"))
-    J = [(shift(x, y), y[0]) for x, y in zip(P, P[1:]) if (y[0] - x[0]).total_seconds() <= 4000]
+    J = [(shift(x, y), y[0], x, y) for x, y in zip(P, P[1:]) if (y[0] - x[0]).total_seconds() <= 4000]
     j = max(J, key=lambda x: abs(x[0]), default=(0, None))
     if abs(j[0]) >= 3:
-        out.append(("fast", "a" if j[0] > 0 else "b", f"at {nba.t12(j[1])}"))
+        x, y, i = j[2], j[3], 3 if j[0] > 0 else 4                         # i: the price of the side it jumped toward
+        k = fast_kind(0, shift(f, x), shift(f, x) + j[0], d)
+        num_, px = lambda u, v: mk == "to" and u[2] != v[2], lambda u: f"{u[i]:.2f}"
+        say = (f"The total {'jumped' if y[2] > x[2] else 'fell'} from {x[2]:g} to {y[2]:g}" if num_(x, y) else f"This side's price went from {px(x)} to {px(y)}") + f" at {nba.t12(j[1])}. "
+        say += f"The total was first seen at {f[2]:g} and it's {l[2]:g} now" if num_(f, l) else (f"This side was first seen at {px(f)} and it's {px(l)} now" + (f", both at {l[2]:g}" if num_(x, y) else ""))
+        say += "." if k == "Fast move" else ", so this isn't a fresh push to this side."
+        out.append(("fast", "a" if j[0] > 0 else "b", (k, say)))
     M = [num(r[cm]) for r in rows if r.get(cm) not in (None, "")]
     if len(M) > 1 and abs(M[-1] - M[0]) >= 20 and abs(d) < 2:
         a = M[-1] > M[0]
@@ -1027,6 +1072,10 @@ class Nhl:
         for code, side, what in nhl_tags(g, self.by.get(g["game"], []), mk):
             (nm, mean), (w, l, u, nd) = NHL_TAGS[code], self.rec(mk, code)
             past = f"Past record {w}-{l} ({100 * w / (w + l):.0f}%), {u if abs(u) >= 0.05 else 0:+.1f} units" if w + l else "No past record yet"
+            if code == "fast":
+                past = past.replace("Past record", "Record of all fast moves")
+                t += f"<span><b>{what[0]}: {E(self.lab(g, mk, side))}</b><br>{E(what[1])}<br><b>{past}</b>{'. Too few games to split it.' if w + l else ''}</span>"
+                continue
             t += f"<span><b>{E(nm)}: {E(self.lab(g, mk, side))}</b><br>{E(what[0].upper() + what[1:])}. {E(mean)}<br><b>{past}</b></span>"
         return f"<div class='tg'>{t}</div>" if t else ""
 
@@ -1457,7 +1506,14 @@ class Men:
         self.up = sorted(((s, t) for s, t in bp.read_tips().items() if t and t > now and s in self.teams), key=lambda x: x[1])
         self.began = began([(s, t) for s, t in bp.read_tips().items() if s in self.teams], now, lambda x: x[1])
         want, self.by = {s: t for s, t in self.up + self.began}, {}
+        self.fk, self.frec, tips, old = {}, {}, bp.read_tips(), {}
+        final = {r["slug"]: num(r["away_score"]) - num(r["home_score"]) for r in nba.read("results.csv") if num(r["away_score"]) is not None and num(r["home_score"]) is not None}
+        points = {r["slug"]: num(r["away_score"]) + num(r["home_score"]) for r in nba.read("results.csv") if r["slug"] in final}
         for r in bp.read_rows():
+            if r["slug"] in final and tips.get(r["slug"]) and r["market"] in ("spread", "total") and bp.num(r["line_a"]) is not None:
+                t = datetime.strptime(r["ts_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
+                if t < tips[r["slug"]]:
+                    old.setdefault((r["slug"], r["market"]), []).append((t, bp.num(r["line_a"])))
             if r["slug"] in want:
                 r["t"] = datetime.strptime(r["ts_et"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ET)
                 if r["t"] > want[r["slug"]] + timedelta(minutes=2):                          # nothing saved after tip
@@ -1466,6 +1522,43 @@ class Men:
                     r[k] = bp.pct(r[k])
                 self.by.setdefault(r["slug"], {}).setdefault(r["market"], []).append(r)
         self.fair, self.reads, self.hist, self.ml = fairprice.ncaab_packs(), {}, None, {}
+        for (slug, mk), L in old.items():                                                         # each finished game's fast move, by kind, graded at the last line before tip
+            j = self.jump(slug, mk, sorted(L))
+            if j:
+                first, x0, x1, now_, _, _ = j
+                res = points[slug] - now_ if mk == "total" else -(final[slug] + now_)               # plus: the over, or the home side
+                if res:
+                    q = self.frec.setdefault(self.fast_group(mk, *j[:4]), [0, 0])
+                    q[(res > 0) != (x1 > x0)] += 1
+
+    def jump(self, slug, mk, L):
+        """(open, from, to, now, time, open is real) for the latest big jump inside an hour, or None. L = [(time, number)] before tip."""
+        big = self.tg.FAST_PTS[mk]
+        J = [(x, y) for x, y in zip(L, L[1:]) if (y[0] - x[0]).total_seconds() / 60 <= self.tg.FAST_MIN and abs(y[1] - x[1]) >= big]
+        if not J:
+            return None
+        op = num((self.px.get(slug) or {}).get("open_spread_away" if mk == "spread" else "open_total"))
+        return (L[0][1] if op is None else op), J[-1][0][1], J[-1][1][1], L[-1][1], J[-1][1][0], op is not None
+
+    def fast_group(self, mk, first, x0, x1, now):
+        """Which record a jump belongs to: its direction when it's past the open, one group for the rest."""
+        if fast_kind(first, x0, x1, now) != "Fast move":
+            return mk, "not past the open"
+        return mk, self.tg.side_dir(mk, (x1 > x0) if mk == "total" else (x1 < x0), now)
+
+    def fast_tag(self, slug, mk, snaps, tip, x, A, H, name):
+        """(box, chip, record) for the fast move tag."""
+        j = self.jump(slug, mk, [(s["t"], s["line"]) for s in snaps if s["line"] is not None and s["t"] < tip])
+        first, x0, x1, now_, at, real = j
+        who = x["dir"] if mk == "total" else A if x["side_a"] else H
+        k, say = fast_words(mk == "total", x["side_a"], first, x0, x1, now_, nba.t12(at), who, real)
+        grp = self.fast_group(mk, *j[:4])
+        w, l = self.frec.get(grp, (0, 0))
+        self.fk[slug, mk] = (k, w, l)
+        what = {"Over": "fast moves to the over", "Under": "fast moves to the under", "Favorite": "fast moves to favorites", "Underdog": "fast moves to underdogs"}.get(grp[1], f"{'totals' if mk == 'total' else 'spreads'} that bounced back or faded")
+        few = " Too few games to trust yet." if w + l < FEW else ""
+        box = f"<span><b>{k}: {E(who)}</b><br>{say}<br><b>{f'Past record of {what} {w}-{l} ({100 * w / (w + l):.0f}%).' if w + l else 'No past record yet.'}</b>{few}</span>"
+        return box, (w / max(w + l, 1), chip(f"{k}, {name.lower()}", w, l, f"{k}: {who}", html.unescape(say), kind_=f". {what[0].upper() + what[1:]}"))
 
     def rec(self, i):
         r = self.st["records"][i]
@@ -1571,6 +1664,15 @@ class Men:
         for x in (c or {}).get("tags", []):
             if x["code"] in ("mours", "mwarren", "mhaslam") or not x["card"]:                            # the model rows already show these
                 continue
+            if x["code"] == "fast":
+                try:
+                    box, small = self.fast_tag(slug, mk, snaps, tip, x, A, H, name)
+                    t += box
+                    m["codes"].append("fast")
+                    m["chips"].append(small)
+                    continue
+                except Exception as e:                                                             # the plain tag shows instead
+                    print("fast move words skipped:", repr(e)[:120])
             who = f"{x['dir']}" if not sp else lab("a" if x["side_a"] else "h")
             w, l = (self.tstats.get(x["key"]) or [0, 0])[:2]
             t += tag(f"{self.tg.TAGS[x['code']][2]}: {who}" + (f" ({x['detail']})" if x.get("detail") else ""), (w, l), x["code"])
@@ -1658,6 +1760,12 @@ class Men:
             lab = re.sub(r"<[^>]+>", "", re.sub(r"\s\d+(?:\.\d+)?(?: off)?(?=\s\(|$)", "", h["label"]))
             lab = re.sub(r"[^\w\s()+\-.,%/'&:]", "", lab).strip()
             kind, who = h["ctx"].split()[0], html.unescape(re.sub("<[^>]+>", "", str(h["side"]))).strip()
+            fk = self.fk.get((slug, kind.lower())) if lab.startswith("Fast move") else None
+            if fk:                                                                                     # its record is split now: only a jump past the open can stand out
+                k, w, l = fk
+                if k != "Fast move" or w + l < FEW or 100 * w / (w + l) < 52.4:
+                    continue
+                h = {**h, "w": w, "l": l, "pct": 100 * w / (w + l)}
             m = M[{"Spread": 0, "Total": 1}.get(kind, 2)][0]                                            # say the number and price, not only the side
             for side, p in (("a", m["pa"]), ("h", m["ph"])):
                 if m[side] and m[side].lower().startswith(who.lower()):
