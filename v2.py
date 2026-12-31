@@ -843,6 +843,21 @@ NHL_TAGS = {
 NHL_COLS = {"ml": ("ml_a", "ml_h", "mb", "mm"), "to": ("over_px", "under_px", "tb", "tm"), "pl": ("spread_apx", "spread_hpx", "sb", "sm")}
 
 
+# First period over 0.5: the scoring formula runs a little high for high-scoring games, so its chance is pulled back.
+#   Fitted 2026-12-31 on 1,457 games, each season scored by numbers fitted on the other one. "Take" price: breaks even with CUSHION points to spare.
+P05_A, P05_B, P05_START = 0.3768, 0.7543, "2026-12-31"
+
+
+def one_goal(lam):
+    """Chance of at least one first period goal, from the goals we expect."""
+    p = 1 - math.exp(-lam)
+    return 1 / (1 + math.exp(-(P05_A + P05_B * math.log(p / (1 - p)))))
+
+
+def take_at(p):
+    return math.ceil(100 / (p - CUSHION / 100) - 1e-9) / 100
+
+
 def nhl_tags(g, rows, mk):
     """[(tag, side, what happened)] for one bet type. A move is 2+ points of win chance with the sportsbook's cut taken out, or half a goal on the total."""
     pa, ph, cb, cm = NHL_COLS[mk]
@@ -1258,8 +1273,9 @@ class Nhl:
         two = lambda n, sub, c: (n, sub, cell(f"{c:.0f}%", f"fair {100 / c:.2f}", "g"), cell(f"{100 - c:.0f}%", f"fair {100 / (100 - c):.2f}", "g"))
         A, H, pa, ph, t = g["away"], g["home"], dec(g.get("ml_a")), dec(g.get("ml_h")), num(g.get("total"))
         src = f" ({t:g}) and money line ({A if pa < ph else H} {min(pa, ph):.2f})" if None not in (pa, ph, t) else " and money line"
+        one = one_goal(num(g["p1_lam"]))
         m["rows"] = [two("Over 1.5 goals", f"Expects {num(g['p1_lam']):.1f}", 100 * o), two(f"{A} score", "1 or more", 100 * a), two(f"{H} score", "1 or more", 100 * h),
-                     ("Over 0.5 goals", "Same every game", cell("83%", "fair 1.20", "g"), cell("17%", "fair 5.88", "g"))]
+                     two("Over 0.5 goals", f"Take at {take_at(one):.2f} or better", 100 * one)]
         return {**m, "st": f"{100 * o:.0f}% over", "pick": "Price check, not a pick", "why": f"Built from the sportsbook's own total{src}. A better price than the fair one means the first period is out of line with the rest of the game."}
 
     def period_live(self):
@@ -1270,6 +1286,33 @@ class Nhl:
             if x and o is not None and num(x.get("total_1p")) is not None:
                 L.append((num(x["total_1p"]) > 1.5, o, num(x["p_o15"])))
         return len(L), *(sum(v[i] for v in L) for i in range(3))
+
+    def goals(self):
+        try:
+            return self.goal_list()
+        except Exception as e:                                                                     # the price check never stops the page
+            print("over 0.5 skipped:", repr(e)[:120])
+            return ""
+
+    def goal_list(self):
+        """Over 0.5 in the first period: the lowest price worth taking on each game, and how the number is doing."""
+        L = sorted((g for g in self.up if num(g.get("p1_lam"))), key=lambda g: (g["date"], -num(g["p1_lam"])))
+        if not L:
+            return ""
+
+        def row(g):
+            p = one_goal(num(g["p1_lam"]))
+            return (f"<a class='row' href='#{E(g['game'])}'><span><b>{E(g['away'])} @ {E(g['home'])}</b><span>{nba.t12(nba.parse_time(g['tip_et']))} \u00b7 total {num(g['total']):g}</span></span>"
+                    f"<em>{take_at(p):.2f} or better<span style='display:block;font-weight:400;font-size:13px'>{100 * p:.0f}% chance</span></em></a>")
+        a, b = "".join(row(g) for g in L if g["date"] == L[0]["date"]), [g for g in L if g["date"] != L[0]["date"]]
+        o = f"<div>{a}</div>" + (f"<details><summary>Show {len(b)} later game{'' if len(b) == 1 else 's'}</summary><div>{''.join(row(g) for g in b)}</div></details>" if b else "")
+        o += "<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:6px'>" + "".join(f"<span style='background:#edf0ed;border-radius:8px;padding:8px 2px;text-align:center;font-weight:700'>{p:.2f}<span style='display:block;font-weight:400;font-size:12px'>needs {need(p):.0f}%</span></span>" for p in (1.14, 1.16, 1.18, 1.20)) + "</div>"
+        D = [(num(x["total_1p"]) > 0, one_goal(num(g["p1_lam"]))) for g in self.games.values() if g["date"] >= P05_START and num(g.get("p1_lam"))
+             for x in [self.fp.get((g["date"], g.get("away_code"), g.get("home_code")))] if x and num(x.get("total_1p")) is not None]
+        n, hit = len(D), sum(x for x, _ in D)
+        live = (f"a goal came in {hit} of {n} game{'' if n == 1 else 's'} ({100 * hit / n:.0f}%). This number expected {sum(p for _, p in D):.1f}.{' Too early to read.' if n < FEW else ''}" if n else "no games finished yet.")
+        return (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>First period, over 0.5</h2><p class='sub'>The lowest price worth taking for a goal in the first period. A price check, not picks.</p>{o}"
+                f"<p class='sub'>What a price needs to break even. About 83% of all games since 2023 had a first-period goal.</p><p><b>Since December 31:</b> {live}</p></section></div>")
 
     def period_list(self):
         L = sorted((g for g in self.up if num(g.get("p1_o15")) is not None), key=lambda g: (g["date"], -num(g["p1_o15"])))
@@ -1378,7 +1421,7 @@ class Nhl:
         body += ("<div class='list' style='margin-top:12px'><details class='gp'><summary>Does a bigger gap win more?</summary><div class='t'><span class='l'>Our chance above what the price needs</span><b>Record</b><b>Units</b>"
                  + "".join(f"<span class='l'><b>{n}</b></span><span class='c g'>{a}-{b}</span><span class='c g'>{x:+.0f}</span>" for n, a, b, x in GAPS)
                  + "</div><p>Past money line bets on every side our model liked, 1,855 games. With a real edge, the units would climb as the gap grows.</p></details></div>")
-        body += self.table() + self.tag_table() + self.period_list()
+        body += self.table() + self.tag_table() + self.goals() + self.period_list()
         if top:
             body += sec("Picks and system matches", "A match fits a winning system that still has fewer than 100 games.") + "<div class='list'>" + "".join(x[3] for x in sorted(top, key=lambda x: (not x[1], x[0]["tip_et"]))) + "</div>"
         days = {}
