@@ -1,8 +1,4 @@
 slug,source,our_name,closest_names
-oregon-state-vs-western-oregon,warren,Western Oregon,Western Kentucky (0.67) | Western Carolina (0.67) | Eastern Washington (0.62)
-oregon-state-vs-western-oregon,warren,Oregon State,Ohio State (0.73) | Georgia State (0.72) | Youngstown State (0.71)
-oregon-state-vs-western-oregon,haslam,Western Oregon,W. Michigan (0.67) | W. Kentucky (0.67) | W. Carolina (0.67)
-oregon-state-vs-western-oregon,haslam,Oregon State,Morgan State (0.83) | Tarleton (0.77) | Fresno State (0.75)
 life-pacific-vs-san-diego-state,warren,Life Pacific,Little Rock (0.43) | FAU (0.43) | Lipscomb (0.40)
 life-pacific-vs-san-diego-state,warren,San Diego State,UC San Diego (0.67) | Sacramento State (0.65) | New Mexico State (0.65)
 life-pacific-vs-san-diego-state,haslam,Life Pacific,Pacific (0.74) | Little Rock (0.43) | FAU (0.43)
