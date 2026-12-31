@@ -51,7 +51,7 @@ details{font-size:14px;color:#2c3a33}summary{min-height:44px;border:1px solid #b
 .sr{border-top:1px solid #d5dbd6}.sr summary{display:block;min-height:0;border:0;padding:5px 0;color:inherit;font-weight:400}.sr p{margin:0;padding:2px 0 9px;font-size:13px}.day>summary{margin:0 16px 12px;background:#fff}.day[open]>summary{margin-bottom:12px}.card.min .pn,.card.min .more{display:none}.bd{display:flex;flex-wrap:wrap;gap:5px;margin-top:-6px}.bd button{font-size:12px;font-weight:500;border:0;border-radius:8px;padding:0 9px;min-height:34px;background:#edf0ed;color:#14211b;cursor:pointer}.bd .k{background:#12261f;color:#c9f26b}.bd .gd{background:#dcf59f}.bd [aria-expanded=true]{box-shadow:0 0 0 2px #2f8f63}.bd .bx{flex-basis:100%;background:#edf0ed;border-radius:10px;padding:10px 12px;font-size:14px;color:#2c3a33}.bd .bx[hidden]{display:none}
 .fl{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px}.fl input{width:100%;height:46px;border:1px solid #b9c4bd;border-radius:12px;padding:0 14px;font:16px Inter,sans-serif;background:#fff;color:#14211b}.fl div{display:flex;gap:6px;overflow-x:auto}.fl button{min-height:44px;flex:none;border:1px solid #b9c4bd;border-radius:22px;background:#fff;padding:0 14px;font-size:14px;color:#14211b}.fl button.on{background:#12261f;color:#c9f26b;border-color:#12261f}.none{padding:0 16px;color:#4a5750}
 .more{display:flex;flex-direction:column;gap:14px}.trd summary{margin-top:10px}.ttr small,.mln{color:#4a5750;font-size:13px}.trd ul{padding-left:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d5dbd6;font-size:14px;color:inherit;text-decoration:none}.row:first-child{border-top:0;padding-top:0}.row:last-child{padding-bottom:0}.row span span{display:block;font-size:13px;color:#4a5750}.row em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}.mt{flex:none;border-radius:8px;background:#edf0ed;min-width:64px;padding:5px 8px;text-align:center!important}.mt.w{background:#dcf59f}.row .mt span{display:block;font-size:12px;font-weight:500;color:#3f4c45;line-height:1.2}.btn{min-height:44px;border-radius:10px;background:#12261f;color:#fff;font-size:14px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}.v.wn{background:#fff;box-shadow:inset 0 0 0 2px #c2540a}.v.wn b{color:#9a3f05;font-size:17px}.ag{display:flex;flex-direction:column;gap:8px}.ag h4{margin:0;font-size:15px}.t.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.t.two .c{min-height:56px;font-size:19px}.mv h4{margin:0 0 6px;font-size:15px}.m4{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.15fr);gap:4px;align-items:center;font-size:14px;line-height:1.25}.m4 i{font-style:normal;font-size:12px;color:#4a5750;text-align:center}.m4 small{display:block;font-size:12px;color:#4a5750}.m4 .n{border-radius:8px;min-height:40px;padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700}.m4 .n:nth-child(4n){font-size:13px;overflow-wrap:anywhere}.m4 .sh{background:#12261f;color:#c9f26b}
-.hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.hs th,.hs td{padding:8px 3px;text-align:center;border-bottom:1px solid #d5dbd6}.hs th{font-size:12px;line-height:1.2;color:#14211b}.hs th:first-child,.hs td:first-child{text-align:left;padding-left:0}.hs td:first-child{white-space:nowrap;color:#4a5750}.hs .mvd{background:#dcf59f;font-weight:700}.hs p{font-size:13px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.sy>span>small{display:block;color:#4a5750;font-size:12px;font-weight:400}.q4{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}.rp{grid-template-columns:minmax(0,1fr) 50px 36px 50px 50px}.sy.rp .n small{font-size:10.5px;white-space:nowrap}.sth{padding:16px 0 0}.sth[hidden]{display:none}.lk{background:#eef7d2}.lk .row,.ov .row{padding:8px 0}.ov{background:#fff;border:1.5px solid #2f8f63}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
+.jt th,.jt td{padding-left:2px!important;padding-right:2px!important;font-size:12.5px!important}.jt td small{display:block;font-size:11px;font-weight:700;color:#1a5a3e}.hs table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.hs th,.hs td{padding:8px 3px;text-align:center;border-bottom:1px solid #d5dbd6}.hs th{font-size:12px;line-height:1.2;color:#14211b}.hs th:first-child,.hs td:first-child{text-align:left;padding-left:0}.hs td:first-child{white-space:nowrap;color:#4a5750}.hs .mvd{background:#dcf59f;font-weight:700}.hs p{font-size:13px}.gp{background:#fff;border-radius:12px}.gp .t,.gp p{margin:8px 14px 12px}.sy>span>small{display:block;color:#4a5750;font-size:12px;font-weight:400}.q4{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}.rp{grid-template-columns:minmax(0,1fr) 50px 36px 50px 50px}.sy.rp .n small{font-size:10.5px;white-space:nowrap}.sth{padding:16px 0 0}.sth[hidden]{display:none}.lk{background:#eef7d2}.lk .row,.ov .row{padding:8px 0}.ov{background:#fff;border:1.5px solid #2f8f63}.foot{padding:16px 16px 90px;font-size:13px;color:#4a5750}"""
 JS = """document.addEventListener('click',function(e){var b=e.target.closest('.bt');if(!b)return;var m=b.nextElementSibling;while(m&&!m.classList.contains('mx'))m=m.nextElementSibling;var o=m.hidden;m.hidden=!o;b.setAttribute('aria-expanded',o)});document.addEventListener('click',function(e){var b=e.target.closest('.bd button');if(!b)return;var o=b.getAttribute('aria-expanded')!=='true',x=b.parentNode.querySelector('.bx');b.parentNode.querySelectorAll('button').forEach(function(q){q.setAttribute('aria-expanded',o&&q===b)});x.hidden=!o;x.innerHTML=o?b.dataset.x:''});function flt(p){var q=p.querySelector('input').value.toLowerCase(),k=p.querySelector('[data-f].on').dataset.f,d=p.querySelector('[data-d].on').dataset.d,n=0;p.querySelectorAll('.games .card').forEach(function(c){var ok=c.dataset.n.indexOf(q)>=0&&(k==='all'||c.dataset.k.split(' ').indexOf(k)>=0)&&(d==='all'||c.dataset.day===d);c.hidden=!ok;c.style.display=ok?'':'none';n+=ok});p.querySelector('.none').hidden=n>0;p.querySelectorAll('.sth').forEach(function(h){h.hidden=![].some.call(p.querySelectorAll('.games .card'),function(c){return!c.hidden&&c.dataset.k.indexOf('started')>=0})})}
 document.addEventListener('input',function(e){var p=e.target.closest('.fp');if(p)flt(p)});document.addEventListener('click',function(e){var b=e.target.closest('.fl button');if(!b)return;b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});flt(b.closest('.fp'))});function op(){var c=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=c&&c.closest('details');if(c){if(d)d.open=true;if(c.classList.contains('min'))c.querySelector('.mk button').click();c.scrollIntoView()}}addEventListener('hashchange',op);addEventListener('load',op);document.addEventListener('click',function(e){var b=e.target.closest('.mk button');if(!b)return;var c=b.closest('.card'),i=b.dataset.i;if(c.dataset.fold){if(!c.classList.contains('min')&&b.classList.contains('on')){c.classList.add('min');b.classList.remove('on');b.setAttribute('aria-pressed',false);return}c.classList.remove('min')}c.querySelectorAll('.mk button').forEach(function(x){var o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});c.querySelectorAll('.pn').forEach(function(p){p.hidden=p.dataset.i!==i})})"""
 
@@ -147,7 +147,97 @@ def tally(P, sport=None):
 
 
 # ---- chart: line on top, money % minus bets % below (blue = away or over, orange = home or under)
-def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money posted yet"):
+# ---- juice: which side of a spread or total has the lower price, and when it changed
+JUICE, JF, JU = "juice_log.csv", ["ts", "sport", "ref", "tip", "market", "line", "a", "b"], {}          # a = away or over, b = home or under, prices as the book posts them
+
+
+def juice_ok(a, b):
+    """Both prices are there and belong together (some pages mix two books, which gives odd pairs)."""
+    a, b = dec(a), dec(b)
+    return bool(a and b) and 0.97 <= 1 / a + 1 / b <= 1.12
+
+
+def juice_load(now):
+    """Add every changed price for upcoming games to juice_log.csv, then fill JU[(sport, ref, market)] = [(time, line, a, b)]. NHL prices are already saved in nhl_log.csv."""
+    JU.clear()
+    log = nba.read(JUICE) if os.path.exists(JUICE) else []
+    last = {(r["sport"], r["ref"], r["market"]): r for r in log}
+    new, stamp, soon = [], now.strftime("%Y-%m-%d %H:%M:%S"), now.strftime("%Y-%m-%d %H:%M")
+
+    def add(sport, ref, tip, seen, mk, line, a, b):
+        if num(line) is None or not juice_ok(a, b) or not tip or tip <= soon:
+            return
+        row = dict(zip(JF, ((seen + ":00" if len(seen or "") == 16 else seen) or stamp, sport, ref, tip, mk, f"{num(line):g}", str(a), str(b))))
+        old = last.get((sport, ref, mk))
+        if not old or [old[k] for k in ("line", "a", "b")] != [row[k] for k in ("line", "a", "b")] or old["tip"][:10] != row["tip"][:10]:
+            new.append(row)
+            last[sport, ref, mk] = row
+
+    for f, go in (("nba_games.csv", lambda r: [("NBA", r["game"], r["tip_et"], r["last_seen"], "spread", r["spread"], r["spread_apx"], r["spread_hpx"]), ("NBA", r["game"], r["tip_et"], r["last_seen"], "total", r["total"], r["over_px"], r["under_px"])]),
+                  ("prices.csv", lambda r: [("NCAAB", r["slug"], tips.get(r["slug"], ""), r["last_seen_et"], "spread", r["spread_away"], r["spread_away_price"], r["spread_home_price"]), ("NCAAB", r["slug"], tips.get(r["slug"], ""), r["last_seen_et"], "total", r["total"], r["over_price"], r["under_price"])]),
+                  ("wbb_games.csv", lambda r: [("NCAAW", r["event_id"], et(r["tip"]), r["seen"], "spread", r["spread"], r["px_away"], r["px_home"]), ("NCAAW", r["event_id"], et(r["tip"]), r["seen"], "total", r["total"], r["px_over"], r["px_under"])])):
+        try:
+            tips = {r["slug"]: r["tip_et"][:16] for r in nba.read("tip_times.csv")}
+            et = lambda x: datetime.fromisoformat(x).astimezone(ET).strftime("%Y-%m-%d %H:%M") if x else ""
+            for r in nba.read(f):
+                for x in go(r):
+                    add(*x)
+        except Exception as e:                                                                     # one sport's file never stops the others
+            print("juice skipped:", f, repr(e)[:120])
+    if new or not os.path.exists(JUICE):
+        with open(JUICE, "w", newline="", encoding="utf-8") as f:
+            W = csv.DictWriter(f, JF)
+            W.writeheader()
+            W.writerows(log + new)
+    for r in log + new:
+        if r["tip"] == last[r["sport"], r["ref"], r["market"]]["tip"] or r["tip"][:10] == last[r["sport"], r["ref"], r["market"]]["tip"][:10]:      # teams that meet twice keep their games apart
+            JU.setdefault((r["sport"], r["ref"], r["market"]), []).append((nba.when(r["ts"]), num(r["line"]), dec(r["a"]), dec(r["b"])))
+    for r in nba.read(nhl.LOG):
+        if num(r["total"]) is not None and juice_ok(r["over_px"], r["under_px"]):
+            x, L = (num(r["total"]), dec(r["over_px"]), dec(r["under_px"])), JU.setdefault(("NHL", r["game"], "total"), [])
+            if not L or L[-1][1:] != x:
+                L.append((nba.when(r["ts"]), *x))
+
+
+def juiced(a, b):
+    """('a', 'b' or '' when the prices are about even, the lower price, points of win chance the price leans toward side a)."""
+    d = 100 * ((1 / a) / (1 / a + 1 / b) - 0.5)
+    return ("" if abs(d) < 1 else "a" if d > 0 else "b"), min(a, b), d
+
+
+def juice_text(kind, up, dn, line, a, b):
+    k, p, _ = juiced(a, b)
+    if not k:
+        return f"Even {p:.2f}"
+    who = {"a": "Over", "b": "Under"}[k] if kind == "total" else nba.sgn(line if k == "a" else -line) if line else (up if k == "a" else dn)
+    return f"{who} {p:.2f}"
+
+
+def juice_flips(J):
+    """Times when the juice switched sides while the number stayed the same."""
+    out, at, side = set(), None, ""
+    for t, line, a, b in J:
+        k = juiced(a, b)[0]
+        if line != at:
+            at, side = line, k
+        elif k:
+            if side and k != side:
+                out.add(t)
+            side = k
+    return out
+
+
+def juice_row(sport, ref, mk, line, A, H):
+    """What the line movement table needs: the first and latest prices at the number that's up now."""
+    J, L = JU.get((sport, ref, mk)) or [], []
+    for x in reversed(J):
+        if x[1] != line:
+            break
+        L.insert(0, x)
+    return (mk, line, L[0][2:], L[-1][2:], A, H) if L else None
+
+
+def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money posted yet", juice=None):
     L = []
     for r in rows:
         v = dec(r[col]) if kind == "price" else num(r[col])
@@ -191,14 +281,60 @@ def chart(rows, col, b, m, up, dn, kind, last_seen, note="No bets or money poste
         words = f"{E(up)}: {num(r[b]):.0f}% of bets, {num(r[m]):.0f}% of money"
         alt += f" Money minus bets: {who}."
     s += f'<text x="0" y="{yx}" font-size="11" fill="#4a5750">{nba.t12(t0)}</text><text x="318" y="{yx}" font-size="11" fill="#4a5750" text-anchor="end">{nba.t12(end)}</text>'
-    return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>' + changes(rows, col, b, m, up, kind, f)
+    return f'<div class="ch"><svg viewBox="0 0 320 {H}" role="img" aria-label="{E(alt)}" fill="#14211b">{s}</svg>{words}</div>' + changes(rows, col, b, m, up, kind, f, juice, dn)
 
 
 HIST_MAX = 30
 
 
-def changes(rows, col, b, m, up, kind, f):
+def juice_changes(rows, col, b, m, up, dn, kind, f, J):
+    """The same table with a juice column: a new row whenever the number, its prices, the bets or the money changed."""
+    S, seen = [], None
+    for r in rows:
+        v, x, y = num(r[col]), num(r.get(b)), num(r.get(m))
+        if v is not None:
+            now = (v, None, None) if x is None or y is None else (v, round(x), round(y))
+            if now != seen:
+                S.append((nba.when(r["ts"]), now))
+                seen = now
+    flips, L, s, j = juice_flips(J), [], None, None
+    ev = sorted({t for t, _ in S} | {x[0] for x in J})
+    S, Q = dict(S), {x[0]: x[1:] for x in J}
+    for t in ev:
+        s, j = S.get(t, s), Q.get(t, j)
+        line = Q[t][0] if t in Q and t not in S else s[0] if s else j[0]
+        row = (line, s[1] if s else None, s[2] if s else None, j if j and j[0] == line else None)
+        if not L or row != L[-1][1]:
+            L.append((t, row, t in flips))
+    if len(L) < 2:
+        return ""
+    money = any(x[1] is not None for _, x, _ in L)
+    body = ""
+    for i in range(len(L) - 1, max(-1, len(L) - 1 - HIST_MAX), -1):
+        t, (v, x, y, q), fl = L[i]
+        p = L[i - 1][1] if i else None
+        jt = "\u2013" if not q else E(juice_text(kind, up, dn, *q))
+        g = None if x is None else y - x
+        body += (f"<tr><td>{nba.t12(t)}</td><td{' class=mvd' if p and v != p[0] else ''}>{f(v)}</td><td{' class=mvd' if q and p and p[3] and q != p[3] else ''}>{jt}{'<small>Flipped</small>' if fl else ''}</td>"
+                 + ("" if not money else "<td>\u2013</td><td>\u2013</td><td>\u2013</td>" if x is None else f"<td>{x}%</td><td>{y}%</td><td><b>{f'{g:+d}' if g else 0}</b></td>") + "</tr>")
+    G = [(t, x[2] - x[1]) for t, x, _ in L if x[1] is not None]
+    big = max(zip(G, G[1:]), key=lambda z: abs(z[1][1] - z[0][1]), default=None)
+    note = f"<p>Biggest gap move: {big[0][1]:+d} to {big[1][1]:+d} at {nba.t12(big[1][0])}.</p>" if big and abs(big[1][1] - big[0][1]) >= 10 else ""
+    note += f"<p>Latest {HIST_MAX} of {len(L)} changes.</p>" if len(L) > HIST_MAX else ""
+    who = "the over" if kind == "total" else E(up)
+    say = (f"Bets, money and gap are for {who}. Gap is money % minus bets %. " if money else "") + ("" if kind == "total" else f"The line is {who}'s. ")
+    say += f"Juice is the side with the lower price{'' if kind == 'total' else ', shown by its spread'}. Even means the two prices are about the same. Green means the {'total' if kind == 'total' else 'line'} or its prices moved."
+    head = ("Time", "Total" if kind == "total" else "Line", "Juice") + (("Bets", "Money", "Gap") if money else ())
+    return f"<details class='hs jt'><summary>History (changes only)</summary>{note}<table><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{body}</table><p>{say}</p></details>"
+
+
+def changes(rows, col, b, m, up, kind, f, juice=None, dn=""):
     """Tap-to-open table of every time the line, bets or money changed, newest first."""
+    if juice:
+        try:
+            return juice_changes(rows, col, b, m, up, dn, kind, f, juice)
+        except Exception as e:                                                                     # fall back to the plain table
+            print("juice table skipped:", repr(e)[:120])
     L = []
     for r in rows:
         v = dec(r[col]) if kind == "price" else num(r[col])
@@ -228,7 +364,7 @@ def changes(rows, col, b, m, up, kind, f):
     return f"<details class='hs'><summary>History (changes only)</summary>{note}<table><tr>{''.join(f'<th>{h}</th>' for h in head)}</tr>{body}</table>{gap}</details>"
 
 
-def moves(A, H, sp=None, to=None, ml=None, pl=None):
+def moves(A, H, sp=None, to=None, ml=None, pl=None, ju=()):
     """Line movement table for the whole game. sp, to = (start, now, 'Open' or 'First seen'); ml = (away then, home then, away now, home now, label); pl = the same five for the puck line.
     Which way a price moved is judged with the book's margin taken out, so the two sides always agree."""
     out = ""
@@ -247,6 +383,14 @@ def moves(A, H, sp=None, to=None, ml=None, pl=None):
     if to and None not in to[:2]:
         d = to[1] - to[0]
         out += row("Total", "First seen" if to[2] != "Open" else "", f"{to[0]:g}", f"{to[1]:g}", "None" if not d else f"{'Up' if d > 0 else 'Down'} {abs(d):g}", abs(d) >= 0.5)
+    for mk, line, p0, p1, up, dn in (x for x in ju if x):
+        (s0, _, d0), (s1, _, d1) = juiced(*p0), juiced(*p1)
+        d, name = d1 - d0, {"a": "Over", "b": "Under"} if mk == "total" else {"a": up, "b": dn}
+        flip = s0 and s1 and s0 != s1
+        a, b = (juice_text(mk, up, dn, line, *p) for p in (p0, p1))
+        cut = lambda x: "<br>".join(E(y) for y in x.rsplit(" ", 1))
+        out += row(f"{'Total' if mk == 'total' else 'Spread'} juice", f"First seen at {line:g}" if mk == "total" else f"First seen at {up} {nba.sgn(line)}", cut(a), cut(b),
+                   f"Flipped to {name[s1]}" if flip else "Steady" if abs(d) < 1 or not (s0 or s1) else f"To {name['a' if d > 0 else 'b']}", bool(flip))
     if pl and all(pl[:4]):
         out += price(f"{A} {nba.sgn(pl[4])}", f"{H} {nba.sgn(-pl[4])}", *pl[:4])
     if ml and all(ml[:4]):
@@ -594,7 +738,8 @@ class Nba:
         s0, t0, a0, h0 = firsts(rows, "spread", "total", "ml_a", "ml_h")
         pick = lambda o, f: (num(g.get(o)), "Open") if num(g.get(o)) is not None else (num(f), "First seen")
         (s, sl), (t, tl) = pick("open_spread", s0), pick("open_total", t0)
-        return moves(g["away"], g["home"], (s, num(g.get("spread")), sl), (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))))
+        return moves(g["away"], g["home"], (s, num(g.get("spread")), sl), (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))),
+                     ju=[juice_row("NBA", g["game"], k, num(g.get(k)), g["away"], g["home"]) for k in ("spread", "total")])
 
     def markets(self, g, P):
         rows, A, H, ls = self.by.get(g["game"], []), g["away"], g["home"], g.get("last_seen")
@@ -605,7 +750,7 @@ class Nba:
             who = nba.tag_side(g, mk, side) + ("" if v is None else f" {v:g}" if mk == "total" else f" {nba.sgn(v if side == 'a' else -v)}")
             T[mk] += tag(f"{nba.TAGS[code][1]}: {who}", split(x[0]) if x else None, code)
         T = {k: f"<div class='tg'>{v}</div>" if v else "" for k, v in T.items()}
-        return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls)), ({**(m := self.lines(g, "total", P)), "tags": T["total"], "extra": m.get("extra", "") + self.early_note(g)}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
+        return [({**self.lines(g, "spread", P), "tags": T["spread"]}, chart(rows, "spread", "sb", "sm", A, H, "spread", ls, juice=JU.get(("NBA", g["game"], "spread")))), ({**(m := self.lines(g, "total", P)), "tags": T["total"], "extra": m.get("extra", "") + self.early_note(g)}, chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls, juice=JU.get(("NBA", g["game"], "total")))),
                 (self.money(g), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls))]
 
     def after(self, g):
@@ -1140,7 +1285,7 @@ class Nhl:
         p0, q0 = firsts([x for x in same if x.get("spread_apx") and x.get("spread_hpx")], "spread_apx", "spread_hpx")
         t, tl = (num(g["open_total"]), "Open") if num(g.get("open_total")) is not None else (num(t0), "First seen")
         return moves(A, H, None, (t, num(g.get("total")), tl), (dec(a0), dec(h0), dec(g.get("ml_a")), dec(g.get("ml_h"))),
-                     (dec(p0), dec(q0), dec(g.get("spread_apx")), dec(g.get("spread_hpx")), sp) if sp is not None else None)
+                     (dec(p0), dec(q0), dec(g.get("spread_apx")), dec(g.get("spread_hpx")), sp) if sp is not None else None, ju=[juice_row("NHL", g["game"], "total", num(g.get("total")), A, H)])
 
     def cards(self, P):
         """[(game, picks, system matches, html)]"""
@@ -1148,7 +1293,7 @@ class Nhl:
         for g in self.up:
             rows, A, H, ls, sp = self.by.get(g["game"], []), g["away"], g["home"], g.get("last_seen"), num(g.get("spread"))
             same = [r if num(r.get("spread")) == sp else {**r, "spread_apx": ""} for r in rows]                 # one puck line only, so prices compare
-            M = [(self.market(g, "ml", P), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls)), (self.market(g, "to", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls)),
+            M = [(self.market(g, "ml", P), chart(rows, "ml_a", "mb", "mm", A, H, "price", ls)), (self.market(g, "to", P), chart(rows, "total", "tb", "tm", "Over", "Under", "total", ls, juice=JU.get(("NHL", g["game"], "total")))),
                  (self.market(g, "pl", P), chart(same, "spread_apx", "sb", "sm", A, H, "price", ls))]
             M = [({**m, "tags": self.tags(g, mk)}, c) for (m, c), mk in zip(M, ("ml", "to", "pl"))] + [(self.period(g), "")]
             try:
@@ -1448,7 +1593,7 @@ class Men:
                     best = (s, w, l, e, price)
         m["fits"] = [x[0] for x in F]
         m["tags"] = (f"<div class='sy'><span class='l'>Fits {len(F)} system{'' if len(F) == 1 else 's'}</span>{self.HEAD}{sysrow}</div>" if F else "") + (f"<div class='tg'>{t}</div>" if t else "")
-        ch = chart([{"ts": s["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": s["line"], "b": s["bets"], "m": s["money"]} for s in snaps] + ([{"ts": p["last_seen_et"], "v": line, "b": snaps[-1]["bets"], "m": snaps[-1]["money"]}] if same and p.get("last_seen_et") else []), "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, None, "ScoresAndOdds hasn't posted bets or money yet") if snaps else ""
+        ch = chart([{"ts": s["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": s["line"], "b": s["bets"], "m": s["money"]} for s in snaps] + ([{"ts": p["last_seen_et"], "v": line, "b": snaps[-1]["bets"], "m": snaps[-1]["money"]}] if same and p.get("last_seen_et") else []), "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, None, "ScoresAndOdds hasn't posted bets or money yet", juice=JU.get(("NCAAB", slug, mk))) if snaps else ""
         if line is None:
             return fold_waiting(m), ch
         if best and self.weak.get("verdict") == "No bet" and any(x[0]["id"] in WEAK_BAD and x[3] == ("a" if best[3]["side"] == "away" else "h") for x in FS):
@@ -1670,7 +1815,8 @@ class Men:
             v = next((x["line"] for x in L if x["line"] is not None), None)
             return (v if v is not None else num(bk.get(f))), "First seen"
         (s, sl), (t, tl) = start("open_spread_away", "first_line_away", "spread"), start("open_total", "first_total", "total")
-        return moves(A, H, (s, M[0][0].get("num"), sl), (t, M[1][0].get("num"), tl), self.ml.get(slug))
+        return moves(A, H, (s, M[0][0].get("num"), sl), (t, M[1][0].get("num"), tl), self.ml.get(slug),
+                     ju=[juice_row("NCAAB", slug, k, M[i][0].get("num"), A, H) for i, k in enumerate(("spread", "total"))])
 
     def table(self):
         n = {}
@@ -1757,8 +1903,9 @@ class Women:
         ch = ""
         if line is not None:
             opened = f"opened {f(o)}, now {f(line)}" if o is not None else f"now {f(line)}"
-            ch = (chart(T, "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, r["seen"] + ":00" if len(r["seen"]) == 16 else None, note) if len({x["v"] for x in T}) > 1 else
-                  f"<div class='ch'><div style='display:flex;justify-content:space-between;gap:8px;font-weight:600;color:#14211b'><span>{E('Spread, ' + A) if sp else 'Total'}</span><span style='text-align:right'>{opened}</span></div><p style='margin-top:4px'>{note}</p></div>")
+            ch = (chart(T, "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, r["seen"] + ":00" if len(r["seen"]) == 16 else None, note, juice=JU.get(("NCAAW", r["event_id"], mk))) if len({x["v"] for x in T}) > 1 else
+                  f"<div class='ch'><div style='display:flex;justify-content:space-between;gap:8px;font-weight:600;color:#14211b'><span>{E('Spread, ' + A) if sp else 'Total'}</span><span style='text-align:right'>{opened}</span></div><p style='margin-top:4px'>{note}</p></div>"
+                  + (changes([], "v", "b", "m", *((A, "spread") if sp else ("Over", "total")), nba.sgn if sp else (lambda x: f"{x:g}"), JU[k], H if sp else "Under") if (k := ("NCAAW", r["event_id"], mk)) in JU else ""))
         if line is None or not pa or not ph:
             return fold_waiting(m), ch
         side, w, l, v = S.get("our", ("", 0, 0, None))
@@ -1811,7 +1958,7 @@ class Women:
             T = [self.tests(r, "spread"), self.tests(r, "total")]
             M = [({**m, "tags": t}, ch) for (m, ch), t in zip(M, T + [""])]
             miss = "".join(f"<p><b>{E(n)}:</b> we took {num(v):.1f} points off because a regular missed the last game. If she's back, our number is too low on them.</p>" for n, v in ((A, r["out_away"]), (H, r["out_home"])) if (num(v) or 0) >= 1)
-            out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), with_moves(M, moves(A, H, *((num(r[f"{'open' if num(r['open_' + k]) is not None else 'first'}_{k}"]), num(r[k]), "Open" if num(r["open_" + k]) is not None else "First seen") for k in ("spread", "total")))),
+            out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), with_moves(M, moves(A, H, *((num(r[f"{'open' if num(r['open_' + k]) is not None else 'first'}_{k}"]), num(r[k]), "Open" if num(r["open_" + k]) is not None else "First seen") for k in ("spread", "total")), ju=[juice_row("NCAAW", r["event_id"], k, num(r[k]), A, H) for k in ("spread", "total")])),
                         f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>", "", ["all", "line"] + ["pick"] * any(m["yes"] for m, _ in M) + ["test"] * any(T), (tip.astimezone(ET).date() - self.now.date()).days)))
         return out, wait
 
@@ -2870,6 +3017,10 @@ def model_body():
 
 def build(now):
     P = read_picks()
+    try:
+        juice_load(now)
+    except Exception as e:                                                                         # the pages still build without it
+        print("juice skipped:", repr(e)[:200])
     N = Nba(now)
     try:
         K = Nhl(now)
