@@ -35,11 +35,11 @@ cleveland-state-vs-wright-state|Spread,2026-12-29 17:47,NCAAB,Wright State @ Cle
 2026-12-30_jazz-vs-knicks/401910224|Spread,2026-12-30 01:33,NBA,Knicks @ Jazz,Spread,h,Jazz +5.5,5.5,1.93,51.9,our model 116-85,2026-12-30 21:00,2026-12-30_jazz-vs-knicks/401910224,
 george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,Spread,a,Richmond +9.5,9.5,1.85,54.1,"S5 59-46, conflict S2 S6",2026-12-30 19:00,george-mason-vs-richmond,lost
 2026-12-30_76ers-vs-suns/401910223|Spread,2026-12-30 02:18,NBA,76ers @ Suns,Spread,a,76ers +4.5,4.5,1.86,53.7,our model 116-86,2026-12-30 21:00,2026-12-30_76ers-vs-suns/401910223,
-2026-12-30_bulls-vs-celtics/401910222|Spread,2026-12-30 08:02,NBA,Celtics @ Bulls,Spread,h,Bulls +12.5,12.5,1.88,53.3,our model 116-86,2026-12-30 20:00,2026-12-30_bulls-vs-celtics/401910222,
+2026-12-30_bulls-vs-celtics/401910222|Spread,2026-12-30 08:02,NBA,Celtics @ Bulls,Spread,h,Bulls +12.5,12.5,1.88,53.3,our model 116-86,2026-12-30 20:00,2026-12-30_bulls-vs-celtics/401910222,lost
 401922868|Spread,2026-12-30 08:02,NCAAW,Kansas @ West Virginia,Spread,h,West Virginia -13.5,-13.5,1.95,51.2,our model 330-297,2026-12-30 19:00,401922868,lost
 401922065|Spread,2026-12-30 09:32,NCAAW,Northwestern @ UCLA,Spread,a,Northwestern +28.5,28.5,1.93,51.9,our model 178-148,2026-12-30 21:00,401922065,won
 2026-12-30_rockets-vs-warriors/401910225|Spread,2026-12-30 11:47,NBA,Rockets @ Warriors,Spread,h,Warriors +8.5,8.5,1.93,51.9,our model 361-319,2026-12-30 22:00,2026-12-30_rockets-vs-warriors/401910225,
-2026-12-30_pelicans-vs-pistons/401910220|Spread,2026-12-30 12:17,NBA,Pelicans @ Pistons,Spread,a,Pelicans +9.5,9.5,1.93,51.7,our model 361-319,2026-12-30 19:00,2026-12-30_pelicans-vs-pistons/401910220,
+2026-12-30_pelicans-vs-pistons/401910220|Spread,2026-12-30 12:17,NBA,Pelicans @ Pistons,Spread,a,Pelicans +9.5,9.5,1.93,51.7,our model 361-319,2026-12-30 19:00,2026-12-30_pelicans-vs-pistons/401910220,lost
 butler-vs-uconn|Spread,2026-12-30 14:47,NCAAB,UConn @ Butler,Spread,h,Butler +9.5,9.5,1.90,52.6,S1 101-85,2026-12-31 19:00,butler-vs-uconn,
 appalachian-state-vs-troy|Spread,2026-12-30 15:47,NCAAB,Troy @ Appalachian State,Spread,a,Troy +9.5,9.5,1.98,50.5,"S5 59-46, conflict S2 S6",2026-12-31 13:00,appalachian-state-vs-troy,
 campbell-vs-unc-wilmington|Spread,2026-12-30 15:47,NCAAB,Campbell @ UNC Wilmington,Spread,a,Campbell +9.5,9.5,1.91,52.4,"S5 59-46, conflict S2 S6",2026-12-31 14:00,campbell-vs-unc-wilmington,
@@ -49,4 +49,4 @@ missouri-state-vs-sam-houston|Spread,2026-12-30 16:47,NCAAB,Missouri State @ Sam
 long-beach-state-vs-uc-irvine|Spread,2026-12-30 16:47,NCAAB,UC Irvine @ Long Beach State,Spread,h,Long Beach State +9.5,9.5,1.98,50.5,S1 102-85,2026-12-31 18:00,long-beach-state-vs-uc-irvine,
 north-texas-vs-wichita-state|Spread,2026-12-30 16:47,NCAAB,North Texas @ Wichita State,Spread,a,North Texas +9.5,9.5,1.90,52.6,"S5 59-46, conflict S2 S6",2026-12-31 20:00,north-texas-vs-wichita-state,
 401922865|Spread,2026-12-30 18:17,NCAAW,Arizona State @ Colorado,Spread,a,Arizona State -1.5,-1.5,1.93,51.9,our model 178-148,2026-12-30 20:00,401922865,won
-2026-12-30_raptors-vs-wizards/401910221|Spread,2026-12-30 18:32,NBA,Wizards @ Raptors,Spread,a,Wizards +7.5,7.5,1.94,51.5,our model 361-319,2026-12-30 19:30,2026-12-30_raptors-vs-wizards/401910221,
+2026-12-30_raptors-vs-wizards/401910221|Spread,2026-12-30 18:32,NBA,Wizards @ Raptors,Spread,a,Wizards +7.5,7.5,1.94,51.5,our model 361-319,2026-12-30 19:30,2026-12-30_raptors-vs-wizards/401910221,lost
