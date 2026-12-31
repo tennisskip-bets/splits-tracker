@@ -1,30 +1,48 @@
-Women's college basketball check, 2026-12-31 08:00 AM ET
+Women's college basketball check, 2026-12-31 03:37 PM ET
   basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
-  basketball_ncaaw: 227 games; by day Dec 31 71, Jan 01 16, Jan 02 100, Jan 03 40
-    kalshi: totals 815, spreads 707, h2h 213
-    draftkings: h2h 1, spreads 1, totals 1
-    heritage: totals 1
-    names look like: Louisville @ Boston College; New Orleans @ East Texas A&M; Evansville @ Southern Illinois
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+  basketball_ncaaw: 218 games; by day Dec 31 59, Jan 01 18, Jan 02 101, Jan 03 40
+    kalshi: totals 954, spreads 760, h2h 197
+    rebet: totals 35, spreads 12, h2h 7
+    heritage: spreads 21, totals 19, h2h 6
+    fanduel: spreads 14, totals 14, h2h 14
+    betparx: spreads 15, totals 15, h2h 8
+    unibet: spreads 15, totals 15, h2h 8
+    betrivers: spreads 15, totals 15, h2h 7
+    draftkings: spreads 14, totals 14, h2h 9
+    ballybet: spreads 14, totals 14, h2h 6
+    jazzsports: spreads 11, totals 10, h2h 5
+    betonlineag: spreads 9, totals 9, h2h 3
+    lowvig: spreads 9, totals 9, h2h 3
+    names look like: Abilene Christian @ North Florida; Jacksonville @ Tarleton St.; Virginia Tech [W] @ Pittsburgh [W]
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
   basketball_greece_a1_women: 0 games; by day none
-  basketball_wncaab: 227 games; by day Dec 31 71, Jan 01 16, Jan 02 100, Jan 03 40
-    kalshi: totals 815, spreads 707, h2h 213
-    draftkings: h2h 1, spreads 1, totals 1
-    heritage: totals 1
-    names look like: Louisville @ Boston College; New Orleans @ East Texas A&M; Evansville @ Southern Illinois
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+  basketball_wncaab: 218 games; by day Dec 31 59, Jan 01 18, Jan 02 101, Jan 03 40
+    kalshi: totals 954, spreads 760, h2h 197
+    rebet: totals 35, spreads 12, h2h 7
+    heritage: spreads 21, totals 19, h2h 6
+    fanduel: spreads 14, totals 14, h2h 14
+    betparx: spreads 15, totals 15, h2h 8
+    unibet: spreads 15, totals 15, h2h 8
+    betrivers: spreads 15, totals 15, h2h 7
+    draftkings: spreads 14, totals 14, h2h 9
+    ballybet: spreads 14, totals 14, h2h 6
+    jazzsports: spreads 11, totals 10, h2h 5
+    betonlineag: spreads 9, totals 9, h2h 3
+    lowvig: spreads 9, totals 9, h2h 3
+    names look like: Abilene Christian @ North Florida; Jacksonville @ Tarleton St.; Virginia Tech [W] @ Pittsburgh [W]
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
 
-PropLine tennis check, 2026-12-31 08:00 AM ET
-The key works. Requests left today: 978
+PropLine tennis check, 2026-12-31 03:37 PM ET
+The key works. Requests left today: 962
 
-Matches listed: 150
-  UTR: 72
-  ITF: 22
-  Team: 20
-  not labelled: 19
+Matches listed: 142
+  UTR: 63
+  Team: 23
+  not labelled: 21
+  ITF: 20
   WTA: 13
-  doubles: 4
-Tournaments: ? [not labelled] 19; UTR Women Waco USA [UTR] 13; UTR Men Philadelphia USA [UTR] 12; United Cup [Team] 12; UTR PTT Arnhem Women 01 [UTR] 7; UTR Men Waco USA [UTR] 7; UTR Men Newport Beach USA [UTR] 7; WTA Brisbane Qualification [WTA] 7; UTR PTT Arnhem Men 01 [UTR] 6; ITF Men Marrakech [ITF] 6; United Cup - H2H [Team] 6; UTR Men Craigieburn AUS [UTR] 5
+  doubles: 2
+Tournaments: ? [not labelled] 21; United Cup [Team] 14; UTR Men Philadelphia USA [UTR] 8; UTR Women Waco USA [UTR] 8; UTR Men Newport Beach USA [UTR] 7; WTA Brisbane Qualification [WTA] 7; UTR Men Waco USA [UTR] 6; United Cup - H2H [Team] 6; UTR Men Arnhem NLD [UTR] 6; UTR Men Craigieburn AUS [UTR] 5; WTA Qual. Brisbane [WTA] 4; UTR Men Kawaguchi JPN [UTR] 4
 
 player_aces: posted on 12 matches
   tours: Team 12
@@ -35,21 +53,23 @@ total_aces: posted on 0 matches
 
 player_double_faults: posted on 0 matches
 
-player_games_won: posted on 39 matches
-  tours: ITF 14; Team 14; UTR 11
-  fanatics (US): 25 matches, women's tour 0, sides Over, Under
-  hardrock (US): 22 matches, women's tour 0, sides Over, Under
-  bovada (US): 19 matches, women's tour 0, sides Over, Under
-  pinnacle: 16 matches, women's tour 0, sides Over, Under
+player_games_won: posted on 64 matches
+  tours: UTR 25; Team 14; WTA 13; ITF 12
+  pinnacle: 35 matches, women's tour 11, sides Over, Under
+  hardrock (US): 32 matches, women's tour 12, sides Over, Under
+  smarkets: 30 matches, women's tour 10, sides Over, Under
+  fanatics (US): 27 matches, women's tour 0, sides Over, Under
+  unibet: 27 matches, women's tour 12, sides Over, Under
+  betrivers (US): 26 matches, women's tour 12, sides Over, Under
+  bovada (US): 26 matches, women's tour 11, sides Over, Under
+  draftkings (US): 26 matches, women's tour 12, sides Over, Under
+  prizepicks (US): 23 matches, women's tour 11, sides Over, Under
+  eplay24: 16 matches, women's tour 12, sides Over, Under
+  eurobet: 16 matches, women's tour 12, sides Over, Under
   betparx: 15 matches, women's tour 0, sides Over, Under
-  unibet: 15 matches, women's tour 0, sides Over, Under
-  draftkings (US): 14 matches, women's tour 0, sides Over, Under
+  courtside: 12 matches, women's tour 12, sides Over, Under
   ballybet: 12 matches, women's tour 0, sides Over, Under
-  betrivers (US): 12 matches, women's tour 0, sides Over, Under
-  prizepicks (US): 12 matches, women's tour 0, sides Over, Under
-  smarkets: 5 matches, women's tour 0, sides Over, Under
-  eplay24: 4 matches, women's tour 0, sides Over, Under
-  eurobet: 4 matches, women's tour 0, sides Over, Under
+  thescorebet (US): 11 matches, women's tour 11, sides Over, Under
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 974
+Requests left today: 957
