@@ -309,7 +309,7 @@ jobs:
           # Version 2 preview. If it fails, the current pages still save as usual.
           python v2.py || echo "version 2 skipped"
           mkdir -p /tmp/keep/v2
-          cp docs/v2/*.html v2_picks.csv /tmp/keep/v2/ 2>/dev/null || true
+          cp docs/v2/*.html v2_picks.csv juice_log.csv /tmp/keep/v2/ 2>/dev/null || true
       - name: Save home page
         run: |
           git config user.name "splits-bot"
@@ -323,6 +323,7 @@ jobs:
             cp /tmp/keep/v2/*.html docs/v2/ 2>/dev/null || true
             cp /tmp/keep/v2/v2_picks.csv . 2>/dev/null || true
             git add docs/v2 v2_picks.csv 2>/dev/null || true
+            [ -f /tmp/keep/v2/juice_log.csv ] && cp /tmp/keep/v2/juice_log.csv . && git add juice_log.csv || true
             git add docs/index.html docs/ncaab.html docs/report.html home_state.json
             if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
             git commit -qm "home $(date -u +%FT%TZ)"
