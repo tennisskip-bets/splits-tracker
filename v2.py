@@ -1244,6 +1244,33 @@ def price_group(st, price):
     return name, n, w, b / n if n else 0
 
 
+# Weaker picks test: S1 games (every pick system's games sit inside S1's) that also fit S2 or S6. Rules fixed on 2026-12-30, after the first 24 games, so games from WEAK_NEW on have to agree too.
+#   One decision, on the first WEAK_N games: down units at 1.91 overall and in the new games = "No bet". Up in both = "Cleared", the label goes. Otherwise "Split", the label stays.
+WEAK_N, WEAK_NEW, WEAK_MAIN, WEAK_BAD = 50, "2026-12-31", "ats_dog_9_15", {"low_vig_road_dog", "ats_road_dog_7_155"}
+
+
+def weak_test(st):
+    by = {}
+    for i, L in (st.get("log") or {}).items():
+        for tip, cv, team, _, _, game in L:
+            by.setdefault((tip, game, team), {})[i] = cv
+    main = sorted((k, v[WEAK_MAIN], bool(WEAK_BAD & set(v))) for k, v in by.items() if WEAK_MAIN in v)
+    rec = lambda L: (sum(cv for _, cv, _ in L), sum(1 - cv for _, cv, _ in L))
+    u = lambda x: 0.91 * x[0] - x[1]
+    W = [x for x in main if x[2]][:WEAK_N]
+    out = {"n": len(W), "weak": rec(W), "rest": rec([x for x in main if not x[2]]), "new": rec([x for x in W if x[0][0] >= WEAK_NEW])}
+    out["u"] = {k: u(out[k]) for k in ("weak", "rest", "new")}
+    if len(W) == WEAK_N:
+        a, b = out["u"]["weak"], out["u"]["new"]
+        out["verdict"] = "No bet" if a < 0 and b < 0 else "Cleared" if a > 0 and b > 0 else "Split"
+    return out
+
+
+def wp(x):
+    """A record with its win %: 9-15 (38%)."""
+    return f"{x[0]}-{x[1]}" + (f" ({100 * x[0] / sum(x):.0f}%)" if sum(x) else "")
+
+
 class Men:
     MODELS = (("ours", "Our model"), ("warren", "WarrenNolan"), ("haslam", "Haslametrics"))
 
@@ -1257,6 +1284,7 @@ class Men:
             subprocess.run([sys.executable, "build_report.py"], capture_output=True, timeout=300)
         self.now, self.bp, self.sy, self.tg, self.mc = now, bp, systems, tags, model_calib
         self.st, self.calib, self.tstats = systems.read_stats(), model_calib.read_stats(), bp.read_tagstats()
+        self.weak = weak_test(self.st)
         self.teams, self.books, self.px, self.proj = bp.read_teams(), bp.read_booklines(), prices.read_prices(), bp.read_projections()
         self.up = sorted(((s, t) for s, t in bp.read_tips().items() if t and t > now and s in self.teams), key=lambda x: x[1])
         self.began = began([(s, t) for s, t in bp.read_tips().items() if s in self.teams], now, lambda x: x[1])
@@ -1297,14 +1325,22 @@ class Men:
         wl = lambda L: (sum(g["cv"][s["id"]] for g in L), sum(1 - g["cv"][s["id"]] for g in L))
         me, out = self.sy.tag(s), ""
         bad = [x for x in fits if x[0]["id"] != s["id"] and x[3] == side and x[1] + x[2] >= CLASH_N and x[1] < x[2]]
+        T, tested = self.weak, {x[0]["id"] for x in bad} & WEAK_BAD
+        if tested and T.get("verdict") == "Cleared":                                        # the test cleared these, so they no longer count against a pick
+            bad = [x for x in bad if x[0]["id"] not in WEAK_BAD]
         if bad:
             ids = {x[0]["id"] for x in bad}
             a, b = wl([g for g in G if ids & set(g["cv"])]), wl([g for g in G if not ids & set(g["cv"])])
-            names = [f"{self.sy.tag(x[0])} ({x[1]}-{x[2]})" for x in bad]
+            names = [f"{self.sy.tag(x[0])} {wp((x[1], x[2]))}" for x in bad]
             names = ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
             who = "a losing system" if len(bad) == 1 else "losing systems"
-            out += (f"<div class='v wn'><b>Weaker pick: the systems conflict</b>This side also fits {who}: {names}. "
-                    + (f"When {me} fits along with {'it' if len(bad) == 1 else 'any of them'}, it is {a[0]}-{a[1]}. In its other games it is {b[0]}-{b[1]}." if sum(a) else f"{me} hasn't fit along with {'it' if len(bad) == 1 else 'them'} in a finished game yet.") + "</div>")
+            if tested and T["n"] and T.get("verdict") != "Cleared":
+                more = "The test came out split, so the label stays." if "verdict" in T else f"{T['n']} of {WEAK_N} games. If they're still losing at {WEAK_N}, these become No bet."
+                tail = (f"<div class='pb' role='img' aria-label='{T['n']} of {WEAK_N} games' style='margin:10px 0;height:8px;border-radius:4px;background:#e2e5e2;overflow:hidden'><i style='display:block;height:100%;background:#2f8f5b;width:{100 * T['n'] / WEAK_N:g}%'></i></div>" if "verdict" not in T else " ") + more
+                out += f"<div class='v wn'><b>Weaker pick: the systems conflict</b>This side also fits {who}: {names}. Picks like this are {wp(T['weak'])}. System picks without them are {wp(T['rest'])}.{tail}</div>"
+            else:
+              out += (f"<div class='v wn'><b>Weaker pick: the systems conflict</b>This side also fits {who}: {names}. "
+                    + (f"When {me} fits along with {'it' if len(bad) == 1 else 'any of them'}, it is {wp(a)}. In its other games it is {wp(b)}." if sum(a) else f"{me} hasn't fit along with {'it' if len(bad) == 1 else 'them'} in a finished game yet.") + "</div>")
         y, n = wl([g for g in G if g["agree"] is True]), wl([g for g in G if g["agree"] is False])
         if sum(y) + sum(n):
             now = None if ours is None else ours == side
@@ -1392,6 +1428,10 @@ class Men:
         ch = chart([{"ts": s["t"].strftime("%Y-%m-%d %H:%M:%S"), "v": s["line"], "b": s["bets"], "m": s["money"]} for s in snaps] + ([{"ts": p["last_seen_et"], "v": line, "b": snaps[-1]["bets"], "m": snaps[-1]["money"]}] if same and p.get("last_seen_et") else []), "v", "b", "m", *((A, H) if sp else ("Over", "Under")), mk, None, "ScoresAndOdds hasn't posted bets or money yet") if snaps else ""
         if line is None:
             return fold_waiting(m), ch
+        if best and self.weak.get("verdict") == "No bet" and any(x[0]["id"] in WEAK_BAD and x[3] == ("a" if best[3]["side"] == "away" else "h") for x in FS):
+            stop, best = f"Fits {self.sy.tag(best[0])}, but also a losing system. Those picks went {wp(self.weak['weak'])} in {WEAK_N} games, so we pass on them.", None
+        else:
+            stop = ""
         if best:
             s, w, l, e, price = best
             side = "a" if e["side"] == "away" else "h"
@@ -1405,7 +1445,9 @@ class Men:
             why = f"System {self.sy.tag(s)} wins {100 * w / (w + l):.0f}% in our records ({w}-{l}, back test plus games since we added it). This price needs {need(price):.0f}%." + (f" {n} of {len(S)} models lean the same way." if S else "")
             return {**m, "yes": True, "st": "Take, weaker" if bad else "Take", "extra": extra, "pick": f"Take {pick} at {price:.2f}", "why": why, "till": f"Good from {nba.sgn(max(s['lo'], 0.5))} to {nba.sgn(s['hi'])}, down to a price of {worst_price(w, l):.2f}."}, ch
         good = [f"{nm} ({S[k][1]}-{S[k][2]})" for k, nm in self.MODELS if k in S and all(clears(*x, (pa if S[k][0] == "a" else ph) or 1.91) for x in (S[k][1:3], S[k][3]))]
-        if F:
+        if stop:
+            why = stop
+        elif F:
             b = max(F, key=lambda x: (x[1] + x[2] >= MIN_N, x[1] / max(x[1] + x[2], 1)))
             why = f"Fits {b[0]}, but its {b[1]}-{b[2]} record " + ("has fewer than 100 games." if b[1] + b[2] < MIN_N else "doesn't clear this price.")
         elif good:
@@ -2616,7 +2658,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H),
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()),
             "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
@@ -2657,6 +2699,19 @@ def model_body():
             b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
 
+    def weak(r):
+        n, v = r["n"], r.get("verdict")
+        say = {"No bet": "They lost overall and in the new games, so they're now No bet.", "Cleared": "They won overall and in the new games, so the weaker label is gone.", "Split": "The new games and the full record disagreed, so they stay marked as weaker."}
+        rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>" + (cell(f"{r[k][0]}-{r[k][1]}", f"{r['u'][k]:+.1f}u", "w" if r["u"][k] > 0 else "g") + cell(f"{100 * r[k][0] / sum(r[k]):.0f}%", "", "w" if r["u"][k] > 0 else "g") if sum(r[k]) else cell("0-0", "", "g") + cell("\u2013", "", "g"))
+                       for k, a, b in (("weak", "Also fits S2 or S6", ""), ("rest", "Doesn't fit them", ""), ("new", "Also fits, new games", "From December 31")))
+        b = ("<div class='v'><b>Pass on weaker picks?</b>System picks that also fit S2 or S6, two losing systems.</div>" + f"<div class='pb' role='img' aria-label='{n} of {WEAK_N} games'><i style='width:{100 * n / WEAK_N:g}%'></i></div>"
+             f"<div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
+        if v:
+            b += f"<p><b>Result: {'Passing on them' if v == 'No bet' else v}.</b> {say[v]}</p>"
+        else:
+            b += "<div>" + "".join(f"<div class='row'><span><b>{x}</b><span>{y}</span></span></div>" for x, y in (("Losing overall and in the new games", "They become No bet"), ("Winning overall and in the new games", "The weaker label goes away"), ("Split between the two", "They stay marked as weaker"))) + "</div>"
+        return _card("Test finished" if v else "Being tested now", f"{n} of {WEAK_N} games", b + f"<p class='sub'>Decided once, at {WEAK_N} games. Losing means down units at 1.91.</p>")
+
     def etot(r):
         n, v = r["n"], r.get("verdict")
         b = ("<div class='v'><b>Early totals</b>Bet the total the first time our number is 4+ points off it, more than 12 hours before tip. At past opening totals this went 236-190.</div>"
@@ -2691,6 +2746,7 @@ def model_body():
     P+=_page("ncaab","No edge over the line yet",0,"None of the three models beat the line on the spread or the total. Picks here come only from your systems.",
      _card("How close we get","Spread",_miss([("Our model","989 games",("9.24","9.02","9.04")),("Warren Nolan","900 games",("9.54","9.10","9.11")),("Haslametrics","881 games",("9.57","9.15","9.17"))])+f"<p class='sub'>{MISS} Games differ by model, so compare across each row.</p>")
      +_card("How close we get","Total",_miss([("Our model","1,056 games",("13.53","13.25","13.28")),("Warren Nolan","949 games",("14.13","13.24","13.29")),("Haslametrics","926 games",("13.86","13.25","13.29"))]))
+     +weak(R["weak"])
      +waiting("Give recent games more weight","Checks whether a team's current form tells us something its season rating misses.","Tested on past seasons first. It only moves on to new games if it helps there.")
      +_card("Changes we've tried","",_log([("Last season as a starting point","Adjusted for the players still on the roster","In use"),("Players who sat out","Uses who missed the team's last game","In use"),("Mixing each model with the line","No clear gain for any of the three","Turned down"),("Betting when all three agree","119-158 in past games","Turned down")])))
     P+=_page("ncaaw","Spread: our best sign of an edge",1,"Mixing in our spread came closer than the line alone, by the clearest margin of any sport. The total is not proven.",
@@ -2722,7 +2778,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"]])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"]])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + "<div class='list' style='margin-top:12px'><a class='btn' href='model_book.html'>Model book: log loss, Brier and what goes in</a></div>" + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
