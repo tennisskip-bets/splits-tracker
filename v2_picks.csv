@@ -42,7 +42,7 @@ george-mason-vs-richmond|Spread,2026-12-30 01:48,NCAAB,Richmond @ George Mason,S
 2026-12-30_pelicans-vs-pistons/401910220|Spread,2026-12-30 12:17,NBA,Pelicans @ Pistons,Spread,a,Pelicans +9.5,9.5,1.93,51.7,our model 361-319,2026-12-30 19:00,2026-12-30_pelicans-vs-pistons/401910220,lost
 butler-vs-uconn|Spread,2026-12-30 14:47,NCAAB,UConn @ Butler,Spread,h,Butler +9.5,9.5,1.90,52.6,S1 101-85,2026-12-31 19:00,butler-vs-uconn,
 appalachian-state-vs-troy|Spread,2026-12-30 15:47,NCAAB,Troy @ Appalachian State,Spread,a,Troy +9.5,9.5,1.98,50.5,"S5 59-46, conflict S2 S6",2026-12-31 13:00,appalachian-state-vs-troy,won
-campbell-vs-unc-wilmington|Spread,2026-12-30 15:47,NCAAB,Campbell @ UNC Wilmington,Spread,a,Campbell +9.5,9.5,1.91,52.4,"S5 59-46, conflict S2 S6",2026-12-31 14:00,campbell-vs-unc-wilmington,
+campbell-vs-unc-wilmington|Spread,2026-12-30 15:47,NCAAB,Campbell @ UNC Wilmington,Spread,a,Campbell +9.5,9.5,1.91,52.4,"S5 59-46, conflict S2 S6",2026-12-31 14:00,campbell-vs-unc-wilmington,won
 drexel-vs-william--mary|Spread,2026-12-30 16:47,NCAAB,Drexel @ William & Mary,Spread,a,Drexel +9.5,9.5,1.92,52.2,"S5 59-46, conflict S2 S6",2026-12-31 14:00,drexel-vs-william--mary,lost
 louisiana-monroe-vs-old-dominion|Spread,2026-12-30 16:47,NCAAB,Louisiana-Monroe @ Old Dominion,Spread,a,Louisiana-Monroe +14.5,14.5,1.94,51.5,"S1 102-85, conflict S6",2026-12-31 14:00,louisiana-monroe-vs-old-dominion,won
 missouri-state-vs-sam-houston|Spread,2026-12-30 16:47,NCAAB,Missouri State @ Sam Houston,Spread,a,Missouri State +14.5,14.5,1.96,51.0,"S1 102-85, conflict S6",2026-12-31 15:30,missouri-state-vs-sam-houston,
@@ -60,8 +60,8 @@ north-texas-vs-wichita-state|Spread,2026-12-30 16:47,NCAAB,North Texas @ Wichita
 401918271|Spread,2026-12-31 09:32,NCAAW,Duke @ Virginia,Spread,a,Duke -13.5,-13.5,1.93,51.9,our model 179-148,2026-12-31 20:00,401918271,
 401918275|Spread,2026-12-31 11:02,NCAAW,SMU @ Wake Forest,Spread,a,SMU +5.5,5.5,1.95,51.2,our model 335-300,2026-12-31 13:00,401918275,lost
 401923029|Spread,2026-12-31 11:02,NCAAW,Marquette @ Providence,Spread,h,Providence +6.5,6.5,1.93,51.9,our model 179-148,2026-12-31 13:00,401923029,lost
-401912828|Spread,2026-12-31 11:02,NCAAW,Texas @ Georgia,Spread,a,Texas -20.5,-20.5,1.93,51.9,our model 75-66,2026-12-31 14:00,401912828,
-401918272|Spread,2026-12-31 12:28,NCAAW,Florida State @ Georgia Tech,Spread,h,Georgia Tech +3.5,3.5,1.91,52.4,our model 179-148,2026-12-31 14:00,401918272,
+401912828|Spread,2026-12-31 11:02,NCAAW,Texas @ Georgia,Spread,a,Texas -20.5,-20.5,1.93,51.9,our model 75-66,2026-12-31 14:00,401912828,lost
+401918272|Spread,2026-12-31 12:28,NCAAW,Florida State @ Georgia Tech,Spread,h,Georgia Tech +3.5,3.5,1.91,52.4,our model 179-148,2026-12-31 14:00,401918272,won
 401912825|Spread,2026-12-31 12:28,NCAAW,Mississippi State @ Missouri,Spread,a,Mississippi State -8.5,-8.5,1.89,52.8,our model 179-148,2026-12-31 16:00,401912825,
 2026-12-31_nuggets-vs-timberwolves/401910230|Spread,2026-12-31 12:33,NBA,Nuggets @ Timberwolves,Spread,h,Timberwolves +1.5,1.5,1.95,51.2,our model 363-320,2026-12-31 16:00,2026-12-31_nuggets-vs-timberwolves/401910230,
 2026-12-31_lakers-vs-pelicans/401910232|Spread,2026-12-31 14:16,NBA,Lakers @ Pelicans,Spread,a,Lakers -11.5,-11.5,1.97,50.7,our model 247-230,2026-12-31 20:00,2026-12-31_lakers-vs-pelicans/401910232,
@@ -71,11 +71,10 @@ austin-peay-vs-queens-university|Fade3,2026-12-31 13:59,Test: fade all three,Aus
 louisiana-monroe-vs-old-dominion|Fade3,2026-12-31 13:59,Test: fade all three,Louisiana-Monroe @ Old Dominion,Spread,a,Louisiana-Monroe +13.5,13.5,1.901,52.6,all three liked the other side,2026-12-31 14:00,louisiana-monroe-vs-old-dominion,won
 abilene-christian-vs-north-florida|Fade3,2026-12-31 15:47,Test: fade all three,North Florida @ Abilene Christian,Spread,h,Abilene Christian -7.5,-7.5,1.962,51.0,all three liked the other side,2026-12-31 16:00,abilene-christian-vs-north-florida,
 eastern-illinois-vs-southeast-missouri-state|Fade3,2026-12-31 16:17,Test: fade all three,Southeast Missouri State @ Eastern Illinois,Spread,a,Southeast Missouri State -4.5,-4.5,1.943,51.5,all three liked the other side,2026-12-31 16:30,eastern-illinois-vs-southeast-missouri-state,
-eastern-kentucky-vs-west-florida|Fade3,2026-12-31 16:17,Test: fade all three,Eastern Kentucky @ West Florida,Spread,h,West Florida -1.5,-1.5,1.990,50.2,all three liked the other side,2026-12-31 17:00,eastern-kentucky-vs-west-florida,
-eastern-washington-vs-southern-utah|Fade3,2026-12-31 16:17,Test: fade all three,Southern Utah @ Eastern Washington,Spread,a,Southern Utah +5.5,5.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,eastern-washington-vs-southern-utah,
-butler-vs-uconn|Fade3,2026-12-31 16:17,Test: fade all three,UConn @ Butler,Spread,h,Butler +8.5,8.5,1.952,51.2,all three liked the other side,2026-12-31 19:00,butler-vs-uconn,
+eastern-kentucky-vs-west-florida|Fade3,2026-12-31 16:32,Test: fade all three,Eastern Kentucky @ West Florida,Spread,a,Eastern Kentucky -1.5,-1.5,1.990,50.2,all three liked the other side,2026-12-31 17:00,eastern-kentucky-vs-west-florida,
+eastern-washington-vs-southern-utah|Fade3,2026-12-31 16:32,Test: fade all three,Southern Utah @ Eastern Washington,Spread,a,Southern Utah +5.5,5.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,eastern-washington-vs-southern-utah,
+butler-vs-uconn|Fade3,2026-12-31 16:32,Test: fade all three,UConn @ Butler,Spread,h,Butler +8.5,8.5,1.952,51.2,all three liked the other side,2026-12-31 19:00,butler-vs-uconn,
 georgia-southern-vs-louisiana|Fade3,2026-12-31 14:47,Test: fade all three,Louisiana @ Georgia Southern,Spread,a,Louisiana -1.5,-1.5,1.855,53.9,all three liked the other side,2026-12-31 15:00,georgia-southern-vs-louisiana,
-iona-vs-siena|Fade3,2026-12-31 16:17,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.901,52.6,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
-belmont-vs-uic|Fade3,2026-12-31 16:17,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
-jacksonville-state-vs-middle-tennessee|Fade3,2026-12-31 16:17,Test: fade all three,Middle Tennessee @ Jacksonville State,Spread,a,Middle Tennessee +1.5,1.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,jacksonville-state-vs-middle-tennessee,
-long-beach-state-vs-uc-irvine|Fade3,2026-12-31 16:17,Test: fade all three,UC Irvine @ Long Beach State,Spread,h,Long Beach State +9.5,9.5,1.943,51.5,all three liked the other side,2026-12-31 18:00,long-beach-state-vs-uc-irvine,
+iona-vs-siena|Fade3,2026-12-31 16:32,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.901,52.6,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
+belmont-vs-uic|Fade3,2026-12-31 16:32,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
+jacksonville-state-vs-middle-tennessee|Fade3,2026-12-31 16:32,Test: fade all three,Middle Tennessee @ Jacksonville State,Spread,a,Middle Tennessee +1.5,1.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,jacksonville-state-vs-middle-tennessee,
