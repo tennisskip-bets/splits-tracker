@@ -1,15 +1,16 @@
 {
  "season": "2026-12-30 20:15",
- "run": "2026-12-30 22:15",
+ "run": "2026-12-30 22:30",
  "note": [
   "2026-12-30: 0 games before tip-off, splits for 0 (0 from their own pages)",
-  "2026-12-31: 9 games before tip-off, splits for 7 (7 from their own pages)",
+  "2026-12-31: 9 games before tip-off, splits for 8 (8 from their own pages)",
+  "NBA report Wed 10:15 PM: 27 of 30 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 9 of 9 games",
   "Early totals: 0 new"
  ],
  "finished": 491,
- "log_rows": 1752,
+ "log_rows": 1760,
  "players": "2026-12-30",
  "espn_n": 112,
  "official_check": {
@@ -64,7 +65,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-30 22:00",
+ "official_last": "2026-12-30 22:15",
  "own_page": [
   "2026-12-30_76ers-vs-suns",
   "2026-12-30_bulls-vs-celtics",
@@ -76,6 +77,7 @@
   "2026-12-31_cavaliers-vs-clippers",
   "2026-12-31_heat-vs-thunder",
   "2026-12-31_hornets-vs-spurs",
+  "2026-12-31_kings-vs-nets",
   "2026-12-31_lakers-vs-pelicans",
   "2026-12-31_magic-vs-pacers",
   "2026-12-31_nuggets-vs-timberwolves"
