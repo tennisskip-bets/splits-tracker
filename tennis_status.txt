@@ -1,6 +1,6 @@
-Tennis run 2026-12-30 10:00 PM ET
-Matches listed: 174. Projected: 17.
-Left out: lower level or exhibition 112; no tournament named 19; started or more than 5 days away 9; player not in our data 6; doubles 4
+Tennis run 2026-12-31 01:00 AM ET
+Matches listed: 164. Projected: 17.
+Left out: lower level or exhibition 104; no tournament named 20; started or more than 5 days away 6; player not in our data 6; doubles 4
 Ace lines: 0 players, 0 leans
 WTA: 551 players, 27549 matches, results through 2026-11-22
 ATP: 480 players, 29334 matches, results through 2026-12-13
