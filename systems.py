@@ -36,8 +36,8 @@ SYSTEMS = [
      "name": "Home Underdog hosting a road favorite priced 1.77 to 1.99 (same conference)",
      "side": "home", "lo": 0.5, "hi": 99.0, "conf": "same", "cost": (-130, -101), "cost_of": "away", "last": False,
      "src": "This tracks the home underdog, the opposite side of the source's system 'Low Vig Point Spread Favorite, visiting team, price -130 to -101 (1.77 to 1.99), same conference'. "
-            "Source reports that road-favorite side at 48.22% (596-640-1, 1,237 bets, avg price -109, -7.7% ROI, -95.14u) over the last year, and 59.46% (22-15, 37 bets, +5.21u) so far this season (not our data). "
-            "The opposite side is 640-596 (51.8%) for the year and 15-22 (40.5%) for the season, before ties; the units on one side do not flip to the other."},
+            "Source reports that road-favorite side at 48.1% (604-652-1, 1,257 bets, -7.9% ROI, -99.9u) over the last year, and 52.6% (30-27, 57 bets, +0.4u) so far this season, as of Dec 30, 2026 (not our data). "
+            "The opposite side is 652-604 (51.9%) for the year and 27-30 (47.4%) for the season, before ties; the units on one side do not flip to the other."},
     {"id": "low_vig_road_dog_95_13", "short": "Low Vig Road Dog 9.5-13", "added": D17,
      "name": "Low Vig Point Spread Road Underdog by 9.5 to 13 pts",
      "side": "away", "lo": 9.5, "hi": 13.0, "conf": None, "cost": (-130, -101), "last": False,
@@ -66,7 +66,7 @@ SRC_CARD = {
     "ats_dog_9_15": "Last season to now: 56.6% hit rate, 7.8% ROI, +67.3u · '26 season: 49.6%, -6.4u (record and bets not provided)",
     "low_vig_road_dog": "1Y (Dec 20, 2025 to Dec 20, 2026): 373-274-1, 57.7%, 9.8% ROI, +63.2u, 648 bets · '26 season: 16-18, 47.1%, -10.5% ROI, -3.6u, 34 bets",
     "fade_home_fav_after_loss": "Source's home-favorite side, 1Y (Dec 20, 2025 to Dec 20, 2026): 157-173, 47.6%, -9.1% ROI, -30.1u, 330 bets · '26 season: 9-13, 40.9%, -22.6% ROI, -5.0u, 22 bets. We track the opposite side: 173-157 (52.4%) for the year, 13-9 (59.1%) for the season, before ties",
-    "low_vig_road_fav": "Source's road-favorite side, 1Y (Dec 2025 to Dec 2026): 596-640-1, 48.22%, -7.7% ROI, -95.14u, 1,237 bets, avg price -109 · '26 season: 22-15, 59.46%, +5.21u, 14.08% ROI, 37 bets. We track the opposite side: 640-596 (51.8%) for the year, 15-22 (40.5%) for the season, before ties",
+    "low_vig_road_fav": "Source's road-favorite side, 1Y (Dec 1, 2025 to Dec 30, 2026): 604-652-1, 48.1%, -7.9% ROI, -99.9u, 1,257 bets · '26 season: 30-27, 52.6%, +0.4u, 0.8% ROI, 57 bets. We track the opposite side: 652-604 (51.9%) for the year, 27-30 (47.4%) for the season, before ties",
     "low_vig_road_dog_95_13": "Last year: 395-306-2, 56.3%, 7.6% ROI, +53.5u · '26 season: 104-85-1, 55.0%, 5.0% ROI, +9.4u",
     "ats_road_dog_7_155": "1Y (Dec 20, 2025 to Dec 20, 2026): 513-398-5, 56.3%, 7.5% ROI, +68.7u, 916 bets · '26 season: 19-19, 50.0%, -4.8% ROI, -1.8u, 38 bets",
     "low_vig_road_dog_125_13": "1Y (Dec 1, 2025 to Dec 20, 2026): 95-58-1, 62.1%, 18.4% ROI, +28.3u, 154 bets · '26 season: 29-20-1, 59.2%, 12.3% ROI, +6.2u, 50 bets",
@@ -76,7 +76,7 @@ SRC_WIN = {
     "ats_dog_9_15": "56.6% last year · 49.6% this season",
     "low_vig_road_dog": "57.7% last year · 47.1% this season",
     "fade_home_fav_after_loss": "flipped: 52.4% last year · 59.1% this season (source's home-favorite side: 47.6%, 40.9%)",
-    "low_vig_road_fav": "flipped: 51.8% last year · 40.5% this season (source's road-favorite side: 48.22%, 59.46%)",
+    "low_vig_road_fav": "flipped: 51.9% last year · 47.4% this season (source's road-favorite side: 48.1%, 52.6%)",
     "low_vig_road_dog_95_13": "56.3% last year · 55.0% this season",
     "ats_road_dog_7_155": "56.3% last year · 50.0% this season",
     "low_vig_road_dog_125_13": "62.1% last year · 59.2% this season",
