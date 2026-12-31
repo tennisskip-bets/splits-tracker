@@ -77,8 +77,31 @@ def worst_price(w, l):
 
 
 # ---- pick log
+FADES, FADE3 = {}, "Test: fade all three"                        # test bets live in the same file under their own name, so they never count as picks
+
+
 def read_picks():
-    return {r["key"]: r for r in nba.read(PICKS)} if os.path.exists(PICKS) else {}
+    L = nba.read(PICKS) if os.path.exists(PICKS) else []
+    FADES.update({r["key"]: r for r in L if r["sport"] == FADE3})
+    return {r["key"]: r for r in L if r["sport"] != FADE3}
+
+
+# Fade all three: when our model, WarrenNolan and Haslametrics all like the same side of a men's spread, by any amount, bet the other side. Rules fixed on 2026-12-31.
+#   New games from FADE_START, graded at the last line and price saved before tip. One decision at FADE_N bets, same pass rule as the other tests.
+#   FADE_PAST: this season's games before that, at the last DraftKings line and 1.91: (record, units), all, then when the models liked the favorite and the underdog.
+FADE_START, FADE_N = "2026-12-31", 200
+FADE_PAST = {"all": (186, 133, 36.1), "fav": (71, 47), "dog": (115, 86)}
+
+
+def fade_test():
+    L = sorted((r for r in FADES.values() if r["result"] in ("won", "lost") and r["tip"] >= FADE_START), key=lambda r: (r["tip"], r["key"]))[:FADE_N]
+    w, u = sum(r["result"] == "won" for r in L), [float(r["price"]) - 1 if r["result"] == "won" else -1 for r in L]
+    out = {"n": len(L), "w": w, "u": sum(u)}
+    if len(L) == FADE_N:
+        m = sum(u) / FADE_N
+        se = (sum((x - m) ** 2 for x in u) / (FADE_N - 1) / FADE_N) ** 0.5
+        out["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
+    return out
 
 
 def log_pick(P, now, **k):
@@ -1560,10 +1583,57 @@ class Men:
         if rows:
             M[2][0]["tags"] = f"<div><b style='font-size:14px'>Past games at this price</b><p class='sub' style='margin-bottom:8px'>How often teams at about this price won. Green needs 100+ games and more wins than luck would likely explain.</p>{rows}</div>"
 
+    def fade_update(self):
+        """Save, change or drop each upcoming game's fade bet at the current line, then grade the finished ones."""
+        for slug, tip in self.up:
+            bk, p, key = self.books.get(slug) or {}, self.px.get(slug) or {}, f"{slug}|Fade3"
+            at = num(p.get("spread_away"))
+            line = at if at is not None else num(bk.get("line_away"))
+            says = [num(((self.proj.get(slug) or {}).get(k) or {}).get("spread_away")) for k, _ in self.MODELS]
+            if line is None or None in says or len(says) != 3:
+                continue
+            d = [round(line - x, 1) for x in says]                                        # plus: the model likes the away side
+            if not (min(d) > 0 or max(d) < 0):
+                FADES.pop(key, None)
+                continue
+            A, H = self.teams[slug]
+            side = "h" if d[0] > 0 else "a"
+            price = (dec(p.get("spread_home_price" if side == "h" else "spread_away_price")) if at is not None else None) or 1.909
+            mine = -line if side == "h" else line
+            FADES[key] = {"key": key, "seen": self.now.strftime("%Y-%m-%d %H:%M"), "sport": FADE3, "game": f"{A} @ {H}", "bet": "Spread", "side": side, "pick": f"{H if side == 'h' else A} {nba.sgn(mine)}", "line": f"{mine:g}",
+                          "price": f"{price:.3f}", "need": f"{need(price):.1f}", "why": "all three liked the other side", "tip": tip.strftime("%Y-%m-%d %H:%M"), "ref": slug, "result": ""}
+        grade(FADES, {}, {})
+
+    def fade_box(self, slug):
+        r = None if FROZEN[0] else FADES.get(f"{slug}|Fade3")
+        if not r or r["result"]:
+            return ""
+        A, H = self.teams[slug]
+        w, l, _ = FADE_PAST["all"]
+        t = fade_test()
+        new = f" New games: {t['w']}-{t['n'] - t['w']}." if t["n"] else ""
+        return (f"<div class='v ov'><b>In testing, not a pick</b><div class='row' style='border:0;padding:6px 0'><span><b>{E(r['pick'])}</b><span>Fade all three, needs {need(float(r['price'])):.0f}%</span></span><em>{float(r['price']):.2f}</em></div>"
+                f"All three models like {E(A if r['side'] == 'h' else H)}. Before December 31, betting the other side went {wp((w, l))}.{new}</div>")
+
+    def fade_list(self):
+        L = [FADES[f"{s}|Fade3"] for s, _ in self.up if f"{s}|Fade3" in FADES]
+        rows = "".join(f"<a class='row' href='#{self.sy.gid(r['game'])}'><span><b>{E(r['pick'])}</b><span>{E(r['game'])} \u00b7 {nba.t12(datetime.strptime(r['tip'], '%Y-%m-%d %H:%M'))}</span></span><em>{float(r['price']):.2f}</em></a>" for r in L)
+        if len(L) > 5:
+            rows = f"<details><summary>{len(L)} games right now</summary><div>{rows}</div></details>"
+        t = fade_test()
+        end = f"Test result: {t['verdict']}." if "verdict" in t else f"{t['n']} of {FADE_N}."
+        return ("<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>Fade all three</h2><p class='sub'>Our model, WarrenNolan and Haslametrics all like one side of the spread. This is the other side. In testing, not picks.</p>"
+                + (f"<div>{rows}</div>" if rows else "<p>No game fits right now.</p>") + f"<p class='sub'>Past games: {wp(FADE_PAST['all'][:2])}. New games: {wp((t['w'], t['n'] - t['w'])) + f", {t['u'] if abs(t['u']) >= 0.05 else 0:+.1f} units" if t['n'] else 'none finished yet'}, {end}</p></section></div>")
+
     def cards(self, P):
         """[(tip, has a pick, html)]"""
         out = []
         self.nfit = 0
+        if not FROZEN[0]:
+            try:
+                self.fade_update()
+            except Exception as e:                                                                 # the test never stops the page
+                print("fade test skipped:", repr(e)[:160])
         for slug, tip in self.up:
             A, H = self.teams[slug]
             M = [self.lines(slug, tip, "spread", P), self.lines(slug, tip, "total", P), self.money(slug)]
@@ -1572,6 +1642,10 @@ class Men:
             self.top_reads(slug, tip, M)
             self.model_tags(slug, tip, M)
             M = no_splits(M)
+            try:
+                M[0][0]["extra"] = M[0][0].get("extra", "") + self.fade_box(slug)
+            except Exception as e:
+                print("fade box skipped:", repr(e)[:120])
             fits, codes = M[0][0]["fits"], set(M[0][0]["codes"] + M[1][0]["codes"])
             self.nfit += bool(fits)
             yes = any(m["yes"] for m, _ in M)
@@ -1625,7 +1699,7 @@ class Men:
         n = sum(y for _, y, _ in C)
         w, l, u = tally(P, "NCAAB")
         L = sorted(C, key=lambda x: (not x[1], x[0]))
-        return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.reads_card()
+        return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.fade_list() + self.reads_card()
                 + sec("Games", "Picks first, then by start time. Tap a tag to see what it means. Tap a bet type to open a game, and again to close it.")
                 + finder((("all", "All"), ("pick", "Picks"), ("sys", "Fits a system"), ("rev", "Reverse move"), ("tag", "Has a tag")), self.now, "".join(h for _, _, h in L), late=late))
 
@@ -2658,7 +2732,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()),
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(),
             "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
@@ -2698,6 +2772,17 @@ def model_body():
         else:
             b += f"<p><b>To pass:</b> about 63% or better after {GATE_N} new games.</p><p class='sub'>We decide once, at {GATE_N}. More than half of the past regulation prices were estimated, and their model changed on December 29, so only new games with a real price count. It makes no picks while it runs.</p>"
         return _card("Test finished" if v else "Being tested now", f"{n} of {GATE_N} games", b)
+
+    def fade(r):
+        n, v = r["n"], r.get("verdict")
+        pct = lambda x: cell(f"{100 * x[0] / sum(x[:2]):.0f}%", "", "g")
+        rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>{cell(f'{x[0]}-{x[1]}', f'{x[2]:+.1f}u' if len(x) > 2 else '', 'g')}{pct(x) if sum(x[:2]) else cell(chr(8211), '', 'g')}"
+                       for a, b, x in (("Past games", "Before December 31", FADE_PAST["all"]), ("They liked the favorite", "", FADE_PAST["fav"]), ("They liked the underdog", "", FADE_PAST["dog"]), ("New games", "From December 31", (r["w"], n - r["w"], r["u"]) if n else (0, 0))))
+        b = ("<div class='v'><b>Fade all three</b>When all three models like the same side of the spread, bet the other side.</div>" + f"<div class='pb' role='img' aria-label='{n} of {FADE_N} bets'><i style='width:{100 * n / FADE_N:g}%'></i></div>"
+             f"<div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
+        b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It made more than luck would likely explain.", "Not proven": "It made a little, but that could be luck.", "Turned down": "It didn't make money on new games."}[v] + "</p>" if v else
+              "<p><b>To pass:</b> the new games have to make money by more than luck would likely explain. That's roughly 58% or better.</p>")
+        return _card("Test finished" if v else "Being tested now", f"{n} of {FADE_N} bets", b + f"<p class='sub'>Decided once, at {FADE_N} new bets, at the last line and price before tip. This was the best of about 20 fades we checked, so some of the past record is probably luck.</p>")
 
     def weak(r):
         n, v = r["n"], r.get("verdict")
@@ -2746,7 +2831,7 @@ def model_body():
     P+=_page("ncaab","No edge over the line yet",0,"None of the three models beat the line on the spread or the total. Picks here come only from your systems.",
      _card("How close we get","Spread",_miss([("Our model","989 games",("9.24","9.02","9.04")),("Warren Nolan","900 games",("9.54","9.10","9.11")),("Haslametrics","881 games",("9.57","9.15","9.17"))])+f"<p class='sub'>{MISS} Games differ by model, so compare across each row.</p>")
      +_card("How close we get","Total",_miss([("Our model","1,056 games",("13.53","13.25","13.28")),("Warren Nolan","949 games",("14.13","13.24","13.29")),("Haslametrics","926 games",("13.86","13.25","13.29"))]))
-     +weak(R["weak"])
+     +fade(R["fade"]) + weak(R["weak"])
      +waiting("Give recent games more weight","Checks whether a team's current form tells us something its season rating misses.","Tested on past seasons first. It only moves on to new games if it helps there.")
      +_card("Changes we've tried","",_log([("Last season as a starting point","Adjusted for the players still on the roster","In use"),("Players who sat out","Uses who missed the team's last game","In use"),("Mixing each model with the line","No clear gain for any of the three","Turned down"),("Betting when all three agree","119-158 in past games","Turned down")])))
     P+=_page("ncaaw","Spread: our best sign of an edge",1,"Mixing in our spread came closer than the line alone, by the clearest margin of any sport. The total is not proven.",
@@ -2778,7 +2863,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"]])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"], R["fade"]])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + "<div class='list' style='margin-top:12px'><a class='btn' href='model_book.html'>Model book: log loss, Brier and what goes in</a></div>" + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
@@ -2890,7 +2975,7 @@ def build(now):
     with open(PICKS, "w", newline="", encoding="utf-8") as f:
         W = csv.DictWriter(f, PF)
         W.writeheader()
-        W.writerows(P.values())
+        W.writerows([*P.values(), *FADES.values()])
     print(f"v2: {npk} NBA picks, {nice} NHL picks, {len(hits)} NHL matches, {len(col)} NCAAB picks of {len(MC)}, {len(wom)} NCAAW picks of {len(WC)}, {len(full)} NBA cards, {len(wait)} waiting, {len(P)} logged")
 
 
