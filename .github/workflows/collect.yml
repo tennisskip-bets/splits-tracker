@@ -166,7 +166,7 @@ jobs:
           done
           exit 1
   wbb:
-    # Women's college basketball, about every 30 minutes, 8am-2am Eastern.
+    # Women's college basketball, about every 30 minutes, 6am-2am Eastern.
     # Rides on this schedule because GitHub skips the separate timers.
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -179,7 +179,7 @@ jobs:
           python-version: "3.12"
       - name: Is it time?
         id: due
-        run: python due.py wbb_status.txt 25 8 2 >> $GITHUB_OUTPUT
+        run: python due.py wbb_status.txt 25 6 2 >> $GITHUB_OUTPUT
       - name: Update
         if: steps.due.outputs.go == 'yes'
         run: |
