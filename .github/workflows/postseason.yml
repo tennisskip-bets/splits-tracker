@@ -1,6 +1,8 @@
 name: Postseason download
-# Runs once when this file or postseason.py is uploaded, or by hand from the Actions tab. No schedule.
+# Runs when this file or postseason.py is uploaded, or by hand. In March and April it also runs three times a day, to grade the March tests.
 on:
+  schedule:
+    - cron: "43 11,17,23 * 3,4 *"
   workflow_dispatch:
   push:
     paths: [".github/workflows/postseason.yml", "postseason.py"]
@@ -12,7 +14,7 @@ concurrency:
 jobs:
   download:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +30,7 @@ jobs:
         run: |
           git config user.name "splits-bot"
           git config user.email "splits-bot@users.noreply.github.com"
-          files="postseason_games.csv postseason_status.txt"
+          files="postseason_games.csv postseason_games_w.csv postseason_status.txt"
           mkdir -p /tmp/keep
           for f in $files; do [ -f $f ] && cp $f /tmp/keep/$f; done
           for i in 1 2 3 4 5 6; do
