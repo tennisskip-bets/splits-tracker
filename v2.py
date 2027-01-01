@@ -41,7 +41,7 @@ main{max-width:520px;margin:0 auto}h1,h2,h3{font-family:'Barlow Condensed',sans-
 .bar a{height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e6eee9;text-decoration:none;font-size:11.5px;font-weight:600}.bar a.on{background:#c9f26b;color:#12261f}
 header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26px 16px 12px}.tiles{margin:0 16px;background:#12261f;border-radius:16px;padding:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles div{padding:14px 16px}.tiles b{display:block;font:700 42px/1 'Barlow Condensed',sans-serif;color:#c9f26b;margin-bottom:4px;white-space:nowrap}.tiles span{display:block;font-size:13px;line-height:1.35;color:#d5e0da}
-.list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}.hd.two{flex-direction:column;gap:4px;align-items:flex-start}h3.tm{display:flex;flex-direction:column;gap:3px}h3.tm span{font-size:24px;line-height:1.15;color:#16241f;white-space:normal}h3.tm small{font-size:18px;font-weight:600;color:#5d6a63;white-space:nowrap;margin-left:6px}h3.tm small b{color:#16241f}
 .mk{display:grid;gap:5px}.mk button{min-height:52px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#14211b;padding:4px;cursor:pointer;font-size:13px;line-height:1.3}.mk b{display:block;font-size:14px}.mk .y{background:#dcf59f}.mk button.on{background:#12261f;border-color:#12261f;color:#fff}.mk .y.on{color:#c9f26b}
 .pn{display:flex;flex-direction:column;gap:14px}.pn[hidden]{display:none}.v{background:#e3e7e4;border-radius:10px;padding:11px 12px;font-size:14px;color:#2c3a33}.v b{display:block;font-size:16px;line-height:1.25;color:#14211b;margin-bottom:2px}.v.y{background:#dcf59f}.v.y b{font-size:20px}.v.s{background:#fff;box-shadow:inset 0 0 0 2px #8fc22e}.v.s b{font-size:18px}.mk .s{box-shadow:inset 0 0 0 1.5px #8fc22e;border-color:#8fc22e}.mk .s.on{color:#c9f26b;box-shadow:none}.v i{display:block;font-style:normal;font-weight:600;margin-top:4px}
 .t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{white-space:pre-line;text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.bt{border:0;width:100%;cursor:pointer;color:inherit;font-family:inherit;padding:5px 2px}.bt i{font-style:normal;font-size:11px;font-weight:500;color:#1a5a3e;text-decoration:underline}.bt[aria-expanded=true],.now{box-shadow:inset 0 0 0 2px #2f8f63}.mx{grid-column:1/-1;text-align:left;background:#fff;border:1px solid #b9c4bd;border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.4;color:#2c3a33}.mx[hidden]{display:none}.mx .t{margin-top:10px}.g{background:#edf0ed}.w{background:#dcf59f}
@@ -614,6 +614,85 @@ def started_html(L, inside=False):
     return f"<div class='sth'>{head}</div>{''.join(L)}" if inside else f"<div class='sec'>{head}</div><div class='list'>{''.join(L)}</div>"
 
 
+# ---- rank, record and recent form on every card. FORM: {card id: (road team's summary, home team's, neutral floor, sport)}. Context only: it never makes a pick.
+FORM = {}
+FORM_FOOT = {"NHL": "# is place in the whole league, by share of points won. Records are wins, losses and overtime losses.", "NBA": "# is place in the whole league, by win %.",
+             "NCAAB": "# is our model's rank among all Division I teams.", "NCAAW": "# is our model's rank among all Division I teams. Covered and Over count only games that had a sportsbook line."}
+
+
+def form_line(s):
+    """'#8 \u00b7 21-10-9' for the title, or nothing."""
+    return f" <small>{f'<b>#{s[chr(114)]}</b> \u00b7 ' if s.get('r') else ''}{s['w']}</small>" if s else ""
+
+
+def form_title(gid, title):
+    """The two teams on their own lines with rank and record, or the plain title when we have neither."""
+    f, m = FORM.get(gid), re.match(r"(.+?) (@|vs) (.+)$", title)
+    if not f or not m or not (f[0] or f[1]):
+        return f"<h3>{E(title)}</h3>"
+    return f"<h3 class='tm'><span>{E(m[1])}{form_line(f[0])}</span><span>{m[2]} {E(m[3])}{form_line(f[1])}</span></h3>"
+
+
+def form_box(gid, title):
+    f, m = FORM.get(gid), re.match(r"(.+?) (@|vs) (.+)$", title)
+    if not f or not m or not (f[0] and f[1]):
+        return ""
+    a, h, neutral, sport = f
+    c = lambda x, sub="": cell(x or chr(8211), sub if x else "", "g")
+    rows = [("Last 5", c(a["l5"]), c(h["l5"])), ("Last 10", c(a["l10"]), c(h["l10"]))]
+    if not neutral:
+        rows.append(("Where they play this game", c(a["a"], "on the road"), c(h["h"], "at home")))
+    for k, n in (("c", "Covered, last 10"), ("o", "Over, last 10")):
+        if a.get(k) or h.get(k):
+            rows.append((n, c(a.get(k)), c(h.get(k))))
+    return (f"<details><summary>Recent form</summary><div class='t' style='margin-top:10px'><span></span><b>{E(m[1])}</b><b>{E(m[3])}</b>" + "".join(f"<span class='l'><b>{n}</b></span>{x}{y}" for n, x, y in rows)
+            + f"</div><p class='sub' style='margin-top:8px'>{FORM_FOOT[sport]} For context only{'.' if sport == 'NCAAW' else ': in past games, hot and cold streaks didn&#39;t help pick winners.'}</p></details>")
+
+
+def form_find(sport, x):
+    """{card id: teams} for one sport's games, upcoming and started. Started games use what was known that morning. x = that sport's page object."""
+    try:
+        import teamform as tf
+        now = x.now
+        today, out = now.strftime("%Y-%m-%d"), {}
+        up, began_ = list(x.up), list(getattr(x, "began", []))
+        if sport == "NHL":
+            A, B = tf.nhl(), tf.nhl(today) if began_ else {}
+            for L, S in ((up, A), (began_, B)):
+                out.update({g["game"]: (S.get(g["away_code"]), S.get(g["home_code"]), False, sport) for g in L})
+        elif sport == "NBA":
+            T = nba.read("nba_season_teams.csv")
+            ids = lambda n: next((t["id"] for t in T if t["name"].endswith(" " + n)), None)
+            A, B = tf.nba(), tf.nba(today) if began_ else {}
+            for L, S in ((up, A), (began_, B)):
+                out.update({g["game"]: (S.get(ids(g["away"])), S.get(ids(g["home"])), False, sport) for g in L})
+        elif sport == "NCAAB":
+            import ncaab_model as nm
+            N = nm.Names(nba.read("season_teams.csv"))
+            A = tf.men(today)
+            B = {t: dict(s, r=A.get(t, {}).get("r")) for t, s in tf.summary(tf.season_rows("season_games.csv"), today).items()} if began_ else {}
+            for L, S in ((up, A), (began_, B)):
+                for slug, _ in L:
+                    a, h = x.teams[slug]
+                    out[x.sy.gid(f"{a} @ {h}")] = (S.get(N.id(a)), S.get(N.id(h)), (x.books.get(slug) or {}).get("neutral") == "1", sport)
+        else:
+            F = __import__("json").load(open("wbb_state.json")).get("form") or {}
+            A = F.get("now") or {}
+            B = {**A, **(F.get("before") or {})}
+            for L, S in ((up, A), (began_, B)):
+                out.update({f"g{r['event_id']}": (S.get(r["away_id"]), S.get(r["home_id"]), r["neutral"] == "1", sport) for r in L})
+        return out
+    except Exception as e:                                                     # never stops the page
+        print(sport, "rank and form skipped:", repr(e)[:160])
+        return {}
+
+
+def form_short(gid):
+    """[[rank, record, last 10], the same for the home team] for the private page."""
+    f = FORM.get(gid)
+    return [[s.get("r"), s["w"], s["l10"]] if s else None for s in f[:2]] if f and (f[0] or f[1]) else None
+
+
 def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
     """M = [(market, chart html)]. Opens on the first pick, or on the first bet type. With keys (long college lists), a card with no pick starts folded."""
     if FROZEN[0]:                                             # a game that has started: folded, out of the picks filters, and worded in the past
@@ -621,11 +700,12 @@ def card(gid, title, when, M, after="", marks="", keys=None, day="", cols=0):
         M = [({**m, "pick": re.sub("^Take ", "Our pick: ", m["pick"]), "st": {"Take": "Pick", "Take, weaker": "Weaker pick"}.get(m["st"], m["st"])}, c) for m, c in M]
         L = [p for p in FROZEN[0].values() if p["game"] == title]
         marks += "".join(f"<p class='sub' style='margin-top:-6px'><b>Logged pick:</b> {E(p['pick'])} at {E(p['price'])}</p>" for p in L)
+    after = form_box(gid, title) + after
     fold = keys is not None and (bool(FROZEN[0]) or not any(m["yes"] for m, _ in M))
     data = "" if keys is None else f" data-n='{E(title.lower())}' data-k='{' '.join(keys)}' data-day='{day}'" + (" data-fold='1'" if fold else "")
     on = next((i for i, (m, _) in enumerate(M) if m["yes"]), next((i for i, (m, _) in enumerate(M) if m.get("match")), 0))
     b = "".join(f"<button type='button' data-i='{i}' class='{kind(m).strip()}{' on' if i == on and not fold else ''}' aria-pressed='{'true' if i == on and not fold else 'false'}'><b>{btn(m)}</b>{m['st']}</button>" for i, (m, _) in enumerate(M))
-    return (f"<article class='card{' min' if fold else ''}' id='{E(gid)}'{data}><div class='hd'><h3>{E(title)}</h3><span>{when}</span></div>{marks}<div class='mk' style='grid-template-columns:repeat({cols or len(M)},minmax(0,1fr))'>{b}</div>"
+    return (f"<article class='card{' min' if fold else ''}' id='{E(gid)}'{data}><div class='hd{' two' if gid in FORM else ''}'>{form_title(gid, title)}<span>{when}</span></div>{marks}<div class='mk' style='grid-template-columns:repeat({cols or len(M)},minmax(0,1fr))'>{b}</div>"
             + "".join(panel(i, i == on, m, ch) for i, (m, ch) in enumerate(M)) + (f"<div class='more'>{after}</div>" if fold else after) + "</article>")
 
 
@@ -1397,7 +1477,8 @@ class Nhl:
                     x = nhl.early_edge(g, self.P, mk)
                     if x:
                         fits.append(dict(code="early", mk=k, side=1 if x[0] == "a" else 2, why=f"We say {x[3]:.0f}%, the sportsbook needs {need(x[2]):.0f}%", past="", up=round(x[3] - need(x[2]), 2)))
-            out.append(dict(id=g["game"], tip=g["tip_et"], ac=g["away_code"], hc=g["home_code"], a=g["away"], h=g["home"], spread=num(g.get("spread")), total=num(g.get("total")), px=px,
+            pc_ = nhl.last_pcts(self.by.get(g["game"], []))                                        # side 1's share of sportsbook bets and money
+            out.append(dict(form=form_short(g["game"]), pct={k: [pc_[x + "b"], pc_[x + "m"]] for k, x in (("ml", "m"), ("total", "t"), ("spread", "s")) if None not in (pc_[x + "b"], pc_[x + "m"])}, id=g["game"], tip=g["tip_et"], ac=g["away_code"], hc=g["home_code"], a=g["away"], h=g["home"], spread=num(g.get("spread")), total=num(g.get("total")), px=px,
                             ch={k: [round(100 * y, 1) for y in v[mk]] for mk, k in MK if v and mk in v}, fits=fits))
         tr = {f"{dict(MK)[mk]}|{t}": [x[0], x[1], round(x[2], 2)] for (mk, t), x in self.tag_records().items() if mk in dict(MK)}
         return "<!--bars " + __import__("json").dumps({"games": out, "tags": tr}).replace("--", "- -") + "-->"
@@ -2114,7 +2195,7 @@ class Men:
         F, t = self.neut()
         if not t:
             return ""
-        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
+        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "form": {s: form_short(self.sy.gid(" @ ".join(self.teams[s]))) for s, _ in self.up if form_short(self.sy.gid(" @ ".join(self.teams[s])))}, "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
 
     def neut_list(self):
         t = self.neut()[1]
@@ -2453,8 +2534,8 @@ class Women:
         if box and not late:
             top += f"<div class='v ov'><b>In testing, not a pick</b><div>{box}</div>The line move tests need a line, so check the Kalshi page for those.</div>"
         k = "all started" if late else "all wait" + " test" * bool(box)
-        return (f"<article class='card' id='g{r['event_id']}' data-n='{E(name.lower())}' data-k='{k}' data-day='{0 if late else (t.date() - self.now.date()).days}'><div class='hd'><h3>{E(name)}</h3><span>{f'Started {t:%-I:%M %p}' if late else nba.t12(t)}</span></div>"
-                f"{top}<div class='t'><span></span><b>Winner</b><b>Total</b>{rows}</div><a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi line and money (private)</a></article>")
+        return (f"<article class='card' id='g{r['event_id']}' data-n='{E(name.lower())}' data-k='{k}' data-day='{0 if late else (t.date() - self.now.date()).days}'><div class='hd{' two' if 'g' + r['event_id'] in FORM else ''}'>{form_title('g' + r['event_id'], name)}<span>{f'Started {t:%-I:%M %p}' if late else nba.t12(t)}</span></div>"
+                f"{top}<div class='t'><span></span><b>Winner</b><b>Total</b>{rows}</div>{form_box('g' + r['event_id'], name)}<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi line and money (private)</a></article>")
 
     def body(self, P, C, W, late=()):
         n = sum(y for _, y, _ in C)
@@ -2488,6 +2569,7 @@ class Women:
                 rule["wsys"] = {"start": WS_START, "games": {r["event_id"]: [*F[r["event_id"]][:2], int(F[r["event_id"]][2])] for r in self.up if r["event_id"] in F}}
         except Exception as e:
             print("women's tests skipped:", repr(e)[:120])
+        rule["form"] = {r["event_id"]: form_short(f"g{r['event_id']}") for r in self.up if form_short(f"g{r['event_id']}")}
         b += f"<!--bars {__import__('json').dumps(rule)}-->"
         return b
 
@@ -3607,8 +3689,10 @@ def build(now):
     except Exception as e:                                                                         # the pages still build without it
         print("juice skipped:", repr(e)[:200])
     N = Nba(now)
+    FORM.update(form_find("NBA", N))
     try:
         K = Nhl(now)
+        FORM.update(form_find("NHL", K))
     except Exception as e:
         print("NHL skipped:", repr(e)[:200])
         K = None
@@ -3618,6 +3702,7 @@ def build(now):
     men, MC, cn, women, WC, WW = None, [], None, None, [], []
     try:
         men = Men(now)
+        FORM.update(form_find("NCAAB", men))
         MC = men.cards(P)
         cn = len(MC)
     except Exception as e:
@@ -3625,6 +3710,7 @@ def build(now):
         men = None
     try:
         women = Women(now)
+        FORM.update(form_find("NCAAW", women))
         WC, WW = women.cards(P)
     except Exception as e:
         print("women's college skipped:", repr(e)[:200])

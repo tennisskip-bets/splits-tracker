@@ -372,7 +372,15 @@ def main(now=None, sched=None, model=None, wn=None):
         w.writerows(L)
     os.makedirs("docs", exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(page(now, L, P, FP, notes, info))
-    json.dump(state, open(STATE, "w"), indent=0)
+    if M and getattr(M, "played", None):                          # rank, record and recent form for the cards
+        try:
+            import teamform
+            lines = {r["event_id"]: (num(r["close_spread"]), num(r["close_total"])) for r in read("wbb_history.csv")}
+            lines.update({r["event_id"]: (num(r["spread"]), num(r["total"])) for r in L})
+            state["form"] = teamform.women(M, M.played, lines, f"{now:%Y-%m-%d}")
+        except Exception as e:
+            print("team form skipped:", repr(e)[:160])
+    json.dump(state, open(STATE, "w"), separators=(",", ":"))
     ahead = [r for r in L if datetime.fromisoformat(r["tip"]) > now]
     S = [f"Women's college run {now:%Y-%m-%d %I:%M %p} ET", f"Games ahead: {len(ahead)}; with our number {sum(bool(r['our_spread']) for r in ahead)}, a spread {sum(bool(r['spread']) for r in ahead)}, WarrenNolan {sum(bool(r['wn_spread']) for r in ahead)}",
          f"WarrenNolan games read: {seen}. Not matched: {len(missed)} {'; '.join(missed[:8])}", info + (f" {late} newer finals added from the scoreboard." if M else ""),

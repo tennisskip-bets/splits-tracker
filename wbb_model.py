@@ -101,7 +101,9 @@ def load(base, extra=()):
             B.append(dict(event_id=e, team_id=str(int(r["team_id"])), pid=str(int(r["athlete_id"])), min=m, pts=z(r["points"]), fga=z(r["field_goals_attempted"]),
                           fta=z(r["free_throws_attempted"]), ast=z(r["assists"]), oreb=z(r["offensive_rebounds"]), dreb=z(r["defensive_rebounds"]),
                           stl=z(r["steals"]), blk=z(r["blocks"]), to=z(r["turnovers"]), pf=z(r["fouls"])))
-    return Women(base, G + late, T, B), len(G), len(late), max(g["date_et"] for g in G)
+    M = Women(base, G + late, T, B)
+    M.played = G + late                                          # every finished game, for records and recent form
+    return M, len(G), len(late), max(g["date_et"] for g in G)
 
 
 def settings():
