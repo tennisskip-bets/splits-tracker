@@ -22,7 +22,7 @@ def num(x):
 def sides(date, away, home, a, h, neutral=False, spread=None, total=None, extra=False):
     """One finished game as two rows: (team, date, won, place, covered, over, lost after regulation). spread = the road team's."""
     m, c, t = a - h, None if spread is None or not a - h + spread else a - h + spread > 0, None if total is None or a + h == total else a + h > total
-    return ((away, date, m > 0, "n" if neutral else "a", c, t, extra and m < 0), (home, date, m < 0, "n" if neutral else "h", None if c is None else not c, t, extra and m > 0))
+    return ((away, date, m > 0, "n" if neutral else "a", c, t, extra and m < 0, a + h), (home, date, m < 0, "n" if neutral else "h", None if c is None else not c, t, extra and m > 0, a + h))
 
 
 def record(L, hockey=False):
@@ -45,7 +45,7 @@ def summary(rows, before=None, hockey=False, least=5):
     for t, L in by.items():
         L.sort(key=lambda g: g[1])
         ten = L[-10:]
-        out[t] = dict(w=record(L, hockey), l5=record(L[-5:], hockey), l10=record(ten, hockey), a=record([g for g in L if g[3] == "a"], hockey), h=record([g for g in L if g[3] == "h"], hockey),
+        out[t] = dict(avg=round(sum(g[7] for g in ten) / len(ten), 1) if ten else None, w=record(L, hockey), l5=record(L[-5:], hockey), l10=record(ten, hockey), a=record([g for g in L if g[3] == "a"], hockey), h=record([g for g in L if g[3] == "h"], hockey),
                       c=yes_no(ten, 4, least), o=yes_no(ten, 5, least), n=len(L))
     return out
 

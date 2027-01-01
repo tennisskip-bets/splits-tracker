@@ -41,7 +41,7 @@ main{max-width:520px;margin:0 auto}h1,h2,h3{font-family:'Barlow Condensed',sans-
 .bar a{height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#e6eee9;text-decoration:none;font-size:11.5px;font-weight:600}.bar a.on{background:#c9f26b;color:#12261f}
 header{padding:22px 16px 16px}.sub{font-size:14px;color:#4a5750}.sec{padding:26px 16px 12px}.tiles{margin:0 16px;background:#12261f;border-radius:16px;padding:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tiles div{padding:14px 16px}.tiles b{display:block;font:700 42px/1 'Barlow Condensed',sans-serif;color:#c9f26b;margin-bottom:4px;white-space:nowrap}.tiles span{display:block;font-size:13px;line-height:1.35;color:#d5e0da}
-.list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}.hd.two{flex-direction:column;gap:4px;align-items:flex-start}h3.tm{display:flex;flex-direction:column;gap:3px}h3.tm span{font-size:24px;line-height:1.15;color:#16241f;white-space:normal}h3.tm small{font-size:18px;font-weight:600;color:#5d6a63;white-space:nowrap;margin-left:6px}h3.tm small b{color:#16241f}
+.list{padding:0 16px;display:flex;flex-direction:column;gap:12px}.card{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}.hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hd span{font-size:14px;color:#4a5750;white-space:nowrap}.hd.two{flex-direction:column;gap:4px;align-items:flex-start}h3.tm{display:flex;flex-direction:column;gap:3px}h3.tm span{font-size:24px;line-height:1.15;color:#16241f;white-space:normal}h3.tm small{font-size:18px;font-weight:600;color:#5d6a63;white-space:nowrap;margin-left:6px}h3.tm small b{color:#16241f}h3.tm i{font-family:Inter,-apple-system,sans-serif;color:#4a5750;display:block;font-style:normal;font-size:14px;font-weight:500;margin:1px 0 5px;letter-spacing:0}
 .mk{display:grid;gap:5px}.mk button{min-height:52px;border:1px solid #b9c4bd;border-radius:10px;background:#fff;color:#14211b;padding:4px;cursor:pointer;font-size:13px;line-height:1.3}.mk b{display:block;font-size:14px}.mk .y{background:#dcf59f}.mk button.on{background:#12261f;border-color:#12261f;color:#fff}.mk .y.on{color:#c9f26b}
 .pn{display:flex;flex-direction:column;gap:14px}.pn[hidden]{display:none}.v{background:#e3e7e4;border-radius:10px;padding:11px 12px;font-size:14px;color:#2c3a33}.v b{display:block;font-size:16px;line-height:1.25;color:#14211b;margin-bottom:2px}.v.y{background:#dcf59f}.v.y b{font-size:20px}.v.s{background:#fff;box-shadow:inset 0 0 0 2px #8fc22e}.v.s b{font-size:18px}.mk .s{box-shadow:inset 0 0 0 1.5px #8fc22e;border-color:#8fc22e}.mk .s.on{color:#c9f26b;box-shadow:none}.v i{display:block;font-style:normal;font-weight:600;margin-top:4px}
 .t{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;text-align:center;font-size:14px;line-height:1.2}.t .l{white-space:pre-line;text-align:left;font-size:13px;line-height:1.3;color:#3f4c45}.t .l b{display:block;color:#14211b}.c{border-radius:8px;min-height:44px;font-size:16px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center}.c small{font-size:12px;font-weight:500;color:#3f4c45}.bt{border:0;width:100%;cursor:pointer;color:inherit;font-family:inherit;padding:5px 2px}.bt i{font-style:normal;font-size:11px;font-weight:500;color:#1a5a3e;text-decoration:underline}.bt[aria-expanded=true],.now{box-shadow:inset 0 0 0 2px #2f8f63}.mx{grid-column:1/-1;text-align:left;background:#fff;border:1px solid #b9c4bd;border-radius:10px;padding:11px 12px;font-size:14px;line-height:1.4;color:#2c3a33}.mx[hidden]{display:none}.mx .t{margin-top:10px}.g{background:#edf0ed}.w{background:#dcf59f}
@@ -621,8 +621,8 @@ FORM_FOOT = {"NHL": "# is place in the whole league, by share of points won. Rec
 
 
 def form_line(s):
-    """'#8 \u00b7 21-10-9' for the title, or nothing."""
-    return f" <small>{f'<b>#{s[chr(114)]}</b> \u00b7 ' if s.get('r') else ''}{s['w']}</small>" if s else ""
+    """'#8 \u00b7 21-10-9 \u00b7 last 10 6-3-1' for the title, or nothing."""
+    return f" <small>{f'<b>#{s[chr(114)]}</b> \u00b7 ' if s.get('r') else ''}{s['w']}</small>{f'<i>Last 10: {s[chr(108) + chr(49) + chr(48)]}</i>' if s.get('l10') else ''}" if s else ""
 
 
 def form_title(gid, title):
@@ -1111,6 +1111,7 @@ def both_record(games, P):
 
 # Early lines test. nhl_tracker.py saves each bet the first time it qualifies. The first EARLY_N finished bets, graded at the early price, one decision:
 #   Passed: units per bet at least TEST_Z standard errors above zero. Turned down: no profit. Between is "Not proven". Line moves are shown but don't decide it.
+EARLY_TOP = 3                                       # the list shows gaps this big first. Chosen Jan 1, 2027 after looking at two past seasons, so the site tracks it from here; the test still counts every bet
 EARLY_N, NHL_BETS = 300, (("ml", "Winner"), ("to", "Total"), ("pl", "Puck line"))
 
 
@@ -1369,10 +1370,21 @@ class Nhl:
             if (tip - now).total_seconds() > nhl.EARLY_HOURS * 3600:
                 live += [(g, mk, x) for mk, _ in NHL_BETS for x in [nhl.early_edge(g, self.P, mk)] if x]
         live.sort(key=lambda z: -(z[2][3] - need(z[2][2])))
-        rows = "".join(f"<a class='row' href='#{E(g['game'])}'><span><b>{E(self.early_name(g, mk, x[0], x[1]))}</b><span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span><span>We say {x[3]:.0f}%, needs {need(x[2]):.0f}%</span></span>"
-                       f"<em>{x[2]:.2f}<span style='display:block;font-weight:400;font-size:13px'>take {math.ceil(10000 / (x[3] - nhl.EARLY_EDGE) - 1e-6) / 100:.2f}+</span></em></a>" for g, mk, x in live)
-        o = ("<section class='card' style='gap:10px'><h2>Early lines</h2><p class='sub'>More than 12 hours before puck drop, and our chance is at least 1 point above what the price needs. In testing, not picks.</p>"
-             + (f"<div>{rows}</div>" if rows else "<p>Nothing qualifies right now.</p>"))
+        def ten(g, mk):                                                       # both teams' last 10: the record, or goals a game for a total
+            f = FORM.get(g["game"])
+            if not f or not (f[0] and f[1]):
+                return ""
+            k = "avg" if mk == "to" else "l10"
+            return f"<span>{'Goals a game, last 10' if mk == 'to' else 'Last 10'}: {E(g['away'])} {f[0][k]}, {E(g['home'])} {f[1][k]}</span>"
+        row = lambda g, mk, x: (f"<a class='row' href='#{E(g['game'])}'><span><b>{E(self.early_name(g, mk, x[0], x[1]))}</b><span>{E(g['away'])} @ {E(g['home'])} \u00b7 {nba.t12(nba.parse_time(g['tip_et']))}</span>{ten(g, mk)}<span>We say {x[3]:.0f}%, needs {need(x[2]):.0f}%</span></span>"
+                       f"<em>{x[2]:.2f}<span style='display:block;font-weight:400;font-size:13px'>take {math.ceil(10000 / (x[3] - nhl.EARLY_EDGE) - 1e-6) / 100:.2f}+</span></em></a>")
+        top, rest = [], []
+        for z in live:                                                        # live is sorted, so the first one from a game is its biggest gap
+            (top if z[2][3] - need(z[2][2]) >= EARLY_TOP and z[0] not in [t[0] for t in top] else rest).append(z)
+        rows = "".join(row(*z) for z in top)
+        more = (f"<details><summary>Show {len(rest)} more, smaller gap or same game</summary><div style='margin-top:6px'>{''.join(row(*z) for z in rest)}</div></details>" if rest else "")
+        o = (f"<section class='card' style='gap:10px'><h2>Early lines</h2><p class='sub'>The biggest gap in each game, where our chance is {EARLY_TOP}+ points above what the price needs, more than 12 hours before puck drop. In testing, not picks.</p>"
+             + (f"<div>{rows}</div>" if rows else f"<p>No gap of {EARLY_TOP}+ points right now.</p>") + more)
         ahead = [b for b in B if b["g"] in self.up and b["now"] and (nba.parse_time(b["g"]["tip_et"]) - now).total_seconds() < day]
         if ahead:
             say = {1: ("ok", "Our way"), -1: ("no", "Against us"), 0: ("", "Same")}
@@ -1385,8 +1397,11 @@ class Nhl:
             for mk, name in NHL_BETS:
                 q = early_stat([b for b in B if b["mk"] == mk])
                 t += f"<span class='l'><b>{name}</b></span>" + (cell(f"{q['for']}-{q['against']}", "", "w" if q["for"] > q["against"] else "g") + cell(f"{q['w']}-{q['n'] - q['w']}", "", "g") + cell(z(q["u"]), "", "g") if q["n"] else "<span class='c g'>\u2013</span>" * 3)
+            for big, name in ((True, f"{EARLY_TOP}+ point gap"), (False, "Smaller gap")):
+                q = early_stat([b for b in B if (b["me"] - need(b["p"]) >= EARLY_TOP) == big])
+                t += f"<span class='l'><b>{name}</b></span>" + (cell(f"{q['for']}-{q['against']}", "", "w" if q["for"] > q["against"] else "g") + cell(f"{q['w']}-{q['n'] - q['w']}", "", "g") + cell(z(q["u"]), "", "g") if q["n"] else "<span class='c g'>\u2013</span>" * 3)
             o += f"<div class='t q4'><span class='l'>Since December 30</span><b>Our way / against</b><b>Record</b><b>Units</b>{t}</div>"
-        return ("<div class='list' style='margin-top:12px'>" + o + "<p class='sub'>Over the last two seasons, betting the opener came out about even (+35 units on 3,473 bets), and the same rule at the closing price lost 140 units.</p></section></div>")
+        return ("<div class='list' style='margin-top:12px'>" + o + "<p class='sub'>Opening prices, last two seasons: gaps of 3+ points went 942-844, +140 units. Smaller gaps went 843-815, -42 units. At closing prices the 3+ gaps lost 27 units, so the price has to still be there.</p></section></div>")
 
     def gate_list(self):
         """Near the top of the page: which teams cleared the gate, or may."""
