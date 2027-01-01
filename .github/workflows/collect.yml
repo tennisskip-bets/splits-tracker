@@ -42,10 +42,12 @@ jobs:
             git reset --hard origin/main -q
             cat /tmp/new_rows.csv >> splits_log.csv
             python fix_ml_orientation.py || echo "orientation fix skipped"
+            python split_log.py || echo "month split skipped"
             for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv ncaab_model_log.csv; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f; done
             python build_report.py || echo "report skipped"
             python build_page.py
             git add splits_log.csv docs/ncaab.html
+            for f in splits_log_2*.csv; do [ -f "$f" ] && git add "$f"; done
             for f in tip_times.csv results.csv teams.csv projections.csv booklines.csv unmatched_models.csv prices.csv ml_history.csv halflines.csv ncaab_model_log.csv; do [ -f $f ] && git add $f; done
             [ -f docs/report.html ] && git add docs/report.html
             [ -f docs/tagstats.json ] && git add docs/tagstats.json
