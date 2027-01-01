@@ -1372,6 +1372,36 @@ class Nhl:
                 L.append((num(x["total_1p"]) > 1.5, o, num(x["p_o15"])))
         return len(L), *(sum(v[i] for v in L) for i in range(3))
 
+    def bars(self):
+        """What the private page needs to price the same systems, gates and tests somewhere else: each upcoming game with our chances, the sportsbook's prices and what fits."""
+        MK, out = (("ml", "ml"), ("to", "total"), ("pl", "spread")), []
+        new = lambda w, n: f", new {w}-{n - w}" if n else ", new 0-0"
+        gt, ot, (gw, gl) = gate_test(self.games), over_test(self.games), GATE_PAST
+        for g in self.up:
+            v, name = nhl.model_view(g, self.P), dict(MK)
+            px = {k: [nhl.price_of(g, mk, s) for s in "ab"] for mk, k in MK}
+            fits = []
+            if self.gate_box(g):
+                sure = g.get("nda_gate") == "1"
+                side = g["nda_pick"] if sure else self._early[g["game"]]
+                fits.append(dict(code="gate" if sure else "may", mk="ml", side=1 if side == "a" else 2, why="Cleared today" if sure else "May clear, waiting on today's ratings",
+                                 past=f"Past {wp((gw, gl))}{new(gt['w'], gt['n'])}, both to win in regulation"))
+            for c, mk, side in nhl.systems_for(g):
+                x = None if mk != "pl" else num(g["spread"]) * (1 if side == "a" else -1)
+                w, l, nd = self.system(c, x)
+                fits.append(dict(code=c, mk=name[mk], side=1 if side == "a" else 2, why=NHL_SYS[c][0], past=(f"At {x:+g}: " if x is not None else "") + wp((w, l)) + (f", needed {nd}%" if nd else "")))
+            if over_fit(g):
+                fits.append(dict(code="over65", mk="total", side=1, why="The over is juiced at the sportsbook", past=f"Past {wp(OVER_PAST['all'][:2])}{new(ot['w'], ot['n'])}"))
+            if (nba.parse_time(g["tip_et"]) - self.now).total_seconds() > nhl.EARLY_HOURS * 3600:
+                for mk, k in MK:
+                    x = nhl.early_edge(g, self.P, mk)
+                    if x:
+                        fits.append(dict(code="early", mk=k, side=1 if x[0] == "a" else 2, why=f"We say {x[3]:.0f}%, the sportsbook needs {need(x[2]):.0f}%", past="", up=round(x[3] - need(x[2]), 2)))
+            out.append(dict(id=g["game"], tip=g["tip_et"], ac=g["away_code"], hc=g["home_code"], a=g["away"], h=g["home"], spread=num(g.get("spread")), total=num(g.get("total")), px=px,
+                            ch={k: [round(100 * y, 1) for y in v[mk]] for mk, k in MK if v and mk in v}, fits=fits))
+        tr = {f"{dict(MK)[mk]}|{t}": [x[0], x[1], round(x[2], 2)] for (mk, t), x in self.tag_records().items() if mk in dict(MK)}
+        return "<!--bars " + __import__("json").dumps({"games": out, "tags": tr}).replace("--", "- -") + "-->"
+
     def over_box(self, g):
         """The over 6.5 test on one card's Total tab."""
         p, (w, l, _) = over_fit(g), OVER_PAST["all"]
@@ -1543,6 +1573,10 @@ class Nhl:
         if not C:
             body += "<div class='list' style='margin-top:14px'><div class='card'>No games posted right now.</div></div>"
         body += started_html(started(self, P, "NHL", lambda C: [x[3] for x in C]))
+        try:
+            body += self.bars()
+        except Exception as e:                                                                     # this never stops the page
+            print("private page numbers skipped:", repr(e)[:160])
         body += history(P, "NHL") + f"<p class='foot'>{RULE} Shot-quality data from <a href='https://moneypuck.com'>MoneyPuck.com</a>. Second model: <a href='{nhl.NDA_PAGE}'>NHL Daily Analytics</a>. <a href='../nhl.html'>Old NHL page</a> \u00b7 <a href='../nhl1p.html'>First period</a></p>"
         open(f"{OUT}/nhl.html", "w", encoding="utf-8").write(shell("nhl", "NHL", "NHL games", sub, body, run))
 
