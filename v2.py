@@ -2254,6 +2254,11 @@ class Men:
                 self._jan = None
         return self._jan
 
+    def jan_games(self):
+        """Every January conference game ahead, for the private page to check at its own numbers."""
+        import systems
+        return [s for s, t in self.up if JAN_START <= t.strftime("%Y-%m-%d") < JAN_END and systems.conf_same(*self.teams[s]) is True] if self.jan() else []
+
     def jan_fit(self, slug):
         """(pick, price or None) when this game fits, else None."""
         tip = dict(self.up).get(slug)
@@ -2292,7 +2297,7 @@ class Men:
         F, t = self.neut()
         if not t:
             return ""
-        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "form": {s: form_short(self.sy.gid(" @ ".join(self.teams[s]))) for s, _ in self.up if form_short(self.sy.gid(" @ ".join(self.teams[s])))}, "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
+        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2], "jan": JAN_PAST[0][2][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "form": {s: form_short(self.sy.gid(" @ ".join(self.teams[s]))) for s, _ in self.up if form_short(self.sy.gid(" @ ".join(self.teams[s])))}, "jan": {"line": JAN_LINE, "games": self.jan_games()}, "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
 
     def neut_list(self):
         t = self.neut()[1]
