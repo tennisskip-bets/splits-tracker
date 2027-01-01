@@ -608,6 +608,11 @@ def with_moves(M, html_):
 
 
 # ---- NBA
+# NBA win chance: 10% our number, 90% the money line with the book's cut taken out. Set 2026-12-31 on 1,012 past games, each one scored with only earlier games:
+# log loss .578 for ours alone, .562 for the mix and .562 for the line alone. Fitted weights ran from 0 to 12% once 400 games were in.
+NBA_MIX = 0.10
+
+
 class Nba:
     def __init__(self, now):
         self.now, S = now, nba.all_rows()
@@ -760,13 +765,15 @@ class Nba:
         x = None if nba.rating_blind(g, self.injlog, self.ppg) or max(pa, ph) >= fairprice.LONG else fairprice.above(h, 0, self.spread)
         if x is None:
             return {**m, "why": "We don't have a fair chance to compare with this price."}
-        c = (100 * (1 - x), 100 * x)
-        up = (c[0] - need(pa), c[1] - need(ph))
-        m["rows"] = [("Our model", "", *(cell(f"{v:.0f}%", "", "w" if d >= CUSHION else "g") for v, d in zip(c, up)))]
-        if max(up) < CUSHION:
-            return {**m, "why": "Our chance doesn't beat what either price needs."}
-        who = A if up[0] >= up[1] else H
-        return {**m, "why": f"We have {who} {max(up):.0f} points better than the price, but past games show our money line numbers aren't reliable enough to bet on their own."}
+        ours, fair = (100 * (1 - x), 100 * x), [100 * v for v in fairprice.pulled(1 - x, pa, ph, NBA_MIX)]
+        up = (fair[0] - need(pa), fair[1] - need(ph))
+        m["rows"] = [("Fair chance", "90% line, 10% our model", *(cell(f"{v:.0f}%", f"fair price {100 / v:.2f}", "w" if d >= CUSHION else "g") for v, d in zip(fair, up))),
+                     ("Our model alone", "Not used for bets", *(cell(f"<span style='font-weight:400;color:#4a5750'>{v:.0f}%</span>", "", "g") for v in ours))]
+        gap = abs(ours[0] - 100 * fairprice.market(pa, ph))
+        say = "Neither price beats the fair chance." if max(up) < CUSHION else f"{A if up[0] >= up[1] else H} is {max(up):.0f} points better than the price needs, but this number hasn't earned a pick."
+        if gap >= 10:
+            say += " Our model alone is far from the line here. In 237 past games like that, the line was much closer."
+        return {**m, "why": say}
 
     def moved(self, g):
         rows = self.by.get(g["game"], [])
