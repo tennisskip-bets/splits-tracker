@@ -104,6 +104,46 @@ def fade_test():
     return out
 
 
+# ---- men's neutral-site underdog: one rule, fixed on 2026-12-31 before any game counted. Don't change it while the test runs.
+#   Neutral site, and the favorite's last game was 1 or 2 days earlier: take the underdog at the last line and price before tip, any size of spread. Graded from season_games.csv, like the past games.
+NEUT_START, NEUT_N = "2027-01-01", 200
+NEUT_RULE = "Neutral site, and the favorite also played 1 or 2 days ago. Take the underdog."
+NEUT_PAST = {"all": (332, 258, 41.9), "2025": (137, 107, 17.7), "2026": (114, 95, 7.6), "2027": (81, 56, 16.6), "open": (311, 237)}
+NEUT_BANDS = ((0, 2.75, "Up to 2.5", (117, 79)), (2.75, 4.75, "3 to 4.5", (78, 59)), (4.75, 7.25, "5 to 7", (54, 51)), (7.25, 9.75, "7.5 to 9.5", (49, 43)), (9.75, 14.75, "10 to 14.5", (28, 23)), (14.75, 999, "15 or more", (6, 3)))
+NEUT_SIZE = ((0, 4.75, "4.5 or less", (195, 138)), (4.75, 999, "5 or more", (137, 120)))               # for information only
+
+
+def neut_size(x):
+    return next(b for b in NEUT_SIZE if b[0] < x < b[1])
+
+
+def neut_test():
+    """New games only: n, w, u, bar, verdict, plus the records by size of spread and at the opening line, which don't decide anything."""
+    import ncaab_model as nm
+    last, L, O = {}, [], []
+    for r in sorted((r for r in nba.read("season_games.csv") if r["date_et"] >= "2026-11-01"), key=lambda r: (r["date_et"], r["event_id"])):
+        a, h = num(r["away_score"]), num(r["home_score"])
+        if None in (a, h):
+            continue
+        d = datetime.strptime(r["date_et"][:10], "%Y-%m-%d").date()
+        rest = [(d - last[t]).days if t in last else None for t in (r["away_id"], r["home_id"])]
+        last[r["away_id"]] = last[r["home_id"]] = d
+        if r["date_et"] < NEUT_START or r["neutral"] != "1":
+            continue
+        for line, out in ((num(r["spread_away"]), L), (nm.openers(r, r["away_id"])[0], O)):
+            if line and rest[0 if line < 0 else 1] in (1, 2) and a - h + line and len(out) < NEUT_N:
+                side = "h" if line < 0 else "a"
+                out.append(((a - h + line > 0) == (side == "a"), dec(r["spread_px_away" if side == "a" else "spread_px_home"]) or 1.91, abs(line)))
+    wl = lambda X: (sum(x[0] for x in X), sum(not x[0] for x in X))
+    n, w = len(L), wl(L)[0]
+    nd = sum(need(p) for _, p, _ in L) / n if n else 52.4
+    out = {"n": n, "w": w, "u": sum(p - 1 if x else -1 for x, p, _ in L), "bar": nd + TEST_Z * 50 / NEUT_N ** 0.5, "open": wl(O),
+           "by": {b[2]: wl([x for x in L if b[0] < x[2] < b[1]]) for b in NEUT_SIZE + NEUT_BANDS}}
+    if n == NEUT_N:
+        out["verdict"] = "Turned down" if 100 * w / n <= nd else "Passed" if 100 * w / n >= out["bar"] else "Not proven"
+    return out
+
+
 def log_pick(P, now, **k):
     key = f"{k['ref']}|{k['bet']}"
     if key not in P:
@@ -1980,6 +2020,82 @@ class Men:
         return (f"<div class='v ov'><b>In testing, not a pick</b><div class='row' style='border:0;padding:6px 0'><span><b>{E(r['pick'])}</b><span>Fade all three, needs {need(float(r['price'])):.0f}%</span></span><em>{float(r['price']):.2f}</em></div>"
                 f"All three models like {E(A if r['side'] == 'h' else H)}. Before December 31, betting the other side went {wp((w, l))}.{new}</div>")
 
+    def neut(self):
+        """({upcoming neutral-site game: (road team's days since its last game, home team's)}, the test so far), or empty ones if anything goes wrong."""
+        if hasattr(self, "_neut"):
+            return self._neut
+        self._neut = {}, None
+        try:
+            import ncaab_model as nm
+            G = [s for s, t in self.up if (self.books.get(s) or {}).get("neutral") == "1" and t.strftime("%Y-%m-%d") >= NEUT_START]
+            out = {}
+            if G:
+                ids, days = nm.Names(nba.read("season_teams.csv")), {}
+                for r in nba.read("season_games.csv"):
+                    if r["date_et"] >= "2026-11-01":
+                        for t in (r["away_id"], r["home_id"]):
+                            days.setdefault(t, set()).add(r["date_et"][:10])
+                for s, t in self.bp.read_tips().items():                                            # games the season log doesn't have yet, like tonight's
+                    if t and s in self.teams and self.now - timedelta(days=4) < t:
+                        for x in self.teams[s]:
+                            days.setdefault(ids.id(x), set()).add(t.strftime("%Y-%m-%d"))
+                tip = dict(self.up)
+                for s in G:
+                    day, f = tip[s].strftime("%Y-%m-%d"), []
+                    for x in self.teams[s]:
+                        prev = max((d for d in days.get(ids.id(x), ()) if d < day), default=None) if ids.id(x) else None
+                        f.append((datetime.strptime(day, "%Y-%m-%d") - datetime.strptime(prev, "%Y-%m-%d")).days if prev else None)
+                    out[s] = tuple(f)
+            self._neut = out, neut_test()
+        except Exception as e:                                                                     # the test never stops the page
+            print("neutral-site test skipped:", repr(e)[:160])
+        return self._neut
+
+    def neut_fit(self, slug):
+        """(pick, price, size of spread, favorite, days since its last game) when this game fits, else None."""
+        f = None if FROZEN[0] else self.neut()[0].get(slug)
+        if not f:
+            return None
+        bk, p = self.books.get(slug) or {}, self.px.get(slug) or {}
+        at = num(p.get("spread_away"))
+        line = at if at is not None else num(bk.get("line_away"))
+        if not line or f[0 if line < 0 else 1] not in (1, 2):
+            return None
+        A, H = self.teams[slug]
+        price = dec(p.get("spread_home_price" if line < 0 else "spread_away_price")) if at is not None else None
+        return f"{H if line < 0 else A} {nba.sgn(abs(line))}", price, abs(line), A if line < 0 else H, f[0 if line < 0 else 1]
+
+    def neut_box(self, slug):
+        x = self.neut_fit(slug)
+        if not x or not self.neut()[1]:
+            return ""
+        pick, price, size, fav, d = x
+        t, b = self.neut()[1], neut_size(size)
+        new = f" New games: {t['w']}-{t['n'] - t['w']}." if t["n"] else ""
+        return (f"<div class='v ov'><b>In testing, not a pick</b><div class='row' style='border:0;padding:6px 0'><span><b>{E(pick)}</b><span>Neutral-site underdog{f', needs {need(price):.0f}%' if price else ''}</span></span><em>{f'{price:.2f}' if price else ''}</em></div>"
+                f"{E(fav)} played {'the day before' if d == 1 else '2 days earlier'}. Underdogs in this spot went {wp(NEUT_PAST['all'][:2])} in past games. Getting {b[2]}: {wp(b[3])}.{new}</div>")
+
+    def neut_bars(self):
+        """What the private page needs to check the same rule at its own prices."""
+        F, t = self.neut()
+        if not t:
+            return ""
+        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
+
+    def neut_list(self):
+        t = self.neut()[1]
+        if not t:
+            return ""
+        L = [(s, when, x) for s, when in self.up for x in [self.neut_fit(s)] if x]
+        rows = "".join(f"<a class='row' href='#{self.sy.gid(' @ '.join(self.teams[s]))}'><span><b>{E(x[0])}</b><span>{E(' @ '.join(self.teams[s]))} \u00b7 {nba.t12(when)}</span></span><em>{f'{x[1]:.2f}' if x[1] else ''}</em></a>" for s, when, x in L)
+        if len(L) > 5:
+            rows = f"<details><summary>{len(L)} games right now</summary><div>{rows}</div></details>"
+        end = f"Test result: {t['verdict']}." if "verdict" in t else f"{t['n']} of {NEUT_N}."
+        size = "".join(f"<span class='l'><b>{'Getting ' + b[2]}</b></span>{cell(f'{100 * b[3][0] / sum(b[3]):.0f}%', f'{b[3][0]}-{b[3][1]}', 'g')}{cell(f'{100 * v[0] / sum(v):.0f}%' if sum(v) else chr(8211), f'{v[0]}-{v[1]}', 'g')}" for b in NEUT_SIZE for v in [t["by"][b[2]]])
+        return ("<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>Neutral-site underdog</h2><p class='sub'>" + NEUT_RULE + " In testing, not picks.</p>"
+                + (f"<div>{rows}</div>" if rows else "<p>No game fits right now. Most come in March and November.</p>") + f"<div class='t'><span></span><b>Past games</b><b>New games</b>{size}</div>"
+                + f"<p class='sub'>Past games: {wp(NEUT_PAST['all'][:2])}. New games: {wp((t['w'], t['n'] - t['w'])) + f", {t['u'] if abs(t['u']) >= 0.05 else 0:+.1f} units" if t['n'] else 'none finished yet'}, {end} Every size counts in the test.</p></section></div>")
+
     def fade_list(self):
         L = [FADES[f"{s}|Fade3"] for s, _ in self.up if f"{s}|Fade3" in FADES]
         rows = "".join(f"<a class='row' href='#{self.sy.gid(r['game'])}'><span><b>{E(r['pick'])}</b><span>{E(r['game'])} \u00b7 {nba.t12(datetime.strptime(r['tip'], '%Y-%m-%d %H:%M'))}</span></span><em>{float(r['price']):.2f}</em></a>" for r in L)
@@ -2008,7 +2124,7 @@ class Men:
             self.model_tags(slug, tip, M)
             M = no_splits(M)
             try:
-                M[0][0]["extra"] = M[0][0].get("extra", "") + self.fade_box(slug)
+                M[0][0]["extra"] = M[0][0].get("extra", "") + self.fade_box(slug) + self.neut_box(slug)
             except Exception as e:
                 print("fade box skipped:", repr(e)[:120])
             fits, codes = M[0][0]["fits"], set(M[0][0]["codes"] + M[1][0]["codes"])
@@ -2065,7 +2181,7 @@ class Men:
         n = sum(y for _, y, _ in C)
         w, l, u = tally(P, "NCAAB")
         L = sorted(C, key=lambda x: (not x[1], x[0]))
-        return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.fade_list() + self.reads_card()
+        return (tiles((len(C), "Games with a line"), (n, "Pick right now" if n == 1 else "Picks right now"), record_tile(P, "NCAAB"), (self.nfit, "Games that fit a system")) + f"<div class='list' style='margin-top:12px'><a class='btn' href='{KALSHI_M}'>Kalshi tracker (private)</a></div>" + self.table() + self.fade_list() + self.neut_list() + self.neut_bars() + self.reads_card()
                 + sec("Games", "Picks first, then by start time. Tap a tag to see what it means. Tap a bet type to open a game, and again to close it.")
                 + finder((("all", "All"), ("pick", "Picks"), ("sys", "Fits a system"), ("rev", "Reverse move"), ("tag", "Has a tag")), self.now, "".join(h for _, _, h in L), late=late))
 
@@ -3274,7 +3390,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "wsys": w_tests(datetime.now(ET)), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(), "over": over_test(H),
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "wsys": w_tests(datetime.now(ET)), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(), "neut": neut_test(), "over": over_test(H),
             "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
@@ -3350,6 +3466,21 @@ def model_body():
               "<p><b>To pass:</b> the new games have to make money by more than luck would likely explain. That's roughly 58% or better.</p>")
         return _card("Test finished" if v else "Being tested now", f"{n} of {FADE_N} bets", b + f"<p class='sub'>Decided once, at {FADE_N} new bets, at the last line and price before tip. This was the best of about 20 fades we checked, so some of the past record is probably luck.</p>")
 
+    def neut(r):
+        n, v = r["n"], r.get("verdict")
+        c2 = lambda x: cell(f"{100 * x[0] / sum(x[:2]):.0f}%", f"{x[0]}-{x[1]}", "g") if sum(x[:2]) else cell(chr(8211), "0-0", "g")
+        rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>{cell(f'{x[0]}-{x[1]}', f'{x[2]:+.1f}u' if sum(x[:2]) else '', 'g')}{cell(f'{100 * x[0] / sum(x[:2]):.0f}%' if sum(x[:2]) else chr(8211), '', 'g')}"
+                       for a, b, x in (("Past games", "Before January 1", NEUT_PAST["all"]), ("2024\u201325", "", NEUT_PAST["2025"]), ("2025\u201326", "", NEUT_PAST["2026"]), ("2026\u201327", "Before January 1", NEUT_PAST["2027"]), ("New games", "From January 1", (r["w"], n - r["w"], r["u"]))))
+        line = lambda nm_, past, new: f"<span class='l'><b>{nm_}</b></span>{c2(past)}{c2(new)}"
+        head = "<span></span><b>Past games</b><b>New games</b>"
+        b = ("<div class='v'><b>Neutral-site underdog</b>" + NEUT_RULE + f"</div><div class='pb' role='img' aria-label='{n} of {NEUT_N} bets'><i style='width:{100 * n / NEUT_N:g}%'></i></div><div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
+        b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It won more than luck would likely explain.", "Not proven": "It won a little more than it needed, but that could be luck.", "Turned down": "It didn't win enough on new games."}[v] + "</p>" if v else
+              f"<p><b>To pass:</b> about {r['bar']:.0f}% or better on the new games.</p>")
+        b += ("<p style='margin-top:6px'><b>By size of spread</b></p><p class='sub'>For information only. Every size counts in the test.</p><div class='t'>" + head + "".join(line("Getting " + x[2], x[3], r["by"][x[2]]) for x in NEUT_SIZE) + "</div>"
+              "<details><summary>Every size</summary><div class='t' style='margin-top:10px'>" + head + "".join(line(x[2], x[3], r["by"][x[2]]) for x in NEUT_BANDS) + "</div></details>"
+              "<p style='margin-top:6px'><b>At the opening line</b></p><p class='sub'>Also for information. It can count a different set of games, because the favorite or the line can change.</p><div class='t'>" + head + line("Opening line", NEUT_PAST["open"], r["open"]) + "</div>")
+        return _card("Test finished" if v else "Being tested now", f"{n} of {NEUT_N} bets", b + f"<p class='sub'>Decided once, at {NEUT_N} new bets, at the last line and price before tip. We found this after trying a few dozen splits, so some of the past record is probably luck. Most games like this come in November and March.</p>")
+
     def weak(r):
         n, v = r["n"], r.get("verdict")
         say = {"No bet": "They lost overall and in the new games, so they're now No bet.", "Cleared": "They won overall and in the new games, so the weaker label is gone.", "Split": "The new games and the full record disagreed, so they stay marked as weaker."}
@@ -3397,7 +3528,7 @@ def model_body():
     P+=_page("ncaab","No edge over the line yet",0,"None of the three models beat the line on the spread or the total. Picks here come only from your systems.",
      _card("How close we get","Spread",_miss([("Our model","989 games",("9.24","9.02","9.04")),("Warren Nolan","900 games",("9.54","9.10","9.11")),("Haslametrics","881 games",("9.57","9.15","9.17"))])+f"<p class='sub'>{MISS} Games differ by model, so compare across each row.</p>")
      +_card("How close we get","Total",_miss([("Our model","1,056 games",("13.53","13.25","13.28")),("Warren Nolan","949 games",("14.13","13.24","13.29")),("Haslametrics","926 games",("13.86","13.25","13.29"))]))
-     +fade(R["fade"]) + weak(R["weak"])
+     +fade(R["fade"]) + neut(R["neut"]) + weak(R["weak"])
      +waiting("Give recent games more weight","Checks whether a team's current form tells us something its season rating misses.","Tested on past seasons first. It only moves on to new games if it helps there.")
      +_card("Changes we've tried","",_log([("Last season as a starting point","Adjusted for the players still on the roster","In use"),("Players who sat out","Uses who missed the team's last game","In use"),("Mixing each model with the line","No clear gain for any of the three","Turned down"),("Betting when all three agree","119-158 in past games","Turned down")])))
     P+=_page("ncaaw","Spread: our best sign of an edge",1,"Mixing in our spread came closer than the line alone, by the clearest margin of any sport. The total is not proven.",
@@ -3430,7 +3561,7 @@ def model_body():
     sw = "<div class='sw' role='group' aria-label='Sport'>" + "".join(f"<button data-s='{k}' aria-pressed='false'>{n}</button>" for k, n in S) + "</div>"
     js = ("<script>(function(){function go(k){document.querySelectorAll('.sw button').forEach(function(b){var o=b.dataset.s===k;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});"
           "document.querySelectorAll('.sp').forEach(function(p){p.hidden=p.dataset.s!==k})}document.querySelector('.sw').addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.s)});go('nba')})()</script>")
-    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"], R["fade"], R["over"]])
+    run = sum("verdict" not in r for r in [R["nba"], R["ncaaw"], *R["slices"].values(), R["gate"], R["early"], R["etot"], R["weak"], R["fade"], R["over"], R["neut"], *R["wsys"].values()])
     return (f"<style>{MODEL_CSS}</style>" + tiles((2, "Models with a sign of an edge: NBA and women's spread"), (run, "Tests running now, on new games only")) + "<div class='list' style='margin-top:12px'><a class='btn' href='model_book.html'>Model book: log loss, Brier and what goes in</a></div>" + sw + P
             + "<div style='height:14px'></div>" + how + "<p class='foot'>Past-game numbers come from our saved games. Past results don't promise future ones.</p>" + js)
 
