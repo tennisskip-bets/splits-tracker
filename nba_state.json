@@ -1,15 +1,16 @@
 {
- "season": "2026-12-31 17:15",
- "run": "2026-12-31 20:00",
+ "season": "2026-12-31 20:15",
+ "run": "2026-12-31 20:15",
  "note": [
+  "Box scores: 4 of 4 new games loaded",
   "2026-12-31: 1 games before tip-off, splits for 1 (1 from their own pages)",
   "2027-01-01: 6 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Thu 7:45 PM: 26 of 30 teams filed",
+  "NBA report Thu 8:00 PM: 26 of 30 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 7 of 7 games",
   "Early totals: 0 new"
  ],
- "finished": 498,
+ "finished": 502,
  "log_rows": 2035,
  "players": "2026-12-31",
  "espn_n": 126,
@@ -65,7 +66,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-31 19:45",
+ "official_last": "2026-12-31 20:00",
  "own_page": [
   "2026-12-31_bucks-vs-hawks",
   "2026-12-31_cavaliers-vs-clippers",
