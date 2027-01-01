@@ -1,0 +1,43 @@
+name: Postseason download
+# Runs once when this file or postseason.py is uploaded, or by hand from the Actions tab. No schedule.
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/postseason.yml", "postseason.py"]
+permissions:
+  contents: write
+concurrency:
+  group: postseason
+  cancel-in-progress: false
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download
+        run: |
+          pip install -q requests
+          python postseason.py
+      - name: Save
+        run: |
+          git config user.name "splits-bot"
+          git config user.email "splits-bot@users.noreply.github.com"
+          files="postseason_games.csv postseason_status.txt"
+          mkdir -p /tmp/keep
+          for f in $files; do [ -f $f ] && cp $f /tmp/keep/$f; done
+          for i in 1 2 3 4 5 6; do
+            git fetch origin main -q
+            git reset --hard origin/main -q
+            for f in $files; do [ -f /tmp/keep/$f ] && cp /tmp/keep/$f $f && git add $f; done
+            if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+            git commit -qm "postseason $(date -u +%FT%TZ)"
+            if git push; then exit 0; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          exit 1
