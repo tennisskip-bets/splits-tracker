@@ -55,9 +55,9 @@ game,team,player,status,src,asof
 2027-01-02_bulls-vs-lakers,Bulls,,,NBA,2027-01-01 17:00:00
 2027-01-02_bulls-vs-lakers,Bulls,Jalen Smith,Out,NBA,2027-01-01 17:00:00
 2027-01-02_bulls-vs-lakers,Bulls,Josh Giddey,Questionable,NBA,2027-01-01 17:00:00
-2027-01-02_bulls-vs-lakers,Lakers,,,ESPN,2027-01-01 17:05:55
-2027-01-02_bulls-vs-lakers,Lakers,Chris Manon,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_bulls-vs-lakers,Lakers,Walker Kessler,Out,ESPN,2027-01-01 17:05:55
+2027-01-02_bulls-vs-lakers,Lakers,,,ESPN,2027-01-01 17:15:23
+2027-01-02_bulls-vs-lakers,Lakers,Chris Manon,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_bulls-vs-lakers,Lakers,Walker Kessler,Out,ESPN,2027-01-01 17:15:23
 2027-01-02_cavaliers-vs-hornets,Cavaliers,,,NBA,2027-01-01 17:00:00
 2027-01-02_cavaliers-vs-hornets,Cavaliers,Jarrett Allen,Questionable,NBA,2027-01-01 17:00:00
 2027-01-02_cavaliers-vs-hornets,Cavaliers,Jaylon Tyson,Questionable,NBA,2027-01-01 17:00:00
@@ -65,14 +65,14 @@ game,team,player,status,src,asof
 2027-01-02_cavaliers-vs-hornets,Hornets,,,NBA,2027-01-01 17:00:00
 2027-01-02_cavaliers-vs-hornets,Hornets,Coby White,Out,NBA,2027-01-01 17:00:00
 2027-01-02_cavaliers-vs-hornets,Hornets,Kon Knueppel,Out,NBA,2027-01-01 17:00:00
-2027-01-02_celtics-vs-trail-blazers,Celtics,,,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Celtics,Devin Carter,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Celtics,Jayson Tatum,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Celtics,Mitchell Robinson,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Trail Blazers,,,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Chris Youngblood,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Shaedon Sharpe,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Vit Krejci,Out,ESPN,2027-01-01 17:05:55
+2027-01-02_celtics-vs-trail-blazers,Celtics,,,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Celtics,Devin Carter,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Celtics,Jayson Tatum,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Celtics,Mitchell Robinson,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Trail Blazers,,,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Chris Youngblood,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Shaedon Sharpe,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Vit Krejci,Out,ESPN,2027-01-01 17:15:23
 2027-01-02_hawks-vs-mavericks,Hawks,,,NBA,2027-01-01 17:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Aaron Wiggins,Out,NBA,2027-01-01 17:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Asa Newell,Out,NBA,2027-01-01 17:00:00
@@ -80,65 +80,65 @@ game,team,player,status,src,asof
 2027-01-02_hawks-vs-mavericks,Hawks,Jalen Johnson,Out,NBA,2027-01-01 17:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Jock Landale,Out,NBA,2027-01-01 17:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Mouhamed Gueye,Out,NBA,2027-01-01 17:00:00
-2027-01-02_hawks-vs-mavericks,Mavericks,,,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Caleb Martin,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Cooper Flagg,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Daniel Gafford,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Dereck Lively II,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Jett Howard,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Kyrie Irving,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,P.J. Washington,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_hawks-vs-mavericks,Mavericks,Tobi Lawal,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Heat,,,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Heat,Tim Hardaway Jr.,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Pelicans,,,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Pelicans,Herbert Jones,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Pelicans,Michael Porter Jr.,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_heat-vs-pelicans,Pelicans,Zion Williamson,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,,,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Ace Bailey,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Chucky Hepburn,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Darryn Peterson,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Harrison Ingram,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Jaxson Hayes,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Josh Green,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Jazz,Jusuf Nurkic,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,,,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,Ajay Mitchell,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,Cason Wallace,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,Chet Holmgren,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,Jalen Williams,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_jazz-vs-thunder,Thunder,Thomas Sorber,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Kings,,,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Kings,Ben Simmons,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Kings,De'Andre Hunter,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Kings,Gabe Vincent,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Kings,Leaky Black,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Suns,,,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Suns,Dejounte Murray,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Suns,Dillon Brooks,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Suns,Koa Peat,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_kings-vs-suns,Suns,Mark Williams,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,,,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,Jordan Clarkson,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,Landry Shamet,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,Miles McBride,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,Mohamed Diawara,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,OG Anunoby,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Knicks,Tyler Nickel,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Nuggets,,,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Nuggets,Derrick Jones Jr.,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Nuggets,Rui Hachimura,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Nuggets,Spencer Jones,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_knicks-vs-nuggets,Nuggets,Trevon Brazile,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Nets,,,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Nets,Nolan Traore,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,,,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,Brandin Podziemski,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,De'Anthony Melton,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,Gary Payton II,Day-To-Day,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,Jimmy Butler III,Out,ESPN,2027-01-01 17:05:55
-2027-01-02_nets-vs-warriors,Warriors,Stephen Curry,Day-To-Day,ESPN,2027-01-01 17:05:55
+2027-01-02_hawks-vs-mavericks,Mavericks,,,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Caleb Martin,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Cooper Flagg,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Daniel Gafford,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Dereck Lively II,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Jett Howard,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Kyrie Irving,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,P.J. Washington,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_hawks-vs-mavericks,Mavericks,Tobi Lawal,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Heat,,,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Heat,Tim Hardaway Jr.,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Pelicans,,,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Pelicans,Herbert Jones,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Pelicans,Michael Porter Jr.,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_heat-vs-pelicans,Pelicans,Zion Williamson,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,,,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Ace Bailey,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Chucky Hepburn,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Darryn Peterson,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Harrison Ingram,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Jaxson Hayes,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Josh Green,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Jazz,Jusuf Nurkic,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,,,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,Ajay Mitchell,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,Cason Wallace,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,Chet Holmgren,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,Jalen Williams,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_jazz-vs-thunder,Thunder,Thomas Sorber,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Kings,,,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Kings,Ben Simmons,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Kings,De'Andre Hunter,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Kings,Gabe Vincent,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Kings,Leaky Black,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Suns,,,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Suns,Dejounte Murray,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Suns,Dillon Brooks,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Suns,Koa Peat,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_kings-vs-suns,Suns,Mark Williams,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,,,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,Jordan Clarkson,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,Landry Shamet,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,Miles McBride,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,Mohamed Diawara,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,OG Anunoby,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Knicks,Tyler Nickel,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Nuggets,,,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Nuggets,Derrick Jones Jr.,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Nuggets,Rui Hachimura,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Nuggets,Spencer Jones,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_knicks-vs-nuggets,Nuggets,Trevon Brazile,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Nets,,,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Nets,Nolan Traore,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,,,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,Brandin Podziemski,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,De'Anthony Melton,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,Gary Payton II,Day-To-Day,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,Jimmy Butler III,Out,ESPN,2027-01-01 17:15:23
+2027-01-02_nets-vs-warriors,Warriors,Stephen Curry,Day-To-Day,ESPN,2027-01-01 17:15:23
 2027-01-02_pacers-vs-timberwolves,Pacers,,,NBA,2027-01-01 17:00:00
 2027-01-02_pacers-vs-timberwolves,Pacers,Ben Sheppard,Out,NBA,2027-01-01 17:00:00
 2027-01-02_pacers-vs-timberwolves,Pacers,Quenton Jackson,Out,NBA,2027-01-01 17:00:00
