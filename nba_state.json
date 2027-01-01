@@ -1,16 +1,15 @@
 {
  "season": "2027-01-01 02:45",
- "run": "2027-01-01 04:45",
+ "run": "2027-01-01 05:00",
  "note": [
   "2027-01-01: 6 games before tip-off, splits for 6 (6 from their own pages)",
   "2027-01-02: 10 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Fri 4:45 AM: 8 of 32 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 16 of 16 games",
   "Early totals: 0 new"
  ],
  "finished": 506,
- "log_rows": 2116,
+ "log_rows": 2122,
  "players": "2027-01-01",
  "espn_n": 126,
  "official_check": {
