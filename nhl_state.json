@@ -5,13 +5,14 @@
   "2027-01-01_flyers-vs-sharks",
   "2027-01-01_panthers-vs-predators",
   "2027-01-01_penguins-vs-wild",
+  "2027-01-02_blues-vs-wild",
   "2027-01-02_canadiens-vs-panthers",
   "2027-01-02_oilers-vs-red-wings"
  ],
- "run": "2027-01-01 15:30",
+ "run": "2027-01-01 15:45",
  "note": [
   "2027-01-01: 3 games before puck drop, splits for 3 (3 from their own pages)",
-  "2027-01-02: 14 games before puck drop, splits for 2 (2 from their own pages)",
+  "2027-01-02: 14 games before puck drop, splits for 3 (3 from their own pages)",
   "Starting goalies posted for 17 games",
   "Injuries: 105 listed league-wide",
   "Our model priced 17 games (641 games played this season)",
