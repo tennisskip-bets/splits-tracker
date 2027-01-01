@@ -67,8 +67,8 @@ north-texas-vs-wichita-state|Spread,2026-12-30 16:47,NCAAB,North Texas @ Wichita
 2026-12-31_lakers-vs-pelicans/401910232|Spread,2026-12-31 14:16,NBA,Lakers @ Pelicans,Spread,a,Lakers -11.5,-11.5,1.97,50.7,our model 247-230,2026-12-31 20:00,2026-12-31_lakers-vs-pelicans/401910232,
 canisius-vs-marist|Spread,2026-12-31 14:47,NCAAB,Canisius @ Marist,Spread,a,Canisius +12.5,12.5,1.87,53.5,"S5 60-49, conflict S2 S6",2027-01-01 14:00,canisius-vs-marist,
 fairfield-vs-rider|Spread,2026-12-31 14:47,NCAAB,Fairfield @ Rider,Spread,h,Rider +9.5,9.5,1.93,51.7,S1 104-89,2027-01-01 19:00,fairfield-vs-rider,
-southern-indiana-vs-tennessee-state|Spread,2026-12-31 17:02,NCAAB,Tennessee State @ Southern Indiana,Spread,h,Southern Indiana +9.5,9.5,1.93,51.9,S1 105-90,2026-12-31 20:30,southern-indiana-vs-tennessee-state,
-california-baptist-vs-uc-santa-barbara|Spread,2026-12-31 18:16,NCAAB,UC Santa Barbara @ California Baptist,Spread,h,California Baptist +9.5,9.5,1.88,53.3,S1 107-90,2026-12-31 21:00,california-baptist-vs-uc-santa-barbara,
+southern-indiana-vs-tennessee-state|Spread,2026-12-31 17:02,NCAAB,Tennessee State @ Southern Indiana,Spread,h,Southern Indiana +9.5,9.5,1.93,51.9,S1 105-90,2026-12-31 20:30,southern-indiana-vs-tennessee-state,lost
+california-baptist-vs-uc-santa-barbara|Spread,2026-12-31 18:16,NCAAB,UC Santa Barbara @ California Baptist,Spread,h,California Baptist +9.5,9.5,1.88,53.3,S1 107-90,2026-12-31 21:00,california-baptist-vs-uc-santa-barbara,won
 2027-01-01_mavericks-vs-rockets/401910239|Spread,2026-12-31 22:31,NBA,Mavericks @ Rockets,Spread,a,Mavericks +15.5,15.5,1.94,51.5,our model 116-87,2027-01-01 20:30,2027-01-01_mavericks-vs-rockets/401910239,
 austin-peay-vs-queens-university|Fade3,2026-12-31 13:59,Test: fade all three,Austin Peay @ Queens University,Spread,a,Austin Peay +7.5,7.5,1.962,51.0,all three liked the other side,2026-12-31 14:00,austin-peay-vs-queens-university,lost
 louisiana-monroe-vs-old-dominion|Fade3,2026-12-31 13:59,Test: fade all three,Louisiana-Monroe @ Old Dominion,Spread,a,Louisiana-Monroe +13.5,13.5,1.901,52.6,all three liked the other side,2026-12-31 14:00,louisiana-monroe-vs-old-dominion,won
@@ -77,6 +77,6 @@ eastern-illinois-vs-southeast-missouri-state|Fade3,2026-12-31 16:17,Test: fade a
 eastern-kentucky-vs-west-florida|Fade3,2026-12-31 16:47,Test: fade all three,Eastern Kentucky @ West Florida,Spread,h,West Florida -1.5,-1.5,1.833,54.5,all three liked the other side,2026-12-31 17:00,eastern-kentucky-vs-west-florida,lost
 eastern-washington-vs-southern-utah|Fade3,2026-12-31 16:47,Test: fade all three,Southern Utah @ Eastern Washington,Spread,a,Southern Utah +5.5,5.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,eastern-washington-vs-southern-utah,lost
 georgia-southern-vs-louisiana|Fade3,2026-12-31 14:47,Test: fade all three,Louisiana @ Georgia Southern,Spread,a,Louisiana -1.5,-1.5,1.855,53.9,all three liked the other side,2026-12-31 15:00,georgia-southern-vs-louisiana,lost
-iona-vs-siena|Fade3,2026-12-31 23:01,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.901,52.6,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
-belmont-vs-uic|Fade3,2026-12-31 23:01,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
+iona-vs-siena|Fade3,2026-12-31 23:17,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.901,52.6,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
+belmont-vs-uic|Fade3,2026-12-31 23:17,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
 jacksonville-state-vs-middle-tennessee|Fade3,2026-12-31 16:47,Test: fade all three,Middle Tennessee @ Jacksonville State,Spread,a,Middle Tennessee +1.5,1.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,jacksonville-state-vs-middle-tennessee,won
