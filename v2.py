@@ -2166,6 +2166,77 @@ class Women:
             t += f"<span><b>In testing: {E(what)}{low}</b><br>{E(WTESTS[code][0])}. {E(WTESTS[code][4])}<br><b>Past record {w}-{l} ({100 * w / max(w + l, 1):.0f}%). Not a pick yet</b></span>"
         return f"<div class='tg'>{t}</div>" if t else ""
 
+    def systems(self):
+        """(facts per game, record per system) for W1 to W3, or empty ones if anything goes wrong: these tests never stop the page."""
+        if not hasattr(self, "_ws"):
+            try:
+                self._ws = w_facts(self.rows, self.now), w_tests(self.now)
+            except Exception as e:
+                print("women's systems skipped:", repr(e)[:120])
+                self._ws = {}, {}
+        return self._ws
+
+    def fits(self, r):
+        return w_fits(num(r["spread"]), self.systems()[0].get(r["event_id"])) if r["date"] >= WS_START else []
+
+    def side_price(self, r, side):
+        line = num(r["spread"])
+        return f"{r['away']} {nba.sgn(line)}" if side == "a" else f"{r['home']} {nba.sgn(-line)}", dec(r["px_away" if side == "a" else "px_home"])
+
+    def system_box(self, r):
+        L = [] if FROZEN[0] else self.fits(r)
+        if not L:
+            return ""
+        rows = ""
+        for k, side in L:
+            pick, p = self.side_price(r, side)
+            t = self.systems()[1][k]
+            new = f" New games: {t['w']}-{t['n'] - t['w']}." if t["n"] else ""
+            rows += (f"<div class='row' style='border:0;padding:6px 0'><span><b>{E(pick)}</b><span>{WSYS[k][0]}, {E(WSYS[k][1][0].lower() + WSYS[k][1][1:])}{f', needs {need(p):.0f}%' if p else ''}</span></span><em>{f'{p:.2f}' if p else ''}</em></div>"
+                     f"<div>{E(WSYS[k][2])} Past games: {wp(w_all(t))}.{new}</div>")
+        return f"<div class='v ov'><b>In testing, not a pick</b>{rows}</div>"
+
+    def might_fit(self, r):
+        """[(system, team and numbers, why)] for a game with no line yet, going by our own spread."""
+        f, v, A, H = self.systems()[0].get(r["event_id"]), num(r["our_spread"]), r["away"], r["home"]
+        if not f or not v or r["date"] < WS_START:
+            return []
+        out, d = [], f[0 if v < 0 else 1]
+        if 17 <= -v <= 32.5:                                                                        # our spread is usually within about 3 points of the line
+            out.append(("w1", f"{H} +20 to +29.5", f"We have {nba.by_text(A, H, v)}"))
+        if d in (1, 2):
+            out.append(("w2", f"{A if v < 0 else H} as the favorite", f"Last played {'yesterday' if d == 1 and r['date'] == self.now.strftime('%Y-%m-%d') else '1 day before' if d == 1 else '2 days before'}. We have {nba.by_text(A, H, v)}"))
+        if f[2] and -0.5 <= v <= 11.5:
+            out.append(("w3", f"{A} +2.5 to +8.5", f"{H} didn't cover its last game"))
+        return out
+
+    def system_list(self, W):
+        """The Systems card: each rule, the games that fit now, the ones waiting on a line, and both records."""
+        R = self.systems()[1]
+        if not R:
+            return ""
+        b = "<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Three rules being tested on women's games. Not picks.</p>"
+        when = lambda r: nba.t12(datetime.fromisoformat(r["tip"]).astimezone(ET))
+        for i, (k, (code, name, rule, size)) in enumerate(WSYS.items()):
+            t, L = R[k], [(r, side) for r in self.up for x, side in self.fits(r) if x == k]
+            rows = ""
+            for r, side in L:
+                pick, p = self.side_price(r, side)
+                rows += f"<a class='row' href='#g{r['event_id']}'><span><b>{E(pick)}</b><span>{E(r['away'])} @ {E(r['home'])} \u00b7 {when(r)}</span></span><em>{f'{p:.2f}' if p else ''}</em></a>"
+            if len(L) > 5:
+                rows = f"<details><summary>{len(L)} games right now</summary><div>{rows}</div></details>"
+            elif L:
+                rows = f"<div>{rows}</div>"
+            wait = [(r, why) for r in W for x, _, why in self.might_fit(r) if x == k]
+            if wait:
+                rows = (rows or "<p>No game fits right now.</p>") + f"<details style='margin-top:8px'><summary>{len(wait)} game{'s' if len(wait) > 1 else ''} waiting on a line</summary><div>" + "".join(
+                    f"<a class='row lg' href='#g{r['event_id']}'><span><b>{E(r['away'])} @ {E(r['home'])}</b><span>{when(r)}</span><span>{E(why)}</span></span></a>" for r, why in wait) + "</div></details>"
+            end = f"Test result: {t['verdict']}." if "verdict" in t else f"{t['n']} of {size}."
+            b += (f"<div style='{'border-top:1px solid #d5d9d5;padding-top:14px;margin-top:6px' if i else ''}'><h3 style='font-size:18px;line-height:1.3'><span style='background:#16241f;color:#cdf27a;border-radius:6px;padding:2px 7px;font-size:13px;margin-right:6px'>{code}</span>{E(name)}</h3>"
+                  f"<p class='sub' style='margin:4px 0 6px'>{E(rule)}</p>{rows or '<p>No game fits right now.</p>'}"
+                  f"<p class='sub' style='margin-top:8px'>Past games: {wp(w_all(t))}. New games: {wp((t['w'], t['n'] - t['w'])) + f", {t['u'] if abs(t['u']) >= 0.05 else 0:+.1f} units" if t['n'] else 'none finished yet'}, {end}</p></div>")
+        return b + "</section></div>"
+
     def cards(self, P):
         out, wait = [], []
         for r in self.up:
@@ -2177,9 +2248,11 @@ class Women:
             M = [self.lines(r, "spread", P), self.lines(r, "total", P), (money_line(A, H, dec(r["ml_away"]), dec(r["ml_home"]), fairprice.above(num(r["our_spread"]), 0, self.fair)), "")]
             T = [self.tests(r, "spread"), self.tests(r, "total")]
             M = [({**m, "tags": t}, ch) for (m, ch), t in zip(M, T + [""])]
+            ws = self.system_box(r)
+            M[0][0]["extra"] = M[0][0].get("extra", "") + ws
             miss = "".join(f"<p><b>{E(n)}:</b> we took {num(v):.1f} points off because a regular missed the last game. If she's back, our number is too low on them.</p>" for n, v in ((A, r["out_away"]), (H, r["out_home"])) if (num(v) or 0) >= 1)
             out.append((tip, any(m["yes"] for m, _ in M), card(f"g{r['event_id']}", f"{A} {'vs' if r['neutral'] == '1' else '@'} {H}", nba.t12(tip.replace(tzinfo=ET)), with_moves(M, moves(A, H, *((num(r[f"{'open' if num(r['open_' + k]) is not None else 'first'}_{k}"]), num(r[k]), "Open" if num(r["open_" + k]) is not None else "First seen") for k in ("spread", "total")), ju=[juice_row("NCAAW", r["event_id"], k, num(r[k]), A, H) for k in ("spread", "total")])),
-                        f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>", "", ["all", "line"] + ["pick"] * any(m["yes"] for m, _ in M) + ["test"] * any(T), (tip.astimezone(ET).date() - self.now.date()).days)))
+                        f"<a class='btn' href='{KALSHI_W}#g{r['event_id']}'>Kalshi money (private)</a><details><summary>Lineup notes</summary>{miss or '<p>No regular missed either team&#39;s last game.</p>'}<p>There is no women's injury report, so check the news before betting.</p></details>", "", ["all", "line"] + ["pick"] * any(m["yes"] for m, _ in M) + ["test"] * (any(T) or bool(ws)), (tip.astimezone(ET).date() - self.now.date()).days)))
         return out, wait
 
     def look(self, r):
@@ -2225,6 +2298,8 @@ class Women:
             box += f"<div class='row'><span><b>Over {OVERS[0]} to {OVERS[1] - 0.5:g}</b><span>We expect a total near {t_:.0f}</span></span><em>{OV_PRICE:.2f}+</em></div>"
         if v_ is not None and v_ < 0:
             box += f"<div class='row'><span><b>{E(H)} plus any points</b><span>Home underdog. We have {E(nba.by_text(A, H, v_))}</span></span><em>{OV_PRICE:.2f}+</em></div>"
+        if not late:
+            box += "".join(f"<div class='row'><span><b>{E(a)}</b><span>{WSYS[k_][0]}. {E(why)}</span></span><em>{OV_PRICE:.2f}+</em></div>" for k_, a, why in self.might_fit(r))
         if box and not late:
             top += f"<div class='v ov'><b>In testing, not a pick</b><div>{box}</div>The line move tests need a line, so check the Kalshi page for those.</div>"
         k = "all started" if late else "all wait" + " test" * bool(box)
@@ -2245,8 +2320,9 @@ class Women:
             rows += f"<span class='l'><b>{nm} points off</b></span>{c}"
         b += f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How our model has done</h2><p class='sub'>By how far we were from the closing line. Mostly from replaying past games, so the live record matters more.</p></div><div class='t'><span></span><b>Spread</b><b>Total</b>{rows}</div></section></div>"
         b += "<div class='list' style='margin-top:12px'><a class='btn' href='ncaaw_report.html'>Results report</a></div>"
-        L = [h for _, _, h in sorted(C, key=lambda x: (not x[1], x[0]))]
         near = sorted({r["date"] for r in W})[:3]
+        b += self.system_list([r for r in W if r["date"] in near])
+        L = [h for _, _, h in sorted(C, key=lambda x: (not x[1], x[0]))]
         L += [self.waiting(r) for r in W if r["date"] in near]
         b += sec("Games", "Picks first, then games with a line, then games still waiting on one, by start time.")
         b += finder((("all", "All"), ("pick", "Picks"), ("line", "Has a line"), ("wait", "No line yet"), ("test", "In testing")), self.now, "".join(L) or "<div class='card' data-n='' data-k='all' data-day=''>No games posted right now.</div>", late=late)
@@ -2256,6 +2332,10 @@ class Women:
             pt = past_tests()
             rule["overs"] = [*OVERS, *pt["overs"], OV_PRICE]                                         # an older Kalshi script reads this one
             rule["tests"] = {"price": OV_PRICE, "range": OVERS, **pt}
+            F, R_ = self.systems()
+            if R_:                                                                                  # W1 to W3: past records, and per game the days of rest and the home team's last cover
+                rule["tests"].update({k: w_all(t) for k, t in R_.items()})
+                rule["wsys"] = {"start": WS_START, "games": {r["event_id"]: [*F[r["event_id"]][:2], int(F[r["event_id"]][2])] for r in self.up if r["event_id"] in F}}
         except Exception as e:
             print("women's tests skipped:", repr(e)[:120])
         b += f"<!--bars {__import__('json').dumps(rule)}-->"
@@ -2509,6 +2589,101 @@ WTESTS = {"overs": ("Overs, total 125 to 134.5", "t", 200, "125 to 134.5", "Bet 
           "way": ("We like it, line moved our way", "s", 100, "Line moved our way", "Our number is 2+ points off the spread, and the spread has moved toward the side we like."),
           "move": ("Spread moved 1.5 to 2.5", "s", 100, "Moved 1.5 to 2.5", "Bet the side the spread moved toward. Moves of 3 to 4.5 lost money, so it can stop fitting before tip."),
           "hdog": ("Home underdogs", "s", 300, "Home underdogs", "Bet the home team when it's getting points.")}
+
+
+# ---- women's systems W1 to W3: three rules tested on new games, fixed on 2026-12-31 before any game counted. Don't change them while a test runs.
+#   Each uses the last sportsbook line and price before tip, and is decided once: win % above what the prices needed by at least TEST_Z standard errors.
+WS_START = "2027-01-01"
+WSYS = {"w1": ("W1", "Big home underdog", "Home team getting 20 to 29.5 points.", 50),
+        "w2": ("W2", "Favorite on a quick turnaround", "The favorite also played 1 or 2 days ago.", 100),
+        "w3": ("W3", "Road dog, home team off a non-cover", "Same conference, road team +2.5 to +8.5, and the home team didn't cover its last game.", 50)}
+# won, lost, units at the closing price: last season, then this season through December 26. Games from December 27 to 31 are added from wbb_games.csv.
+WS_PAST = {"w1": ((19, 11, 6.316), (11, 2, 8.061)), "w2": ((54, 43, 5.913), (37, 20, 13.745)), "w3": ((34, 20, 10.930), (0, 0, 0.0))}
+# ESPN's women's names that conferences.csv spells another way
+W_NAMES = {"American University": "American", "App State": "Appalachian State", "Central Connecticut": "Central Connecticut State", "Grambling": "Grambling State", "Long Island University": "LIU", "Maryland Eastern Shore": "Maryland-Eastern Shore", "Massachusetts": "UMass", "Miami": "Miami (FL)", "Nicholls": "Nicholls State", "Pennsylvania": "Penn", "SE Louisiana": "Southeastern Louisiana", "San José State": "San Jose State", "Seattle U": "Seattle", "South Carolina Upstate": "USC Upstate", "Southern": "Southern University", "UAlbany": "University at Albany", "UL Monroe": "Louisiana-Monroe", "UT Martin": "Tennessee-Martin", "IU Indianapolis": "IU Indy", "Fairleigh Dickinson": "FDU"}
+W_CONF = {"LSU New Orleans": "Southland"}
+# each team's last game before wbb_games.csv begins on December 27: ESPN id, month and day, then y or n for covering (blank = no line)
+W_LAST = ("2:1221 5:1222 6:1219 8:1219 9:1221y 12:1219 13:1219 16:1220 21:1221 23:1221 24:1220y 25:1222y 26:1220n 27:1220 28:1220 30:1220n 36:1223n 38:1220 41:1223n 43:1219 44:1221 45:1221 46:1223y 47:"
+          "1220 48:1221 50:1222n 52:1220n 55:1220 56:1221 57:1222y 58:1221 59:1221 61:1221 62:1222 66:1219n 68:1222 70:1221 71:1222 77:1221 79:1222 82:1222 84:1220y 85:1220 87:1220n 88:1222 91:1221 93:"
+          "1220 94:1222 96:1220n 97:1220y 98:1219 99:1220y 103:1222n 104:1219 107:1221 108:1220 111:1222 113:1221 116:1221 119:1221 120:1218n 127:1219n 130:1221n 135:1220y 139:1221 140:1222 142:1220y 1"
+          "45:1221n 147:1221 149:1219 150:1220y 151:1221 152:1220y 153:1221y 154:1222y 155:1215 156:1222n 158:1220y 159:1218 160:1219 161:1220 163:1213 164:1220 166:1219 167:1221 171:1216 172:1220 179:"
+          "1221 183:1218 189:1221 193:1219 194:1220n 195:1222 197:1220 198:1219 201:1221n 202:1221 204:1219 213:1220 218:1221 221:1220 222:1223y 225:1221 227:1220 228:1220n 231:1222n 232:1220 233:1222 "
+          "235:1220 236:1220 238:1221y 239:1221n 242:1220 245:1222y 248:1221y 249:1222 250:1219 251:1220y 252:1219 253:1222n 254:1221n 256:1222 257:1222 258:1222n 259:1221y 261:1219 264:1220y 265:1221 "
+          "269:1222 270:1220 275:1220 276:1222 277:1220n 278:1222 279:1222 282:1220 284:1220 288:1219 290:1222 292:1219 294:1217 295:1222n 299:1221 300:1218 301:1221 302:1220 304:1219 305:1220 309:1219"
+          " 311:1221 314:1221 315:1221 322:1220 324:1221 325:1220 326:1220 331:1220 333:1221 338:1219 339:1220 344:1220 349:1210 350:1222 356:1222y 357:1222 399:1221 510:1110 526:1221 2000:1221 2005:12"
+          "20 2006:1220 2010:1222 2011:1221 2016:1218 2026:1222 2029:1220 2031:1221 2032:1222 2040:1130 2046:1222 2050:1219 2057:1222 2065:1221 2066:1221 2069:1102 2083:1221 2084:1221 2086:1222y 2097:1"
+          "222 2099:1221 2110:1221 2115:1220 2116:1220y 2117:1220 2127:1220 2129:1217 2130:1219 2132:1220y 2142:1219 2154:1222 2166:1222 2168:1222 2169:1221 2172:1222 2174:1221y 2176:1102 2181:1220 218"
+          "2:1221 2184:1220 2193:1220 2197:1221 2198:1221 2199:1220 2210:1220 2217:1221 2226:1220 2229:1219 2230:1220 2239:1220 2241:1222 2244:1220 2247:1219 2250:1219y 2252:1123 2253:1219 2261:1219 22"
+          "72:1223n 2275:1221 2277:1219 2287:1220 2294:1220n 2296:1219 2305:1220 2306:1219y 2309:1220 2320:1221 2325:1220 2329:1219 2330:1221 2335:1221 2344:1221 2347:1113 2348:1221 2349:1222 2350:1223"
+          "y 2351:1222 2352:1220 2363:1219 2368:1221 2377:1219 2378:1221 2379:1220 2382:1219 2385:1220 2390:1222y 2393:1221 2400:1216 2405:1220 2413:1221n 2415:1220n 2426:1220n 2427:1219 2428:1222 2429"
+          ":1220 2430:1220 2433:1221y 2437:1220 2439:1220 2440:1222 2441:1222n 2443:1219 2447:1219 2448:1219 2449:1221 2450:1223y 2453:1221 2454:1220 2458:1222 2459:1220y 2460:1222 2463:1219 2464:1221 "
+          "2466:1221 2473:1222 2483:1219 2492:1220 2501:1221 2502:1220n 2504:1222n 2506:1220 2507:1223n 2509:1222n 2511:1222 2514:1221 2515:1221n 2520:1221 2523:1220 2529:1221 2534:1220 2535:1220 2539:"
+          "1219 2540:1219 2541:1221 2545:1219 2546:1221 2547:1221 2550:1223n 2561:1221 2565:1222 2567:1223n 2568:1218 2569:1219 2571:1221y 2572:1221 2579:1220y 2582:1220 2598:1221 2599:1222y 2603:1221 "
+          "2608:1222 2612:1221 2617:1219 2619:1222y 2623:1222 2627:1218 2628:1220n 2630:1222 2633:1221y 2634:1221n 2635:1220 2636:1220y 2638:1219 2640:1219 2641:1220 2649:1222 2653:1219 2655:1220 2670:"
+          "1221 2674:1222 2681:1219 2692:1219 2697:1221 2698:1221 2710:1218n 2711:1222y 2717:1221 2724:1220 2729:1220 2737:1221 2739:1222 2747:1219 2750:1220y 2751:1222 2752:1223y 2754:1220 2755:1220n "
+          "2758:1102 2771:1221 2803:1221 2815:1222 2837:1219 2856:1218 2870:1221 2885:1213 2892:1201 2900:1222 2908:1219 2916:1223y 2934:1219 3084:1219 3101:1221 5793:1220 109716:1212 112358:1221 12354"
+          "6:1214 126864:1207")
+
+
+def w_facts(rows, now):
+    """{event_id: (road team's days since its last game, home team's, True when it's a conference game and the home team didn't cover its last game)}."""
+    conf = __import__("systems").conf_table()
+    c_ = lambda t: W_CONF.get(t) or conf.get(W_NAMES.get(t, t))
+    last = {k: (datetime.strptime("2026" + v[:4], "%Y%m%d").date(), v[4:]) for k, _, v in (x.partition(":") for x in W_LAST.split())}
+    out = {}
+    for r in sorted(rows, key=lambda r: r["tip"]):
+        d, A, H = datetime.strptime(r["date"], "%Y-%m-%d").date(), r["away_id"], r["home_id"]
+        rest = lambda t: (d - last[t][0]).days if t in last else None
+        out[r["event_id"]] = (rest(A), rest(H), c_(r["away"]) is not None and c_(r["away"]) == c_(r["home"]) and H in last and last[H][1] == "n")
+        a, h, line = num(r["away_score"]), num(r["home_score"]), num(r["spread"])
+        if None in (a, h) and datetime.fromisoformat(r["tip"]) < now - timedelta(hours=12):           # never played
+            continue
+        x = None if None in (a, h, line) else a - h + line
+        last[A], last[H] = (d, "" if not x else "y" if x > 0 else "n"), (d, "" if not x else "y" if x < 0 else "n")
+    return out
+
+
+def w_fits(line, f):
+    """[(system, side)] for one game. line = the road team's spread, f = its w_facts."""
+    if not line or not f:
+        return []
+    out, fav = [], "a" if line < 0 else "h"
+    if 20 <= -line <= 29.5:
+        out.append(("w1", "h"))
+    if f[0 if fav == "a" else 1] in (1, 2):
+        out.append(("w2", fav))
+    if f[2] and 2.5 <= line <= 8.5:
+        out.append(("w3", "a"))
+    return out
+
+
+def w_tests(now):
+    """{system: n, w, u, need, bar, verdict, past: (last season, this season before January 1)}."""
+    rows, L, P = nba.read("wbb_games.csv"), {k: [] for k in WSYS}, {k: [list(x) for x in v] for k, v in WS_PAST.items()}
+    F, out = w_facts(rows, now), {}
+    for r in sorted(rows, key=lambda r: r["tip"]):
+        a, h, line = num(r["away_score"]), num(r["home_score"]), num(r["spread"])
+        if None in (a, h, line) or not a - h + line:
+            continue
+        for k, side in w_fits(line, F[r["event_id"]]):
+            won, p = (a - h + line > 0) == (side == "a"), dec(r["px_away" if side == "a" else "px_home"]) or 1.91
+            if r["date"] < WS_START:
+                P[k][1][0 if won else 1] += 1
+                P[k][1][2] += p - 1 if won else -1
+            elif len(L[k]) < WSYS[k][3]:
+                L[k].append((won, p))
+    for k, (_, _, _, size) in WSYS.items():
+        n, w = len(L[k]), sum(a for a, _ in L[k])
+        nd = sum(need(p) for _, p in L[k]) / n if n else 52.4
+        r = out[k] = {"n": n, "w": w, "u": sum(p - 1 if a else -1 for a, p in L[k]), "need": nd, "bar": nd + TEST_Z * 50 / size ** 0.5, "past": P[k]}
+        if n == size:
+            r["verdict"] = "Turned down" if 100 * w / n <= nd else "Passed" if 100 * w / n >= r["bar"] else "Not proven"
+    return out
+
+
+def w_all(t):
+    """A system's record before January 1, both seasons together."""
+    return tuple(sum(x[i] for x in t["past"]) for i in (0, 1))
 
 
 def fits_tests(g):
@@ -3099,7 +3274,7 @@ def test_games():
         if r["date"] >= TEST_START and None not in (a, h):
             W.append((r["tip"], num(r["our_spread"]), num(r["spread"]), h - a))
     H = {g["game"]: g for g in nba.read(nhl.GAMES)}
-    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(), "over": over_test(H),
+    return {"nba": run_test(N), "ncaaw": run_test(W), "slices": slice_tests(), "wsys": w_tests(datetime.now(ET)), "gate": gate_test(H), "both": both_record(H, nhl.nm.params()), "early": early_test(H), "weak": weak_test(__import__("systems").read_stats()), "fade": fade_test(), "over": over_test(H),
             "etot": decide_early(nba_early_bets(nba.read(nba.GAMES), {s["id"]: s for s in nba.season_rows()}), ETOT_N)}
 
 
@@ -3149,6 +3324,20 @@ def model_body():
         b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It made more than luck would likely explain.", "Not proven": "It made a little, but that could be luck.", "Turned down": "It didn't make money on new games."}[v] + "</p>" if v else
               "<p><b>To pass:</b> the new games have to make money by more than luck would likely explain. That's roughly 63% or better.</p>")
         return _card("Test finished" if v else "Being tested now", f"{n} of {OVER_N} bets", b + f"<p class='sub'>Decided once, at {OVER_N} new bets, at the last total and price before the start. We found this while looking at something else, and the same idea at 5.5 lost 16.6 units, so some of the past record is probably luck.</p>")
+
+    def wsys(k, r):
+        (code, name, rule, size), n, v, (y0, y1) = WSYS[k], r["n"], r.get("verdict"), r["past"]
+        both = [a + b for a, b in zip(y0, y1)]
+        rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>{cell(f'{x[0]}-{x[1]}', f'{x[2]:+.1f}u' if sum(x[:2]) else '', 'g')}{cell(f'{100 * x[0] / sum(x[:2]):.0f}%' if sum(x[:2]) else chr(8211), '', 'g')}"
+                       for a, b, x in (("Past games", "Before January 1", both), ("2025\u201326", "", y0), ("2026\u201327", "Before January 1", y1), ("New games", "From January 1", (r["w"], n - r["w"], r["u"]))))
+        b = (f"<div class='v'><b>{code}, {E(name[0].lower() + name[1:])}</b>{E(rule)}</div><div class='pb' role='img' aria-label='{n} of {size} bets'><i style='width:{100 * n / size:g}%'></i></div>"
+             f"<div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
+        b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It won more than luck would likely explain.", "Not proven": "It won a little more than it needed, but that could be luck.", "Turned down": "It didn't win enough on new games."}[v] + "</p>" if v else
+              f"<p><b>To pass:</b> about {r['bar']:.0f}% or better on the new games.</p>")
+        why = ("This started as men's system S3 with one part taken out. The men's version is about even, so we trust this one least." if k == "w3" else "This was one of the best of about 1,600 ideas we checked, so some of the past record is probably luck.")
+        if k == "w1":
+            why += " Every game here also counts in the home underdogs test."
+        return _card("Test finished" if v else "Being tested now", f"{n} of {size} bets", b + f"<p class='sub'>Decided once, at {size} new bets, at the last line and price before tip. {why}</p>")
 
     def fade(r):
         n, v = r["n"], r.get("verdict")
@@ -3215,6 +3404,7 @@ def model_body():
      _card("How close we get","Past games",_miss([("Spread","1,187 games",("9.99","9.94","9.89")),("Total","1,170 games",("12.59","12.50","12.49"))])+f"<p class='sub'>{MISS}</p>")
      +live(R["ncaaw"])
      +slice_card(R["slices"], "model")
+     +"".join(wsys(k, r) for k, r in R["wsys"].items())
      +_card("Changes we've tried","",_log([("Our own women's settings","Chosen on two past seasons, with no betting lines used","In use"),("Mixing our total with the line","The gain was too small to rule out luck","Not proven")])))
     cal = [("30 to 40%", 466, 36.4, 34.8), ("40 to 45%", 564, 42.8, 46.1), ("45 to 50%", 749, 47.5, 50.5), ("50 to 55%", 749, 52.5, 49.5), ("55 to 60%", 564, 57.2, 53.9), ("60 to 70%", 466, 63.6, 65.2)]
     err = [("Our old model", "0.6676", ""), ("Ours with recent form", "0.6604", "w"), ("The market", "0.6544", "")]
