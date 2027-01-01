@@ -2679,7 +2679,7 @@ class Women:
         return {**m, "why": why}, ch
 
     SKIP = {"overs": "Skip it if the total leaves 125 to 134.5.", "way": "Skip it if the line moves back.", "move": "Skip it if the move grows to 3 points or more.", "hdog": "Skip it if they become the favorite.",
-            "w1": "Skip it outside +20 to +29.5.", "w2": "Skip it if they become the underdog.", "w3": "Skip it outside +2.5 to +8.5."}
+            "w1": "Skip it outside +20 to +29.5.", "w2": "Skip it if they become the underdog.", "w3": "Skip it outside +2.5 to +8.5.", "w4": "Skip it outside +10 to +14.5."}
 
     def tests_on(self, r):
         """Every test and system this game fits, as TEST buttons for the top of its card."""
@@ -2723,7 +2723,7 @@ class Women:
         return (k, f"{'Under' if k == 'wund' else 'Over'} {tot:g}", dec(r["px_under" if k == "wund" else "px_over"])) if k else None
 
     def systems(self):
-        """(facts per game, record per system) for W1 to W3, or empty ones if anything goes wrong: these tests never stop the page."""
+        """(facts per game, record per system) for W1 to W4, or empty ones if anything goes wrong: these tests never stop the page."""
         if not hasattr(self, "_ws"):
             try:
                 self._ws = w_facts(self.rows, self.now), w_tests(self.now)
@@ -2747,6 +2747,8 @@ class Women:
         out, d = [], f[0 if v < 0 else 1]
         if 17 <= -v <= 32.5:                                                                        # our spread is usually within about 3 points of the line
             out.append(("w1", f"{H} +20 to +29.5", f"We have {nba.by_text(A, H, v)}"))
+        if 7 <= -v <= 17.5:
+            out.append(("w4", f"{H} +10 to +14.5", f"We have {nba.by_text(A, H, v)}"))
         if d in (1, 2):
             out.append(("w2", f"{A if v < 0 else H} as the favorite", f"Last played {'yesterday' if d == 1 and r['date'] == self.now.strftime('%Y-%m-%d') else '1 day before' if d == 1 else '2 days before'}. We have {nba.by_text(A, H, v)}"))
         if f[2] and -0.5 <= v <= 11.5:
@@ -2758,7 +2760,7 @@ class Women:
         R = self.systems()[1]
         if not R:
             return ""
-        b = "<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Three rules being tested on women's games. Not picks.</p>"
+        b = "<div class='list' style='margin-top:12px'><section class='card' style='gap:8px'><h2>Systems</h2><p class='sub'>Four rules being tested on women's games. Not picks.</p>"
         when = lambda r: nba.t12(datetime.fromisoformat(r["tip"]).astimezone(ET))
         for i, (k, (code, name, rule, size)) in enumerate(WSYS.items()):
             t, L = R[k], [(r, side) for r in self.up for x, side in self.fits(r) if x == k]
@@ -2879,7 +2881,7 @@ class Women:
             rule["tests"] = {"price": OV_PRICE, "range": OVERS, **pt, **{k: T["past"][0][2][:2] for k, T in MARCHW.items()}}
             rule["march"] = {r["event_id"]: k for r in self.up for k in [marchw_fits(r.get("note") or "", r.get("conf"))] if k and MARCH_START <= r["date"] < MARCH_END}
             F, R_ = self.systems()
-            if R_:                                                                                  # W1 to W3: past records, and per game the days of rest and the home team's last cover
+            if R_:                                                                                  # W1 to W4: past records, and per game the days of rest and the home team's last cover
                 rule["tests"].update({k: w_all(t) for k, t in R_.items()})
                 rule["wsys"] = {"start": WS_START, "games": {r["event_id"]: [*F[r["event_id"]][:2], int(F[r["event_id"]][2])] for r in self.up if r["event_id"] in F}}
         except Exception as e:
@@ -3138,14 +3140,15 @@ WTESTS = {"overs": ("Overs, total 125 to 134.5", "t", 200, "125 to 134.5", "Bet 
           "hdog": ("Home underdogs", "s", 300, "Home underdogs", "Bet the home team when it's getting points.")}
 
 
-# ---- women's systems W1 to W3: three rules tested on new games, fixed on 2026-12-31 before any game counted. Don't change them while a test runs.
+# ---- women's systems W1 to W4: rules tested on new games, fixed on 2026-12-31 (W4 on 2027-01-01) before any game counted. Don't change them while a test runs.
 #   Each uses the last sportsbook line and price before tip, and is decided once: win % above what the prices needed by at least TEST_Z standard errors.
 WS_START = "2027-01-01"
 WSYS = {"w1": ("W1", "Big home underdog", "Home team getting 20 to 29.5 points.", 50),
         "w2": ("W2", "Favorite on a quick turnaround", "The favorite also played 1 or 2 days ago.", 100),
-        "w3": ("W3", "Road dog, home team off a non-cover", "Same conference, road team +2.5 to +8.5, and the home team didn't cover its last game.", 50)}
+        "w3": ("W3", "Road dog, home team off a non-cover", "Same conference, road team +2.5 to +8.5, and the home team didn't cover its last game.", 50),
+        "w4": ("W4", "Home underdog of 10 to 14.5", "Home team getting 10 to 14.5 points.", 50)}                     # added 2027-01-01 before any game counted
 # won, lost, units at the closing price: last season, then this season through December 26. Games from December 27 to 31 are added from wbb_games.csv.
-WS_PAST = {"w1": ((19, 11, 6.316), (11, 2, 8.061)), "w2": ((54, 43, 5.913), (37, 20, 13.745)), "w3": ((34, 20, 10.930), (0, 0, 0.0))}
+WS_PAST = {"w1": ((19, 11, 6.316), (11, 2, 8.061)), "w2": ((54, 43, 5.913), (37, 20, 13.745)), "w3": ((34, 20, 10.930), (0, 0, 0.0)), "w4": ((29, 21, 5.467), (11, 7, 3.056))}
 # ESPN's women's names that conferences.csv spells another way
 W_NAMES = {"American University": "American", "App State": "Appalachian State", "Central Connecticut": "Central Connecticut State", "Grambling": "Grambling State", "Long Island University": "LIU", "Maryland Eastern Shore": "Maryland-Eastern Shore", "Massachusetts": "UMass", "Miami": "Miami (FL)", "Nicholls": "Nicholls State", "Pennsylvania": "Penn", "SE Louisiana": "Southeastern Louisiana", "San José State": "San Jose State", "Seattle U": "Seattle", "South Carolina Upstate": "USC Upstate", "Southern": "Southern University", "UAlbany": "University at Albany", "UL Monroe": "Louisiana-Monroe", "UT Martin": "Tennessee-Martin", "IU Indianapolis": "IU Indy", "Fairleigh Dickinson": "FDU"}
 W_CONF = {"LSU New Orleans": "Southland"}
@@ -3197,6 +3200,8 @@ def w_fits(line, f):
     out, fav = [], "a" if line < 0 else "h"
     if 20 <= -line <= 29.5:
         out.append(("w1", "h"))
+    if 10 <= -line <= 14.5:
+        out.append(("w4", "h"))
     if f[0 if fav == "a" else 1] in (1, 2):
         out.append(("w2", fav))
     if f[2] and 2.5 <= line <= 8.5:
@@ -3881,8 +3886,8 @@ def model_body():
              f"<div class='t'><span></span><b>Record</b><b>Win %</b>{rows}</div>")
         b += (f"<p><b>Result: {v}.</b> " + {"Passed": "It won more than luck would likely explain.", "Not proven": "It won a little more than it needed, but that could be luck.", "Turned down": "It didn't win enough on new games."}[v] + "</p>" if v else
               f"<p><b>To pass:</b> about {r['bar']:.0f}% or better on the new games.</p>")
-        why = ("This started as men's system S3 with one part taken out. The men's version is about even, so we trust this one least." if k == "w3" else "This was one of the best of about 1,600 ideas we checked, so some of the past record is probably luck.")
-        if k == "w1":
+        why = ("This started as men's system S3 with one part taken out. The men's version is about even, so we trust this one least." if k == "w3" else "We picked this range after looking at road favorites of every size, so some of the past record is probably luck." if k == "w4" else "This was one of the best of about 1,600 ideas we checked, so some of the past record is probably luck.")
+        if k in ("w1", "w4"):
             why += " Every game here also counts in the home underdogs test."
         return _card("Test finished" if v else "Being tested now", f"{n} of {size} bets", b + f"<p class='sub'>Decided once, at {size} new bets, at the last line and price before tip. {why}</p>")
 
