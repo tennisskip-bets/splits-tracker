@@ -1,83 +1,88 @@
-Women's college basketball check, 2027-01-01 08:00 AM ET
+Women's college basketball check, 2027-01-01 03:55 PM ET
   basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
-  basketball_ncaaw: 166 games; by day Jan 01 18, Jan 02 101, Jan 03 40, Jan 04 7
-    kalshi: totals 204, spreads 174, h2h 164
-    rebet: totals 9, h2h 3, spreads 3
-    heritage: spreads 6, totals 5, h2h 2
-    draftkings: h2h 3, spreads 3, totals 3
-    ballybet: spreads 3, totals 3, h2h 2
-    betparx: spreads 3, totals 3, h2h 2
-    betrivers: spreads 3, totals 3, h2h 2
-    unibet: spreads 3, totals 3, h2h 2
-    jazzsports: totals 3, h2h 2, spreads 2
-    betonlineag: totals 3, spreads 2, h2h 1
-    lowvig: totals 3, spreads 2, h2h 1
-    names look like: Michigan @ Purdue; Iona @ Siena; Oregon St. @ Princeton
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
-  basketball_greece_a1_women: 3 games; by day Jan 03 3
-    pinnacle: spreads 22, totals 22, h2h 1
-    elabet: h2h 1, spreads 1, totals 1
+  basketball_ncaaw: 167 games; by day Jan 01 8, Jan 02 111, Jan 03 41, Jan 04 7
+    kalshi: totals 953, spreads 691, h2h 159
+    betparx: h2h 4, spreads 4, totals 4
+    unibet: h2h 4, spreads 4, totals 4
+    ballybet: h2h 3, spreads 3, totals 3
+    betrivers: h2h 3, spreads 3, totals 3
+    draftkings: h2h 2, spreads 2, totals 2
+    heritage: totals 3, spreads 2, h2h 1
+    jazzsports: spreads 2, totals 2, h2h 1
+    rebet: totals 3, h2h 1, spreads 1
+    fanduel: h2h 1, spreads 1, totals 1
+    betonlineag: spreads 1, totals 1
+    lowvig: spreads 1, totals 1
+    names look like: Hampton @ North Carolina A&T; Iowa @ Michigan St.; Towson Tigers @ Stony Brook Seawolves
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
+  basketball_greece_a1_women: 6 games; by day Jan 03 6
+    pinnacle: spreads 44, totals 44, h2h 2
+    elabet: h2h 3, spreads 3, totals 3
     stoiximan: h2h 1, spreads 1, totals 1
     names look like: Athinaikos @ Panthers Kavalas; Panathlitikos @ Amyntas; Panathlitikos Sykeon (W) @ AO Amyntas (W)
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
-  basketball_wncaab: 166 games; by day Jan 01 18, Jan 02 101, Jan 03 40, Jan 04 7
-    kalshi: totals 204, spreads 174, h2h 164
-    rebet: totals 9, h2h 3, spreads 3
-    heritage: spreads 6, totals 5, h2h 2
-    draftkings: h2h 3, spreads 3, totals 3
-    ballybet: spreads 3, totals 3, h2h 2
-    betparx: spreads 3, totals 3, h2h 2
-    betrivers: spreads 3, totals 3, h2h 2
-    unibet: spreads 3, totals 3, h2h 2
-    jazzsports: totals 3, h2h 2, spreads 2
-    betonlineag: totals 3, spreads 2, h2h 1
-    lowvig: totals 3, spreads 2, h2h 1
-    names look like: Michigan @ Purdue; Iona @ Siena; Oregon St. @ Princeton
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+  basketball_wncaab: 167 games; by day Jan 01 8, Jan 02 111, Jan 03 41, Jan 04 7
+    kalshi: totals 953, spreads 691, h2h 159
+    betparx: h2h 4, spreads 4, totals 4
+    unibet: h2h 4, spreads 4, totals 4
+    ballybet: h2h 3, spreads 3, totals 3
+    betrivers: h2h 3, spreads 3, totals 3
+    draftkings: h2h 2, spreads 2, totals 2
+    heritage: totals 3, spreads 2, h2h 1
+    jazzsports: spreads 2, totals 2, h2h 1
+    rebet: totals 3, h2h 1, spreads 1
+    fanduel: h2h 1, spreads 1, totals 1
+    betonlineag: spreads 1, totals 1
+    lowvig: spreads 1, totals 1
+    names look like: Hampton @ North Carolina A&T; Iowa @ Michigan St.; Towson Tigers @ Stony Brook Seawolves
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
 
-PropLine tennis check, 2027-01-01 08:00 AM ET
-The key works. Requests left today: 978
+PropLine tennis check, 2027-01-01 03:55 PM ET
+The key works. Requests left today: 961
 
-Matches listed: 182
-  UTR: 59
-  WTA: 28
-  Team: 27
+Matches listed: 217
+  UTR: 64
+  not labelled: 43
+  WTA: 29
+  Team: 25
   ATP: 23
-  not labelled: 19
-  ITF: 15
-  doubles: 10
+  doubles: 22
+  ITF: 10
   WTA team: 1
-Tournaments: ? [not labelled] 19; United Cup [Team] 16; UTR Men Philadelphia USA [UTR] 11; UTR Women Waco USA [UTR] 10; ATP Brisbane, Australia Men Singles Qualification [ATP] 10; UTR Men Arnhem NLD [UTR] 10; WTA Qual. Auckland [WTA] 9; ATP Brisbane [ATP] 9; WTA - Brisbane [WTA] 9; ATP Doubles Brisbane [doubles] 7; United Cup - H2H [Team] 6; UTR Men Newport Beach USA [UTR] 6
+Tournaments: ? [not labelled] 43; United Cup [Team] 13; UTR Women Waco USA [UTR] 12; ATP Brisbane, Australia Men Singles Qualification [ATP] 10; WTA Qual. Auckland [WTA] 9; ATP Brisbane [ATP] 9; UTR Men Arnhem NLD [UTR] 9; WTA - Brisbane [WTA] 9; UTR Men Newport Beach USA [UTR] 8; ATP Doubles Brisbane [doubles] 8; WTA Doubles Brisbane [doubles] 8; United Cup - H2H [Team] 7
 
-player_aces: posted on 8 matches
-  tours: Team 8
-  prizepicks (US): 8 matches, women's tour 0, sides Over
-  underdog (US): 4 matches, women's tour 0, sides Over
+player_aces: posted on 28 matches
+  tours: Team 12; ATP 11; WTA 4; WTA team 1
+  underdog (US): 28 matches, women's tour 5, sides Over
+  prizepicks (US): 9 matches, women's tour 1, sides Over
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
 total_aces: posted on 0 matches
 
-player_double_faults: posted on 0 matches
-
-player_games_won: posted on 80 matches
-  tours: WTA 28; ATP 23; Team 13; ITF 12; UTR 3; WTA team 1
-  bovada (US): 52 matches, women's tour 18, sides Over, Under
-  draftkings (US): 51 matches, women's tour 17, sides Over, Under
-  eplay24: 50 matches, women's tour 28, sides Over, Under
-  fanatics (US): 31 matches, women's tour 1, sides Over, Under
-  pinnacle: 28 matches, women's tour 18, sides Over, Under
-  eurobet: 26 matches, women's tour 15, sides Over, Under
-  thescorebet (US): 21 matches, women's tour 21, sides Over, Under
-  novig: 20 matches, women's tour 10, sides Over, Under
-  hardrock (US): 17 matches, women's tour 1, sides Over, Under
-  betparx: 15 matches, women's tour 1, sides Over, Under
-  betrivers (US): 15 matches, women's tour 1, sides Over, Under
-  unibet: 15 matches, women's tour 1, sides Over, Under
-  ballybet: 9 matches, women's tour 1, sides Over, Under
-  smarkets: 9 matches, women's tour 1, sides Over, Under
-  prizepicks (US): 8 matches, women's tour 0, sides Over, Under
-  underdog (US): 4 matches, women's tour 0, sides Over, Under
-  betmgm (US): 1 matches, women's tour 0, sides Over, Under
+player_double_faults: posted on 4 matches
+  tours: WTA 4
+  underdog (US): 4 matches, women's tour 4, sides Over, Under
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 974
+player_games_won: posted on 81 matches
+  tours: WTA 28; ATP 23; Team 12; ITF 10; UTR 7; WTA team 1
+  draftkings (US): 63 matches, women's tour 29, sides Over, Under
+  eplay24: 59 matches, women's tour 29, sides Over, Under
+  pinnacle: 52 matches, women's tour 19, sides Over, Under
+  underdog (US): 52 matches, women's tour 17, sides Over, Under
+  bovada (US): 51 matches, women's tour 19, sides Over, Under
+  smarkets: 46 matches, women's tour 22, sides Over, Under
+  prizepicks (US): 42 matches, women's tour 17, sides Over, Under
+  hardrock (US): 40 matches, women's tour 16, sides Over, Under
+  eurobet: 38 matches, women's tour 19, sides Over, Under
+  thescorebet (US): 38 matches, women's tour 27, sides Over, Under
+  betrivers (US): 37 matches, women's tour 16, sides Over, Under
+  unibet: 37 matches, women's tour 16, sides Over, Under
+  fanatics (US): 36 matches, women's tour 1, sides Over, Under
+  novig: 26 matches, women's tour 16, sides Over, Under
+  betparx: 22 matches, women's tour 1, sides Over, Under
+  ballybet: 10 matches, women's tour 1, sides Over, Under
+  parlayplay (US): 1 matches, women's tour 1, sides Over, Under
+  fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+
+Requests left today: 957
