@@ -32,11 +32,11 @@ game,team,player,status,src,asof
 2027-01-01_76ers-vs-bucks,76ers,Ariel Hukporti,Out,NBA,2026-12-31 19:15:00
 2027-01-01_76ers-vs-bucks,76ers,Kentavious Caldwell-Pope,Questionable,NBA,2026-12-31 19:15:00
 2027-01-01_76ers-vs-bucks,76ers,VJ Edgecombe,Questionable,NBA,2026-12-31 19:15:00
-2027-01-01_76ers-vs-bucks,Bucks,,,ESPN,2026-12-31 19:17:59
-2027-01-01_76ers-vs-bucks,Bucks,Jaime Jaquez Jr.,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_76ers-vs-bucks,Bucks,Kyle Kuzma,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_76ers-vs-bucks,Bucks,Myles Turner,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_76ers-vs-bucks,Bucks,Ryan Rollins,Day-To-Day,ESPN,2026-12-31 19:17:59
+2027-01-01_76ers-vs-bucks,Bucks,,,ESPN,2026-12-31 19:30:36
+2027-01-01_76ers-vs-bucks,Bucks,Jaime Jaquez Jr.,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_76ers-vs-bucks,Bucks,Kyle Kuzma,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_76ers-vs-bucks,Bucks,Myles Turner,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_76ers-vs-bucks,Bucks,Ryan Rollins,Day-To-Day,ESPN,2026-12-31 19:30:36
 2027-01-01_celtics-vs-jazz,Celtics,,,NBA,2026-12-31 19:15:00
 2027-01-01_celtics-vs-jazz,Celtics,Devin Carter,Doubtful,NBA,2026-12-31 19:15:00
 2027-01-01_celtics-vs-jazz,Celtics,Jayson Tatum,Questionable,NBA,2026-12-31 19:15:00
@@ -47,23 +47,23 @@ game,team,player,status,src,asof
 2027-01-01_celtics-vs-jazz,Jazz,Jaxson Hayes,Out,NBA,2026-12-31 19:15:00
 2027-01-01_celtics-vs-jazz,Jazz,Josh Green,Out,NBA,2026-12-31 19:15:00
 2027-01-01_celtics-vs-jazz,Jazz,Jusuf Nurkic,Out,NBA,2026-12-31 19:15:00
-2027-01-01_clippers-vs-raptors,Clippers,,,ESPN,2026-12-31 19:17:59
-2027-01-01_clippers-vs-raptors,Clippers,Baba Miller,Day-To-Day,ESPN,2026-12-31 19:17:59
-2027-01-01_clippers-vs-raptors,Clippers,Bradley Beal,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_clippers-vs-raptors,Clippers,Jordan Miller,Out,ESPN,2026-12-31 19:17:59
+2027-01-01_clippers-vs-raptors,Clippers,,,ESPN,2026-12-31 19:30:36
+2027-01-01_clippers-vs-raptors,Clippers,Baba Miller,Day-To-Day,ESPN,2026-12-31 19:30:36
+2027-01-01_clippers-vs-raptors,Clippers,Bradley Beal,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_clippers-vs-raptors,Clippers,Jordan Miller,Out,ESPN,2026-12-31 19:30:36
 2027-01-01_clippers-vs-raptors,Raptors,,,NBA,2026-12-31 19:15:00
 2027-01-01_clippers-vs-raptors,Raptors,Immanuel Quickley,Questionable,NBA,2026-12-31 19:15:00
 2027-01-01_clippers-vs-raptors,Raptors,Jakob Poeltl,Questionable,NBA,2026-12-31 19:15:00
 2027-01-01_clippers-vs-raptors,Raptors,Kawhi Leonard,Out,NBA,2026-12-31 19:15:00
 2027-01-01_clippers-vs-raptors,Raptors,Scottie Barnes,Out,NBA,2026-12-31 19:15:00
 2027-01-01_clippers-vs-raptors,Raptors,Trayce Jackson-Davis,Out,NBA,2026-12-31 19:15:00
-2027-01-01_magic-vs-pistons,Magic,,,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Franz Wagner,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Goga Bitadze,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Izaiyah Nelson,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Jonathan Isaac,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Noah Penda,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_magic-vs-pistons,Magic,Paolo Banchero,Out,ESPN,2026-12-31 19:17:59
+2027-01-01_magic-vs-pistons,Magic,,,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Franz Wagner,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Goga Bitadze,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Izaiyah Nelson,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Jonathan Isaac,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Noah Penda,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_magic-vs-pistons,Magic,Paolo Banchero,Out,ESPN,2026-12-31 19:30:36
 2027-01-01_magic-vs-pistons,Pistons,,,NBA,2026-12-31 19:15:00
 2027-01-01_magic-vs-pistons,Pistons,Cade Cunningham,Out,NBA,2026-12-31 19:15:00
 2027-01-01_magic-vs-pistons,Pistons,John Collins,Out,NBA,2026-12-31 19:15:00
@@ -79,11 +79,11 @@ game,team,player,status,src,asof
 2027-01-01_mavericks-vs-rockets,Mavericks,Tobi Lawal,Out,NBA,2026-12-31 19:15:00
 2027-01-01_mavericks-vs-rockets,Rockets,,,NBA,2026-12-31 19:15:00
 2027-01-01_mavericks-vs-rockets,Rockets,Tari Eason,Questionable,NBA,2026-12-31 19:15:00
-2027-01-01_spurs-vs-wizards,Spurs,,,ESPN,2026-12-31 19:17:59
-2027-01-01_spurs-vs-wizards,Spurs,De'Aaron Fox,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_spurs-vs-wizards,Spurs,Jayden Quaintance,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_spurs-vs-wizards,Spurs,Keldon Johnson,Out,ESPN,2026-12-31 19:17:59
-2027-01-01_spurs-vs-wizards,Spurs,Maliq Brown,Day-To-Day,ESPN,2026-12-31 19:17:59
+2027-01-01_spurs-vs-wizards,Spurs,,,ESPN,2026-12-31 19:30:36
+2027-01-01_spurs-vs-wizards,Spurs,De'Aaron Fox,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_spurs-vs-wizards,Spurs,Jayden Quaintance,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_spurs-vs-wizards,Spurs,Keldon Johnson,Out,ESPN,2026-12-31 19:30:36
+2027-01-01_spurs-vs-wizards,Spurs,Maliq Brown,Day-To-Day,ESPN,2026-12-31 19:30:36
 2027-01-01_spurs-vs-wizards,Wizards,,,NBA,2026-12-31 19:15:00
 2027-01-01_spurs-vs-wizards,Wizards,Alex Sarr,Questionable,NBA,2026-12-31 19:15:00
 2027-01-01_spurs-vs-wizards,Wizards,Anthony Davis,Out,NBA,2026-12-31 19:15:00
