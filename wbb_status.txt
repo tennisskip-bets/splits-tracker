@@ -1,8 +1,7 @@
-Women's college run 2027-01-01 07:56 AM ET
+Women's college run 2027-01-01 08:30 AM ET
 Games ahead: 208; with our number 203, a spread 3, WarrenNolan 179
-WarrenNolan games read: 163. Not matched: 2 Seattle University at Pepperdine; Grambling State at Prairie View A&M
+WarrenNolan games read: 181. Not matched: 2 Seattle University at Pepperdine; Grambling State at Prairie View A&M
 Box scores through Dec 31. 0 newer finals added from the scoreboard.
 Trust: spread 28% on 1224 games, total 7% on 1207
 Live games graded: 44
-Note: WarrenNolan could not be read for 2027-01-01 (ConnectionError).
 ScoresAndOdds women's pages: ncaaw: 404, 1068 characters, final page /ncaaw, percent bets shown: False; ncaaw/consensus-picks: 404, 1068 characters, final page /ncaaw/consensus-picks, percent bets shown: False; wncaab: 404, 1068 characters, final page /wncaab, percent bets shown: False; wncaab/consensus-picks: 404, 1068 characters, final page /wncaab/consensus-picks, percent bets shown: False; ncaawb: 404, 1068 characters, final page /ncaawb, percent bets shown: False; ncaawb/consensus-picks: 404, 1068 characters, final page /ncaawb/consensus-picks, percent bets shown: False; womens-college-basketball: 404, 1068 characters, final page /womens-college-basketball, percent bets shown: False; womens-college-basketball/consensus-picks: 404, 1068 characters, final page /womens-college-basketball/consensus-picks, percent bets shown: False
