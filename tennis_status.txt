@@ -1,6 +1,6 @@
-Tennis run 2027-01-01 12:41 PM ET
-Matches listed: 219. Projected: 59.
-Left out: lower level or exhibition 78; no tournament named 30; doubles 23; player not in our data 14; started or more than 5 days away 4; too little history 4
+Tennis run 2027-01-01 03:45 PM ET
+Matches listed: 225. Projected: 59.
+Left out: lower level or exhibition 74; no tournament named 41; doubles 22; player not in our data 13; too little history 4; started or more than 5 days away 3; listed twice 1
 Ace lines: 2 players, 0 leans
 WTA: 551 players, 27551 matches, results through 2027-01-01
 ATP: 480 players, 29336 matches, results through 2027-01-01
