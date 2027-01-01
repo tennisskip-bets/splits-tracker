@@ -1,16 +1,16 @@
 {
  "season": "2027-01-01 05:45",
- "run": "2027-01-01 06:15",
+ "run": "2027-01-01 06:28",
  "note": [
   "2027-01-01: 6 games before tip-off, splits for 6 (6 from their own pages)",
   "2027-01-02: 10 games before tip-off, splits for 0 (0 from their own pages)",
-  "NBA report Fri 6:00 AM: 8 of 32 teams filed",
+  "NBA report Fri 6:15 AM: 8 of 32 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 16 of 16 games",
   "Early totals: 0 new"
  ],
  "finished": 506,
- "log_rows": 2131,
+ "log_rows": 2137,
  "players": "2027-01-01",
  "espn_n": 126,
  "official_check": {
@@ -65,7 +65,7 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2027-01-01 06:00",
+ "official_last": "2027-01-01 06:15",
  "own_page": [
   "2027-01-01_76ers-vs-bucks",
   "2027-01-01_celtics-vs-jazz",
