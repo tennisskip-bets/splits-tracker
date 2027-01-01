@@ -1,5 +1,5 @@
-College box scores, run 2026-12-31 01:06 PM ET
-this run: 43 loaded, 0 with no box score, 0 failed, 1 seconds
-on file: 2025: 5611 games, 2026: 5618 games, 2027: 2343 games
+College box scores, run 2027-01-01 01:28 PM ET
+this run: 41 loaded, 0 with no box score, 0 failed, 1 seconds
+on file: 2025: 5611 games, 2026: 5618 games, 2027: 2384 games
 still to load: 0
-player points match the final score for 27118 of 27144 team games
+player points match the final score for 27200 of 27226 team games
