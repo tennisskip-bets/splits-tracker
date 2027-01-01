@@ -163,12 +163,13 @@ louisiana-tech-vs-old-dominion,Louisiana Tech,Old Dominion,ncaab/236944580,draft
 georgia-southern-vs-southern-miss,Southern Miss,Georgia Southern,ncaab/236938420,draftkings,2027-01-01 00:02:01,2027-01-01 02:47:19,3.5,-110,-120,69.5,-105,-125,,,2.5,-104,-120,40.5,-120,-106,,,3.5,69.5,2.5,40.5
 montana-vs-portland-state,Portland State,Montana,ncaab/236944660,draftkings,2027-01-01 00:02:01,2027-01-01 02:47:19,3.5,-105,-125,71.5,-120,-110,,,2.5,-110,-120,78.5,-120,-110,,,3.5,71.5,2.5,78.5
 montana-state-vs-northern-colorado,Northern Colorado,Montana State,ncaab/236941150,draftkings,2027-01-01 00:02:01,2027-01-01 02:47:19,2.5,-110,-120,66.5,-120,-110,,,2.5,-120,-110,75.5,-105,-125,,,2.5,66.5,2.5,75.5
-niagara-vs-sacred-heart,Niagara,Sacred Heart,ncaab/236936820,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,2.5,-105,-115,73.5,-110,-110,,,,,,,,,,,2.5,73.5,,
-manhattan-vs-merrimack,Merrimack,Manhattan,ncaab/236937770,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,-1.5,-115,-105,64.5,-110,-110,,,,,,,,,,,-1.5,64.5,,
-canisius-vs-marist,Canisius,Marist,ncaab/236937130,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,6.5,105,-120,61.5,-110,-110,,,,,,,,,,,6.5,62.5,,
-quinnipiac-vs-saint-peters,Saint Peter's,Quinnipiac,ncaab/236938340,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,1.5,-105,-115,63.5,-105,-115,,,,,,,,,,,1.5,63.5,,
-gardner-webb-vs-winthrop,Gardner-Webb,Winthrop,ncaab/237491430,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,2.5,,-120,75.5,,-120,,,,,,,,,,,2.5,75.5,,
-iona-vs-siena,Iona,Siena,ncaab/236938540,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,4.5,-110,-110,78.5,,-120,,,,,,,,,,,4.5,78.5,,
-drake-vs-murray-state,Drake,Murray State,ncaab/236984120,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,9.5,-105,-115,73.5,-115,-105,,,,,,,,,,,9.5,73.5,,
-charleston-southern-vs-longwood,Charleston Southern,Longwood,ncaab/237491420,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,1.5,-105,-115,79.5,-110,-110,,,,,,,,,,,2.5,79.5,,
-fairfield-vs-rider,Fairfield,Rider,ncaab/236939280,fanatics,2027-01-01 03:01:57,2027-01-01 05:32:05,-5.5,-105,-115,66.5,-110,-110,,,,,,,,,,,-5.5,66.5,,
+niagara-vs-sacred-heart,Niagara,Sacred Heart,ncaab/236936820,fanduel,2027-01-01 03:01:57,2027-01-01 05:46:30,2.5,-106,-118,72.5,-115,-111,,,1.5,-112,-112,40.5,-128,-100,,,2.5,73.5,1.5,40.5
+manhattan-vs-merrimack,Merrimack,Manhattan,ncaab/236937770,fanduel,2027-01-01 03:01:57,2027-01-01 05:46:30,-2.5,-102,-122,62.5,-120,-104,,,-0.5,-122,-102,70.5,-113,-113,,,-1.5,64.5,-0.5,70.5
+canisius-vs-marist,Canisius,Marist,ncaab/236937130,fanatics,2027-01-01 03:01:57,2027-01-01 05:46:30,6.5,105,-120,61.5,-110,-110,,,,,,,,,,,6.5,62.5,,
+quinnipiac-vs-saint-peters,Saint Peter's,Quinnipiac,ncaab/236938340,fanduel,2027-01-01 03:01:57,2027-01-01 05:46:30,1.5,-108,-116,61.5,-120,-106,,,0.5,-102,-122,34.5,-120,-106,,,1.5,63.5,0.5,34.5
+gardner-webb-vs-winthrop,Gardner-Webb,Winthrop,ncaab/237491430,fanatics,2027-01-01 03:01:57,2027-01-01 05:46:30,2.5,,-120,75.5,,-120,,,,,,,,,,,2.5,75.5,,
+iona-vs-siena,Iona,Siena,ncaab/236938540,fanatics,2027-01-01 03:01:57,2027-01-01 05:46:30,4.5,-110,-110,78.5,,-120,,,,,,,,,,,4.5,78.5,,
+drake-vs-murray-state,Drake,Murray State,ncaab/236984120,fanduel,2027-01-01 03:01:57,2027-01-01 05:46:30,8.5,-112,-112,73.5,-111,-115,,,8.5,-116,-108,44.5,-115,-111,,,9.5,73.5,8.5,44.5
+charleston-southern-vs-longwood,Charleston Southern,Longwood,ncaab/237491420,fanatics,2027-01-01 03:01:57,2027-01-01 05:46:30,1.5,-110,-110,79.5,-110,-110,,,,,,,,,,,2.5,79.5,,
+fairfield-vs-rider,Fairfield,Rider,ncaab/236939280,fanatics,2027-01-01 03:01:57,2027-01-01 05:46:30,-5.5,-105,-115,66.5,-110,-110,,,,,,,,,,,-5.5,66.5,,
+presbyterian-vs-radford,Presbyterian,Radford,ncaab/237491450,fanduel,2027-01-01 05:46:30,2027-01-01 05:46:30,1.5,-120,-104,65.5,-115,-111,,,0.5,-112,-112,37.5,-108,-118,,,1.5,65.5,0.5,37.5
