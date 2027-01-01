@@ -86,10 +86,13 @@ eastern-illinois-vs-southeast-missouri-state|Fade3,2026-12-31 16:17,Test: fade a
 eastern-kentucky-vs-west-florida|Fade3,2026-12-31 16:47,Test: fade all three,Eastern Kentucky @ West Florida,Spread,h,West Florida -1.5,-1.5,1.833,54.5,all three liked the other side,2026-12-31 17:00,eastern-kentucky-vs-west-florida,lost
 eastern-washington-vs-southern-utah|Fade3,2026-12-31 16:47,Test: fade all three,Southern Utah @ Eastern Washington,Spread,a,Southern Utah +5.5,5.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,eastern-washington-vs-southern-utah,lost
 georgia-southern-vs-louisiana|Fade3,2026-12-31 14:47,Test: fade all three,Louisiana @ Georgia Southern,Spread,a,Louisiana -1.5,-1.5,1.855,53.9,all three liked the other side,2026-12-31 15:00,georgia-southern-vs-louisiana,lost
-iona-vs-siena|Fade3,2027-01-01 13:32,Test: fade all three,Iona @ Siena,Spread,a,Iona +7.5,7.5,1.917,52.2,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
-belmont-vs-uic|Fade3,2027-01-01 13:32,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.926,51.9,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
+iona-vs-siena|Fade3,2027-01-01 13:47,Test: fade all three,Iona @ Siena,Spread,a,Iona +7.5,7.5,1.917,52.2,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
+belmont-vs-uic|Fade3,2027-01-01 13:47,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.926,51.9,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
 jacksonville-state-vs-middle-tennessee|Fade3,2026-12-31 16:47,Test: fade all three,Middle Tennessee @ Jacksonville State,Spread,a,Middle Tennessee +1.5,1.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,jacksonville-state-vs-middle-tennessee,won
-manhattan-vs-merrimack|Fade3,2027-01-01 13:32,Test: fade all three,Merrimack @ Manhattan,Spread,a,Merrimack -4.5,-4.5,1.971,50.7,all three liked the other side,2027-01-01 14:00,manhattan-vs-merrimack,
-arizona-vs-iowa-state|Fade3,2027-01-01 13:32,Test: fade all three,Arizona @ Iowa State,Spread,h,Iowa State -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-02 12:00,arizona-vs-iowa-state,
-kansas-vs-west-virginia|Fade3,2027-01-01 13:32,Test: fade all three,West Virginia @ Kansas,Spread,h,Kansas -8.5,-8.5,1.980,50.5,all three liked the other side,2027-01-02 13:30,kansas-vs-west-virginia,
-indiana-vs-usc|Fade3,2027-01-01 13:32,Test: fade all three,USC @ Indiana,Spread,a,USC +6.5,6.5,1.909,52.4,all three liked the other side,2027-01-02 14:00,indiana-vs-usc,
+manhattan-vs-merrimack|Fade3,2027-01-01 13:47,Test: fade all three,Merrimack @ Manhattan,Spread,a,Merrimack -4.5,-4.5,1.971,50.7,all three liked the other side,2027-01-01 14:00,manhattan-vs-merrimack,
+arizona-vs-iowa-state|Fade3,2027-01-01 13:47,Test: fade all three,Arizona @ Iowa State,Spread,h,Iowa State -1.5,-1.5,1.943,51.5,all three liked the other side,2027-01-02 12:00,arizona-vs-iowa-state,
+kansas-vs-west-virginia|Fade3,2027-01-01 13:47,Test: fade all three,West Virginia @ Kansas,Spread,h,Kansas -8.5,-8.5,1.980,50.5,all three liked the other side,2027-01-02 13:30,kansas-vs-west-virginia,
+indiana-vs-usc|Fade3,2027-01-01 13:47,Test: fade all three,USC @ Indiana,Spread,a,USC +6.5,6.5,1.909,52.4,all three liked the other side,2027-01-02 14:00,indiana-vs-usc,
+unc-asheville-vs-usc-upstate|Fade3,2027-01-01 13:47,Test: fade all three,UNC Asheville @ USC Upstate,Spread,a,UNC Asheville -1.5,-1.5,1.935,51.7,all three liked the other side,2027-01-01 14:00,unc-asheville-vs-usc-upstate,
+iowa-vs-ohio-state|Fade3,2027-01-01 13:47,Test: fade all three,Ohio State @ Iowa,Spread,a,Ohio State +2.5,2.5,1.885,53.1,all three liked the other side,2027-01-02 12:00,iowa-vs-ohio-state,
+seton-hall-vs-xavier|Fade3,2027-01-01 13:47,Test: fade all three,Seton Hall @ Xavier,Spread,h,Xavier -8.5,-8.5,1.885,53.1,all three liked the other side,2027-01-02 12:00,seton-hall-vs-xavier,
