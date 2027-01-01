@@ -11,6 +11,7 @@ All times are Eastern, 12-hour. Information only, not betting advice.
 import tags as tg
 import systems
 import csv
+import glob
 import html
 import io
 import math
@@ -45,12 +46,16 @@ NOW = now_et()
 
 
 def read_rows():
-    raw = open(LOG, "rb").read()
-    try:
-        txt = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        txt = raw.decode("cp1252")
-    return list(csv.DictReader(io.StringIO(txt)))
+    """Every saved reading this season: the finished months' files (splits_log_2026-11.csv, ...) and then the current one."""
+    out = []
+    for path in sorted(glob.glob("splits_log_[0-9][0-9][0-9][0-9]-[0-9][0-9].csv")) + [LOG]:
+        raw = open(path, "rb").read()
+        try:
+            txt = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            txt = raw.decode("cp1252")
+        out += csv.DictReader(io.StringIO(txt))
+    return out
 
 
 def read_tips():
