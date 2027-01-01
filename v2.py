@@ -789,8 +789,9 @@ def join_tests(L):
     for mk, pick, _ in L:
         by.setdefault(mk, []).append(pick)
     note = ""
-    if any(len(set(x)) > 1 for x in by.values()):
-        note = "<p class='sub'><b>These tests disagree.</b> They take opposite sides, so the clean move is to skip it.</p>"
+    bad = [{"s": "spread", "t": "total", "m": "money line"}.get(k, k) for k, x in by.items() if len(set(x)) > 1]
+    if bad:
+        note = f"<p class='sub'><b>The {' and '.join(bad)} tests disagree.</b> They take opposite sides, so skip {'that bet' if len(bad) == 1 else 'those bets'}.</p>"
     elif any(len(x) > 1 for x in by.values()):
         note = "<p class='sub'><b>Same bet more than once.</b> Count it as one bet, not two.</p>"
     return "".join(h for _, _, h in L) + note
@@ -2460,6 +2461,16 @@ class Men:
             out.append(("mfav", f"{A if at < 0 else H} to win", z[2 if at < 0 else 3]))
         return out
 
+    def march_games(self):
+        """{game: 'conf' or 'ncaa'} for the March games ahead, for the private page to check at its own numbers."""
+        out = {}
+        for s, t in self.up:
+            bk = self.books.get(s) or {}
+            st = march_stage(bk.get("note") or "", bk.get("conf"), bk.get("neutral"))
+            if st and MARCH_START <= t.strftime("%Y-%m-%d") < MARCH_END:
+                out[s] = st
+        return out
+
     def march_list(self):
         L = [(k, self.sy.gid(" @ ".join(self.teams[s])), pick, " @ ".join(self.teams[s]), when, p) for s, when in self.up for k, pick, p in self.march_fit(s)]
         return march_cards(MARCH, self.march(), L, self.now)
@@ -2482,7 +2493,7 @@ class Men:
         F, t = self.neut()
         if not t:
             return ""
-        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2], "jan": JAN_PAST[0][2][:2]}, "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "form": {s: form_short(self.sy.gid(" @ ".join(self.teams[s]))) for s, _ in self.up if form_short(self.sy.gid(" @ ".join(self.teams[s])))}, "jan": {"line": JAN_LINE, "games": self.jan_games()}, "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
+        return "<!--bars " + __import__("json").dumps({"tests": {"price": OV_PRICE, "neut": NEUT_PAST["all"][:2], "jan": JAN_PAST[0][2][:2], **{k: T["past"][0][2][:2] for k, T in MARCH.items()}}, "march": self.march_games(), "sizes": [[*b[:3], *b[3]] for b in NEUT_SIZE], "form": {s: form_short(self.sy.gid(" @ ".join(self.teams[s]))) for s, _ in self.up if form_short(self.sy.gid(" @ ".join(self.teams[s])))}, "jan": {"line": JAN_LINE, "games": self.jan_games()}, "neut": {"start": NEUT_START, "games": {s: f for s, f in F.items() if {1, 2} & set(f)}}}) + "-->"
 
     def neut_list(self):
         t = self.neut()[1]
@@ -2865,7 +2876,8 @@ class Women:
         try:
             pt = past_tests()
             rule["overs"] = [*OVERS, *pt["overs"], OV_PRICE]                                         # an older Kalshi script reads this one
-            rule["tests"] = {"price": OV_PRICE, "range": OVERS, **pt}
+            rule["tests"] = {"price": OV_PRICE, "range": OVERS, **pt, **{k: T["past"][0][2][:2] for k, T in MARCHW.items()}}
+            rule["march"] = {r["event_id"]: k for r in self.up for k in [marchw_fits(r.get("note") or "", r.get("conf"))] if k and MARCH_START <= r["date"] < MARCH_END}
             F, R_ = self.systems()
             if R_:                                                                                  # W1 to W3: past records, and per game the days of rest and the home team's last cover
                 rule["tests"].update({k: w_all(t) for k, t in R_.items()})
