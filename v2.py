@@ -189,6 +189,37 @@ MARCH = {
                  foot="Needs about 78% to break even at an average price of 1.29. Decided once, after the conference tournaments. Expect about 55 to 70 bets.")}
 
 
+# women's March tests, fixed on 2027-01-01 from postseason_games_w.csv (2022 to 2026, live lines left out). wund: any conference tournament game, take the under. wover: first round of the NCAA tournament, take the over.
+MARCHW = {
+    "wund": dict(name="Conference tournament under", floor=1.87, decide="2027-03-17", rule="In women's conference tournaments, take the under, whatever the total is.",
+                 skip="Conference tournaments only. Skip the NCAA tournament and the WNIT.", know="It won in all five years we checked. Books may adjust, and women's totals often have low betting limits.",
+                 past=(("All five years", "2022 to 2026", (579, 402, 116.2)), ("2026", "", (56, 37, 13.8)), ("2025", "", (111, 76, 21.1)), ("2024", "", (124, 82, 26.2)), ("2023", "", (158, 118, 25.8)), ("2022", "", (130, 89, 29.3))),
+                 foot="Needs about 53% to break even. Decided once, after the conference tournaments. Expect about 90 to 270 bets, depending on how many games get a total."),
+    "wover": dict(name="NCAA first-round over", floor=1.87, decide="2027-03-24", rule="In the first round of the women's NCAA tournament, take the over.",
+                  skip="First round only. Skip the First Four and every later round.", know="Four winning years and one even one. It's only 32 games a year, and we found it after looking.",
+                  past=(("All five years", "2022 to 2026", (94, 64, 20.2)), ("After the first round", "Not in the test", (71, 84, -20.4))),
+                  foot="Needs about 53% to break even. Decided once, after the first round. Expect about 32 bets, so one year won't settle it.")}
+
+
+def marchw_fits(note, conf):
+    """'wund', 'wover' or None for a women's game, from ESPN's name for the event."""
+    if re.search(r"NCAA Women's", note):
+        return "wover" if re.search(r"1st Round|First Round", note) else None
+    if not note or re.search(r"NIT|WBIT|WBI|Invitation|Classic", note):
+        return None
+    return "wund" if conf == "1" else None
+
+
+def marchw_tests(now=None):
+    L = {k: [] for k in MARCHW}
+    for r in nba.read("postseason_games_w.csv") if os.path.exists("postseason_games_w.csv") else []:
+        a, h, tot, k = num(r["away_score"]), num(r["home_score"]), num(r["total"]), marchw_fits(r["note"], r["conf"])
+        if None in (a, h, tot) or not k or a + h == tot or not MARCH_START <= r["date_et"] < MARCH_END or re.search("live|accuscore", r["provider"], re.I):
+            continue
+        L[k].append(((a + h < tot) == (k == "wund"), dec(r["under_px" if k == "wund" else "over_px"]) or 1.91))
+    return march_grade(MARCHW, L, now)
+
+
 def march_stage(note, conf, neutral):
     """'ncaa', 'conf' or None, from ESPN's name for the event."""
     if re.search(r"Men's Basketball Championship", note) and re.search(r"Region|First Four|Final Four|National|^NCAA|^Men's", note):
@@ -208,7 +239,7 @@ def march_fav(stage, line):
 
 def march_tests(now=None):
     """{test: n, w, u, and the verdict once its date has come}: this season's finished games only."""
-    L, today = {k: [] for k in MARCH}, (now or datetime.now(ET)).strftime("%Y-%m-%d")
+    L = {k: [] for k in MARCH}
     for r in nba.read("postseason_games.csv") if os.path.exists("postseason_games.csv") else []:
         a, h, line, tot = num(r["away_score"]), num(r["home_score"]), num(r["spread_away"]), num(r["total"])
         if None in (a, h) or not MARCH_START <= r["date_et"] < MARCH_END:
@@ -220,22 +251,44 @@ def march_tests(now=None):
             p = dec(r["ml_away" if line < 0 else "ml_home"])
             if p:
                 L["mfav"].append(((a > h) == (line < 0), p))
+    return march_grade(MARCH, L, now)
+
+
+def march_grade(T, L, now=None):
+    """{test: n, w, u, and the verdict once its date has come}."""
+    today = (now or datetime.now(ET)).strftime("%Y-%m-%d")
     out = {}
     for k, X in L.items():
         n, u = len(X), [p - 1 if x else -1 for x, p in X]
         out[k] = {"n": n, "w": sum(x for x, _ in X), "u": sum(u)}
-        if n > 1 and today >= MARCH[k]["decide"]:
+        if n > 1 and today >= T[k]["decide"]:
             m = sum(u) / n
             se = (sum((x - m) ** 2 for x in u) / (n - 1) / n) ** 0.5
             out[k]["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= TEST_Z * se else "Not proven"
     return out
 
 
-def march_rows(k, r):
+def march_rows(T, r):
     row = lambda a, b, x, c: (f"<span class='l'><b>{a}</b>{b}</span>" + cell(f"{x[0]}-{x[1]}", f"{x[2] if abs(x[2]) >= 0.05 else 0:+.1f}u" if sum(x[:2]) else "", c)
                               + cell(f"{100 * x[0] / sum(x[:2]):.0f}%" if sum(x[:2]) else chr(8211), "", c))
-    return ("<div class='t'><span></span><b>Record</b><b>Win %</b>" + "".join(row(a, b, x, "w" if i == 0 else "g") for i, (a, b, x) in enumerate(MARCH[k]["past"]))
+    return ("<div class='t'><span></span><b>Record</b><b>Win %</b>" + "".join(row(a, b, x, "w" if i == 0 else "g") for i, (a, b, x) in enumerate(T["past"]))
             + row("This March", "", (r["w"], r["n"] - r["w"], r["u"]), "g") + "</div>")
+
+
+def march_cards(T, R, L, now):
+    """The March test boxes on a sport's page. L = [(test, card id, pick, teams, tip, price)] for the games that fit right now. Nothing shows before MARCH_START."""
+    if not MARCH_START <= now.strftime("%Y-%m-%d") < "2027-04-15" or not R:
+        return ""
+    out = ""
+    for k, t_ in T.items():
+        t, X = R[k], [x for x in L if x[0] == k]
+        rows = "".join(f"<a class='row' href='#{i}'><span><b>{E(pick)}</b><span>{E(teams)} \u00b7 {nba.t12(tip)}</span></span><em>{f'{p:.2f}' if p else ''}</em></a>" for _, i, pick, teams, tip, p in X)
+        if len(X) > 5:
+            rows = f"<details><summary>{len(X)} games right now</summary><div>{rows}</div></details>"
+        end = f"<p><b>Test result: {t['verdict']}.</b></p>" if "verdict" in t else ""
+        out += (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>{t_['name']}</h2><p class='sub'>{t_['rule']} In testing, not picks.</p>"
+                + (f"<div>{rows}</div>" if rows else "" if end else "<p>No game fits right now.</p>") + end + march_rows(t_, t) + f"<p class='sub'>{t_['foot']}</p></section></div>")
+    return out
 
 
 def jan_rows(r):
@@ -2408,18 +2461,8 @@ class Men:
         return out
 
     def march_list(self):
-        if not MARCH_START <= self.now.strftime("%Y-%m-%d") < "2027-04-15" or not self.march():
-            return ""
-        out = ""
-        for k, T in MARCH.items():
-            t, L = self.march()[k], [(s, when, x) for s, when in self.up for x in self.march_fit(s) if x[0] == k]
-            rows = "".join(f"<a class='row' href='#{self.sy.gid(' @ '.join(self.teams[s]))}'><span><b>{E(x[1])}</b><span>{E(' @ '.join(self.teams[s]))} \u00b7 {nba.t12(when)}</span></span><em>{f'{x[2]:.2f}' if x[2] else ''}</em></a>" for s, when, x in L)
-            if len(L) > 5:
-                rows = f"<details><summary>{len(L)} games right now</summary><div>{rows}</div></details>"
-            end = f"<p><b>Test result: {t['verdict']}.</b></p>" if "verdict" in t else ""
-            out += (f"<div class='list' style='margin-top:12px'><section class='card' style='gap:10px'><h2>{T['name']}</h2><p class='sub'>{T['rule']} In testing, not picks.</p>"
-                    + (f"<div>{rows}</div>" if rows else "" if end else "<p>No game fits right now.</p>") + end + march_rows(k, t) + f"<p class='sub'>{T['foot']}</p></section></div>")
-        return out
+        L = [(k, self.sy.gid(" @ ".join(self.teams[s])), pick, " @ ".join(self.teams[s]), when, p) for s, when in self.up for k, pick, p in self.march_fit(s)]
+        return march_cards(MARCH, self.march(), L, self.now)
 
     def jan_list(self):
         t = self.jan()
@@ -2645,7 +2688,28 @@ class Women:
             pick, p = self.side_price(r, side)
             t = self.systems()[1][k]
             out.append(("s", pick, test_tag(f"{k.upper()}: {WSYS[k][1]}", pick, p, w_all(t), rec(t), WSYS[k][2] + " Take " + ("the favorite" if k == "w2" else "the points") + ".", self.SKIP[k], know, OV_PRICE)))
+        x = self.march_fit(r)
+        if x:
+            T = MARCHW[x[0]]
+            out.append(("t", x[1], test_tag(T["name"], x[1], x[2], T["past"][0][2], rec(self.march()[x[0]]), T["rule"], T["skip"], T["know"], T["floor"])))
         return join_tests(out)
+
+    def march(self):
+        if not hasattr(self, "_march"):
+            try:
+                self._march = marchw_tests(self.now)
+            except Exception as e:                                                                 # the tests never stop the page
+                print("women's March tests skipped:", repr(e)[:160])
+                self._march = {}
+        return self._march
+
+    def march_fit(self, r):
+        """(test, pick, price or None) for the women's March tests, or None."""
+        tot = num(r["total"])
+        if FROZEN[0] or tot is None or not MARCH_START <= r["date"] < MARCH_END or not self.march():
+            return None
+        k = marchw_fits(r.get("note") or "", r.get("conf"))
+        return (k, f"{'Under' if k == 'wund' else 'Over'} {tot:g}", dec(r["px_under" if k == "wund" else "px_over"])) if k else None
 
     def systems(self):
         """(facts per game, record per system) for W1 to W3, or empty ones if anything goes wrong: these tests never stop the page."""
@@ -2790,6 +2854,7 @@ class Women:
         b += f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How our model has done</h2><p class='sub'>By how far we were from the closing line. Mostly from replaying past games, so the live record matters more.</p></div><div class='t'><span></span><b>Spread</b><b>Total</b>{rows}</div></section></div>"
         b += "<div class='list' style='margin-top:12px'><a class='btn' href='ncaaw_report.html'>Results report</a></div>"
         near = sorted({r["date"] for r in W})[:3]
+        b += march_cards(MARCHW, self.march(), [(x[0], f"g{r['event_id']}", x[1], f"{r['away']} {'vs' if r['neutral'] == '1' else '@'} {r['home']}", datetime.fromisoformat(r["tip"]).astimezone(ET), x[2]) for r in self.up for x in [self.march_fit(r)] if x], self.now)
         b += self.system_list([r for r in W if r["date"] in near])
         L = [h for _, _, h in sorted(C, key=lambda x: (not x[1], x[0]))]
         L += [self.waiting(r) for r in W if r["date"] in near]

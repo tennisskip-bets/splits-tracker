@@ -29,7 +29,7 @@ WARREN = "https://www.warrennolan.com/womens-college-basketball/d1/{}/predict/wi
 SAO = ("ncaaw", "wncaab", "ncaawb", "womens-college-basketball")
 F = ["event_id", "date", "tip", "away_id", "home_id", "away", "home", "neutral", "our_spread", "our_total", "out_away", "out_home", "wn_spread", "wn_total",
      "open_spread", "open_total", "first_spread", "first_total", "first_seen", "first_our_spread", "first_our_total", "first_px_away", "first_px_home",
-     "spread", "total", "px_away", "px_home", "px_over", "px_under", "ml_away", "ml_home", "seen", "away_score", "home_score"]
+     "spread", "total", "px_away", "px_home", "px_over", "px_under", "ml_away", "ml_home", "seen", "away_score", "home_score", "conf", "note"]
 BANDS = (("0–1.9", 0, 2), ("2–3.9", 2, 4), ("4–5.9", 4, 6), ("6+", 6, 99))
 # A plain link. Kalshi's numbers stay in the private project; this page never reads or shows them.
 KALSHI = ("<p style='margin:0 0 12px'><a href='https://github.com/tennisskip-bets/kalshi-tracker#readme' style='display:inline-block;padding:8px 14px;border-radius:9px;"
@@ -86,7 +86,8 @@ def schedule(now, notes):
                 st = (ev.get("status") or c.get("status") or {}).get("type") or {}
                 nm = lambda s: t[s]["team"].get("location") or t[s]["team"].get("displayName") or ""
                 out[str(ev["id"])] = dict(event_id=str(ev["id"]), date=f"{tip - timedelta(hours=4):%Y-%m-%d}", tip=tip, away_id=str(t["away"]["team"]["id"]), home_id=str(t["home"]["team"]["id"]),
-                                          away=nm("away"), home=nm("home"), neutral="1" if c.get("neutralSite") else "0", state=st.get("name", ""),
+                                          away=nm("away"), home=nm("home"), neutral="1" if c.get("neutralSite") else "0", conf="1" if c.get("conferenceCompetition") else "0",
+                                          note=" | ".join(n.get("headline") or "" for n in c.get("notes") or [] if n.get("headline")), state=st.get("name", ""),
                                           final=bool(st.get("completed")), away_score=num(t["away"].get("score")), home_score=num(t["home"].get("score")), odds=odds_of(c))
             except (KeyError, ValueError, TypeError) as e:
                 print("event skipped", repr(e)[:100])
@@ -336,7 +337,7 @@ def main(now=None, sched=None, model=None, wn=None):
         r = rows.get(i)
         if g["tip"] > now and "POSTPONED" not in g["state"] and "CANCELED" not in g["state"]:
             r = rows.setdefault(i, {k: "" for k in F})
-            r.update(event_id=i, date=g["date"], tip=g["tip"].isoformat(timespec="minutes"), away_id=g["away_id"], home_id=g["home_id"], away=g["away"], home=g["home"], neutral=g["neutral"])
+            r.update(event_id=i, date=g["date"], tip=g["tip"].isoformat(timespec="minutes"), away_id=g["away_id"], home_id=g["home_id"], away=g["away"], home=g["home"], neutral=g["neutral"], conf=g["conf"], note=g["note"])
             if M and g["away_id"] in M.ix and g["home_id"] in M.ix:
                 a, b, xa, xh = M.project(g["away_id"], g["home_id"], g["date"], g["neutral"] == "1")
                 r.update(our_spread=f"{a:.1f}", our_total=f"{b:.1f}", out_away=f"{xa:.1f}", out_home=f"{xh:.1f}")
