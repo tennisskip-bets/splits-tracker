@@ -1,18 +1,18 @@
 {
  "season": "2026-12-31 23:45",
- "run": "2026-12-31 23:45",
+ "run": "2027-01-01 00:00",
  "note": [
-  "Box scores: 4 of 4 new games loaded",
-  "2026-12-31: 0 games before tip-off, splits for 0 (0 from their own pages)",
   "2027-01-01: 6 games before tip-off, splits for 3 (3 from their own pages)",
-  "NBA report Thu 11:30 PM: 26 of 30 teams filed",
+  "2027-01-02: 10 games before tip-off, splits for 0 (0 from their own pages)",
+  "Scoring averages: 506 players",
+  "NBA report Thu 11:45 PM: 26 of 30 teams filed",
   "Injuries: 0 status changes this run",
-  "ESPN BPI: saved for 6 of 6 games",
-  "Early totals: 1 new"
+  "ESPN BPI: saved for 16 of 16 games",
+  "Early totals: 0 new"
  ],
  "finished": 506,
- "log_rows": 2056,
- "players": "2026-12-31",
+ "log_rows": 2066,
+ "players": "2027-01-01",
  "espn_n": 126,
  "official_check": {
   "2026-11-19 warriors": "not submitted",
@@ -66,17 +66,8 @@
   "2026-11-20 lakers": "not submitted"
  },
  "official_ok": "2026-12-24 13:24",
- "official_last": "2026-12-31 23:30",
+ "official_last": "2026-12-31 23:45",
  "own_page": [
-  "2026-12-31_bucks-vs-hawks",
-  "2026-12-31_cavaliers-vs-clippers",
-  "2026-12-31_heat-vs-thunder",
-  "2026-12-31_hornets-vs-spurs",
-  "2026-12-31_kings-vs-nets",
-  "2026-12-31_knicks-vs-suns",
-  "2026-12-31_lakers-vs-pelicans",
-  "2026-12-31_magic-vs-pacers",
-  "2026-12-31_nuggets-vs-timberwolves",
   "2027-01-01_76ers-vs-bucks",
   "2027-01-01_celtics-vs-jazz",
   "2027-01-01_mavericks-vs-rockets"
