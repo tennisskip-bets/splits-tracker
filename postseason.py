@@ -1,10 +1,11 @@
-"""One-time download: every men's Division I game from March 1 through the national title game, last five seasons, with its event name
+"""March download, men and women: every Division I game from March 1 through the national title game, with its event name
 ("NCAA Men's Basketball Championship - South Region - 1st Round"), seeds, final score and closing line.
 
-Writes postseason_games.csv and postseason_status.txt. It never touches season_games.csv, so no record on the site changes.
+Writes postseason_games.csv (men), postseason_games_w.csv (women) and postseason_status.txt. The last five seasons are fetched once.
+From March 1 to mid-April it also refreshes the current season, which grades the March tests. It never touches season_games.csv, so no record on the site changes.
 Safe to run again: it only asks for what is still missing. Uses the same ESPN reader as season.py.
 
-Env: POST_SEASONS (default "2026,2025,2024,2023,2022": the year the season ends).
+Env: POST_SEASONS, to ask for certain seasons again (the year the season ends).
 """
 import os
 import time
@@ -14,9 +15,9 @@ from datetime import date, datetime, timedelta
 
 import season as s
 
-OUT, STATUS = "postseason_games.csv", "postseason_status.txt"
+OUTS, STATUS = {"mens": "postseason_games.csv", "womens": "postseason_games_w.csv"}, "postseason_status.txt"
 FIELDS = s.GAME_FIELDS + ["tip_et", "stage", "note", "seed_away", "seed_home"]
-BUDGET = 1200                                                       # seconds
+BUDGET = 900                                                       # seconds
 
 
 def day_games(d):
@@ -50,11 +51,16 @@ def day_games(d):
     return True, out
 
 
-def main():
-    t0 = time.time()
-    seasons = [x.strip() for x in os.environ.get("POST_SEASONS", "2026,2025,2024,2023,2022").split(",") if x.strip()]
-    G = {r["event_id"]: r for r in s.read_csv(OUT)}
-    days = [date(int(y), 3, 1) + timedelta(days=i) for y in seasons for i in range(41)]
+def league(which, url, core):
+    """Fetch what's missing for one league and return the lines for the status file."""
+    t0, out, today = time.time(), OUTS[which], datetime.now(s.ET).date()
+    s.SB_URL, s.CORE = (x.replace("mens-college", which + "-college") for x in (url, core))
+    G = {r["event_id"]: r for r in s.read_csv(out)}
+    have = Counter(r["season"] for r in G.values())
+    ask = [x.strip() for x in os.environ.get("POST_SEASONS", "").split(",") if x.strip()] or [str(y) for y in range(2026, 2021, -1) if not have[str(y)]]
+    if date(today.year, 3, 1) <= today <= date(today.year, 4, 20) and str(today.year) not in ask:
+        ask.insert(0, str(today.year))
+    days = [d for y in ask for i in range(41) for d in [date(int(y), 3, 1) + timedelta(days=i)] if d <= today]
     missed = []
     with ThreadPoolExecutor(4) as ex:
         for d, (ok, L) in zip(days, ex.map(day_games, days)):
@@ -72,16 +78,25 @@ def main():
                 g.update(r[1], odds_checked="1")
     rows = sorted(G.values(), key=lambda g: (g["date_et"], g["event_id"]))
     if rows:
-        s.write(OUT, FIELDS, rows)
-    say = [f"Postseason download {datetime.now(s.ET):%Y-%m-%d %I:%M %p} ET", f"Games: {len(rows)}. Lines still to check: {sum(g.get('odds_checked') != '1' for g in rows)}. Days ESPN didn't answer: {', '.join(missed) or 'none'}"]
-    for y in seasons:
+        s.write(out, FIELDS, rows)
+    say = [f"{'Men' if which == 'mens' else 'Women'}: {len(rows)} games. Asked for: {', '.join(ask) or 'nothing new'}. Lines still to check: {sum(g.get('odds_checked') != '1' for g in rows)}. Days ESPN didn't answer: {', '.join(missed) or 'none'}"]
+    n = lambda X: sum(g.get("spread_away") not in (None, "") for g in X)
+    for y in sorted({g["season"] for g in rows}, reverse=True):
         L = [g for g in rows if g["season"] == y]
-        N = [g for g in L if "ncaa" in g["note"].lower()]
-        n = lambda X: sum(g.get("spread_away") not in (None, "") for g in X)
-        say.append(f"{y}: {len(L)} games, {n(L)} with a spread, {sum(g.get('total') not in (None, '') for g in L)} with a total. NCAA tournament: {len(N)} games, {n(N)} with a spread. Line from: "
+        N = [g for g in L if "basketball championship" in g["note"].lower() and g["stage"] == "3"]
+        say.append(f"  {y}: {len(L)} games, {n(L)} with a spread, {sum(g.get('total') not in (None, '') for g in L)} with a total. NCAA tournament: {len(N)} games, {n(N)} with a spread. Line from: "
                    + ", ".join(f"{k or 'none'} {v}" for k, v in Counter(g.get("provider", "") for g in L).most_common(4)))
     notes = Counter(g["note"].split(" - ")[0].split(" | ")[0] for g in rows)
-    say.append("Event names: " + "; ".join(f"{k or '(none)'} {v}" for k, v in notes.most_common(60)))
+    return say + ["  Event names: " + "; ".join(f"{k or '(none)'} {v}" for k, v in notes.most_common(60))]
+
+
+def main():
+    say, url, core = [f"Postseason download {datetime.now(s.ET):%Y-%m-%d %I:%M %p} ET"], s.SB_URL, s.CORE
+    for which in OUTS:
+        try:
+            say += league(which, url, core)
+        except Exception as e:                                       # one league never stops the other
+            say.append(f"{which}: stopped, {repr(e)[:200]}")
     open(STATUS, "w", encoding="utf-8").write("\n".join(say) + "\n")
     print("\n".join(say))
 

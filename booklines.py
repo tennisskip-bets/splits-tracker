@@ -23,7 +23,7 @@ URL = ("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-ba
        "?dates={ymd}&groups=50&limit=400")
 FIELDS = ["slug", "away", "home", "provider", "first_line_away", "first_total", "first_seen_et",
           "line_away", "total", "last_seen_et", "conf", "neutral",
-          "ml_away", "ml_home", "first_ml_away", "first_ml_home"]
+          "ml_away", "ml_home", "first_ml_away", "first_ml_home", "note"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/124.0 Safari/537.36"}
 
@@ -101,7 +101,8 @@ def parse_event(ev):
     return {"away": names(away_t), "home": names(home_t), "t1": names(away_t), "t2": names(home_t),
             "provider": (odds.get("provider") or {}).get("name", ""), "line_away": line_away, "total": total,
             "ml_away": ml_a, "ml_home": ml_h,
-            "conf": "1" if comp.get("conferenceCompetition") else "0", "neutral": "1" if comp.get("neutralSite") else "0"}
+            "conf": "1" if comp.get("conferenceCompetition") else "0", "neutral": "1" if comp.get("neutralSite") else "0",
+            "note": " | ".join(n.get("headline") or "" for n in comp.get("notes") or [] if n.get("headline"))}
 
 
 def fmt(x):
@@ -158,7 +159,7 @@ def main(now=None, payloads=None):
                "ml_away": fmt(g.get("ml_away")) or prev.get("ml_away", ""),
                "ml_home": fmt(g.get("ml_home")) or prev.get("ml_home", ""),
                "first_ml_away": prev.get("first_ml_away", ""), "first_ml_home": prev.get("first_ml_home", ""),
-               "conf": g.get("conf", prev.get("conf", "")), "neutral": g.get("neutral", prev.get("neutral", ""))}
+               "conf": g.get("conf", prev.get("conf", "")), "neutral": g.get("neutral", prev.get("neutral", "")), "note": g.get("note", prev.get("note", ""))}
         if not row["first_line_away"] and row["line_away"]:
             row["first_line_away"], row["first_seen_et"] = row["line_away"], prev.get("first_seen_et") or stamp
         if not row["first_total"] and row["total"]:
