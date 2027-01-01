@@ -72,6 +72,7 @@ california-baptist-vs-uc-santa-barbara|Spread,2026-12-31 18:16,NCAAB,UC Santa Ba
 2027-01-01_mavericks-vs-rockets/401910239|Spread,2026-12-31 22:31,NBA,Mavericks @ Rockets,Spread,a,Mavericks +15.5,15.5,1.94,51.5,our model 116-87,2027-01-01 20:30,2027-01-01_mavericks-vs-rockets/401910239,
 401922066|Spread,2027-01-01 07:58,NCAAW,Iowa @ Michigan State,Spread,h,Michigan State +6.5,6.5,1.89,52.8,our model 181-149,2027-01-01 14:00,401922066,
 401922068|Spread,2027-01-01 07:58,NCAAW,Oregon @ Penn State,Spread,a,Oregon -14.5,-14.5,1.93,51.9,our model 181-149,2027-01-01 16:00,401922068,
+2027-01-01_clippers-vs-raptors/401910237|Spread,2027-01-01 10:17,NBA,Clippers @ Raptors,Spread,a,Clippers +9.5,9.5,1.93,51.9,our model 116-87,2027-01-01 19:30,2027-01-01_clippers-vs-raptors/401910237,
 austin-peay-vs-queens-university|Fade3,2026-12-31 13:59,Test: fade all three,Austin Peay @ Queens University,Spread,a,Austin Peay +7.5,7.5,1.962,51.0,all three liked the other side,2026-12-31 14:00,austin-peay-vs-queens-university,lost
 louisiana-monroe-vs-old-dominion|Fade3,2026-12-31 13:59,Test: fade all three,Louisiana-Monroe @ Old Dominion,Spread,a,Louisiana-Monroe +13.5,13.5,1.901,52.6,all three liked the other side,2026-12-31 14:00,louisiana-monroe-vs-old-dominion,won
 abilene-christian-vs-north-florida|Fade3,2026-12-31 15:47,Test: fade all three,North Florida @ Abilene Christian,Spread,h,Abilene Christian -7.5,-7.5,1.962,51.0,all three liked the other side,2026-12-31 16:00,abilene-christian-vs-north-florida,lost
@@ -79,10 +80,9 @@ eastern-illinois-vs-southeast-missouri-state|Fade3,2026-12-31 16:17,Test: fade a
 eastern-kentucky-vs-west-florida|Fade3,2026-12-31 16:47,Test: fade all three,Eastern Kentucky @ West Florida,Spread,h,West Florida -1.5,-1.5,1.833,54.5,all three liked the other side,2026-12-31 17:00,eastern-kentucky-vs-west-florida,lost
 eastern-washington-vs-southern-utah|Fade3,2026-12-31 16:47,Test: fade all three,Southern Utah @ Eastern Washington,Spread,a,Southern Utah +5.5,5.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,eastern-washington-vs-southern-utah,lost
 georgia-southern-vs-louisiana|Fade3,2026-12-31 14:47,Test: fade all three,Louisiana @ Georgia Southern,Spread,a,Louisiana -1.5,-1.5,1.855,53.9,all three liked the other side,2026-12-31 15:00,georgia-southern-vs-louisiana,lost
-iona-vs-siena|Fade3,2027-01-01 10:02,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.885,53.1,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
-belmont-vs-uic|Fade3,2027-01-01 10:02,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.926,51.9,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
+iona-vs-siena|Fade3,2027-01-01 10:17,Test: fade all three,Iona @ Siena,Spread,a,Iona +8.5,8.5,1.885,53.1,all three liked the other side,2027-01-01 15:00,iona-vs-siena,
+belmont-vs-uic|Fade3,2027-01-01 10:17,Test: fade all three,UIC @ Belmont,Spread,a,UIC -1.5,-1.5,1.926,51.9,all three liked the other side,2027-01-01 17:00,belmont-vs-uic,
 jacksonville-state-vs-middle-tennessee|Fade3,2026-12-31 16:47,Test: fade all three,Middle Tennessee @ Jacksonville State,Spread,a,Middle Tennessee +1.5,1.5,1.893,52.8,all three liked the other side,2026-12-31 17:00,jacksonville-state-vs-middle-tennessee,won
-manhattan-vs-merrimack|Fade3,2027-01-01 10:02,Test: fade all three,Merrimack @ Manhattan,Spread,a,Merrimack -4.5,-4.5,1.971,50.7,all three liked the other side,2027-01-01 14:00,manhattan-vs-merrimack,
-fairfield-vs-rider|Fade3,2027-01-01 10:02,Test: fade all three,Fairfield @ Rider,Spread,h,Rider +8.5,8.5,1.943,51.5,all three liked the other side,2027-01-01 19:00,fairfield-vs-rider,
-unc-asheville-vs-usc-upstate|Fade3,2027-01-01 10:02,Test: fade all three,UNC Asheville @ USC Upstate,Spread,a,UNC Asheville -1.5,-1.5,2.010,49.8,all three liked the other side,2027-01-01 14:00,unc-asheville-vs-usc-upstate,
-arizona-vs-iowa-state|Fade3,2027-01-01 10:02,Test: fade all three,Arizona @ Iowa State,Spread,h,Iowa State -1.5,-1.5,1.935,51.7,all three liked the other side,2027-01-02 12:00,arizona-vs-iowa-state,
+manhattan-vs-merrimack|Fade3,2027-01-01 10:17,Test: fade all three,Merrimack @ Manhattan,Spread,a,Merrimack -4.5,-4.5,1.971,50.7,all three liked the other side,2027-01-01 14:00,manhattan-vs-merrimack,
+fairfield-vs-rider|Fade3,2027-01-01 10:17,Test: fade all three,Fairfield @ Rider,Spread,h,Rider +8.5,8.5,1.943,51.5,all three liked the other side,2027-01-01 19:00,fairfield-vs-rider,
+arizona-vs-iowa-state|Fade3,2027-01-01 10:17,Test: fade all three,Arizona @ Iowa State,Spread,h,Iowa State -1.5,-1.5,1.935,51.7,all three liked the other side,2027-01-02 12:00,arizona-vs-iowa-state,
