@@ -1,10 +1,9 @@
 {
  "season": "2027-01-01 20:45",
- "run": "2027-01-01 21:39",
+ "run": "2027-01-01 21:45",
  "note": [
   "2027-01-01: 0 games before tip-off, splits for 0 (0 from their own pages)",
   "2027-01-02: 10 games before tip-off, splits for 5 (5 from their own pages)",
-  "NBA report Fri 9:30 PM: 29 of 32 teams filed",
   "Injuries: 0 status changes this run",
   "ESPN BPI: saved for 10 of 10 games",
   "Early totals: 0 new"
@@ -12,7 +11,7 @@
  "finished": 507,
  "log_rows": 2308,
  "players": "2027-01-01",
- "espn_n": 132,
+ "espn_n": 133,
  "official_check": {
   "2026-11-19 warriors": "not submitted",
   "2026-11-19 grizzlies": "not submitted",
