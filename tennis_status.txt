@@ -1,8 +1,8 @@
-Tennis run 2027-01-02 07:50 AM ET
-Matches listed: 277. Projected: 65.
-Left out: lower level or exhibition 138; no tournament named 32; doubles 20; player not in our data 9; started or more than 5 days away 3; too little history 1; listed twice 1
+Tennis run 2027-01-02 10:28 AM ET
+Matches listed: 312. Projected: 72.
+Left out: lower level or exhibition 162; doubles 26; no tournament named 22; player not in our data 13; started or more than 5 days away 4; too little history 3; listed twice 2
 Ace lines: 1 players, 0 leans
-Winner prices: 57 of 65 matches, 21 winner test bets open, 0-0 graded
+Winner prices: 66 of 72 matches, winner test turned down
 WTA: 551 players, 27555 matches, results through 2027-01-02
-ATP: 481 players, 29339 matches, results through 2027-01-02
-Graded so far: 10
+ATP: 481 players, 29340 matches, results through 2027-01-02
+Graded so far: 11
