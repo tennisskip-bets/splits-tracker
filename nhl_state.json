@@ -1,10 +1,5 @@
 {
  "own_page": [
-  "2027-01-01_blackhawks-vs-bruins",
-  "2027-01-01_devils-vs-ducks",
-  "2027-01-01_flyers-vs-sharks",
-  "2027-01-01_panthers-vs-predators",
-  "2027-01-01_penguins-vs-wild",
   "2027-01-02_avalanche-vs-golden-knights",
   "2027-01-02_blackhawks-vs-stars",
   "2027-01-02_blue-jackets-vs-bruins",
@@ -20,18 +15,19 @@
   "2027-01-02_maple-leafs-vs-sharks",
   "2027-01-02_oilers-vs-red-wings"
  ],
- "run": "2027-01-01 23:45",
+ "run": "2027-01-02 00:00",
  "note": [
-  "2027-01-01: 0 games before puck drop, splits for 0 (0 from their own pages)",
   "2027-01-02: 14 games before puck drop, splits for 14 (14 from their own pages)",
-  "Starting goalies posted for 14 games",
-  "Injuries: 99 listed league-wide",
-  "Our model priced 14 games (641 games played this season)",
-  "Early lines: 0 new",
-  "First period: priced 14 of 14 games from the total and money line",
+  "2027-01-03: 5 games before puck drop, splits for 0 (0 from their own pages)",
+  "Starting goalies posted for 19 games",
+  "Injuries: 111 listed league-wide",
+  "Player minutes and points: 839 skaters",
+  "Our model priced 19 games (646 games played this season)",
+  "Early lines: 8 new",
+  "First period: priced 19 of 19 games from the total and money line",
   "Regulation prices: saved 0, matched 0 of 5 games in the NHL feed",
   "Regulation feed sample: keys ['awayTeam', 'gameId', 'gameType', 'homeTeam', 'startTimeUTC'], id 2026020650, away FLA, start 2027-01-01T19:00:00Z, odds [{'description': 'MONEY_LINE_3_WAY', 'value': -170.0, 'qualifier': 'Draw'}, {'description': 'MONEY_LINE_3_WAY', 'value': 400.0, 'qualifier': ''}]"
  ],
- "players": "2027-01-01",
+ "players": "2027-01-02",
  "nda_try": "2027-01-01 23:15"
 }
