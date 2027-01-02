@@ -16,17 +16,18 @@
   "2027-01-02_oilers-vs-red-wings",
   "2027-01-03_oilers-vs-penguins"
  ],
- "run": "2027-01-02 16:00",
+ "run": "2027-01-02 16:15",
  "note": [
   "2027-01-02: 12 games before puck drop, splits for 12 (12 from their own pages)",
   "2027-01-03: 5 games before puck drop, splits for 1 (1 from their own pages)",
   "Starting goalies posted for 17 games",
-  "Injuries: 110 listed league-wide",
+  "Injuries: 98 listed league-wide",
   "Our model priced 17 games (646 games played this season)",
+  "NHL Daily Analytics: saved 12 of 14 games on its 2027-01-02 slate",
   "Early lines: 0 new",
   "First period: priced 17 of 17 games from the total and money line",
   "Regulation prices: saved 12, matched 12 of 14 games in the NHL feed"
  ],
  "players": "2027-01-02",
- "nda_try": "2027-01-02 15:15"
+ "nda_try": "2027-01-02 16:15"
 }
