@@ -5359,3 +5359,6 @@ ts,sport,ref,tip,market,line,a,b
 2027-01-02 05:46:44,NCAAB,georgia-southern-vs-southern-miss,2027-01-02 15:00,spread,3.5,-113,-107
 2027-01-02 05:46:44,NCAAB,saint-louis-vs-st-bonaventure,2027-01-02 16:00,spread,9.5,-105,-115
 2027-01-02 05:46:44,NCAAB,delaware-vs-liberty,2027-01-02 18:00,spread,9.5,-101,-120
+2027-01-02 06:00:56,NBA,2027-01-02_heat-vs-pelicans,2027-01-02 19:00,spread,-6.5,-117,-103
+2027-01-02 06:00:56,NBA,2027-01-02_heat-vs-pelicans,2027-01-02 19:00,total,231.5,-105,-115
+2027-01-02 06:00:56,NBA,2027-01-02_nets-vs-warriors,2027-01-02 20:30,spread,7.5,-104,-116
