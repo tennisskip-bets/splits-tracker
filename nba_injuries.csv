@@ -13,10 +13,10 @@ game,team,player,status,src,asof
 2027-01-02_cavaliers-vs-hornets,Hornets,,,NBA,2027-01-01 22:00:00
 2027-01-02_cavaliers-vs-hornets,Hornets,Coby White,Out,NBA,2027-01-01 22:00:00
 2027-01-02_cavaliers-vs-hornets,Hornets,Kon Knueppel,Out,NBA,2027-01-01 22:00:00
-2027-01-02_celtics-vs-trail-blazers,Celtics,,,ESPN,2027-01-01 22:06:53
-2027-01-02_celtics-vs-trail-blazers,Celtics,Devin Carter,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_celtics-vs-trail-blazers,Celtics,Jayson Tatum,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_celtics-vs-trail-blazers,Celtics,Mitchell Robinson,Out,ESPN,2027-01-01 22:06:53
+2027-01-02_celtics-vs-trail-blazers,Celtics,,,ESPN,2027-01-01 22:15:27
+2027-01-02_celtics-vs-trail-blazers,Celtics,Devin Carter,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_celtics-vs-trail-blazers,Celtics,Jayson Tatum,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_celtics-vs-trail-blazers,Celtics,Mitchell Robinson,Out,ESPN,2027-01-01 22:15:27
 2027-01-02_celtics-vs-trail-blazers,Trail Blazers,,,NBA,2027-01-01 22:00:00
 2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Ja Morant,Questionable,NBA,2027-01-01 22:00:00
 2027-01-02_celtics-vs-trail-blazers,Trail Blazers,Shaedon Sharpe,Out,NBA,2027-01-01 22:00:00
@@ -28,15 +28,15 @@ game,team,player,status,src,asof
 2027-01-02_hawks-vs-mavericks,Hawks,Jalen Johnson,Out,NBA,2027-01-01 22:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Jock Landale,Out,NBA,2027-01-01 22:00:00
 2027-01-02_hawks-vs-mavericks,Hawks,Mouhamed Gueye,Out,NBA,2027-01-01 22:00:00
-2027-01-02_hawks-vs-mavericks,Mavericks,,,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Caleb Martin,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Cooper Flagg,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Daniel Gafford,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Dereck Lively II,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Jett Howard,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Kyrie Irving,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,P.J. Washington,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_hawks-vs-mavericks,Mavericks,Tobi Lawal,Out,ESPN,2027-01-01 22:06:53
+2027-01-02_hawks-vs-mavericks,Mavericks,,,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Caleb Martin,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Cooper Flagg,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Daniel Gafford,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Dereck Lively II,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Jett Howard,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Kyrie Irving,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,P.J. Washington,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_hawks-vs-mavericks,Mavericks,Tobi Lawal,Out,ESPN,2027-01-01 22:15:27
 2027-01-02_heat-vs-pelicans,Heat,,,NBA,2027-01-01 22:00:00
 2027-01-02_heat-vs-pelicans,Heat,Pelle Larsson,Probable,NBA,2027-01-01 22:00:00
 2027-01-02_heat-vs-pelicans,Heat,Tim Hardaway Jr.,Questionable,NBA,2027-01-01 22:00:00
@@ -45,14 +45,14 @@ game,team,player,status,src,asof
 2027-01-02_heat-vs-pelicans,Pelicans,Michael Porter Jr.,Questionable,NBA,2027-01-01 22:00:00
 2027-01-02_heat-vs-pelicans,Pelicans,Saddiq Bey,Probable,NBA,2027-01-01 22:00:00
 2027-01-02_heat-vs-pelicans,Pelicans,Zion Williamson,Probable,NBA,2027-01-01 22:00:00
-2027-01-02_jazz-vs-thunder,Jazz,,,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Ace Bailey,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Chucky Hepburn,Day-To-Day,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Darryn Peterson,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Harrison Ingram,Day-To-Day,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Jaxson Hayes,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Josh Green,Out,ESPN,2027-01-01 22:06:53
-2027-01-02_jazz-vs-thunder,Jazz,Jusuf Nurkic,Out,ESPN,2027-01-01 22:06:53
+2027-01-02_jazz-vs-thunder,Jazz,,,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Ace Bailey,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Chucky Hepburn,Day-To-Day,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Darryn Peterson,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Harrison Ingram,Day-To-Day,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Jaxson Hayes,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Josh Green,Out,ESPN,2027-01-01 22:15:27
+2027-01-02_jazz-vs-thunder,Jazz,Jusuf Nurkic,Out,ESPN,2027-01-01 22:15:27
 2027-01-02_jazz-vs-thunder,Thunder,,,NBA,2027-01-01 22:00:00
 2027-01-02_jazz-vs-thunder,Thunder,Ajay Mitchell,Out,NBA,2027-01-01 22:00:00
 2027-01-02_jazz-vs-thunder,Thunder,Cason Wallace,Out,NBA,2027-01-01 22:00:00
