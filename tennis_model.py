@@ -2,6 +2,8 @@
 
 Ace rate per serve point = tour and surface base x venue x how often this player serves aces x how often this opponent gets aced.
 Since January 2027 the last 10 matches nudge the rate, and the spread around the average depends on the ace rate.
+Our own Elo (overall and by surface, from the same match files) is mixed with each player's serve and return numbers for the chance to win.
+It doesn't touch the ace numbers: on 2025 matches it didn't make them any better.
 Match length comes from playing the match out point by point 1,500 times with each player's serve-point win rate.
 Only ratings we work out ourselves are saved in this project (tennis_state.json). The raw match files are read and thrown
 away, because their owners allow personal use but not reposting.
@@ -17,17 +19,19 @@ import time
 import unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timezone
+from functools import lru_cache
 
 STATE = "tennis_state.json"
 CACHE = "tennis_cache"
 FIRST = 2016
-P = {"wta": dict(hl=250, K=2, Ks=60, Kr=10, Kv=150, hp=450, Kp=100, Kq=600, adj=1.0, scale={"3": 0.9246}, bw=.56, sp=(.1462, .035, -.759), form=.085),
-     "atp": dict(hl=250, K=4, Ks=60, Kr=20, Kv=150, hp=300, Kp=200, Kq=300, adj=1.016, scale={"3": 0.935, "5": 0.912}, bw=.635, sp=(.0863, .07, -.977), form=.151)}
+P = {"wta": dict(hl=250, K=2, Ks=60, Kr=10, Kv=150, hp=450, Kp=100, Kq=600, adj=1.0, scale={"3": 0.9246}, bw=.56, sp=(.1462, .035, -.759), form=.085, mix=(.415, .417)),
+     "atp": dict(hl=250, K=4, Ks=60, Kr=20, Kv=150, hp=300, Kp=200, Kq=300, adj=1.016, scale={"3": 0.935, "5": 0.912}, bw=.635, sp=(.0863, .07, -.977), form=.151, mix=(.408, .387))}
 BASE = {"wta": {"Hard": .040, "Clay": .026, "Grass": .050}, "atp": {"Hard": .095, "Clay": .065, "Grass": .115}}
 SITE = "https://stats.tennismylife.org/data/"
 WTA_OLD = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/main/wta/wta_matches_{}.csv"
 ATP_OLD = "https://raw.githubusercontent.com/Tennismylife/TML-Database/master/{}.csv"
 SURF = ("Hard", "Clay", "Grass")
+ROUND = {"RR": 1, "R128": 1, "R64": 2, "R32": 3, "R16": 4, "QF": 5, "SF": 6, "BR": 6, "F": 7}
 
 
 def plain(s):
@@ -104,11 +108,12 @@ def parse(text):
         if s not in SURF:
             continue
         a, b = r["winner_name"], r["loser_name"]
+        won = nrm(a)
         if nrm(a) > nrm(b):
             a, b, w, l = b, a, l, w
         big = r["tourney_level"] == "G" or int(float(r["draw_size"] or 32)) >= 96
         R.append(dict(D=D, end=D + (14 if big else 7), surf=s, ven=nrm(re.sub(r"\d", "", r["tourney_name"])), tn=r["tourney_name"], a=nrm(a), b=nrm(b),
-                      an=a, bn=b, A=w, B=l, score=re.sub(r"\s", "", r["score"] or ""), bad=bool(re.search("RET|W/O|DEF|ABN|Def|ret", r["score"] or ""))))
+                      an=a, bn=b, A=w, B=l, win=won, ro=ROUND.get((r.get("round") or "").strip(), 0), score=re.sub(r"\s", "", r["score"] or ""), bad=bool(re.search("RET|W/O|DEF|ABN|Def|ret", r["score"] or ""))))
     return R
 
 
@@ -150,6 +155,7 @@ class Ratings:
         for k in self.PARTS:
             setattr(self, k, defaultdict(Dec))
         self.F = defaultdict(list)                                       # each match: (aces hit, aces expected from the rating going in)
+        self.E, self.EN = defaultdict(lambda: 1500.0), defaultdict(int)  # Elo, and matches behind it: key is the player, or player|surface
         self.N, self.names, self.vens, self.through, self.count = defaultdict(list), {}, {}, 0, 0
 
     def base(self, s, t):
@@ -210,7 +216,35 @@ class Ratings:
         """Each match is learned about once its event is over (or today), as in the test."""
         for r in sorted(R, key=lambda r: min(r["end"], today)):
             self.learn(r, min(r["end"], today))
+        for r in sorted(R, key=lambda r: (min(r["end"], today), r["D"], r["ro"])):
+            self.elo_learn(r)
         return self
+
+    # ---- our own Elo, overall and by surface, worked out from the same match files
+    def elo_learn(self, r):
+        w, l = r["win"], r["b"] if r["win"] == r["a"] else r["a"]
+        for x, y in ((w, l), (w + "|" + r["surf"], l + "|" + r["surf"])):
+            p = elo_win(self.E[x], self.E[y])
+            kx, ky = (250 / (self.EN[k] + 5) ** .4 for k in (x, y))
+            self.E[x] += kx * (1 - p)
+            self.E[y] -= ky * (1 - p)
+            self.EN[x] += 1
+            self.EN[y] += 1
+
+    def elos(self, x, s):
+        """(overall, surface blend: half overall, half this surface only)"""
+        e = self.E[x] if x in self.E else 1500.0
+        return e, (e + (self.E[x + "|" + s] if x + "|" + s in self.E else 1500.0)) / 2
+
+    def winner(self, a, b, surf, bo, pa, pb):
+        """Chance a beats b: serve and return numbers mixed with court Elo (which is half overall Elo). None if the saved state has no Elo yet."""
+        if not self.E:
+            return None
+        (ea, sa), (eb, sb) = self.elos(a, surf), self.elos(b, surf)
+        sv, eo, es = match_win(round(pa, 3), round(pb, 3), bo), five(elo_win(ea, eb), bo), five(elo_win(sa, sb), bo)
+        lg = lambda p: math.log(min(.995, max(.005, p)) / (1 - min(.995, max(.005, p))))
+        z = sum(w * lg(p) for w, p in zip(self.p["mix"], (sv, es)))
+        return dict(p=1 / (1 + math.exp(-z)), serve=sv, elo=eo, selo=es, ea=ea, eb=eb, sa=sa, sb=sb)
 
     def recent(self, x):
         """Multiplier for the last 10 matches: aces hit against aces expected, held back toward 1. Tested on 2018-2025 (January 2027)."""
@@ -230,6 +264,7 @@ class Ratings:
         out["info"] = {x: [self.names[x], len(self.N[x]), sum(u > today - 365 for u, _ in self.N[x]),
                            round(sum(a for u, a in self.N[x] if u > today - 365), 1), self.N[x][-1][0],
                            round(sum(a for a, _ in self.F[x]), 1), round(sum(e for _, e in self.F[x]), 2)] for x in live}
+        out["E"] = {k: [round(v, 1), self.EN[k]] for k, v in self.E.items() if k.split("|")[0] in live}
         out.update(vens={k: v for k, v in self.vens.items() if v[2] > today - 1500}, through=self.through, count=self.count)
         return out
 
@@ -238,6 +273,8 @@ class Ratings:
         self = cls(tour)
         for k in cls.PARTS:
             getattr(self, k).update({a: Dec(*b) for a, b in j[k].items()})
+        for k, (v, n) in (j.get("E") or {}).items():
+            self.E[k], self.EN[k] = v, n
         self.info, self.vens, self.through, self.count = j["info"], j["vens"], j["through"], j["count"]
         return self
 
@@ -264,6 +301,65 @@ def refresh(today=None):
             notes.append(f"{tour.upper()} results could not be refreshed, so its ratings are the last saved ones.")
     json.dump(new, open(STATE, "w", encoding="utf-8"), separators=(",", ":"))
     return {k: Ratings.restore(k, v) for k, v in new.items()}, recent, notes
+
+
+# ---------------------------------------------------------------- who wins
+def elo_win(a, b):
+    return 1 / (1 + 10 ** ((b - a) / 400))
+
+
+def five(p, bo):
+    """Elo's chance is for best of three. In best of five the better player wins more often."""
+    if bo != 5:
+        return p
+    lo, hi = 0.0, 1.0
+    for _ in range(30):                             # the chance to win one set that gives this best-of-three chance
+        s = (lo + hi) / 2
+        lo, hi = (s, hi) if s * s * (3 - 2 * s) < p else (lo, s)
+    return s ** 3 * (10 - 15 * s + 6 * s * s)
+
+
+def hold(p):
+    q = 1 - p
+    return p ** 4 * (1 + 4 * q + 10 * q * q) + 20 * (p * q) ** 3 * p * p / (p * p + q * q)
+
+
+@lru_cache(None)
+def set_win(p, r):
+    """Chance the first server wins a set. p and r: each player's chance to win a point on serve."""
+    T, G = {}, {}
+    hp, hr = hold(p), hold(r)
+
+    def tb(i, j):
+        if i >= 7 and i - j >= 2:
+            return 1.0
+        if j >= 7 and j - i >= 2:
+            return 0.0
+        if i == j and i >= 12:
+            w, l = p * (1 - r), (1 - p) * r
+            return w / (w + l)
+        if (i, j) not in T:
+            x = p if ((i + j + 1) // 2) % 2 == 0 else 1 - r
+            T[i, j] = x * tb(i + 1, j) + (1 - x) * tb(i, j + 1)
+        return T[i, j]
+
+    def g(i, j):
+        if i >= 6 and i - j >= 2:
+            return 1.0
+        if j >= 6 and j - i >= 2:
+            return 0.0
+        if i == j == 6:
+            return tb(0, 0)
+        if (i, j) not in G:
+            x = hp if (i + j) % 2 == 0 else 1 - hr
+            G[i, j] = x * g(i + 1, j) + (1 - x) * g(i, j + 1)
+        return G[i, j]
+    return g(0, 0)
+
+
+def match_win(pa, pb, bo):
+    s = (set_win(pa, pb) + 1 - set_win(pb, pa)) / 2
+    return s * s * (3 - 2 * s) if bo == 3 else s ** 3 * (10 - 15 * s + 6 * s * s)
 
 
 # ---------------------------------------------------------------- one match
@@ -328,6 +424,7 @@ def project(R, a, b, surf, ven, bo, t, seed="", last=7):
     ra, rb = ra * R.recent(a), rb * R.recent(b)
     clip = lambda x: min(.82, max(.38, x))
     pa, pb = clip(w0 + R.pw(a, t) - R.pr(b, t)), clip(w0 + R.pw(b, t) - R.pr(a, t))
+    win = R.winner(a, b, surf, bo, pa, pb)
     cells = defaultdict(lambda: [0, 0, 0])
     S = play(pa, pb, bo, seed=seed, last=last)
     for x, y in S:
@@ -353,7 +450,7 @@ def project(R, a, b, surf, ven, bo, t, seed="", last=7):
                         break
                     T[i + j] += u * fb[j]
     mean = lambda f: sum(i * x for i, x in enumerate(f))
-    return {"a": A, "b": B, "tot": T, "ma": mean(A), "mb": mean(B), "mt": mean(T), "more": more, "tie": tie, "pa": pa, "pb": pb}
+    return {"a": A, "b": B, "tot": T, "ma": mean(A), "mb": mean(B), "mt": mean(T), "more": more, "tie": tie, "pa": pa, "pb": pb, "win": win}
 
 
 def over(f, line):

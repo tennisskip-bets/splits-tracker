@@ -1,6 +1,6 @@
 """Tennis aces page: upcoming matches, projected aces, fair prices, and the record as results come in.
 
-Match list and ace lines: PropLine (free plan, two requests per run, key from the PROPLINE_KEY secret). Results: TennisMyLife files.
+Match list and ace lines: PropLine (free plan, three requests per run, key from the PROPLINE_KEY secret). Results: TennisMyLife files.
 A projection and its sportsbook line can change until the match starts, then both are locked and graded.
 Only one line per player is kept (the most common one, with the best price on each side), never the full price feed.
 """
@@ -19,7 +19,8 @@ import tennis_model as tm
 ET = ZoneInfo("America/New_York")
 LOG, OUT, STATUS = "tennis_log.csv", "docs/tennis.html", "tennis_status.txt"
 FIELDS = ["id", "tour", "start", "tournament", "surface", "best_of", "a", "b", "ka", "kb", "pa", "pb", "pt", "avg_a", "avg_b", "more_a",
-          "lo_a", "hi_a", "lo_b", "hi_b", "lo_t", "hi_t", "n_a", "n_b", "made", "act_a", "act_b", "result"] + [f"{k}_{x}" for x in "ab" for k in ("line", "over", "obook", "under", "ubook", "mkt", "pover", "ppush", "lean", "seen")]
+          "lo_a", "hi_a", "lo_b", "hi_b", "lo_t", "hi_t", "n_a", "n_b", "made", "act_a", "act_b", "result"] + [f"{k}_{x}" for x in "ab" for k in ("line", "over", "obook", "under", "ubook", "mkt", "pover", "ppush", "lean", "seen")] + [
+          "won", "win", "serve", "selo", "ea", "eb", "sa", "sb", "wp_a", "wbook_a", "wp_b", "wbook_b", "wmkt", "wn", "wseen", "t_side", "t_p", "t_price", "t_book", "t_mkt", "t_seen"]
 SKIP = ("itf", "utr", "exhibition", "challenger", "125", "junior", "legends", "wheelchair")
 SLAMS = {"australianopen": "Australian Open", "rolandgarros": "Roland Garros", "frenchopen": "Roland Garros", "wimbledon": "Wimbledon", "usopen": "US Open"}
 ALIAS = {"asbclassic": "auckland", "frenchopen": "rolandgarros", "bnpparibasopen": "indianwells", "miamiopen": "miami", "internazionali": "rome", "italianopen": "rome",
@@ -29,6 +30,10 @@ LEAN, FAR = .05, .12          # a lean needs a 5%+ edge at the best price; 12+ p
 PICKEM = {"prizepicks", "underdog", "sleeper", "dabble", "parlayplay", "betr", "chalkboard", "draftkings_pick6"}      # their prices aren't real odds on one pick
 BOOKS = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "betrivers": "BetRivers", "hardrock": "Hard Rock", "hard_rock": "Hard Rock", "hardrockbet": "Hard Rock",
          "betonline": "BetOnline", "thescorebet": "theScore", "espnbet": "ESPN Bet", "prizepicks": "PrizePicks"}
+# Winner test. Set January 2, 2027, before any results. Back a player the first time our chance is at least WIN_EDGE points above what the best price needs, at WIN_MAX or less,
+# when both have THIN+ main-tour matches in the last year and have played in the last IDLE days. That first price is kept and graded. A match that isn't finished is no bet.
+WIN_EDGE, WIN_MAX, WIN_N = 3.0, 5.0, 100
+WIN_BOOKS = {"draftkings", "fanduel", "betmgm", "fanatics", "betrivers", "bovada", "betonline", "hardrock", "hard_rock", "hardrockbet", "thescorebet", "thescore", "espnbet", "caesars"}
 E = html.escape
 
 CSS = """:root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--text2:#5d5d58;--muted:#6b6b66;--line:#e3e3df;--accent:#2f6fd6;--warn:#8a5a00;--warnbg:#fbf0d9}
@@ -87,6 +92,59 @@ def fetch_aces(notes):
         j = fetch(n, "odds", "ace lines were not refreshed", markets="player_aces")
     notes += n
     return j
+
+
+def fetch_winners(notes):
+    n = []
+    j = fetch(n, "odds", "match winner prices were not refreshed", markets="h2h", bookmakers="all")
+    if j is None and any("code 4" in x and "429" not in x for x in n):
+        n = []
+        j = fetch(n, "odds", "match winner prices were not refreshed", markets="h2h")
+    notes += n
+    return j
+
+
+def winner_prices(data, M, rate):
+    """{match id: the best price on each player, and the sportsbooks' average chance for player a with their cut taken out}."""
+    ev, got = {m["eid"]: m for m in M}, {}
+    names = {t: Names(r.info) for t, r in rate.items()}
+    for g in data or []:
+        m = ev.get(str(g.get("id"))) or same_match(g, M, names)
+        if not m:
+            continue
+        for b in g.get("bookmakers") or []:
+            bk = str(b.get("key") or "").lower()
+            if bk not in WIN_BOOKS:
+                continue
+            for k in b.get("markets") or []:
+                if k.get("key") != "h2h" or k.get("suspended_at") or k.get("period"):
+                    continue
+                v = {}
+                for o in k.get("outcomes") or []:
+                    who, d = names[m["tour"]].find(str(o.get("name") or "")), dec(o.get("price"))
+                    if who in (m["a"], m["b"]) and d and 1 < d < 60:
+                        v["a" if who == m["a"] else "b"] = d
+                if len(v) == 2 and 1.0 <= 1 / v["a"] + 1 / v["b"] < 1.25:       # both sides, and a normal sportsbook cut
+                    got.setdefault(m["id"], {})[bk] = v
+    out = {}
+    for i, B in got.items():
+        q = {b: (1 / v["a"]) / (1 / v["a"] + 1 / v["b"]) for b, v in B.items()}
+        mid = sorted(q.values())[len(q) // 2]
+        B = {b: v for b, v in B.items() if abs(q[b] - mid) <= .10}               # one book far from the rest is usually a stale price
+        a, b = max(B, key=lambda x: B[x]["a"]), max(B, key=lambda x: B[x]["b"])
+        out[i] = dict(wp_a=round(B[a]["a"], 3), wbook_a=a, wp_b=round(B[b]["b"], 3), wbook_b=b, wmkt=round(sum(q[x] for x in B) / len(B), 4), wn=len(B))
+    return out
+
+
+def steady(m, rate):
+    """Both players have enough recent main-tour matches for the winner test."""
+    I, t = rate[m["tour"]].info, m["st"].date().toordinal()
+    return all(I[m[x]][2] >= THIN and t - I[m[x]][4] <= IDLE for x in "ab")
+
+
+def value(p, price):
+    """Points our chance is above what this price needs, or None."""
+    return None if not p or not price else 100 * (p - 1 / price)
 
 
 def dec(p):
@@ -177,10 +235,11 @@ class Names:
     """Finds a player from the way a sportsbook spells the name: full name, any order, or first initial plus surname."""
 
     def __init__(self, info):
-        self.full, self.sort, self.ini = {}, {}, {}
+        self.full, self.sort, self.ini, self.words = {}, {}, {}, {}
         for k, v in info.items():
             w = [x for x in re.split(r"[^a-z]+", tm.plain(v[0])) if x]
             self.full[k] = k
+            self.words[k] = w
             self.sort.setdefault("".join(sorted(w)), set()).add(k)
             for i in range(1, len(w)):
                 self.ini.setdefault((w[0][0], "".join(w[i:])), set()).add(k)
@@ -199,6 +258,10 @@ class Names:
                 c = self.ini.get((a, "".join(b)), set())
                 if len(c) == 1:
                     return next(iter(c))
+        if len(w) >= 2:                                             # a second surname that only one list uses: 'Daniel Merida' and 'Daniel Merida Aguilar'. Same first two names, and only one such player.
+            c = [k for k, v in self.words.items() if len(v) >= 2 and len(v) != len(w) and v[:min(len(v), len(w))] == w[:min(len(v), len(w))]]
+            if len(c) == 1:
+                return c[0]
         return None
 
 
@@ -276,7 +339,7 @@ def grade(log, recent, now):
         if hit:
             m = min(hit, key=lambda m: abs(m["D"] - d))
             x, y = (m["A"][0], m["B"][0]) if m["a"] == r["ka"] else (m["B"][0], m["A"][0])
-            r.update(act_a=int(x), act_b=int(y), result="unfinished" if m["bad"] else "done")
+            r.update(act_a=int(x), act_b=int(y), result="unfinished" if m["bad"] else "done", won="a" if m["win"] == r["ka"] else "b")
         elif today - d > 30:
             r["result"] = "no stats"
 
@@ -313,6 +376,19 @@ def settle(r, x):
     if a == line:
         return 0.0, L
     return (fl(r[f"{L}_{x}"]) - 1 if (a > line) == (L == "over") else -1.0), L
+
+
+def winner_test(log):
+    """The winner test: the first WIN_N finished bets decide it, once. Passed: units per bet at least 1.65 standard errors above zero. Turned down: no profit."""
+    L = sorted((r for r in log if r.get("t_side") and r["result"] == "done" and r.get("won")), key=lambda r: (r["start"], r["id"]))
+    u = [fl(r["t_price"]) - 1 if r["won"] == r["t_side"] else -1.0 for r in L]
+    out = dict(w=sum(x > 0 for x in u), l=sum(x < 0 for x in u), u=sum(u), n=len(u), need=sum(100 / fl(r["t_price"]) for r in L) / len(L) if L else 0, L=L)
+    if len(u) >= WIN_N:
+        v = u[:WIN_N]
+        m = sum(v) / WIN_N
+        se = (sum((x - m) ** 2 for x in v) / (WIN_N - 1) / WIN_N) ** .5
+        out["verdict"] = "Turned down" if m <= 0 else "Passed" if m >= 1.65 * se else "Not proven"
+    return out
 
 
 # ---------------------------------------------------------------- page
@@ -475,7 +551,7 @@ def page(now, cards, log, rate, notes, leans=""):
             f"</main><script>{JS}</script></body></html>")
 
 
-def main(now=None, events=None, refreshed=None, odds=None):
+def main(now=None, events=None, refreshed=None, odds=None, prices=None):
     now = now or datetime.now(timezone.utc)
     rate, recent, notes = refreshed or tm.refresh(now.date())
     if not rate:
@@ -488,11 +564,15 @@ def main(now=None, events=None, refreshed=None, odds=None):
     M.sort(key=lambda m: (m["st"], m["tn"]))
     cards, by, t = [], {r["id"]: r for r in log}, now.date().toordinal()
     if ev is not None:                                          # a match moved to another day gets a fresh id: drop its old, not yet started row
-        live = {(m["tour"], m["a"], m["b"]): m["id"] for m in M}
-        log = [r for r in log if r["result"] or when(r["start"]) <= now or live.get((r["tour"], r["ka"], r["kb"]), r["id"]) == r["id"]]
+        live = {(m["tour"], *sorted((m["a"], m["b"]))): m["id"] for m in M}
+        moved = {(r["tour"], *sorted((r["ka"], r["kb"]))): r for r in log if r.get("t_side") and not r["result"] and when(r["start"]) > now}
+        log = [r for r in log if r["result"] or when(r["start"]) <= now or live.get((r["tour"], *sorted((r["ka"], r["kb"]))), r["id"]) == r["id"]]
         by = {r["id"]: r for r in log}
     data = odds if odds is not None else fetch_aces(notes) if M else []
     found, stamp = ace_lines(data, M, rate), f"{now:%Y-%m-%dT%H:%M:%SZ}"
+    locked = moved if ev is not None else {}
+    wdata = prices if prices is not None else fetch_winners(notes) if M else []
+    wfound = winner_prices(wdata, M, rate)
     J, LB = {}, {}
     for m in M:
         R = rate[m["tour"]]
@@ -515,6 +595,21 @@ def main(now=None, events=None, refreshed=None, odds=None):
                    more_a=round(j["more"] / (1 - j["tie"]), 3), lo_a=q(j["a"], .1), hi_a=q(j["a"], .9), lo_b=q(j["b"], .1), hi_b=q(j["b"], .9), lo_t=q(j["tot"], .1), hi_t=q(j["tot"], .9),
                    n_a=ia[2], n_b=ib[2], made=f"{now:%Y-%m-%dT%H:%M:%SZ}", act_a="", act_b="", result="")
         row.update({f"{k}_{x}": LL.get(x, {}).get(k, "") for x in "ab" for k in ("line", "over", "obook", "under", "ubook", "mkt", "pover", "ppush", "lean", "seen")})
+        W, P = j.get("win"), wfound.get(m["id"])
+        if W:
+            row.update(win=round(W["p"], 4), serve=round(W["serve"], 4), selo=round(W["selo"], 4), **{k: round(W[k]) for k in ("ea", "eb", "sa", "sb")})
+        if P:
+            row.update(P, wseen=stamp)
+        elif wdata is not None:                                 # read fine but no price now: clear the old one. If it couldn't be read, the last prices stay.
+            row.update({k: "" for k in ("wp_a", "wbook_a", "wp_b", "wbook_b", "wmkt", "wn", "wseen")})
+        was = old if old.get("t_side") else locked.get((m["tour"], *sorted((m["a"], m["b"])))) or {}
+        if was.get("t_side"):                                   # already a test bet: keep its first price, even if the match moved a day or the players are listed the other way round
+            row.update({k: was[k] for k in ("t_p", "t_price", "t_book", "t_mkt", "t_seen")}, t_side=was["t_side"] if was["ka"] == m["a"] else "ab"[was["t_side"] == "a"])
+        elif W and P and steady(m, rate):
+            x = max("ab", key=lambda x: value(W["p"] if x == "a" else 1 - W["p"], P["wp_" + x]))
+            p = W["p"] if x == "a" else 1 - W["p"]
+            if value(p, P["wp_" + x]) >= WIN_EDGE and P["wp_" + x] <= WIN_MAX:
+                row.update(t_side=x, t_p=round(p, 4), t_price=P["wp_" + x], t_book=P["wbook_" + x], t_mkt=round(P["wmkt"] if x == "a" else 1 - P["wmkt"], 4), t_seen=stamp)
         if m["id"] in by:
             by[m["id"]].update(row)
         else:
@@ -530,6 +625,8 @@ def main(now=None, events=None, refreshed=None, odds=None):
     S = [f"Tennis run {now.astimezone(ET):%Y-%m-%d %I:%M %p} ET", f"Matches listed: {len(ev) if ev is not None else 'not read'}. Projected: {len(M)}.",
          "Left out: " + ("; ".join(f"{k} {n}" for k, n in why.most_common()) or "none")]
     S += [f"Ace lines: {sum(map(len, LB.values()))} players, {sum(bool(L['lean']) for v in LB.values() for L in v.values())} leans"]
+    T = winner_test(log)
+    S += [f"Winner prices: {len(wfound)} of {len(M)} matches, {sum(bool(r.get('t_side')) and not r['result'] for r in log)} winner test bets open, {T['w']}-{T['l']} graded"]
     S += [f"{k.upper()}: {len(r.info)} players, {r.count} matches, results through {date.fromordinal(r.through)}" for k, r in rate.items()]
     S += ["Graded so far: " + str(sum(r["result"] == "done" for r in log))] + [f"Note: {n}" for n in notes]
     open(STATUS, "w", encoding="utf-8").write("\n".join(S) + "\n")
