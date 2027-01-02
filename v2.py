@@ -2949,51 +2949,26 @@ class Tennis:
             self.note[i] = [html.unescape(re.sub(r"<[^>]+>", "", x)).replace("\u26A0\uFE0F ", "") for x in re.findall(r"<p class='note' style='margin:6px 0 0'>(.*?)</p>|$", c) + re.findall(r"<div class='t'>(.*?)</div>", c) if x]
         L = [z for r in self.log for x in "ab" for z in [tt.settle(r, x)] if z]
         self.leans = (sum(z[0] > 0 for z in L), sum(z[0] < 0 for z in L), sum(z[0] for z in L))
-        self.wt = tt.winner_test(self.log)
 
     def wins(self, r):
-        """Who wins: our chance against the sportsbook's. Returns (bet type, details, TEST button or '')."""
+        """Who wins: the sportsbook's chance first, ours beside it. No pick: betting the gaps lost money on past matches. Returns (bet type, details) or None."""
         tt, n = self.tt, lambda k: num(r.get(k) or "")
         A, B, p = tt.last(r["a"]), tt.last(r["b"]), n("win")
-        m = {"name": "Who wins", "wide": True, "a": A, "h": B, "pa": None, "ph": None, "hd": "", "yes": False}
         if p is None:
             return None
-        f = lambda v: cell(f"{100 * v:.0f}%", f"fair {1 / v:.2f}", "g")
-        fav, top = (A, p) if p >= .5 else (B, 1 - p)
-        rows = [("Our chance", "Fair price below", f(p), f(1 - p))]
-        pa, pb, q, s = n("wp_a"), n("wp_b"), n("wmkt"), r.get("t_side") or ""
-        m.update(st=f"{100 * top:.0f}% {fav}", pick=f"{fav} is more likely to win", why="No sportsbook price is posted yet. Anything above the fair price would be in our favor.")
-        if pa and pb and q is not None:
-            ga, hit = round(100 * p) - round(100 * q), {"a": "w", "b": "w"}.get(s, "")
-            rows += [("Sportsbook's chance", "Best price below", cell(f"{100 * q:.0f}%", f"{pa:.2f}", "g"), cell(f"{100 - round(100 * q)}%", f"{pb:.2f}", "g")),
-                     ("Gap", "Ours minus theirs", cell(f"{ga:+d}" if ga else "0", "points", "w" if s == "a" else "g"), cell(f"{-ga:+d}" if ga else "0", "points", "w" if s == "b" else "g"))]
-            best = max(tt.value(p, pa), tt.value(1 - p, pb))
-            m.update(pick="No value on either side", why=f"Neither price pays enough for the chance we give. We want at least {tt.WIN_EDGE:g} points to spare.")
-            if best >= tt.WIN_EDGE:
-                m.update(pick="We see a gap, but it's not a test bet", why="One player has too few recent matches for us to trust it, or the price is above 5.00.")
-            if {tt.book(r.get("wbook_a") or ""), tt.book(r.get("wbook_b") or "")} != {""}:
-                m["why"] += f" Best prices: {A} at {tt.book(r['wbook_a'])}, {B} at {tt.book(r['wbook_b'])}."
-        tag = ""
-        if s:
-            who, mine, got, now_ = (A, p, n("t_price"), pa) if s == "a" else (B, 1 - p, n("t_price"), pb)
-            floor = math.ceil(100 / max(mine - tt.WIN_EDGE / 100, .02)) / 100
-            m.update(st=f"Test: {who} {got:.2f}", pick=f"Test bet: {who} to win at {got:.2f}", why=f"We give {who} {100 * mine:.0f}%. That price only needs {need(got):.0f}%. We track it at {got:.2f}, the first price that qualified, from {tt.book(r['t_book'])}.")
-            w, l = self.wt["w"], self.wt["l"]
-            bar = self.wt["need"] or need(got)
-            short, long_, c = test_state(w, l, bar)
-            long_ = long_.replace("new games", "new matches").replace("new game has", "new match has").replace(", whatever the past record says", "")
-            far = f" We're {100 * (n('t_p') - n('t_mkt')):.0f} points from the sportsbooks here, so check for injury news first." if n("t_p") - n("t_mkt") >= .12 else ""
-            cheap = now_ and now_ < floor
-            go = (f"The best price is {now_:.2f} now, which is too low. Wait for {floor:.2f} or skip it." if cheap else f"Take {E(who)} to win at <strong>{floor:.2f} or better</strong>.{f' The best price now is {now_:.2f} at {E(tt.book(r[chr(119) + "book_" + s]))}.' if now_ else ''}<br>Skip it below that.")
-            tag = (f"<button type='button' class='tb' aria-expanded='false'><em>TEST</em><b><i>Winner value</i>{E(who)} to win<u class='{'l' if cheap else c}'>{'Price too low now' if cheap else short}</u></b><span><strong>{100 * mine:.0f}% chance</strong>{w}-{l} so far</span></button>"
-                   f"<div class='tx' hidden><p class='st {c}'><b>{short}.</b> {long_}</p><p>We back a player when our chance is at least {tt.WIN_EDGE:g} points above what the price needs.</p>"
-                   f"<div class='g3'><div class='y'><b>{100 * mine:.0f}%</b>our<br>chance</div><div><b>{need(now_ or got):.0f}%</b>needed<br>at {now_ or got:.2f}</div><div><b>{w}-{l}</b>test<br>so far</div></div><div class='go'><b>If you want to bet it</b>{go}</div>"
-                   f"<p><b>Worth knowing:</b> We have no past record against real prices for this one.{far or ' A big gap can mean we are missing something, like an injury.'}</p></div>")
+        pa, pb, q = n("wp_a"), n("wp_b"), n("wmkt")
+        priced = bool(pa and pb and q is not None)
+        top = q if priced else p
+        fav, top = (A, top) if top >= .5 else (B, 1 - top)
+        ours = ("Our chance", "For comparison only" if priced else "No price posted yet", cell(f"{100 * p:.0f}%", "", "g"), cell(f"{100 - round(100 * p)}%", "", "g"))
+        rows = ([("Sportsbook's chance", "Best price below", cell(f"{100 * q:.0f}%", f"{pa:.2f}", "g"), cell(f"{100 - round(100 * q)}%", f"{pb:.2f}", "g"))] if priced else []) + [ours]
+        m = {"name": "Who wins", "wide": True, "a": A, "h": B, "pa": None, "ph": None, "hd": "", "yes": False, "st": f"{100 * top:.0f}% {fav}", "pick": f"{fav} is the favorite at {100 * top:.0f}%",
+             "why": ("The sportsbook's chance is the better guide. " if priced else "This is our chance only. ") + "Don't bet because ours is different: that lost 10% for men and 6% for women on past matches."}
         g = lambda v: cell(f"{100 * v:.0f}%", "", "g")
         how = (f"<details style='margin-top:12px'><summary>How we got our chance</summary><div class='t' style='margin-top:10px'><span class='l'>Chance to win</span><b>{E(A)}</b><b>{E(B)}</b>"
                f"<span class='l'><b>Serve and return</b>From our ace model</span>{g(n('serve'))}{g(1 - n('serve'))}<span class='l'><b>{E(r['surface'])} court Elo</b>{n('sa'):.0f} vs {n('sb'):.0f}</span>{g(n('selo'))}{g(1 - n('selo'))}</div>"
                f"<p class='sub' style='margin-top:8px'>We mix the two about evenly. Elo rates players by who they beat. Court Elo is half this surface and half overall, which is {n('ea'):.0f} vs {n('eb'):.0f}. These are our own ratings from main-tour matches.</p></details>")
-        return {**m, "rows": rows}, how, tag
+        return {**m, "rows": rows}, how
 
     def sub(self):
         made = max((r["made"] for r in self.log if r["made"]), default="")
@@ -3036,37 +3011,32 @@ class Tennis:
             M = [(self.aces(r, "a"), ""), (self.aces(r, "b"), ""), (self.aces(r, "t"), ""), (more, "")]
             W = self.wins(r)
             if W:
-                M = [W[:2]] + M
+                M = [W] + M
             tour = "Women" if r["tour"] == "wta" else "Men"
             marks = f"<p class='sub' style='margin-top:-8px'>{E(r['tournament'])}, {tour.lower()}, {r['surface'].lower()}{', best of 5' if r['best_of'] == '5' else ''}</p>"
             notes = "".join(f"<p>{E(x)}</p>" for x in self.note.get(r["id"], []))
             lean = any(m.get("match") for m, _ in M)
-            out.append((lean, card(r["id"], f"{r['a']} vs {r['b']}", nba.t12(tip), M, f"<details><summary>Notes on this match</summary>{notes}</details>" if notes else "", marks, ["all", r["tour"]] + ["lean"] * lean + ["line"] * any(num(r["line_" + x]) is not None for x in "ab") + ["val"] * bool(W and W[2]), (tip.date() - self.now.date()).days, 2, W[2] if W else "")))
+            out.append((lean, card(r["id"], f"{r['a']} vs {r['b']}", nba.t12(tip), M, f"<details><summary>Notes on this match</summary>{notes}</details>" if notes else "", marks, ["all", r["tour"]] + ["lean"] * lean + ["line"] * any(num(r["line_" + x]) is not None for x in "ab"), (tip.date() - self.now.date()).days, 2)))
         return out
 
     def body(self, C, late=()):
         rec, (w, l, u) = self.tt.record(self.log), self.leans
         done = sum(v["m"] for v in rec.values())
-        b = tiles((len(C), "Matches projected"), (sum(x[0] for x in C), f"Ace leans against a sportsbook line. Record {w}-{l}"), (done, "Ace matches graded so far"), (f"{self.wt['w']}-{self.wt['l']}", f"Winner test, {self.wt['u']:+.1f} units" if self.wt["n"] else "Winner test, none graded yet"))
+        b = tiles((len(C), "Matches projected"), (sum(x[0] for x in C), "Ace leans against a sportsbook line"), (done, "Ace matches graded so far"), (f"{w}-{l}", "Ace leans graded"))
         rows = "".join(f"<span class='l'><b>{n}</b>{rec[t]['m']} matches</span>{cell(f'{rec[t]['miss']:.2f}', '', 'g')}{cell(f'{rec[t]['own']:.2f}', '', 'g')}" for t, n in (("wta", "Women"), ("atp", "Men")) if t in rec)
         rows = rows or f"<span class='l'><b>Women</b>Past test</span>{cell('1.65', '', 'g')}{cell('1.84', '', 'g')}<span class='l'><b>Men</b>Past test</span>{cell('2.76', '', 'g')}{cell('3.38', '', 'g')}"
         b += (f"<div class='list' style='margin-top:14px'><section class='card'><div><h2>How close we get</h2><p class='sub'>Average aces off per player, lower is better. {'Live results.' if rec else 'From our past test, until live matches are graded.'} It hasn't been tested against sportsbook lines.</p></div>"
               f"<div class='t'><span></span><b>Our number</b><b>Own average</b>{rows}</div></section></div>")
-        if self.wt["L"]:
-            b += "<div class='list' style='margin-top:14px'><details><summary>Winner test results</summary><div class='card' style='gap:0'>" + "".join(
-                f"<div class='row'><span><b>{E(self.tt.last(r[r['t_side']]))} to win</b> at {num(r['t_price']):.2f}<span>{E(r['a'])} vs {E(r['b'])}</span></span><em>{'Won' if r['won'] == r['t_side'] else 'Lost'}</em></div>" for r in self.wt["L"][::-1][:25]) + "</div></details></div>"
-        b += sec("Matches", "Tap Who wins for our chance and the price, or a player for aces.")
-        return b + finder((("all", "All"), ("wta", "Women"), ("atp", "Men"), ("val", "Winner test"), ("line", "Has an ace line"), ("lean", "Has an ace lean")), self.now, "".join(h for _, h in sorted(C, key=lambda x: not x[0])) or "<div class='card'>No main-tour matches listed right now.</div>", "Search a player", False, late)
+        b += sec("Matches", "Tap a player for aces, or Who wins for the sportsbook's chance.")
+        return b + finder((("all", "All"), ("wta", "Women"), ("atp", "Men"), ("line", "Has an ace line"), ("lean", "Has an ace lean")), self.now, "".join(h for _, h in sorted(C, key=lambda x: not x[0])) or "<div class='card'>No main-tour matches listed right now.</div>", "Search a player", False, late)
 
 
 def winner_card():
-    """The tennis winner test for the Model page."""
-    import tennis_tracker as tt
-    r = tt.winner_test(nba.read(tt.LOG))
-    n, N, v = r["n"], tt.WIN_N, r.get("verdict")
-    say = {"Passed": "Passed on its first 100 bets.", "Turned down": "Turned down. It lost money on its first 100 bets.", "Not proven": "Not proven. It was ahead after 100 bets, but that could be luck."}.get(v, "Decided once, at 100 finished bets.")
-    return (f"<div class='card'><div class='hd'><h3>Winner test</h3><span>{min(n, N)} of {N} bets</span></div><div class='v'><b>Betting a player when our chance beats the price</b>At least {tt.WIN_EDGE:g} points above what the best price needs, at {tt.WIN_MAX:.2f} or less, when both players have 10 or more main-tour matches in the last year. {say}</div>"
-            f"<div class='pb' role='img' aria-label='{min(n, N)} of {N} bets'><i style='width:{100 * min(n, N) / N:g}%'></i></div>" + (f"<p class='sub'>{r['w']}-{r['l']}, {r['u']:+.1f} units at the first price that qualified.</p>" if n else "") + "</div>")
+    """What happened when we bet our win chances at real prices. Fixed numbers: 2023 to 2025 main-tour matches, settings from earlier years only."""
+    rows = "".join(f"<span class='l'><b>{a}</b>{b}</span>" + cell(x, y, "g") + cell(z, t, "g") for a, b, x, y, z, t in (
+        ("All bets", "2023 to 2025", "1016-1606", "-10.3%", "874-1270", "-5.8%"), ("Australian Open", "Three years", "37-68", "-11.9%", "40-66", "-10.3%"), ("Gap of 12+ points", "Our biggest disagreements", "164-348", "-18.1%", "132-244", "-7.2%")))
+    return (f"<div class='card'><div class='hd'><h3>Winner test</h3><span>Turned down</span></div><div class='v no'><b>Don't bet our win chances</b>We backed a player when our chance was 3+ points above what the price needed. It lost money in all three years, for men and women.</div>"
+            f"<div class='t'><span class='l'>Record and return</span><b>Men</b><b>Women</b>{rows}</div><p class='sub'>10,707 priced matches, 4,766 bets, one price per match. Betting every favorite lost about 5%.</p></div>")
 
 
 # ---- pages
@@ -4104,7 +4074,7 @@ def model_body():
      +"<div class='card'><div class='hd'><h3>Up next</h3><span>0 of 100 picks</span></div><div class='v'><b>Our ace numbers against real lines</b>This tells us if the model can make money, so it matters more than any change below.</div><div class='pb' role='img' aria-label='0 of 100 picks'><i style='width:0%'></i></div></div>"
      +winner_card()
      +_card("When we say 65%, do they win 65%?","","<div class='t'><span class='l c0'>Our chance for the favorite</span><span class='l c0'>Men won</span><span class='l c0'>Women won</span>"+"".join(f"<span class='l'><b>We said {a}%</b></span>{cell(f'{x}%','','g')}{cell(f'{y}%','','g')}" for a,x,y in((55,52,53),(65,63,64),(75,74,75),(86,88,86)))+"</div><p class='sub'>Who wins, on 11,400 matches from 2023 to 2025, set on earlier years only. Close numbers mean the chances can be trusted. They don't mean a bet is profitable.</p>")
-     +_card("Changes we've tried","",_log([("Our own Elo, for who wins","Mixed with serve and return. The chances got closer to what happened for men and women, though the favorite is the same player about as often","In use"),("Our own Elo, for aces","Looked like a small gain for men, then showed none in the finished model","Turned down"),("Elo from this year only, for who wins","No steady gain on top of our Elo, early or late in the season","Turned down"),("First serves in and won, last 10 matches","No steady gain","Turned down"),("Surface, venue and opponent","How often this opponent gets aced, and where","In use"),
+     +_card("Changes we've tried","",_log([("Betting our win chances","Tested at real prices on three years of matches. Lost 10% for men and 6% for women","Turned down"),("Our own Elo, for who wins","Mixed with serve and return. The chances got closer to what happened for men and women, though the favorite is the same player about as often","In use"),("Our own Elo, for aces","Looked like a small gain for men, then showed none in the finished model","Turned down"),("Elo from this year only, for who wins","No steady gain on top of our Elo, early or late in the season","Turned down"),("First serves in and won, last 10 matches","No steady gain","Turned down"),("Surface, venue and opponent","How often this opponent gets aced, and where","In use"),
       ("How much aces swing","Big servers are steadier for their size, so their chances are tighter. Helped men and women in every year from 2023 to 2025","In use"),("Last 10 matches","A small nudge when a player has been hitting more or fewer aces than expected","In use"),("10-point tiebreak at majors","The real rule. Adds about 0.2% more aces","In use"),
       ("Time on court in the last match","Long matches do seem to cut aces at majors, but the size changed too much by year","Not proven"),("Age","Older players hit slightly fewer, but it added little once the last 10 matches were in","Not proven"),
       ("Long matches","Lower ace rates in three sets for women, but it hurt some higher lines","Not proven"),("Head to head","Past meetings didn't improve the next projection","Turned down"),("Left-handers","No gain serving or returning","Turned down"),("Indoor or outdoor","Men only. The venue already covers it","Turned down")])))

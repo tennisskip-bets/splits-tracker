@@ -33,6 +33,7 @@ BOOKS = {"draftkings": "DraftKings", "fanduel": "FanDuel", "betmgm": "BetMGM", "
 # Winner test. Set January 2, 2027, before any results. Back a player the first time our chance is at least WIN_EDGE points above what the best price needs, at WIN_MAX or less,
 # when both have THIN+ main-tour matches in the last year and have played in the last IDLE days. That first price is kept and graded. A match that isn't finished is no bet.
 WIN_EDGE, WIN_MAX, WIN_N = 3.0, 5.0, 100
+WIN_ON = False  # Turned down January 2, 2027. The same rule on 2023-2025 matches at real prices: men 1016-1606, -270.5 units. Women 874-1270, -124.1 units.
 WIN_BOOKS = {"draftkings", "fanduel", "betmgm", "fanatics", "betrivers", "bovada", "betonline", "hardrock", "hard_rock", "hardrockbet", "thescorebet", "thescore", "espnbet", "caesars"}
 E = html.escape
 
@@ -603,7 +604,9 @@ def main(now=None, events=None, refreshed=None, odds=None, prices=None):
         elif wdata is not None:                                 # read fine but no price now: clear the old one. If it couldn't be read, the last prices stay.
             row.update({k: "" for k in ("wp_a", "wbook_a", "wp_b", "wbook_b", "wmkt", "wn", "wseen")})
         was = old if old.get("t_side") else locked.get((m["tour"], *sorted((m["a"], m["b"])))) or {}
-        if was.get("t_side"):                                   # already a test bet: keep its first price, even if the match moved a day or the players are listed the other way round
+        if not WIN_ON:
+            row.update({k: "" for k in ("t_side", "t_p", "t_price", "t_book", "t_mkt", "t_seen")})
+        elif was.get("t_side"):                                   # already a test bet: keep its first price, even if the match moved a day or the players are listed the other way round
             row.update({k: was[k] for k in ("t_p", "t_price", "t_book", "t_mkt", "t_seen")}, t_side=was["t_side"] if was["ka"] == m["a"] else "ab"[was["t_side"] == "a"])
         elif W and P and steady(m, rate):
             x = max("ab", key=lambda x: value(W["p"] if x == "a" else 1 - W["p"], P["wp_" + x]))
@@ -626,7 +629,7 @@ def main(now=None, events=None, refreshed=None, odds=None, prices=None):
          "Left out: " + ("; ".join(f"{k} {n}" for k, n in why.most_common()) or "none")]
     S += [f"Ace lines: {sum(map(len, LB.values()))} players, {sum(bool(L['lean']) for v in LB.values() for L in v.values())} leans"]
     T = winner_test(log)
-    S += [f"Winner prices: {len(wfound)} of {len(M)} matches, {sum(bool(r.get('t_side')) and not r['result'] for r in log)} winner test bets open, {T['w']}-{T['l']} graded"]
+    S += [f"Winner prices: {len(wfound)} of {len(M)} matches, " + (f"{sum(bool(r.get('t_side')) and not r['result'] for r in log)} winner test bets open, {T['w']}-{T['l']} graded" if WIN_ON else "winner test turned down")]
     S += [f"{k.upper()}: {len(r.info)} players, {r.count} matches, results through {date.fromordinal(r.through)}" for k, r in rate.items()]
     S += ["Graded so far: " + str(sum(r["result"] == "done" for r in log))] + [f"Note: {n}" for n in notes]
     open(STATUS, "w", encoding="utf-8").write("\n".join(S) + "\n")
