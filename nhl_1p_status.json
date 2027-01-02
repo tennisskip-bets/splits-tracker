@@ -1,8 +1,10 @@
 {
- "run_et": "2027-01-02 15:45",
- "notes": [],
- "share": 0.2957,
- "share_games": 646,
+ "run_et": "2027-01-02 16:00",
+ "notes": [
+  "Starting goalies unavailable this run."
+ ],
+ "share": 0.2959,
+ "share_games": 647,
  "model": "v1",
  "slate": 19,
  "priced": 17
