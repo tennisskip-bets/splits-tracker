@@ -1,67 +1,92 @@
-Women's college basketball check, 2027-01-02 08:15 AM ET
+Women's college basketball check, 2027-01-02 01:59 PM ET
   basketball and college sports listed: basketball_nba (NBA); basketball_ncaab (NCAAB); football_ncaaf (NCAAF); basketball_wnba (WNBA); baseball_ncaa (College Baseball); basketball_nba_summer_league (NBA Summer League); basketball_ncaaw (NCAAW); basketball_euroleague (EuroLeague); basketball_spain_acb (Liga ACB); basketball_italy_lega_a (Lega Basket Serie A); basketball_germany_bbl (Basketball Bundesliga); basketball_france_lnb (LNB Élite); basketball_turkey_bsl (Basketbol Süper Ligi); basketball_greece_basket_league (Greek Basket League); basketball_finland_korisliiga (Korisliiga); basketball_eurocup (EuroCup); basketball_greece_elite_league (Greek Elite League); basketball_greece_a1_women (Greek A1 Women); basketball_greece_cup (Greek Basketball Cup); basketball_aba_league (ABA League); basketball_lithuania_lkl (LKL); basketball_poland_plk (Orlen Basket Liga); basketball_china_cba (China CBA); basketball_japan_b_league (Japan B.League); basketball_korea_kbl (Korea KBL); basketball_china_nbl (China NBL); basketball_nbl (Australia NBL); basketball_brazil_nbb (Brazil NBB); basketball_australia_wnbl (Australia WNBL); basketball_argentina_lnb (Argentina LNB)
-  basketball_ncaaw: 172 games; by day Jan 02 114, Jan 03 41, Jan 04 7, Jan 05 10
-    kalshi: totals 1280, spreads 1033, h2h 163
-    names look like: North Carolina Central @ Norfolk St.; Florida International @ New Mexico St.; Le Moyne @ Mercyhurst
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
-  basketball_greece_a1_women: 7 games; by day Jan 03 7
-    pinnacle: spreads 44, totals 44, h2h 2
-    elabet: spreads 4, totals 4, h2h 3
-    stoiximan: h2h 1, spreads 1, totals 1
+  basketball_ncaaw: 175 games; by day Jan 02 113, Jan 03 43, Jan 04 7, Jan 05 10, Jan 06 2
+    kalshi: totals 1467, spreads 1203, h2h 158
+    heritage: spreads 18, totals 9, h2h 7
+    rebet: totals 21, spreads 7, h2h 6
+    ballybet: spreads 10, totals 10, h2h 9
+    betparx: spreads 10, totals 10, h2h 9
+    unibet: spreads 10, totals 10, h2h 9
+    fanduel: h2h 9, spreads 9, totals 9
+    draftkings: spreads 9, totals 9, h2h 8
+    betrivers: h2h 8, spreads 8, totals 8
+    jazzsports: totals 9, spreads 8, h2h 7
+    betonlineag: spreads 6, totals 6, h2h 4
+    lowvig: spreads 6, totals 6, h2h 4
+    names look like: New Mexico State Aggies @ FIU Panthers; Le Moyne @ Mercyhurst; Central Connecticut St. @ Chicago St.
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+  basketball_greece_a1_women: 8 games; by day Jan 03 7, Jan 04 1
+    pinnacle: spreads 55, totals 55, h2h 3
+    elabet: spreads 5, totals 5, h2h 4
+    stoiximan: h2h 2, spreads 2, totals 2
+    novibet: h2h 1, spreads 1, totals 1
     names look like: Athinaikos @ Panthers Kavalas; Panathlitikos @ Amyntas; Panathlitikos Sykeon (W) @ AO Amyntas (W)
     fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
-  basketball_wncaab: 172 games; by day Jan 02 114, Jan 03 41, Jan 04 7, Jan 05 10
-    kalshi: totals 1280, spreads 1033, h2h 163
-    names look like: North Carolina Central @ Norfolk St.; Florida International @ New Mexico St.; Le Moyne @ Mercyhurst
-    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, line_type, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, price_decimal, side
+  basketball_wncaab: 175 games; by day Jan 02 113, Jan 03 43, Jan 04 7, Jan 05 10, Jan 06 2
+    kalshi: totals 1467, spreads 1203, h2h 158
+    heritage: spreads 18, totals 9, h2h 7
+    rebet: totals 21, spreads 7, h2h 6
+    ballybet: spreads 10, totals 10, h2h 9
+    betparx: spreads 10, totals 10, h2h 9
+    unibet: spreads 10, totals 10, h2h 9
+    fanduel: h2h 9, spreads 9, totals 9
+    draftkings: spreads 9, totals 9, h2h 8
+    betrivers: h2h 8, spreads 8, totals 8
+    jazzsports: totals 9, spreads 8, h2h 7
+    betonlineag: spreads 6, totals 6, h2h 4
+    lowvig: spreads 6, totals 6, h2h 4
+    names look like: New Mexico State Aggies @ FIU Panthers; Le Moyne @ Mercyhurst; Central Connecticut St. @ Chicago St.
+    fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-PropLine tennis check, 2027-01-02 08:15 AM ET
-The key works. Requests left today: 968
+PropLine tennis check, 2027-01-02 01:59 PM ET
+The key works. Requests left today: 953
 
-Matches listed: 272
-  UTR: 64
-  Challenger: 43
-  WTA: 38
+Matches listed: 342
+  UTR: 68
+  Challenger: 67
+  WTA: 43
+  doubles: 43
   ATP: 33
+  not labelled: 30
   Team: 21
-  not labelled: 21
-  doubles: 20
-  ITF: 16
+  ITF: 21
   WTA wta125: 16
-Tournaments: ? [not labelled] 21; WTA Auckland [WTA] 16; WTA Canberra [WTA wta125] 16; United Cup [Team] 13; ATP Challenger Canberra, Australia Men Singles Qualification [Challenger] 11; ? [ATP] 11; UTR Women Waco USA [UTR] 10; ATP Challenger Noumea, New Caledonia Men Singles Qualification [Challenger] 10; ATP Challenger Canberra, Australia Men Singles [Challenger] 10; WTA - Brisbane [WTA] 9; ITF Women Qual. Nonthaburi [ITF] 9; WTA Brisbane [WTA] 8
+Tournaments: ? [not labelled] 30; WTA Auckland [WTA] 21; WTA Canberra [WTA wta125] 16; United Cup [Team] 13; ATP Challenger Bengaluru, India Men Singles Qualification [Challenger] 12; ATP Challenger Canberra, Australia Men Singles Qualification [Challenger] 11; ATP Challenger Noumea, New Caledonia Men Singles Qualification [Challenger] 11; ATP Challenger Canberra, Australia Men Singles [Challenger] 10; ATP Challenger Bengaluru, India Men Singles [Challenger] 10; WTA - Brisbane [WTA] 9; ITF Women Qual. Nonthaburi [ITF] 9; UTR Women Waco USA [UTR] 8
 
-player_aces: posted on 24 matches
-  tours: ATP 11; WTA 8; Team 5
-  underdog (US): 16 matches, women's tour 0, sides Over
+player_aces: posted on 32 matches
+  tours: WTA 12; ATP 11; Team 9
+  underdog (US): 25 matches, women's tour 5, sides Over
   prizepicks (US): 11 matches, women's tour 8, sides Over
-  parlayplay (US): 5 matches, women's tour 5, sides 1+ Aces, 11+ Aces, 13+ Aces
+  parlayplay (US): 8 matches, women's tour 8, sides 1+ Aces, 11+ Aces, 13+ Aces
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
 total_aces: posted on 0 matches
 
-player_double_faults: posted on 0 matches
-
-player_games_won: posted on 102 matches
-  tours: WTA 35; ATP 20; UTR 15; Team 10; Challenger 10; WTA wta125 10; ITF 2
-  eplay24: 64 matches, women's tour 41, sides Over, Under
-  draftkings (US): 58 matches, women's tour 29, sides Over, Under
-  fanatics (US): 49 matches, women's tour 0, sides Over, Under
-  smarkets: 37 matches, women's tour 18, sides Over, Under
-  underdog (US): 37 matches, women's tour 19, sides Over, Under
-  hardrock (US): 36 matches, women's tour 15, sides Over, Under
-  pinnacle: 36 matches, women's tour 15, sides Over, Under
-  novig: 35 matches, women's tour 22, sides Over, Under
-  parlayplay (US): 28 matches, women's tour 19, sides Over, Under
-  bovada (US): 27 matches, women's tour 10, sides Over, Under
-  thescorebet (US): 26 matches, women's tour 25, sides Over, Under
-  ballybet: 25 matches, women's tour 10, sides Over, Under
-  betrivers (US): 24 matches, women's tour 14, sides Over, Under
-  eurobet: 24 matches, women's tour 11, sides Over, Under
-  betparx: 20 matches, women's tour 9, sides Over, Under
-  unibet: 20 matches, women's tour 10, sides Over, Under
-  prizepicks (US): 20 matches, women's tour 10, sides Over, Under
-  courtside: 13 matches, women's tour 13, sides Over, Under
-  betmgm (US): 2 matches, women's tour 1, sides Over, Under
+player_double_faults: posted on 5 matches
+  tours: WTA 5
+  underdog (US): 5 matches, women's tour 5, sides Over, Under
   fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
 
-Requests left today: 964
+player_games_won: posted on 145 matches
+  tours: Challenger 41; WTA 34; ATP 32; WTA wta125 16; Team 11; UTR 7; ITF 3; not labelled 1
+  eplay24: 106 matches, women's tour 46, sides Over, Under
+  pinnacle: 91 matches, women's tour 33, sides Over, Under
+  bovada (US): 86 matches, women's tour 33, sides Over, Under
+  fanatics (US): 82 matches, women's tour 0, sides Over, Under
+  prizepicks (US): 74 matches, women's tour 43, sides Over, Under
+  eurobet: 67 matches, women's tour 28, sides Over, Under
+  draftkings (US): 65 matches, women's tour 31, sides Over, Under
+  thescorebet (US): 61 matches, women's tour 43, sides Over, Under
+  hardrock (US): 51 matches, women's tour 17, sides Over, Under
+  underdog (US): 48 matches, women's tour 24, sides Over, Under
+  smarkets: 36 matches, women's tour 24, sides Over, Under
+  courtside: 36 matches, women's tour 14, sides Over, Under
+  unibet: 33 matches, women's tour 12, sides Over, Under
+  betrivers (US): 32 matches, women's tour 13, sides Over, Under
+  parlayplay (US): 32 matches, women's tour 23, sides Over, Under
+  novig: 30 matches, women's tour 21, sides Over, Under
+  betparx: 28 matches, women's tour 7, sides Over, Under
+  ballybet: 28 matches, women's tour 12, sides Over, Under
+  fields on each price: book_outcome_id, book_updated_at, book_version, description, dfs_odds_type, last_change_at, last_seen_at, line_gap, liquidity, liquidity_updated_at, name, outcome_id, payout_multiplier, player_id, point, price, side
+
+Requests left today: 949
