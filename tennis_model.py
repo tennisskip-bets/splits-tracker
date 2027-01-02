@@ -1,6 +1,7 @@
-"""Tennis aces model, live version. Same method and settings as the version tested on 2024-2026 matches.
+"""Tennis aces model, live version. Tested on past matches, each projected only from what was known before it.
 
 Ace rate per serve point = tour and surface base x venue x how often this player serves aces x how often this opponent gets aced.
+Since January 2027 the last 10 matches nudge the rate, and the spread around the average depends on the ace rate.
 Match length comes from playing the match out point by point 1,500 times with each player's serve-point win rate.
 Only ratings we work out ourselves are saved in this project (tennis_state.json). The raw match files are read and thrown
 away, because their owners allow personal use but not reposting.
@@ -20,8 +21,8 @@ from datetime import date, datetime, timezone
 STATE = "tennis_state.json"
 CACHE = "tennis_cache"
 FIRST = 2016
-P = {"wta": dict(hl=250, K=2, Ks=60, Kr=10, Kv=150, hp=450, Kp=100, Kq=600, al=0.16, adj=1.0, scale={"3": 0.912}, bw=.56),
-     "atp": dict(hl=250, K=4, Ks=60, Kr=20, Kv=150, hp=300, Kp=200, Kq=300, al=0.08, adj=1.016, scale={"3": 0.931, "5": 0.903}, bw=.635)}
+P = {"wta": dict(hl=250, K=2, Ks=60, Kr=10, Kv=150, hp=450, Kp=100, Kq=600, adj=1.0, scale={"3": 0.9246}, bw=.56, sp=(.1462, .035, -.759), form=.085),
+     "atp": dict(hl=250, K=4, Ks=60, Kr=20, Kv=150, hp=300, Kp=200, Kq=300, adj=1.016, scale={"3": 0.935, "5": 0.912}, bw=.635, sp=(.0863, .07, -.977), form=.151)}
 BASE = {"wta": {"Hard": .040, "Clay": .026, "Grass": .050}, "atp": {"Hard": .095, "Clay": .065, "Grass": .115}}
 SITE = "https://stats.tennismylife.org/data/"
 WTA_OLD = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/main/wta/wta_matches_{}.csv"
@@ -148,6 +149,7 @@ class Ratings:
         self.tour, self.p = tour, P[tour]
         for k in self.PARTS:
             setattr(self, k, defaultdict(Dec))
+        self.F = defaultdict(list)                                       # each match: (aces hit, aces expected from the rating going in)
         self.N, self.names, self.vens, self.through, self.count = defaultdict(list), {}, {}, 0, 0
 
     def base(self, s, t):
@@ -188,6 +190,8 @@ class Ratings:
             up.append((x, o, k, k[1] * b0 * vv, self.sv(x, s, u), self.rt(o, u), self.pw(x, u), self.pr(o, u)))
         for x, o, k, ex, so, ro, wo, qo in up:
             self.S[x].add(u, p["hl"], k[0], ex * ro)
+            if not r["bad"]:
+                self.F[x] = (self.F[x] + [(k[0], ex * so * ro)])[-10:]
             self.SS[x + "|" + s].add(u, p["hl"], k[0], ex * ro)
             self.T[o].add(u, p["hl"] * 1.5, k[0], ex * so)
             self.V[v + "|" + s].add(u, 1100, k[0], k[1] * b0 * so * ro)
@@ -208,13 +212,24 @@ class Ratings:
             self.learn(r, min(r["end"], today))
         return self
 
+    def recent(self, x):
+        """Multiplier for the last 10 matches: aces hit against aces expected, held back toward 1. Tested on 2018-2025 (January 2027)."""
+        v = self.info.get(x) or []
+        return ((v[5] + 8) / (v[6] + 8)) ** self.p["form"] if len(v) > 6 else 1.0
+
+    def spread(self, rate):
+        """How much a player's aces swing around the average. It shrinks as the ace rate goes up, in both tours."""
+        al, mid, power = self.p["sp"]
+        return min(.6, max(.03, al * (max(rate, 1e-4) / mid) ** power))
+
     # ---- saved form: our own ratings only, active players only
     def dump(self, today):
         live = {x for x, h in self.N.items() if h and h[-1][0] > today - 800}
         f = lambda D, ok: {k: [round(v.n, 3), round(v.d, 3), v.t] for k, v in D.items() if ok(k)}
         out = {k: f(getattr(self, k), (lambda _: True) if k in ("V", "B", "BW") else (lambda x: x.split("|")[0] in live)) for k in self.PARTS}
         out["info"] = {x: [self.names[x], len(self.N[x]), sum(u > today - 365 for u, _ in self.N[x]),
-                           round(sum(a for u, a in self.N[x] if u > today - 365), 1), self.N[x][-1][0]] for x in live}
+                           round(sum(a for u, a in self.N[x] if u > today - 365), 1), self.N[x][-1][0],
+                           round(sum(a for a, _ in self.F[x]), 1), round(sum(e for _, e in self.F[x]), 2)] for x in live}
         out.update(vens={k: v for k, v in self.vens.items() if v[2] > today - 1500}, through=self.through, count=self.count)
         return out
 
@@ -252,8 +267,8 @@ def refresh(today=None):
 
 
 # ---------------------------------------------------------------- one match
-def play(pa, pb, bo, n=1500, seed=""):
-    """Serve points for each player in n played-out matches."""
+def play(pa, pb, bo, n=1500, seed="", last=7):
+    """Serve points for each player in n played-out matches. last = points needed in a deciding-set tiebreak (10 at the majors)."""
     rnd, need, out = random.Random(seed), bo // 2 + 1, []
     R = rnd.random
     p = (pa, pb)
@@ -264,8 +279,8 @@ def play(pa, pb, bo, n=1500, seed=""):
             g = [0, 0]
             while True:
                 if g == [6, 6]:
-                    a, k, first = [0, 0], 0, srv
-                    while not (max(a) >= 7 and abs(a[0] - a[1]) > 1):
+                    a, k, first, to = [0, 0], 0, srv, last if sets[0] == sets[1] == need - 1 else 7
+                    while not (max(a) >= to and abs(a[0] - a[1]) > 1):
                         x = 1 - first if ((k + 1) // 2) % 2 else first
                         sp[x] += 1
                         a[x if R() < p[x] else 1 - x] += 1
@@ -304,15 +319,17 @@ def nb(mu, al):
     return out
 
 
-def project(R, a, b, surf, ven, bo, t, seed=""):
+def project(R, a, b, surf, ven, bo, t, seed="", last=7):
     """Ace distributions for players a and b (name keys): {'a','b','tot': chances of 0,1,2..., 'more': chance a hits more}."""
     p, k = R.p, R.p["scale"].get(str(bo), R.p["scale"]["3"]) * R.p["adj"]
     b0, w0, vv = R.base(surf, t), R.bw(surf, t), R.vn(ven, surf, t)
     ra, rb = b0 * vv * R.sv(a, surf, t) * R.rt(b, t), b0 * vv * R.sv(b, surf, t) * R.rt(a, t)
+    ala, alb = R.spread(ra), R.spread(rb)
+    ra, rb = ra * R.recent(a), rb * R.recent(b)
     clip = lambda x: min(.82, max(.38, x))
     pa, pb = clip(w0 + R.pw(a, t) - R.pr(b, t)), clip(w0 + R.pw(b, t) - R.pr(a, t))
     cells = defaultdict(lambda: [0, 0, 0])
-    S = play(pa, pb, bo, seed=seed)
+    S = play(pa, pb, bo, seed=seed, last=last)
     for x, y in S:
         c = cells[x // 10, y // 10]
         c[0] += 1
@@ -321,7 +338,7 @@ def project(R, a, b, surf, ven, bo, t, seed=""):
     A, B, T, more, tie = [0.0] * KMAX, [0.0] * KMAX, [0.0] * (2 * KMAX), 0.0, 0.0
     for n, x, y in cells.values():
         w = n / len(S)
-        fa, fb = nb(max(ra * k * x / n, 1e-6), p["al"]), nb(max(rb * k * y / n, 1e-6), p["al"])
+        fa, fb = nb(max(ra * k * x / n, 1e-6), ala), nb(max(rb * k * y / n, 1e-6), alb)
         ca = cb = 0.0
         for i in range(KMAX):
             A[i] += w * fa[i]

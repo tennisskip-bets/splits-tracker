@@ -261,7 +261,7 @@ def pick(events, rate, now, notes):
         n = tm.nrm(e["tournament"])
         slam = any(x in n for x in SLAMS)
         bo = 5 if t == "atp" and slam and not e.get("qualifying") else 3
-        out.append(dict(eid=str(e.get("id")), id=f"{st:%Y%m%d}-{t}-{k[1]}-{k[2]}", tour=t, st=st, tn=re.sub(r"\s*-\s*H2H$", "", e["tournament"]), a=a, b=b, ven=ven, surf=surf, guess=guess, bo=bo))
+        out.append(dict(eid=str(e.get("id")), id=f"{st:%Y%m%d}-{t}-{k[1]}-{k[2]}", tour=t, st=st, tn=re.sub(r"\s*-\s*H2H$", "", e["tournament"]), a=a, b=b, ven=ven, surf=surf, guess=guess, bo=bo, last=10 if slam else 7))
     return out, why
 
 
@@ -496,7 +496,7 @@ def main(now=None, events=None, refreshed=None, odds=None):
     J, LB = {}, {}
     for m in M:
         R = rate[m["tour"]]
-        j = tm.project(R, m["a"], m["b"], m["surf"], m["ven"], m["bo"], t, seed=m["id"])
+        j = tm.project(R, m["a"], m["b"], m["surf"], m["ven"], m["bo"], t, seed=m["id"], last=m["last"])
         J[m["id"]], old, LL = j, by.get(m["id"], {}), {}
         for x in "ab":
             L = found.get((m["id"], x))
